@@ -16,6 +16,7 @@ export interface AdminOverview {
   /** null until in-app purchases exist (step 9). */
   revenue_month_cents: number | null;
   open_reports: number;
+  pending_reviews: number;
   pending_appeals: number;
   moderators: number;
   suspended: number;

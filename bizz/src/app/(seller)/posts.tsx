@@ -11,7 +11,7 @@ import { colors, spacing } from '@/theme/theme';
 import { Chip, EmptyState, GlassCard, Screen, Text } from '@/ui';
 
 type Filter = keyof typeof fr.myPosts.filters;
-const FILTERS: Filter[] = ['all', 'showcase', 'available', 'reserved', 'sold', 'expired'];
+const FILTERS: Filter[] = ['all', 'pending', 'showcase', 'available', 'reserved', 'sold', 'expired'];
 
 /** « Mes publications » avec leur statut (Dispo / Réservé / Vendu / Expirées) ; le filtre « Vitrine » isole les articles de la vitrine. */
 export default function PostsScreen() {

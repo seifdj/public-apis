@@ -939,6 +939,13 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - Trigger `app_settings_validate` : même type JSON qu'avant, entier dans les bornes du réglage, et pour un prix seul `display` peut changer.
 - `app_settings.updated_by` et `banned_keywords.created_by` passent en `on delete set null`.
 
+## 7.15 Validation avant mise en ligne (migrations 0024 et 0025)
+
+- `visibility` gagne `pending_review` et `rejected` (migration séparée : une valeur d'enum ne s'utilise pas dans la transaction qui l'ajoute).
+- `posts` : `approved_at` (première validation), `submitted_at` (entrée dans la file), `reviewed_by`, `reviewed_at`, `review_reason` (motif du dernier refus).
+- `create_post` et `update_post` décident de l'état selon `private.review_required(uid)`. `review_post(post, valider, motif)` et `moderation_review_queue()` pour les modérateurs. `private.approve_post` met en ligne et date la publication ; `private.notify_reviewers` prévient les modérateurs de la zone.
+- Un refus écrit une ligne `remove_post` dans `moderation_actions` ; `revert_action` et `decide_appeal` savent la lever.
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :

@@ -129,6 +129,7 @@ Les modérateurs se nomment ensuite depuis l'app : Espace admin, onglet Modérat
 | 5. Recherche + annuaire + géolocalisation + alertes | Fait (migrations 0012-0014). Notifications d'alerte à l'étape 6 |
 | 6. Messagerie + notifications + tâches planifiées | Fait (migrations 0016-0017). Temps réel vérifié. Push sur écran verrouillé : demande un build installé, voir plus bas |
 | 7. Espace vendeur : statistiques et demandes à traiter | Fait (migration 0018) |
+| Validation de chaque publication par un modérateur avant la mise en ligne (hors roadmap) | Fait (migrations 0024-0025). Se coupe dans Espace admin, Réglages |
 | 11. Admin : vue d'ensemble, équipe de modération, réglages, catégories, mots-clés | Fait (migrations 0022-0023) |
 | 10. Modération : file par zone, décisions avec motif, suspension, contestation | Fait (migration 0020). Étape 9 (achats) reportée : elle demande les comptes développeur payants |
 | 8. Story et liens | Fait côté app (image de story, QR code, liens `bizz://`, lien mémorisé à l'ouverture). Liens `https` : en attente du domaine, voir `web-links/README.md` |

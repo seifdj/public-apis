@@ -56,6 +56,43 @@ export interface HistoryItem {
   active: boolean;
 }
 
+/** A post waiting for validation, as the moderator of its zone sees it. */
+export interface ReviewItem {
+  id: string;
+  title: string;
+  description: string | null;
+  type: 'object' | 'service' | 'creation' | 'rental';
+  price_cents: number | null;
+  price_mode: 'fixed' | 'on_quote';
+  hashtags: string[];
+  is_showcase: boolean;
+  submitted_at: string;
+  /** Edited after a first validation. */
+  was_online: boolean;
+  /** Reason of the previous refusal, when the seller corrected and submitted again. */
+  last_refusal: string | null;
+  category: string | null;
+  media: string[];
+  flagged_keyword: string | null;
+  city: string;
+  department: string;
+  shop: { id: string; name: string; slug: string; avatar_url: string | null; is_founder: boolean };
+  author_validated: number;
+  author_sanctions: number;
+}
+
+export async function fetchReviewQueue(): Promise<ReviewItem[]> {
+  const { data, error } = await supabase.rpc('moderation_review_queue');
+  if (error) throw error;
+  return (data ?? []) as unknown as ReviewItem[];
+}
+
+/** Validates a post, or refuses it with the reason sent to its seller. */
+export async function reviewPost(postId: string, approve: boolean, reason?: string): Promise<void> {
+  const { error } = await supabase.rpc('review_post', { p_post_id: postId, p_approve: approve, p_reason: reason?.trim() || undefined });
+  if (error) throw error;
+}
+
 export async function fetchModerationQueue(): Promise<QueueItem[]> {
   const { data, error } = await supabase.rpc('moderation_queue');
   if (error) throw error;

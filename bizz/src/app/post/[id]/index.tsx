@@ -82,7 +82,10 @@ export default function PostScreen() {
         onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
         right={
           isOwner ? (
-            <IconButton label={fr.story.open} icon={<Share2 color={colors.primary} size={20} />} onPress={() => router.push({ pathname: '/story/[id]', params: { id: post.id } })} testID="post-story" />
+            // nothing to share while the post is not online
+            post.visibility === 'visible' ? (
+              <IconButton label={fr.story.open} icon={<Share2 color={colors.primary} size={20} />} onPress={() => router.push({ pathname: '/story/[id]', params: { id: post.id } })} testID="post-story" />
+            ) : null
           ) : (
             <View style={styles.headerActions}>
               <IconButton label={fr.story.open} icon={<Share2 color={colors.primary} size={20} />} onPress={() => router.push({ pathname: '/story/[id]', params: { id: post.id } })} testID="post-story" />
@@ -104,7 +107,30 @@ export default function PostScreen() {
         }
       />
 
-      {published ? (
+      {isOwner && status === 'pending' ? (
+        <View style={styles.waiting} testID="post-pending">
+          <Text variant="bodyStrong">{published ? fr.review.sent : fr.review.waiting}</Text>
+          <Text variant="caption" tone="secondary">
+            {fr.review.sentBody}
+          </Text>
+        </View>
+      ) : null}
+      {isOwner && status === 'rejected' ? (
+        <View style={[styles.moderated, styles.aboveGallery]} testID="post-rejected">
+          <Text variant="bodyStrong" tone="danger">
+            {fr.review.refused}
+          </Text>
+          {post.review_reason ? <Text>{post.review_reason}</Text> : null}
+          <Text variant="caption" tone="secondary">
+            {fr.review.fixHint}
+          </Text>
+          <View style={styles.rejectedActions}>
+            <PillButton label={fr.review.fix} size="sm" onPress={() => router.push({ pathname: '/post/[id]/edit', params: { id: post.id } })} testID="post-fix" />
+            <PillButton label={fr.decisions.seeDecision} variant="secondary" size="sm" onPress={() => router.push('/decisions')} testID="post-rejected-decision" />
+          </View>
+        </View>
+      ) : null}
+      {published && post.visibility === 'visible' ? (
         <View style={styles.published} testID="post-published">
           <CircleCheck color={colors.success} size={20} />
           <Text variant="bodyStrong" tone="success" style={styles.flex}>
@@ -215,7 +241,7 @@ export default function PostScreen() {
           <Text variant="label" tone="secondary">
             {fr.post.changeStatus.toUpperCase()}
           </Text>
-          {status === 'expired' || status === 'hidden' ? (
+          {status === 'expired' || status === 'hidden' || status === 'pending' || status === 'rejected' ? (
             <View style={styles.statusRow}>
               <StatusBadge kind={status} />
             </View>
@@ -281,6 +307,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   headerActions: { flexDirection: 'row', gap: spacing.sm },
   published: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.successSoft, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.lg },
+  aboveGallery: { marginTop: 0, marginBottom: spacing.lg },
+  waiting: { backgroundColor: '#FFF0B8', borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.lg, gap: 2 },
+  rejectedActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.xs },
   moderated: { backgroundColor: '#FBDAD6', borderRadius: radius.md, padding: spacing.md, marginTop: spacing.lg, gap: spacing.xs },
   moderatedAction: { alignSelf: 'flex-start', marginTop: spacing.xs },
   gallery: { alignSelf: 'center', marginHorizontal: -spacing.screen, overflow: 'hidden', backgroundColor: colors.tile },

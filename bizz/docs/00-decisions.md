@@ -163,3 +163,16 @@ Le vendeur peut ajouter des articles directement dans la vitrine de sa boutique,
 - Les contestations se tranchent dans l'Historique de l'espace modérateur (accessible depuis l'onglet Modération de l'admin).
 - Pas encore fait : changer l'ordre des catégories et choisir leur icône depuis l'app (la fonction accepte l'ordre), filtrer le journal par modérateur.
 - Correction au passage : sur le web, le contour d'un champ de saisie actif était rogné par l'anneau de focus du navigateur.
+
+### Validation de chaque publication par un modérateur (2026-11-28, demande du propriétaire)
+
+- Une nouvelle publication, ou un nouvel article de vitrine, n'est plus en ligne tout de suite : elle attend la validation d'un modérateur de sa zone. Seuls son auteur et les modérateurs la voient.
+- Le modérateur valide, ou refuse avec un motif obligatoire. Le vendeur est prévenu dans les deux cas. Un refus est inscrit au journal et se conteste comme les autres décisions ; une contestation acceptée met la publication en ligne.
+- Les 60 jours d'une publication, sa place dans le fil et les alertes de recherche partent de la validation, pas de l'envoi.
+- La publication est comptée dans le quota à l'envoi. Un refus ne la rend pas, mais le vendeur peut corriger et renvoyer la même publication sans rien dépenser.
+- Modifier une publication en ligne : changer le prix, la ville ou le statut ne demande rien ; changer le titre, la description, les hashtags, le type, la catégorie ou les photos la renvoie en validation (elle n'est plus visible entre-temps). Sans cela, il suffirait de publier un contenu correct puis de le remplacer.
+- Les publications d'un admin passent directement : un admin seul ne pourrait pas valider les siennes. Un modérateur ne valide pas ses propres publications.
+- Les modérateurs de la zone reçoivent une notification « Publication à valider », une seule tant qu'elle n'est pas lue.
+- Réglage `moderation.review_required`, activé. Il se coupe dans Espace admin, Réglages : les publications repassent alors en ligne tout de suite ; celles déjà en attente restent à valider.
+- Conséquence à connaître : sans modérateur disponible, rien ne paraît. Les zones sans modérateur dépendent des admins, qui couvrent toute la France.
+- États ajoutés à `visibility` : `pending_review` et `rejected`. Toutes les lectures existantes filtrent sur `visible` et les excluent donc d'elles-mêmes.

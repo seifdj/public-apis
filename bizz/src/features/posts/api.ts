@@ -179,7 +179,10 @@ export async function updateShop(shopId: string, patch: ShopUpdate): Promise<voi
 }
 
 /** A post past its date counts as expired even before the hourly job flips its status. */
-export function effectiveStatus(post: Pick<Post, 'status' | 'expires_at' | 'visibility'>): PostStatus | 'hidden' {
+/** What a post is for its seller: waiting for a moderator, refused, hidden by a sanction, expired, or its own status. */
+export function effectiveStatus(post: Pick<Post, 'status' | 'expires_at' | 'visibility'>): PostStatus | 'hidden' | 'pending' | 'rejected' {
+  if (post.visibility === 'pending_review') return 'pending';
+  if (post.visibility === 'rejected') return 'rejected';
   if (post.visibility !== 'visible') return 'hidden';
   if (post.status === 'expired' || new Date(post.expires_at).getTime() <= Date.now()) return 'expired';
   return post.status;

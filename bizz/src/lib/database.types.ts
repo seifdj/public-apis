@@ -902,6 +902,7 @@ export type Database = {
       }
       posts: {
         Row: {
+          approved_at: string | null
           author_id: string
           bumped_at: string
           category_id: number
@@ -920,10 +921,14 @@ export type Database = {
           price_cents: number | null
           price_mode: Database["public"]["Enums"]["price_mode"]
           published_at: string
+          review_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
           saves_count: number
           search_vector: unknown
           shop_id: string
           status: Database["public"]["Enums"]["post_status"]
+          submitted_at: string
           title: string
           type: Database["public"]["Enums"]["post_type"]
           updated_at: string
@@ -931,6 +936,7 @@ export type Database = {
           visibility: Database["public"]["Enums"]["visibility"]
         }
         Insert: {
+          approved_at?: string | null
           author_id: string
           bumped_at?: string
           category_id: number
@@ -949,10 +955,14 @@ export type Database = {
           price_cents?: number | null
           price_mode?: Database["public"]["Enums"]["price_mode"]
           published_at?: string
+          review_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           saves_count?: number
           search_vector?: unknown
           shop_id: string
           status?: Database["public"]["Enums"]["post_status"]
+          submitted_at?: string
           title: string
           type: Database["public"]["Enums"]["post_type"]
           updated_at?: string
@@ -960,6 +970,7 @@ export type Database = {
           visibility?: Database["public"]["Enums"]["visibility"]
         }
         Update: {
+          approved_at?: string | null
           author_id?: string
           bumped_at?: string
           category_id?: number
@@ -978,10 +989,14 @@ export type Database = {
           price_cents?: number | null
           price_mode?: Database["public"]["Enums"]["price_mode"]
           published_at?: string
+          review_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           saves_count?: number
           search_vector?: unknown
           shop_id?: string
           status?: Database["public"]["Enums"]["post_status"]
+          submitted_at?: string
           title?: string
           type?: Database["public"]["Enums"]["post_type"]
           updated_at?: string
@@ -1015,6 +1030,20 @@ export type Database = {
             columns: ["city_id"]
             isOneToOne: false
             referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
           {
@@ -1771,6 +1800,7 @@ export type Database = {
       }
       moderation_history: { Args: never; Returns: Json }
       moderation_queue: { Args: never; Returns: Json }
+      moderation_review_queue: { Args: never; Returns: Json }
       my_blocked_users: {
         Args: never
         Returns: {
@@ -1836,6 +1866,10 @@ export type Database = {
       revert_moderation: {
         Args: { p_action_id: string; p_reason: string }
         Returns: string
+      }
+      review_post: {
+        Args: { p_approve: boolean; p_post_id: string; p_reason?: string }
+        Returns: undefined
       }
       search_cities: {
         Args: { max_results?: number; q: string }
@@ -2041,7 +2075,12 @@ export type Database = {
         | "expired"
       user_role: "client" | "seller"
       video_state: "uploading" | "processing" | "ready" | "errored"
-      visibility: "visible" | "hidden_by_moderation" | "removed"
+      visibility:
+        | "visible"
+        | "hidden_by_moderation"
+        | "removed"
+        | "pending_review"
+        | "rejected"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -2224,7 +2263,13 @@ export const Constants = {
       ],
       user_role: ["client", "seller"],
       video_state: ["uploading", "processing", "ready", "errored"],
-      visibility: ["visible", "hidden_by_moderation", "removed"],
+      visibility: [
+        "visible",
+        "hidden_by_moderation",
+        "removed",
+        "pending_review",
+        "rejected",
+      ],
     },
   },
 } as const

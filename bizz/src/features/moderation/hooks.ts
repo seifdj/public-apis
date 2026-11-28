@@ -1,17 +1,24 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useUserId } from '@/features/auth/AuthProvider';
-import { appealAction, decideAppeal, type Decision, fetchModerationHistory, fetchModerationQueue, fetchMyDecisions, moderate, revertModeration } from '@/features/moderation/api';
+import { appealAction, decideAppeal, type Decision, fetchModerationHistory, fetchModerationQueue, fetchMyDecisions, fetchReviewQueue, moderate, reviewPost, revertModeration } from '@/features/moderation/api';
 
 const keys = {
   queue: ['moderation', 'queue'] as const,
   history: ['moderation', 'history'] as const,
+  review: ['moderation', 'review'] as const,
   mine: (userId: string) => ['moderation', 'mine', userId] as const,
 };
 
 export function useModerationQueue(enabled = true) {
   const userId = useUserId();
   return useQuery({ queryKey: keys.queue, queryFn: fetchModerationQueue, enabled: enabled && !!userId, staleTime: 15_000, refetchInterval: 60_000 });
+}
+
+/** Posts waiting for validation in my zone. */
+export function useReviewQueue() {
+  const userId = useUserId();
+  return useQuery({ queryKey: keys.review, queryFn: fetchReviewQueue, enabled: !!userId, staleTime: 15_000, refetchInterval: 60_000 });
 }
 
 export function useModerationHistory() {
@@ -33,6 +40,11 @@ function useRefreshModeration() {
 export function useModerate() {
   const refresh = useRefreshModeration();
   return useMutation({ mutationFn: (v: { reportId: string; action: Decision; reason: string; days?: number }) => moderate(v.reportId, v.action, v.reason, v.days), onSuccess: refresh });
+}
+
+export function useReviewPost() {
+  const refresh = useRefreshModeration();
+  return useMutation({ mutationFn: (v: { postId: string; approve: boolean; reason?: string }) => reviewPost(v.postId, v.approve, v.reason), onSuccess: refresh });
 }
 
 export function useRevertModeration() {

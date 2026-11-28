@@ -67,6 +67,8 @@ done
 # --- Smoke tests -------------------------------------------------------------
 $P <<'SQL' >/dev/null
 \set ON_ERROR_STOP on
+-- Validation before going online (0025) is switched off for the tests written before it, and on again for its own.
+update public.app_settings set value = 'false' where key = 'moderation.review_required';
 create function public.test_expect_error(stmt text, pattern text) returns void language plpgsql as $f$
 begin
   begin
@@ -113,6 +115,7 @@ do $$ declare leaked text; begin
        'public.admin_overview', 'public.admin_team', 'public.admin_find_users', 'public.admin_set_moderator', 'public.admin_remove_moderator',
        'public.admin_settings', 'public.admin_update_setting', 'public.admin_categories', 'public.admin_save_category',
        'public.admin_keywords', 'public.admin_add_keyword', 'public.admin_remove_keyword',
+       'public.review_post', 'public.moderation_review_queue',
        'public.start_conversation', 'public.send_message', 'public.mark_conversation_read', 'public.my_conversations',
        'public.unread_counts', 'public.register_device_token', 'private.is_conversation_participant',
        'private.is_admin', 'private.is_moderator', 'private.mod_covers', 'private.is_blocked_between',
@@ -264,7 +267,7 @@ update public.app_settings set value = '2' where key = 'quota.free_daily';
 insert into public.categories (slug, label, icon, sort_order) values ('test-cat', 'Test', 'package', 50);
 insert into public.banned_keywords (term, severity) values ('test-term', 'flag');
 do $$ begin
-  assert (select count(*) from public.app_settings where key like 'moderation.%') = 1, 'admin reads every setting';
+  assert (select count(*) from public.app_settings where key like 'moderation.%') = 2, 'admin reads every setting';
   assert private.mod_covers('75', 75056), 'admin covers every zone';
 end $$;
 reset role;
@@ -1353,6 +1356,154 @@ select public.test_expect_error($q$select public.admin_add_keyword('a', 'block')
 select public.test_expect_error($q$select public.admin_add_keyword('contrefaçon', 'interdit')$q$, 'INVALID_KEYWORD');
 reset role;
 update public.profiles set is_admin = false where id = '00000000-0000-0000-0000-000000000001';
+
+-- 0025: every publication is validated before going online. User 1 = moderator of the 69, user 3 = seller in Lyon.
+update public.app_settings set value = 'true' where key = 'moderation.review_required';
+update public.app_settings set value = '12' where key = 'showcase.max_items';   -- an earlier test lowered it
+delete from public.notifications; delete from private.job_queue; delete from public.reports; delete from public.moderation_actions;
+update public.profiles set is_moderator = true, is_admin = false, moderation_scope = 'department', moderation_zone = '69' where id = '00000000-0000-0000-0000-000000000001';
+do $$ begin perform private.grant_post_credits('00000000-0000-0000-0000-000000000003', 20, 'admin', 'review tests'); end $$;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+insert into public.test_ids select 'rv1', public.create_post(public.test_post_payload('Tarte aux fraises de saison', array['00000000-0000-0000-0000-000000000003/a.jpg'], '{}'));
+insert into public.test_ids select 'rv_sc', public.create_post(public.test_post_payload('Sablés pur beurre en sachet', array['00000000-0000-0000-0000-000000000003/a.jpg'], '{"showcase": true}'));
+do $$ begin
+  assert (select visibility = 'pending_review' and approved_at is null and reviewed_at is null from public.posts where id = (select v from public.test_ids where k = 'rv1')), 'a new publication waits for validation';
+  assert (select visibility = 'pending_review' and is_showcase from public.posts where id = (select v from public.test_ids where k = 'rv_sc')), 'a showcase article waits too';
+  assert (select count(*) from public.posts where id in ((select v from public.test_ids where k = 'rv1'), (select v from public.test_ids where k = 'rv_sc'))) = 2, 'the author sees their pending posts';
+end $$;
+select public.test_expect_error($q$select public.review_post((select v from public.test_ids where k = 'rv1'), true)$q$, 'NOT_ALLOWED');
+select public.test_expect_error($q$select public.moderation_review_queue()$q$, 'NOT_ALLOWED');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  assert (select count(*) from public.posts where id in ((select v from public.test_ids where k = 'rv1'), (select v from public.test_ids where k = 'rv_sc'))) = 0, 'nobody else sees a post waiting for validation';
+  assert (select count(*) from public.post_media where post_id = (select v from public.test_ids where k = 'rv1')) = 0, 'nor its photos';
+  assert not exists (select 1 from public.feed('for_you', 30) f where f.id = (select v from public.test_ids where k = 'rv1')), 'not in the feed';
+  assert not exists (select 1 from public.search_posts('Tarte aux fraises de saison') r where r.id = (select v from public.test_ids where k = 'rv1')), 'not in search';
+end $$;
+reset role;
+-- a Paris post waiting too, out of the zone of the moderator
+update public.posts set visibility = 'pending_review', approved_at = null where id = (select v from public.test_ids where k = 'm_paris');
+do $$ begin
+  assert (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000001' and title = 'Publication à valider' and data->>'review' = 'true') = 1, 'the moderator of the zone is told once, not once per post';
+  assert (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000003') = 0, 'the author is not told about their own post';
+end $$;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+do $$ declare q jsonb := public.moderation_review_queue(); x jsonb;
+begin
+  assert jsonb_array_length(q) = 2, 'two posts of the 69 to validate, got ' || jsonb_array_length(q);
+  x := q->0;
+  assert x->>'title' = 'Tarte aux fraises de saison' and x->'shop'->>'slug' = 'sweetcakes' and x->>'city' = 'Lyon' and jsonb_array_length(x->'media') = 1
+         and not (x->>'was_online')::boolean and not (x->>'is_showcase')::boolean and x->>'category' is not null, 'queue entry: ' || x::text;
+  assert (q->1->>'is_showcase')::boolean, 'oldest first, showcase article included';
+end $$;
+select public.test_expect_error($q$select public.review_post((select v from public.test_ids where k = 'm_paris'), true)$q$, 'NOT_ALLOWED');
+select public.test_expect_error($q$select public.review_post(gen_random_uuid(), true)$q$, 'POST_NOT_FOUND');
+select public.test_expect_error($q$select public.review_post((select v from public.test_ids where k = 'rv1'), false)$q$, 'REASON_REQUIRED');
+select public.test_expect_error($q$select public.review_post((select v from public.test_ids where k = 'rv1'), false, 'non')$q$, 'REASON_REQUIRED');
+select public.review_post((select v from public.test_ids where k = 'rv1'), false, 'Photo floue : on ne voit pas le gâteau.');
+select public.test_expect_error($q$select public.review_post((select v from public.test_ids where k = 'rv1'), true)$q$, 'REVIEW_NOT_PENDING');
+reset role;
+do $$ begin
+  assert (select visibility = 'rejected' and review_reason = 'Photo floue : on ne voit pas le gâteau.' and reviewed_by = '00000000-0000-0000-0000-000000000001' and approved_at is null from public.posts where id = (select v from public.test_ids where k = 'rv1')), 'refused';
+  assert (select count(*) from public.moderation_actions where post_id = (select v from public.test_ids where k = 'rv1') and action = 'remove_post' and target_user_id = '00000000-0000-0000-0000-000000000003' and department = '69') = 1, 'the refusal is in the journal';
+  assert (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000003' and title = 'Publication refusée' and body = 'Photo floue : on ne voit pas le gâteau.') = 1, 'the seller is told why';
+end $$;
+-- the seller corrects the post: it is submitted again, for free
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+do $$ declare v_credits integer := (select credits from public.get_post_allowance()); v_used integer := (select used_today from public.get_post_allowance());
+begin
+  assert (select visibility = 'rejected' and review_reason is not null from public.posts where id = (select v from public.test_ids where k = 'rv1')), 'the author reads the refusal';
+  perform public.update_post((select v from public.test_ids where k = 'rv1'), public.test_post_payload('Tarte aux fraises de saison', array['00000000-0000-0000-0000-000000000003/a.jpg'], '{"description": "Photo refaite en pleine lumière."}'));
+  assert (select visibility from public.posts where id = (select v from public.test_ids where k = 'rv1')) = 'pending_review', 'a corrected post is submitted again';
+  assert (select credits = v_credits and used_today = v_used from public.get_post_allowance()), 'submitting again costs nothing';
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  assert (select x->>'last_refusal' from jsonb_array_elements(public.moderation_review_queue()) x where x->>'id' = (select v from public.test_ids where k = 'rv1')::text) like 'Photo floue%', 'the moderator sees it was refused before';
+end $$;
+select public.review_post((select v from public.test_ids where k = 'rv1'), true);
+select public.review_post((select v from public.test_ids where k = 'rv_sc'), true, 'un motif est ignoré pour une validation');
+reset role;
+do $$ declare p public.posts; s public.posts;
+begin
+  select * into p from public.posts where id = (select v from public.test_ids where k = 'rv1');
+  select * into s from public.posts where id = (select v from public.test_ids where k = 'rv_sc');
+  assert p.visibility = 'visible' and p.review_reason is null and p.approved_at is not null and p.published_at >= now() - interval '5 seconds' and p.bumped_at = p.published_at, 'validated: online, dated from the validation';
+  assert p.expires_at between now() + interval '59 days' and now() + interval '61 days', 'its 60 days start at the validation';
+  assert s.visibility = 'visible' and s.expires_at > now() + interval '50 years', 'a validated showcase article keeps no expiry';
+  assert (select count(*) from private.job_queue where kind = 'search_alert_match' and payload->>'post_id' = p.id::text) = 2, 'search alerts are queued again at the validation';
+  assert (select count(*) from private.job_queue where kind = 'search_alert_match' and payload->>'post_id' = s.id::text) = 0, 'never for a showcase article';
+  assert (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000003' and title = 'Publication validée' and data->>'post_id' = p.id::text) = 1
+     and (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000003' and title = 'Article validé') = 1, 'the seller is told';
+end $$;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  assert (select count(*) from public.posts where id = (select v from public.test_ids where k = 'rv1')) = 1 and exists (select 1 from public.search_posts('Tarte aux fraises de saison') r where r.id = (select v from public.test_ids where k = 'rv1')), 'once validated, everybody sees it';
+end $$;
+-- editing an online post: the price alone changes nothing, the text sends it back to validation
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+do $$ declare v_published timestamptz := (select published_at from public.posts where id = (select v from public.test_ids where k = 'rv1'));
+begin
+  perform public.update_post((select v from public.test_ids where k = 'rv1'), public.test_post_payload('Tarte aux fraises de saison', array['00000000-0000-0000-0000-000000000003/a.jpg'], '{"description": "Photo refaite en pleine lumière.", "price_cents": 4200}'));
+  assert (select visibility = 'visible' and price_cents = 4200 from public.posts where id = (select v from public.test_ids where k = 'rv1')), 'a new price does not need a validation';
+  perform public.update_post((select v from public.test_ids where k = 'rv1'), public.test_post_payload('Tarte aux fraises et à la crème', array['00000000-0000-0000-0000-000000000003/a.jpg'], '{"description": "Photo refaite en pleine lumière.", "price_cents": 4200}'));
+  assert (select visibility = 'pending_review' and published_at = v_published from public.posts where id = (select v from public.test_ids where k = 'rv1')), 'a new title goes back to validation';
+  perform set_config('test.published', v_published::text, false);
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  -- (with an empty token the moderator reads the queue through the function, not the table)
+  assert (select (x->>'was_online')::boolean from jsonb_array_elements(public.moderation_review_queue()) x where x->>'id' = (select v from public.test_ids where k = 'rv1')::text), 'the moderator sees it was already online';
+  perform public.review_post((select v from public.test_ids where k = 'rv1'), true);
+end $$;
+reset role;
+do $$ begin
+  assert (select visibility = 'visible' and published_at = current_setting('test.published')::timestamptz from public.posts where id = (select v from public.test_ids where k = 'rv1')), 'validated again: it keeps its date';
+end $$;
+set role authenticated;
+-- a refusal can be contested; an admin who accepts puts the post online
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+insert into public.test_ids select 'rv2', public.create_post(public.test_post_payload('Cookies géants aux trois chocolats', array['00000000-0000-0000-0000-000000000003/a.jpg'], '{}'));
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+select public.review_post((select v from public.test_ids where k = 'rv2'), false, 'Prix incohérent avec la description.');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+select public.appeal_action((select id from public.moderation_actions where post_id = (select v from public.test_ids where k = 'rv2') and action = 'remove_post'), 'Le prix est pour le lot de douze, c''est écrit dans la description.');
+reset role;
+update public.profiles set is_admin = true where id = '00000000-0000-0000-0000-000000000001';
+insert into public.test_ids select 'rv2_action', id from public.moderation_actions where post_id = (select v from public.test_ids where k = 'rv2') and action = 'remove_post';
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+select public.decide_appeal((select v from public.test_ids where k = 'rv2_action'), 'overturned', 'Vu, la description est claire.');
+do $$ begin
+  assert (select visibility = 'visible' and approved_at is not null from public.posts where id = (select v from public.test_ids where k = 'rv2')), 'accepted appeal: the refused post goes online';
+  assert (public.admin_overview()->>'pending_reviews')::int = 1, 'admin overview counts what waits (the Paris post)';
+  assert jsonb_array_length(public.moderation_review_queue()) = 1, 'an admin sees every zone';
+end $$;
+-- an admin publishes without waiting; with the setting off, everybody does
+insert into public.test_ids select 'rv_paris_ok', (select v from public.test_ids where k = 'm_paris');
+select public.review_post((select v from public.test_ids where k = 'm_paris'), true);
+reset role;
+update public.profiles set is_admin = false, is_moderator = false, moderation_scope = null, moderation_zone = null where id = '00000000-0000-0000-0000-000000000001';
+update public.profiles set is_admin = true where id = '00000000-0000-0000-0000-000000000003';
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+do $$ declare v_id uuid := public.create_post(public.test_post_payload('Brownie maison du jour', array['00000000-0000-0000-0000-000000000003/a.jpg'], '{}'));
+begin
+  assert (select visibility = 'visible' and approved_at is not null from public.posts where id = v_id), 'an admin''s own publication goes online directly';
+end $$;
+reset role;
+update public.profiles set is_admin = false where id = '00000000-0000-0000-0000-000000000003';
+update public.app_settings set value = 'false' where key = 'moderation.review_required';
+set role authenticated;
+do $$ declare v_id uuid := public.create_post(public.test_post_payload('Madeleines au miel de lavande', array['00000000-0000-0000-0000-000000000003/a.jpg'], '{}'));
+begin
+  assert (select visibility = 'visible' and approved_at is not null from public.posts where id = v_id), 'validation switched off: online at once';
+end $$;
+reset role;
 SQL
 
 $PSQL -c "drop database $DB" >/dev/null

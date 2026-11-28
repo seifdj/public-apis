@@ -18,11 +18,17 @@ export async function markAllNotificationsRead(): Promise<void> {
 }
 
 /** What a notification (in the list or tapped on the lock screen) points to. */
-export type NotificationTarget = { pathname: '/conversation/[id]'; params: { id: string; as: 'client' | 'seller' } } | { pathname: '/post/[id]'; params: { id: string } } | { pathname: '/decisions' } | null;
+export type NotificationTarget =
+  | { pathname: '/conversation/[id]'; params: { id: string; as: 'client' | 'seller' } }
+  | { pathname: '/post/[id]'; params: { id: string } }
+  | { pathname: '/decisions' }
+  | { pathname: '/(moderation)/queue' }
+  | null;
 
 export function notificationTarget(data: unknown): NotificationTarget {
   const d = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
   if (typeof d.conversation_id === 'string') return { pathname: '/conversation/[id]', params: { id: d.conversation_id, as: d.as === 'seller' ? 'seller' : 'client' } };
+  if (d.review === true) return { pathname: '/(moderation)/queue' }; // posts wait for my validation
   if (typeof d.action_id === 'string') return { pathname: '/decisions' }; // a moderation decision about me
   if (typeof d.post_id === 'string') return { pathname: '/post/[id]', params: { id: d.post_id } };
   return null;

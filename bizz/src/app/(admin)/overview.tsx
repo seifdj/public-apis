@@ -7,7 +7,7 @@ import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme/theme';
 import { EmptyState, formatPrice, GlassCard, ListRow, Screen, Text } from '@/ui';
-import { Ban, Eye, Flag, ShieldCheck } from '@/ui/icons';
+import { Ban, CircleCheck, Eye, Flag, ShieldCheck } from '@/ui/icons';
 
 function Stat({ value, label, hint, testID }: { value: string; label: string; hint: string; testID: string }) {
   return (
@@ -56,7 +56,8 @@ export default function OverviewScreen() {
             <Text variant="label" tone="secondary">
               {fr.admin.toHandle}
             </Text>
-            <ListRow first icon={<Flag color={colors.primary} size={20} />} label={fr.admin.openReports} value={String(o.open_reports)} onPress={() => router.push('/(moderation)/queue')} />
+            <ListRow first icon={<CircleCheck color={colors.primary} size={20} />} label={fr.admin.pendingReviews} value={String(o.pending_reviews)} onPress={() => router.push('/(moderation)/queue')} />
+            <ListRow icon={<Flag color={colors.primary} size={20} />} label={fr.admin.openReports} value={String(o.open_reports)} onPress={() => router.push('/(moderation)/queue')} />
             <ListRow icon={<ShieldCheck color={colors.primary} size={20} />} label={fr.admin.pendingAppeals} value={String(o.pending_appeals)} onPress={() => router.push('/(moderation)/history')} />
             <ListRow icon={<Ban color={colors.primary} size={20} />} label={fr.admin.suspended} value={String(o.suspended)} onPress={() => router.push('/(moderation)/accounts')} />
             <ListRow icon={<Eye color={colors.primary} size={20} />} label={fr.admin.hiddenPosts} value={String(o.hidden_posts)} onPress={() => router.push('/(moderation)/accounts')} />
