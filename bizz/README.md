@@ -104,6 +104,21 @@ npx eas-cli build --profile development --platform android
 
 Android : gratuit. iOS : compte Apple Developer payant (99 $ par an), nécessaire pour le build sur iPhone et pour la clé de push. L'app demande la permission après la connexion et enregistre le téléphone (`register_device_token`). L'envoi part de la base (`private.send_push`, via `pg_net`) vers le service de push d'Expo : pas de serveur à héberger.
 
+## Nommer un modérateur ou un admin
+
+En attendant l'écran d'admin (étape 11), cela se fait dans Supabase, SQL Editor :
+
+```sql
+-- admin : voit toute la France et tranche les contestations
+update public.profiles set is_admin = true where username = 'ton_pseudo';
+-- modérateur d'un département (ici le 69)
+update public.profiles set is_moderator = true, moderation_scope = 'department', moderation_zone = '69' where username = 'son_pseudo';
+-- retirer les droits
+update public.profiles set is_admin = false, is_moderator = false, moderation_scope = null, moderation_zone = null where username = 'son_pseudo';
+```
+
+Au prochain lancement de l'app, la ligne « Espace modérateur » apparaît dans le profil (ou dans l'onglet Boutique en mode vendeur). Pas besoin de se déconnecter.
+
 ## Avancement
 
 | Étape | État |
@@ -115,6 +130,7 @@ Android : gratuit. iOS : compte Apple Developer payant (99 $ par an), nécessair
 | 5. Recherche + annuaire + géolocalisation + alertes | Fait (migrations 0012-0014). Notifications d'alerte à l'étape 6 |
 | 6. Messagerie + notifications + tâches planifiées | Fait (migrations 0016-0017). Temps réel vérifié. Push sur écran verrouillé : demande un build installé, voir plus bas |
 | 7. Espace vendeur : statistiques et demandes à traiter | Fait (migration 0018) |
+| 10. Modération : file par zone, décisions avec motif, suspension, contestation | Fait (migration 0020). Étape 9 (achats) reportée : elle demande les comptes développeur payants |
 | 8. Story et liens | Fait côté app (image de story, QR code, liens `bizz://`, lien mémorisé à l'ouverture). Liens `https` : en attente du domaine, voir `web-links/README.md` |
 | Refonte visuelle « glass sport » (hors roadmap) | Fait : nouvelles couleurs et typo, coin coupé, icônes et logo provisoire dessinés pour Bizz, animations. Voir `docs/00-decisions.md` |
 | Fil plein écran façon reels, photos en story, boutique personnalisable (hors roadmap) | Fait (migration 0015) |

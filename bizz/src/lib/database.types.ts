@@ -527,6 +527,152 @@ export type Database = {
           },
         ]
       }
+      moderation_actions: {
+        Row: {
+          action: Database["public"]["Enums"]["moderation_action_kind"]
+          appeal_decided_at: string | null
+          appeal_decided_by: string | null
+          appeal_note: string | null
+          appeal_status: Database["public"]["Enums"]["appeal_status"]
+          appeal_text: string | null
+          appealed_at: string | null
+          city_id: number
+          created_at: string
+          department: string
+          id: string
+          message_id: string | null
+          moderator_id: string | null
+          post_id: string | null
+          reason: string
+          reports_closed: number
+          reverted_at: string | null
+          reverts_action_id: string | null
+          shop_id: string | null
+          suspended_until: string | null
+          target_type: Database["public"]["Enums"]["report_target"]
+          target_user_id: string | null
+        }
+        Insert: {
+          action: Database["public"]["Enums"]["moderation_action_kind"]
+          appeal_decided_at?: string | null
+          appeal_decided_by?: string | null
+          appeal_note?: string | null
+          appeal_status?: Database["public"]["Enums"]["appeal_status"]
+          appeal_text?: string | null
+          appealed_at?: string | null
+          city_id: number
+          created_at?: string
+          department: string
+          id?: string
+          message_id?: string | null
+          moderator_id?: string | null
+          post_id?: string | null
+          reason: string
+          reports_closed?: number
+          reverted_at?: string | null
+          reverts_action_id?: string | null
+          shop_id?: string | null
+          suspended_until?: string | null
+          target_type: Database["public"]["Enums"]["report_target"]
+          target_user_id?: string | null
+        }
+        Update: {
+          action?: Database["public"]["Enums"]["moderation_action_kind"]
+          appeal_decided_at?: string | null
+          appeal_decided_by?: string | null
+          appeal_note?: string | null
+          appeal_status?: Database["public"]["Enums"]["appeal_status"]
+          appeal_text?: string | null
+          appealed_at?: string | null
+          city_id?: number
+          created_at?: string
+          department?: string
+          id?: string
+          message_id?: string | null
+          moderator_id?: string | null
+          post_id?: string | null
+          reason?: string
+          reports_closed?: number
+          reverted_at?: string | null
+          reverts_action_id?: string | null
+          shop_id?: string | null
+          suspended_until?: string | null
+          target_type?: Database["public"]["Enums"]["report_target"]
+          target_user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "moderation_actions_appeal_decided_by_fkey"
+            columns: ["appeal_decided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "moderation_actions_appeal_decided_by_fkey"
+            columns: ["appeal_decided_by"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "moderation_actions_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "moderation_actions_moderator_id_fkey"
+            columns: ["moderator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "moderation_actions_moderator_id_fkey"
+            columns: ["moderator_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "moderation_actions_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "moderation_actions_reverts_action_id_fkey"
+            columns: ["reverts_action_id"]
+            isOneToOne: false
+            referencedRelation: "moderation_actions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "moderation_actions_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "moderation_actions_target_user_id_fkey"
+            columns: ["target_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "moderation_actions_target_user_id_fkey"
+            columns: ["target_user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           body: string | null
@@ -990,7 +1136,7 @@ export type Database = {
           message_id: string | null
           post_id: string | null
           reason: Database["public"]["Enums"]["report_reason"]
-          reporter_id: string
+          reporter_id: string | null
           review_id: string | null
           shop_id: string
           status: Database["public"]["Enums"]["report_status"]
@@ -1008,7 +1154,7 @@ export type Database = {
           message_id?: string | null
           post_id?: string | null
           reason: Database["public"]["Enums"]["report_reason"]
-          reporter_id: string
+          reporter_id?: string | null
           review_id?: string | null
           shop_id: string
           status?: Database["public"]["Enums"]["report_status"]
@@ -1026,13 +1172,20 @@ export type Database = {
           message_id?: string | null
           post_id?: string | null
           reason?: Database["public"]["Enums"]["report_reason"]
-          reporter_id?: string
+          reporter_id?: string | null
           review_id?: string | null
           shop_id?: string
           status?: Database["public"]["Enums"]["report_status"]
           target_type?: Database["public"]["Enums"]["report_target"]
         }
         Relationships: [
+          {
+            foreignKeyName: "reports_action_id_fkey"
+            columns: ["action_id"]
+            isOneToOne: false
+            referencedRelation: "moderation_actions"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "reports_handled_by_fkey"
             columns: ["handled_by"]
@@ -1378,6 +1531,10 @@ export type Database = {
       }
     }
     Functions: {
+      appeal_action: {
+        Args: { p_action_id: string; p_text: string }
+        Returns: undefined
+      }
       auth_hook_add_claims: { Args: { event: Json }; Returns: Json }
       block_user: { Args: { p_user_id: string }; Returns: undefined }
       cancel_account_deletion: { Args: never; Returns: undefined }
@@ -1391,6 +1548,14 @@ export type Database = {
         Returns: undefined
       }
       create_post: { Args: { p: Json }; Returns: string }
+      decide_appeal: {
+        Args: {
+          p_action_id: string
+          p_note?: string
+          p_verdict: Database["public"]["Enums"]["appeal_status"]
+        }
+        Returns: undefined
+      }
       delete_post: { Args: { p_post_id: string }; Returns: undefined }
       drops_today: {
         Args: never
@@ -1521,6 +1686,17 @@ export type Database = {
         Args: { p_conversation_id: string }
         Returns: undefined
       }
+      moderate: {
+        Args: {
+          p_action: Database["public"]["Enums"]["moderation_action_kind"]
+          p_days?: number
+          p_reason?: string
+          p_report_id: string
+        }
+        Returns: string
+      }
+      moderation_history: { Args: never; Returns: Json }
+      moderation_queue: { Args: never; Returns: Json }
       my_blocked_users: {
         Args: never
         Returns: {
@@ -1583,6 +1759,10 @@ export type Database = {
         Returns: string
       }
       request_account_deletion: { Args: never; Returns: undefined }
+      revert_moderation: {
+        Args: { p_action_id: string; p_reason: string }
+        Returns: string
+      }
       search_cities: {
         Args: { max_results?: number; q: string }
         Returns: {

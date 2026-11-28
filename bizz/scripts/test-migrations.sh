@@ -107,6 +107,8 @@ do $$ declare leaked text; begin
        'public.search_posts', 'public.find_shops', 'private.search_origin',
        'public.seller_dashboard', 'public.post_stats',
        'public.showcase_allowance',
+       'public.moderate', 'public.revert_moderation', 'public.appeal_action', 'public.decide_appeal',
+       'public.moderation_queue', 'public.moderation_history', 'private.is_reported_media',
        'public.start_conversation', 'public.send_message', 'public.mark_conversation_read', 'public.my_conversations',
        'public.unread_counts', 'public.register_device_token', 'private.is_conversation_participant',
        'private.is_admin', 'private.is_moderator', 'private.mod_covers', 'private.is_blocked_between',
@@ -974,6 +976,219 @@ do $$ begin
 end $$;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
 select public.test_expect_error($q$select public.create_post(public.test_post_payload('Article client', array['00000000-0000-0000-0000-000000000003/a.jpg'], '{"showcase": true}'))$q$, 'NO_SHOP');
+
+-- 0020: moderation. User 1 = moderator of department 69, user 2 = client, user 3 = seller in Lyon (69), user 4 = seller in Paris (75).
+reset role;
+delete from public.reports; delete from private.job_queue; delete from public.notifications; delete from public.blocks;
+update public.posts set visibility = 'visible', status = 'available', expires_at = now() + interval '30 days' where deleted_at is null and not is_showcase;
+update public.profiles set suspended_until = null;
+update public.shops set status = 'active';
+update public.profiles set is_moderator = true, is_admin = false, moderation_scope = 'department', moderation_zone = '69' where id = '00000000-0000-0000-0000-000000000001';
+insert into public.test_ids select 'm_lyon', (select p.id from public.posts p join public.shops s on s.id = p.shop_id where s.slug = 'sweetcakes' and p.deleted_at is null and not p.is_showcase order by p.created_at limit 1);
+insert into public.test_ids select 'm_paris', (select p.id from public.posts p join public.shops s on s.id = p.shop_id where s.slug = 'drip_vintage' and p.deleted_at is null order by p.created_at limit 1);
+insert into public.test_ids select 'm_conv', (select c.id from public.conversations c where c.client_id = '00000000-0000-0000-0000-000000000002' and c.seller_id = '00000000-0000-0000-0000-000000000003' limit 1);
+do $$ begin
+  assert (select count(*) from public.test_ids where k in ('m_lyon', 'm_paris', 'm_conv') and v is not null) = 3, 'fixtures for the moderation tests';
+end $$;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+insert into public.test_ids select 'm_msg', (public.send_message((select v from public.test_ids where k = 'm_conv'), 'Message à signaler', null)).id;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+insert into public.test_ids select 'mr_lyon', public.report_target('post', (select v from public.test_ids where k = 'm_lyon'), 'scam', 'Prix irréaliste');
+insert into public.test_ids select 'mr_paris', public.report_target('post', (select v from public.test_ids where k = 'm_paris'), 'counterfeit');
+select public.test_expect_error($q$select public.moderation_queue()$q$, 'NOT_ALLOWED');
+select public.test_expect_error($q$select public.moderation_history()$q$, 'NOT_ALLOWED');
+select public.test_expect_error($q$select public.moderate((select v from public.test_ids where k = 'mr_lyon'), 'hide_post', 'Je me fais justice moi-même')$q$, 'NOT_ALLOWED');
+
+-- the moderator of the 69 sees Lyon, not Paris
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{"is_moderator":true,"is_admin":false,"mod_scope":"department","mod_zone":"69"}}', false);
+do $$ declare q jsonb := public.moderation_queue();
+begin
+  assert jsonb_array_length(q) = 1, 'one entry in the queue of the 69, got ' || jsonb_array_length(q);
+  assert (q->0->>'report_id')::uuid = (select v from public.test_ids where k = 'mr_lyon') and q->0->>'target_type' = 'post' and (q->0->>'count')::int = 1, 'queue entry';
+  assert q->0->'reasons' ? 'scam' and q->0->'post'->>'title' is not null and q->0->'shop'->>'slug' = 'sweetcakes' and q->0->>'city' = 'Lyon', 'queue entry content: ' || (q->0)::text;
+  assert q->0->'reports'->0->>'details' = 'Prix irréaliste' and q->0->'reports'->0->>'reporter' is not null, 'reports of the entry';
+  assert (select count(*) from public.reports) = 1, 'RLS: only the reports of my zone';
+end $$;
+select public.test_expect_error($q$select public.moderate((select v from public.test_ids where k = 'mr_paris'), 'hide_post', 'Contrefaçon manifeste')$q$, 'NOT_ALLOWED');
+select public.test_expect_error($q$select public.moderate(gen_random_uuid(), 'hide_post', 'Contrefaçon manifeste')$q$, 'REPORT_NOT_FOUND');
+select public.test_expect_error($q$select public.moderate((select v from public.test_ids where k = 'mr_lyon'), 'hide_post', '   ')$q$, 'REASON_REQUIRED');
+select public.test_expect_error($q$select public.moderate((select v from public.test_ids where k = 'mr_lyon'), 'delete_message', 'Message insultant')$q$, 'INVALID_ACTION');
+select public.test_expect_error($q$select public.moderate((select v from public.test_ids where k = 'mr_lyon'), 'unhide_post', 'Rétablir sans raison')$q$, 'INVALID_ACTION');
+select public.test_expect_error($q$select public.moderate((select v from public.test_ids where k = 'mr_lyon'), 'suspend_shop', 'Arnaques répétées')$q$, 'INVALID_DURATION');
+insert into public.test_ids select 'ma_hide', public.moderate((select v from public.test_ids where k = 'mr_lyon'), 'hide_post', 'Annonce trompeuse : prix irréaliste.');
+select public.test_expect_error($q$select public.moderate((select v from public.test_ids where k = 'mr_lyon'), 'ignore')$q$, 'REPORT_ALREADY_HANDLED');
+do $$ declare h jsonb := public.moderation_history();
+begin
+  assert jsonb_array_length(public.moderation_queue()) = 0, 'the queue is empty once handled';
+  assert jsonb_array_length(h) = 1 and (h->0->>'active')::boolean and (h->0->>'mine')::boolean and h->0->>'action' = 'hide_post' and h->0->>'post_title' is not null, 'journal: ' || h::text;
+end $$;
+reset role;
+do $$ declare v_post uuid := (select v from public.test_ids where k = 'm_lyon'); v_action uuid := (select v from public.test_ids where k = 'ma_hide');
+begin
+  assert (select visibility from public.posts where id = v_post) = 'hidden_by_moderation', 'post hidden';
+  assert (select status = 'handled' and action_id = v_action and handled_by = '00000000-0000-0000-0000-000000000001' from public.reports where id = (select v from public.test_ids where k = 'mr_lyon')), 'report closed';
+  assert (select reports_closed = 1 and target_user_id = '00000000-0000-0000-0000-000000000003' and department = '69' from public.moderation_actions where id = v_action), 'journal row';
+  assert (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000003' and kind = 'moderation' and title = 'Publication masquée' and body = 'Annonce trompeuse : prix irréaliste.'
+            and data->>'action_id' = v_action::text) = 1, 'the seller is told the reason';
+  assert (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000002' and kind = 'moderation' and title = 'Ton signalement a été traité') = 1, 'the reporter is told';
+end $$;
+
+-- the seller reads the decision (not who took it) and contests once
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  assert (select count(*) from public.moderation_actions) = 0, 'a client sees no decision';
+  assert (select count(*) from public.posts where id = (select v from public.test_ids where k = 'm_lyon')) = 0, 'a hidden post is gone for the others';
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000004","role":"authenticated","app_metadata":{}}', false);
+select public.test_expect_error($q$select public.appeal_action((select v from public.test_ids where k = 'ma_hide'), 'Ce n''est pas ma publication mais je conteste.')$q$, 'ACTION_NOT_FOUND');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  assert (select count(*) from public.moderation_actions where reason like 'Annonce trompeuse%') = 1, 'the seller reads the decision about them';
+  assert (select count(*) from public.posts where id = (select v from public.test_ids where k = 'm_lyon')) = 1, 'the author still sees the hidden post';
+end $$;
+select public.test_expect_error($q$select moderator_id from public.moderation_actions$q$, 'permission denied');
+select public.test_expect_error($q$select public.appeal_action((select v from public.test_ids where k = 'ma_hide'), 'Non')$q$, 'APPEAL_TOO_SHORT');
+select public.appeal_action((select v from public.test_ids where k = 'ma_hide'), 'Le prix est réel, c''est une promotion de lancement.');
+select public.test_expect_error($q$select public.appeal_action((select v from public.test_ids where k = 'ma_hide'), 'Je conteste une deuxième fois.')$q$, 'ALREADY_APPEALED');
+select public.test_expect_error($q$select public.decide_appeal((select v from public.test_ids where k = 'ma_hide'), 'overturned')$q$, 'NOT_ALLOWED');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{"is_moderator":true,"is_admin":false,"mod_scope":"department","mod_zone":"69"}}', false);
+select public.test_expect_error($q$select public.decide_appeal((select v from public.test_ids where k = 'ma_hide'), 'overturned')$q$, 'NOT_ALLOWED');
+do $$ declare h jsonb := public.moderation_history();
+begin
+  assert h->0->>'appeal_status' = 'appealed' and h->0->>'appeal_text' like 'Le prix est réel%', 'the moderator reads the appeal';
+end $$;
+-- an admin (rights read from the table, whatever the token says) accepts the appeal
+reset role;
+update public.profiles set is_admin = true where id = '00000000-0000-0000-0000-000000000001';
+delete from public.notifications;
+set role authenticated;
+select public.test_expect_error($q$select public.decide_appeal((select v from public.test_ids where k = 'ma_hide'), 'appealed')$q$, 'INVALID_ACTION');
+select public.decide_appeal((select v from public.test_ids where k = 'ma_hide'), 'overturned', 'Promotion vérifiée, toutes nos excuses.');
+select public.test_expect_error($q$select public.decide_appeal((select v from public.test_ids where k = 'ma_hide'), 'upheld')$q$, 'NOTHING_TO_APPEAL');
+reset role;
+do $$ declare v_action uuid := (select v from public.test_ids where k = 'ma_hide');
+begin
+  assert (select visibility from public.posts where id = (select v from public.test_ids where k = 'm_lyon')) = 'visible', 'post back after an accepted appeal';
+  assert (select appeal_status = 'overturned' and reverted_at is not null and appeal_decided_by = '00000000-0000-0000-0000-000000000001' from public.moderation_actions where id = v_action), 'appeal settled';
+  assert (select count(*) from public.moderation_actions where reverts_action_id = v_action and action = 'unhide_post') = 1, 'the lift is in the journal';
+  assert (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000003' and title = 'Publication rétablie' and body = 'Promotion vérifiée, toutes nos excuses.') = 1, 'the seller is told';
+end $$;
+update public.profiles set is_admin = false where id = '00000000-0000-0000-0000-000000000001';
+
+-- suspension: the seller can neither publish nor write, the shop disappears, then everything comes back
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+insert into public.test_ids select 'mr_shop', public.report_target('shop', (select id from public.shops where slug = 'sweetcakes'), 'scam');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{"is_moderator":true,"is_admin":false,"mod_scope":"department","mod_zone":"69"}}', false);
+select public.test_expect_error($q$select public.moderate((select v from public.test_ids where k = 'mr_shop'), 'hide_post', 'Pas une publication')$q$, 'INVALID_ACTION');
+select public.test_expect_error($q$select public.moderate((select v from public.test_ids where k = 'mr_shop'), 'suspend_shop', 'Arnaques répétées', 0)$q$, 'INVALID_DURATION');
+insert into public.test_ids select 'ma_susp', public.moderate((select v from public.test_ids where k = 'mr_shop'), 'suspend_shop', 'Plusieurs arnaques signalées.', 7);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+select public.test_expect_error($q$select public.create_post(public.test_post_payload('Publication pendant la suspension', array['00000000-0000-0000-0000-000000000003/a.jpg']))$q$, 'ACCOUNT_SUSPENDED');
+select public.test_expect_error($q$select public.send_message((select v from public.test_ids where k = 'm_conv'), 'Je réponds quand même', null)$q$, 'ACCOUNT_SUSPENDED');
+do $$ begin
+  assert (select status from public.shops where slug = 'sweetcakes') = 'suspended', 'the owner sees the shop as suspended';
+  assert (select count(*) from public.moderation_actions where action = 'suspend_shop' and suspended_until > now() + interval '6 days') = 1, 'the owner reads the suspension';
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  assert (select count(*) from public.shops where slug = 'sweetcakes') = 0, 'a suspended shop is not visible';
+  assert (select count(*) from public.posts p where p.author_id = '00000000-0000-0000-0000-000000000003') = 0, 'nor are its posts';
+end $$;
+reset role;
+do $$ begin
+  assert (select suspended_until between now() + interval '6 days 23 hours' and now() + interval '7 days 1 hour' from public.profiles where id = '00000000-0000-0000-0000-000000000003'), 'suspended for 7 days';
+  assert (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000003' and title like 'Compte suspendu jusqu’au %' and body = 'Plusieurs arnaques signalées.') = 1, 'suspension notified';
+  assert private.lift_suspensions() = 0, 'nothing to lift before the date';
+  update public.profiles set suspended_until = now() - interval '1 minute' where id = '00000000-0000-0000-0000-000000000003';
+  assert private.lift_suspensions() = 1, 'the suspension ends at its date';
+  assert (select status from public.shops where slug = 'sweetcakes') = 'active' and (select suspended_until from public.profiles where id = '00000000-0000-0000-0000-000000000003') is null, 'shop back';
+  assert (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000003' and title = 'Suspension terminée') = 1, 'end of suspension notified';
+end $$;
+-- a moderator lifts a suspension before its date
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000004","role":"authenticated","app_metadata":{}}', false);
+insert into public.test_ids select 'mr_shop2', public.report_target('shop', (select id from public.shops where slug = 'sweetcakes'), 'spam');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{"is_moderator":true,"is_admin":false,"mod_scope":"department","mod_zone":"69"}}', false);
+insert into public.test_ids select 'ma_susp2', public.moderate((select v from public.test_ids where k = 'mr_shop2'), 'suspend_shop', 'Récidive après une première suspension.', 30);
+select public.test_expect_error($q$select public.revert_moderation((select v from public.test_ids where k = 'ma_susp2'), '')$q$, 'REASON_REQUIRED');
+select public.revert_moderation((select v from public.test_ids where k = 'ma_susp2'), 'Erreur de notre part, toutes nos excuses.');
+select public.test_expect_error($q$select public.revert_moderation((select v from public.test_ids where k = 'ma_susp2'), 'Une deuxième fois.')$q$, 'NOTHING_TO_REVERT');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+select public.test_expect_error($q$select public.revert_moderation((select v from public.test_ids where k = 'ma_susp'), 'Je lève ma propre suspension.')$q$, 'NOT_ALLOWED');
+do $$ begin
+  assert (select status from public.shops where slug = 'sweetcakes') = 'active', 'suspension lifted by the moderator';
+  assert (select count(*) from public.moderation_actions where action = 'unsuspend_shop') = 1, 'the owner reads the lift';
+end $$;
+
+-- a reported message is hidden for the other person, the sender is told
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+insert into public.test_ids select 'mr_msg', public.report_target('message', (select v from public.test_ids where k = 'm_msg'), 'harassment');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{"is_moderator":true,"is_admin":false,"mod_scope":"department","mod_zone":"69"}}', false);
+do $$ declare q jsonb := public.moderation_queue();
+begin
+  assert jsonb_array_length(q) = 1 and q->0->>'target_type' = 'message' and q->0->'message'->>'body' = 'Message à signaler' and q->0->'user'->>'id' = '00000000-0000-0000-0000-000000000003', 'reported message in the queue: ' || q::text;
+  assert jsonb_array_length(q->0->'past_actions') >= 2, 'past decisions about the same person';
+  assert not private.is_reported_media('nothing/here.jpg'), 'no access to photos that are not reported';
+end $$;
+select public.moderate((select v from public.test_ids where k = 'mr_msg'), 'delete_message', 'Propos insultants envers un client.');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  assert (select count(*) from public.messages where id = (select v from public.test_ids where k = 'm_msg')) = 0, 'hidden message gone for the other person';
+  assert (select last_message_preview from public.conversations where id = (select v from public.test_ids where k = 'm_conv')) = 'Message masqué', 'conversation preview cleaned';
+end $$;
+
+-- automatic entries: keyword to check (Paris), post hidden after several reports (Lyon)
+reset role;
+update public.profiles set is_admin = true where id = '00000000-0000-0000-0000-000000000001';
+delete from public.notifications;
+insert into private.job_queue (kind, payload) values ('keyword_flag', jsonb_build_object('post_id', (select v from public.test_ids where k = 'm_paris'), 'term', 'réplique'));
+do $$ begin
+  assert private.process_job_queue() = 1 and (select count(*) from private.job_queue where last_error is not null) = 0, 'keyword flag processed';
+end $$;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000004","role":"authenticated","app_metadata":{}}', false);
+insert into public.test_ids select 'mr_auto', public.report_target('post', (select v from public.test_ids where k = 'm_lyon'), 'spam');
+reset role;
+update public.posts set visibility = 'hidden_by_moderation' where id = (select v from public.test_ids where k = 'm_lyon');
+insert into private.job_queue (kind, payload) values ('post_auto_hidden', jsonb_build_object('post_id', (select v from public.test_ids where k = 'm_lyon'), 'reports', 5));
+do $$ begin
+  assert private.process_job_queue() = 1 and (select count(*) from private.job_queue where last_error is not null) = 0, 'automatic hide processed';
+  assert (select count(*) from public.moderation_actions where moderator_id is null and action = 'hide_post' and post_id = (select v from public.test_ids where k = 'm_lyon')) = 1, 'automatic hide in the journal';
+  assert (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000003' and title = 'Publication masquée' and body like 'Publication masquée automatiquement après 5 signalements%') = 1, 'automatic hide notified';
+end $$;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{"is_moderator":true,"is_admin":true,"mod_scope":"department","mod_zone":"69"}}', false);
+do $$ declare q jsonb := public.moderation_queue(); v_flag jsonb;
+begin
+  assert jsonb_array_length(q) = 2, 'an admin sees every zone: the Paris post (user report + automatic flag in one entry) and the Lyon post, got ' || jsonb_array_length(q);
+  select x into v_flag from jsonb_array_elements(q) x where x->'shop'->>'slug' = 'drip_vintage';
+  assert (v_flag->>'has_flag')::boolean and (v_flag->>'count')::int = 2 and (v_flag->>'reporters')::int = 1, 'entry with an automatic flag: ' || v_flag::text;
+end $$;
+reset role;
+do $$ begin
+  -- the Paris post has one entry holding the user report and the automatic flag
+  assert (select count(*) from public.reports where post_id = (select v from public.test_ids where k = 'm_paris') and status = 'open') = 2, 'user report + automatic flag on the same post';
+  assert (select count(*) from public.reports where reporter_id is null and details = 'Mot-clé à vérifier : réplique') = 1, 'automatic flag';
+end $$;
+set role authenticated;
+select public.moderate((select v from public.test_ids where k = 'mr_auto'), 'ignore');
+select public.moderate((select v from public.test_ids where k = 'mr_paris'), 'warn', 'Merci de préciser que l''article est une réplique.');
+reset role;
+do $$ begin
+  assert (select visibility from public.posts where id = (select v from public.test_ids where k = 'm_lyon')) = 'visible', 'ignored: the automatically hidden post is back';
+  assert (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000003' and title = 'Publication rétablie') = 1, 'and its seller is told';
+  assert (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000004' and title = 'Ton signalement a été traité' and body like 'Après vérification%') = 1, 'ignored: the reporter is told';
+  assert (select count(*) from public.reports where post_id = (select v from public.test_ids where k = 'm_paris') and status = 'open') = 0, 'the warning closed the report and the flag';
+  assert (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000004' and title = 'Avertissement de la modération') = 1, 'warning notified';
+  assert (select count(*) from public.notifications where user_id is null) = 0, 'no notification for the automatic flag';
+end $$;
+update public.profiles set is_admin = false, is_moderator = false, moderation_scope = null, moderation_zone = null where id = '00000000-0000-0000-0000-000000000001';
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{"is_moderator":true,"is_admin":false,"mod_scope":"department","mod_zone":"69"}}', false);
+select public.test_expect_error($q$select public.moderation_queue()$q$, 'NOT_ALLOWED');
 reset role;
 SQL
 

@@ -6,6 +6,7 @@ import { AccountMenu } from '@/features/account/AccountMenu';
 import { formatCity } from '@/features/account/CityPicker';
 import { useCity, useMyProfile } from '@/features/account/hooks';
 import { ModeSwitchCard } from '@/features/account/ModeSwitchCard';
+import { SuspensionBanner } from '@/features/moderation/SuspensionBanner';
 import { useNotifications } from '@/features/notifications/hooks';
 import { fr } from '@/i18n/fr';
 import { colors, sizes, spacing, tints } from '@/theme/theme';
@@ -42,6 +43,8 @@ export default function ProfileScreen() {
           </View>
         </View>
       </GlassCard>
+
+      <SuspensionBanner style={styles.block} />
 
       {profile.role === 'seller' ? (
         <View style={styles.block}>

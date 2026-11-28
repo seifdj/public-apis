@@ -84,7 +84,7 @@ app/
 │       └── moderation.tsx              Décisions me concernant + contester
 │
 ├── (moderation)/
-│   ├── _layout.tsx                  Tabs : [File] [Historique] [Comptes] [Retour à l'app]
+│   ├── _layout.tsx                  Tabs : [File] [Historique] [Comptes] ; « Retour à l'app » est un bouton en tête de chaque écran
 │   ├── queue/
 │   │   ├── index.tsx               11. Compteur "à traiter", onglets Publications / Comptes / Messages, cartes de signalement
 │   │   └── [reportId].tsx              Détail : contenu signalé, tous les signalements groupés, historique de la boutique, actions Ignorer / Masquer / Suspendre + motif obligatoire

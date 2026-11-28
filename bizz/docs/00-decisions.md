@@ -122,3 +122,21 @@ Le vendeur peut ajouter des articles directement dans la vitrine de sa boutique,
 - Une personne sans boutique ne voit aucun élément vendeur, sauf la proposition « Ouvre ta boutique » dans son profil.
 - Le mode choisi est enregistré sur le compte (`profiles.active_mode`) : l'app rouvre dans le même monde.
 - Libellés : « Mode recherche » et « Mode vendeur » remplacent « Mode client » et « Mode prestataire ».
+
+### Modération (étape 10, 2026-11-28)
+
+- Journal `moderation_actions` : qui, quoi, quand, motif. Il est conservé même si le compte concerné ou le modérateur est supprimé (obligation DSA).
+- Les droits sont vérifiés dans la table `profiles` au moment de l'appel, pas dans le jeton : un modérateur retiré perd ses pouvoirs tout de suite. Le jeton ne sert qu'aux lectures directes (RLS par zone).
+- Quand le profil et le jeton ne disent plus la même chose (quelqu'un vient d'être nommé ou retiré), l'app rafraîchit la session toute seule (`useClaimsSync`). Pas besoin de se déconnecter.
+- Décisions possibles : Ignorer, Masquer, Suspendre pour une publication ou un message ; Ignorer, Avertir, Suspendre pour une boutique. Le motif est obligatoire sauf pour Ignorer, et il est envoyé tel quel à la personne.
+- Une décision ferme tous les signalements ouverts sur le même contenu. Une suspension ferme tout ce qui est ouvert sur la personne.
+- Un message signalé peut venir du client : la décision vise l'auteur du message, pas la boutique de la conversation. La suspension porte donc sur le compte (et sur sa boutique s'il en a une).
+- Compte suspendu : ne peut ni publier ni écrire, boutique et publications cachées. Durées proposées : 1, 7 ou 30 jours. La suspension se termine seule (tâche toutes les 10 minutes) et la personne est prévenue.
+- Contestation : une fois par décision, par la personne concernée. Le modérateur la lit, seul un admin tranche (maintenir ou annuler). Une décision annulée est levée et la personne prévenue.
+- La personne ne voit jamais qui a pris la décision (colonne `moderator_id` non lisible).
+- Les personnes qui ont signalé sont prévenues de l'issue (DSA).
+- Entrées automatiques dans la file : mot-clé « à vérifier » (signalement sans auteur) et publication masquée automatiquement au seuil de signalements. Ce masquage automatique est inscrit au journal, notifié et contestable ; si le modérateur ignore les signalements, la publication revient.
+- Photo d'un message signalé : lisible par les modérateurs de la zone tant que le signalement est ouvert, pas au-delà.
+- L'espace modérateur n'est pas un mode : on y entre depuis le profil (ligne « Espace modérateur ») et on en sort par « Retour à l'app ».
+- En attendant l'étape 11 (admin), un modérateur ou un admin se nomme en base. Voir le README.
+- Pas encore fait : retirer définitivement une publication (`remove_post`), modération des avis (étape 12), tri de la file par ancienneté ou gravité.

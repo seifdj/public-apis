@@ -9,6 +9,7 @@ import { useCity } from '@/features/account/hooks';
 import { useUserId } from '@/features/auth/AuthProvider';
 import { effectiveStatus } from '@/features/posts/api';
 import { useDeletePost, usePost, useSetPostStatus } from '@/features/posts/hooks';
+import { useMyDecisions } from '@/features/moderation/hooks';
 import { ContentMenu } from '@/features/social/ContentMenu';
 import { usePostFlags, useSocialActions } from '@/features/social/hooks';
 import { useContactSeller } from '@/features/messages/useContactSeller';
@@ -40,6 +41,8 @@ export default function PostScreen() {
   const [error, setError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const flags = usePostFlags(id).data;
+  // the decision that hides this post, for its author
+  const hiding = (useMyDecisions().data ?? []).find((d) => d.post_id === id && d.action === 'hide_post' && !d.reverted_at);
   const { like, save } = useSocialActions();
 
   if (query.isPending) {
@@ -131,6 +134,16 @@ export default function PostScreen() {
           </View>
         ) : null}
       </View>
+
+      {isOwner && status === 'hidden' ? (
+        <View style={styles.moderated} testID="post-moderated">
+          <Text variant="bodyStrong" tone="danger">
+            {fr.decisions.hiddenBanner}
+          </Text>
+          {hiding ? <Text>{hiding.reason}</Text> : null}
+          <PillButton label={fr.decisions.seeDecision} variant="secondary" size="sm" onPress={() => router.push('/decisions')} style={styles.moderatedAction} testID="post-see-decision" />
+        </View>
+      ) : null}
 
       <View style={styles.titleRow}>
         <View style={styles.flex}>
@@ -268,6 +281,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   headerActions: { flexDirection: 'row', gap: spacing.sm },
   published: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.successSoft, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.lg },
+  moderated: { backgroundColor: '#FBDAD6', borderRadius: radius.md, padding: spacing.md, marginTop: spacing.lg, gap: spacing.xs },
+  moderatedAction: { alignSelf: 'flex-start', marginTop: spacing.xs },
   gallery: { alignSelf: 'center', marginHorizontal: -spacing.screen, overflow: 'hidden', backgroundColor: colors.tile },
   counter: { position: 'absolute', right: spacing.md, bottom: spacing.md, backgroundColor: 'rgba(10, 10, 10, 0.6)', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
   badge: { position: 'absolute', left: spacing.md, top: spacing.md, flexDirection: 'row', gap: spacing.xs },

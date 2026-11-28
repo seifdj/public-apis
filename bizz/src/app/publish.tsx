@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useCity, useMyProfile, useMyShop } from '@/features/account/hooks';
+import { SuspensionBanner, useSuspendedUntil } from '@/features/moderation/SuspensionBanner';
 import { useAllowance, useCreatePost, useShowcaseAllowance } from '@/features/posts/hooks';
 import { PostForm } from '@/features/posts/PostForm';
 import { type PublishMode, PublishModeSwitch } from '@/features/posts/PublishModeSwitch';
@@ -27,10 +28,14 @@ export default function PublishScreen() {
   const showcase = useShowcaseAllowance();
   const create = useCreatePost();
   const toShowcase = mode === 'showcase';
+  const suspended = useSuspendedUntil() !== null;
 
   let content;
   if (!profile || !shop || allowance.isPending || showcase.isPending || (shop.city_id && shopCity === undefined)) {
     content = <ActivityIndicator color={colors.primary} style={styles.loader} />;
+  } else if (suspended) {
+    // a suspended account cannot publish anywhere; the server refuses it too
+    content = <SuspensionBanner />;
   } else if (!profile.phone_verified) {
     content = (
       <GlassCard>
@@ -94,7 +99,7 @@ export default function PublishScreen() {
   return (
     <Screen>
       <ScreenHeader title={toShowcase ? fr.showcase.newTitle : fr.post.newTitle} />
-      <PublishModeSwitch mode={mode} onChange={setMode} />
+      {suspended ? null : <PublishModeSwitch mode={mode} onChange={setMode} />}
       {content}
     </Screen>
   );

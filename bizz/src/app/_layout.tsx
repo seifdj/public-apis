@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useGate } from '@/features/account/hooks';
 import { AuthProvider } from '@/features/auth/AuthProvider';
+import { useClaimsSync } from '@/features/auth/useClaimsSync';
 import { queryClient } from '@/lib/queryClient';
 import { useAppFonts } from '@/theme/fonts';
 import { useInboxRealtime } from '@/features/messages/hooks';
@@ -19,7 +20,8 @@ void SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ fade: true, duration: 250 });
 
 function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
-  const { state } = useGate();
+  const { state, profile } = useGate();
+  useClaimsSync(profile);
   useInboxRealtime();
   usePendingLink(state === 'client' || state === 'seller');
   usePushNotifications(state === 'needsShop' || state === 'client' || state === 'seller');
@@ -32,6 +34,8 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   if (!fontsReady) return null;
 
   const signedIn = state === 'needsShop' || state === 'client' || state === 'seller';
+  // the moderator space is not a mode: it is entered from the profile; the server checks the rights again on every call
+  const staff = signedIn && !!profile && (profile.is_moderator || profile.is_admin);
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
       {/* `index` decides where to go; a screen whose guard turns false falls back to it. */}
@@ -64,6 +68,11 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="story/[id]" options={{ presentation: 'modal' }} />
         <Stack.Screen name="p/[id]" />
         <Stack.Screen name="s/[slug]" />
+        <Stack.Screen name="decisions" />
+      </Stack.Protected>
+      <Stack.Protected guard={staff}>
+        <Stack.Screen name="(moderation)" />
+        <Stack.Screen name="moderation-report/[id]" />
       </Stack.Protected>
       <Stack.Screen name="legal/[doc]" options={{ presentation: 'modal' }} />
       <Stack.Screen name="(gallery)" />

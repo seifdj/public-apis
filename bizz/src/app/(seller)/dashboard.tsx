@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { useMyShop, useSwitchMode } from '@/features/account/hooks';
 import { effectiveStatus } from '@/features/posts/api';
+import { SuspensionBanner } from '@/features/moderation/SuspensionBanner';
 import { useAllowance } from '@/features/posts/hooks';
 import { QuotaCard } from '@/features/posts/QuotaCard';
 import { type DashboardPost, trend } from '@/features/seller/api';
@@ -92,6 +93,7 @@ export default function DashboardScreen() {
       </View>
 
       <View style={styles.block}>
+        <SuspensionBanner style={styles.banner} />
         <QuotaCard allowance={allowance} onPublish={() => router.push('/publish')} onPublishMore={() => router.push('/publish-more')} />
       </View>
 
@@ -168,6 +170,7 @@ const styles = StyleSheet.create({
   // the name gives way to the switch button: it is cut with an ellipsis, never pushed under it
   identity: { flex: 1, minWidth: 0 },
   block: { marginTop: spacing.lg },
+  banner: { marginBottom: spacing.lg },
   pending: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.lg, padding: spacing.lg },
   onAccent: { color: colors.textOnAccent },
   answer: { paddingLeft: spacing.md, paddingRight: spacing.lg, minHeight: 38, justifyContent: 'center' },

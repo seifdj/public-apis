@@ -919,6 +919,16 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - `feed`, `drops_today` et `search_posts` excluent les articles de vitrine. Le trigger `posts_queue_alerts` ne met pas ces articles en file : aucune alerte de recherche.
 - `update_post` ne change pas la destination d'un article. `shops.posts_count` compte vitrine et publications.
 
+## 7.12 Modération (migration 0020)
+
+- `moderation_actions` suit le schéma prévu, avec en plus : `target_user_id` (la personne concernée, qui peut être le client pour un message), `department` et `city_id` (zone), `reverts_action_id` et `reverted_at` (levée d'une décision), `appealed_at` et `appeal_note`. `moderator_id` est vide pour une action automatique. Les clés étrangères sont en `set null` pour garder le journal.
+- `reports.reporter_id` devient facultatif : vide = signalement automatique (mot-clé à vérifier).
+- Fonctions : `moderate(report, action, motif, jours)`, `revert_moderation(action, motif)`, `appeal_action(action, texte)`, `decide_appeal(action, verdict, note)` (admin), `moderation_queue()`, `moderation_history()`.
+- `private.mod_scope_ok(uid, département, ville)` lit les droits dans `profiles`. `private.mod_covers` (jeton) reste utilisé par les policies de lecture de `reports` et `moderation_actions`.
+- Triggers : notification à la personne à chaque décision (sauf Ignorer) ; refus d'un message envoyé par un compte suspendu.
+- `process_job_queue` traite aussi `keyword_flag` et `post_auto_hidden`. Tâche `bizz-lift-suspensions` toutes les 10 minutes.
+- Storage : policy `message_media_select_moderation` sur le bucket `message-media`.
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :
