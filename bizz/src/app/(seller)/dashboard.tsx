@@ -12,8 +12,8 @@ import { ViewsChart } from '@/features/seller/ViewsChart';
 import { fr } from '@/i18n/fr';
 import { publicUrl } from '@/lib/media';
 import { colors, radius, spacing } from '@/theme/theme';
-import { Avatar, CutShape, EmptyState, formatPrice, GlassCard, IconButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
-import { LayoutGrid, Repeat } from '@/ui/icons';
+import { Avatar, CutShape, EmptyState, formatPrice, GlassCard, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
+import { LayoutGrid, Search } from '@/ui/icons';
 
 function Stat({ value, label, hint, testID }: { value: string; label: string; hint?: string | null; testID?: string }) {
   return (
@@ -59,7 +59,7 @@ function TopPost({ post, first, onPress }: { post: DashboardPost; first: boolean
   );
 }
 
-/** 8. Espace prestataire : quota du jour, demandes à traiter, chiffres de la semaine, vues par jour, publications classées par vues. */
+/** 8. Espace vendeur : bouton « Mode recherche » en tête, quota du jour, demandes à traiter, chiffres de la semaine, vues par jour, publications classées par vues. */
 export default function DashboardScreen() {
   const router = useRouter();
   const shop = useMyShop().data;
@@ -73,23 +73,21 @@ export default function DashboardScreen() {
     <Screen withTabBar>
       <View style={styles.header}>
         <Avatar name={shop?.name ?? ''} uri={shop?.avatar_url} />
-        <View style={styles.flex}>
-          <View style={styles.nameRow}>
-            <Text variant="caption" tone="secondary">
-              {fr.nav.dashboard}
-            </Text>
-            {shop?.is_founder ? <StatusBadge kind="founder" /> : null}
-          </View>
+        <View style={styles.identity}>
+          <Text variant="caption" tone="secondary" numberOfLines={1}>
+            {fr.modes.sellerSpace}
+          </Text>
           <Text variant="h3" numberOfLines={1}>
             {shop?.name ?? ''}
           </Text>
         </View>
-        <IconButton
+        <PillButton
           label={fr.profile.clientMode}
-          icon={<Repeat color={colors.text} size={20} />}
-          disabled={switchMode.isPending}
+          size="sm"
+          icon={<Search color={colors.textOnPrimary} size={15} strokeWidth={2.6} />}
+          loading={switchMode.isPending}
           onPress={() => switchMode.mutate('client', { onSuccess: () => router.replace('/(client)/feed') })}
-          testID="switch-client"
+          testID="switch-client-header"
         />
       </View>
 
@@ -167,7 +165,8 @@ export default function DashboardScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   flex: { flex: 1 },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  // the name gives way to the switch button: it is cut with an ellipsis, never pushed under it
+  identity: { flex: 1, minWidth: 0 },
   block: { marginTop: spacing.lg },
   pending: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.lg, padding: spacing.lg },
   onAccent: { color: colors.textOnAccent },

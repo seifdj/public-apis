@@ -6,6 +6,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AccountMenu } from '@/features/account/AccountMenu';
 import { formatCity } from '@/features/account/CityPicker';
 import { useCity, useMyProfile, useMyShop } from '@/features/account/hooks';
+import { ModeSwitchCard } from '@/features/account/ModeSwitchCard';
 import { useMyPosts, useShowcaseAllowance } from '@/features/posts/hooks';
 import { coverUrl } from '@/features/posts/PostTile';
 import { fr } from '@/i18n/fr';
@@ -111,6 +112,9 @@ export default function ShopScreen() {
           testID="my-showcase-add"
         />
       </GlassCard>
+      <View style={styles.block}>
+        <ModeSwitchCard current="seller" />
+      </View>
       <View style={styles.block}>
         <AccountMenu profile={profile} />
       </View>

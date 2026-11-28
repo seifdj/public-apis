@@ -22,6 +22,7 @@ export const fr = {
     feed: 'Feed',
     search: 'Recherche',
     messages: 'Messages',
+    favorites: 'Favoris',
     profile: 'Profil',
     dashboard: 'Espace',
     posts: 'Publications',
@@ -138,8 +139,8 @@ export const fr = {
   profile: {
     openShopTitle: 'Tu vends quelque chose ?',
     openShopBody: 'Ouvre ta boutique en une minute et publie gratuitement une fois par jour.',
-    sellerMode: 'Mode prestataire',
-    clientMode: 'Mode client',
+    sellerMode: 'Mode vendeur',
+    clientMode: 'Mode recherche',
     sectionAccount: 'Compte',
     phoneVerified: 'Numéro vérifié',
     verifyPhone: 'Vérifier mon numéro',
@@ -152,6 +153,21 @@ export const fr = {
     deleteConfirm: 'Supprimer',
     devGallery: 'Galerie des composants',
     memberSince: (year: number) => `Membre depuis ${year}`,
+  },
+  modes: {
+    sellerSpace: 'Espace vendeur',
+    fromSeller: {
+      label: 'Tu es en mode vendeur',
+      body: 'Passe en mode recherche pour parcourir le fil, chercher et contacter d’autres boutiques.',
+      waiting: (n: number) => (n > 1 ? `${n} messages non lus t’attendent en mode recherche.` : '1 message non lu t’attend en mode recherche.'),
+      action: 'Passer en mode recherche',
+    },
+    fromClient: {
+      label: 'Tu es en mode recherche',
+      body: 'Ta boutique t’attend : publications, messages de tes clients et chiffres.',
+      waiting: (n: number) => (n > 1 ? `${n} messages de clients t’attendent dans ta boutique.` : '1 message de client t’attend dans ta boutique.'),
+      action: 'Revenir en mode vendeur',
+    },
   },
   accountDeleted: {
     title: 'Compte en cours de suppression',
@@ -354,6 +370,7 @@ export const fr = {
     saved: 'Favoris',
     savedEmpty: { title: 'Aucun favori', body: 'Enregistre une publication pour la retrouver ici.' },
     following: 'Abonnements',
+    sections: { articles: 'Articles', shops: 'Boutiques' },
     followingEmpty: { title: 'Aucun abonnement', body: 'Les boutiques que tu suis apparaîtront ici.' },
     blocked: 'Comptes bloqués',
     blockedEmpty: { title: 'Aucun compte bloqué', body: 'Les vendeurs que tu bloques apparaîtront ici.' },

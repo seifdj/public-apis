@@ -32,7 +32,8 @@ app/
 │   └── open-shop.tsx                3d. Si "Je propose" : nom de boutique, bio, liens sociaux  (réutilisé par le + côté client)
 │
 ├── (client)/
-│   ├── _layout.tsx                  Tabs : barre flottante pilule [Feed] [Recherche] (+) [Messages] [Profil]
+│   ├── _layout.tsx                  Tabs du mode recherche : [Feed] [Recherche] [Favoris] [Messages] [Profil], sans bouton Publier
+│   ├── favorites.tsx                Favoris : articles enregistrés et boutiques suivies
 │   ├── feed/
 │   │   ├── index.tsx                4. Feed plein écran, onglets Pour toi / Abonnements / Près de moi, rangée Drops du jour
 │   │   └── drops.tsx                   Liste complète des drops du jour (modal)
@@ -45,9 +46,7 @@ app/
 │   │   ├── index.tsx                7. Liste des conversations
 │   │   └── [conversationId].tsx        Conversation (header = publication liée, "C'est dispo ?", photos)
 │   └── profile/
-│       ├── index.tsx                   Mon profil : avatar, favoris, abonnements, "Ouvre ta boutique" ou "Mode prestataire"
-│       ├── saved.tsx                   Favoris (enregistrés)
-│       ├── following.tsx               Boutiques suivies
+│       ├── index.tsx                   Mon profil : avatar, "Ouvre ta boutique" ou carte "Revenir en mode vendeur", notifications, alertes
 │       ├── alerts.tsx                  Mes alertes de recherche
 │       ├── notifications.tsx           Centre de notifications
 │       └── settings/
@@ -58,7 +57,7 @@ app/
 │           └── legal.tsx               CGU, confidentialité
 │
 ├── (seller)/
-│   ├── _layout.tsx                  Tabs : [Espace] [Publications] (+ Publier) [Messages] [Boutique]   + bouton "Mode client" dans le header
+│   ├── _layout.tsx                  Tabs : [Espace] [Publications] (+ Publier) [Messages] [Boutique]   + bouton "Mode recherche" dans l'en-tête de l'Espace et carte dans l'onglet Boutique
 │   ├── dashboard/
 │   │   ├── index.tsx                8. Carte quota + Publier, 3 chiffres (vues 7 j, messages, abonnés), Demandes à traiter, Mes publications récentes, lien Bizz+
 │   │   ├── requests.tsx                Demandes à traiter (conversations is_request_pending)

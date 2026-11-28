@@ -112,3 +112,13 @@ Le vendeur peut ajouter des articles directement dans la vitrine de sa boutique,
 - Page boutique : onglets Vitrine, Publications, Avis. Un visiteur ne voit l'onglet Vitrine que s'il contient des articles ; il s'ouvre alors en premier.
 - Le compteur de la boutique compte tous les articles (vitrine et publications) et s'appelle « articles ».
 - Pas encore fait : pousser un article de la vitrine dans le fil, ou garder en vitrine une publication qui expire.
+
+### Deux mondes : mode recherche et mode vendeur (2026-11-28, demande du propriétaire)
+
+- Le mode recherche et le mode vendeur ont chacun leur menu et leurs écrans. Rien ne se mélange.
+- Mode recherche : Feed, Recherche, Favoris, Messages, Profil. Plus de bouton + dans cette barre : on n'y publie pas. L'onglet Favoris regroupe les articles enregistrés et les boutiques suivies, qui étaient rangés dans le profil.
+- Mode vendeur : Espace, Publications, + Publier, Messages, Boutique.
+- Passage d'un monde à l'autre réservé à qui a une boutique : bouton « Mode recherche » dans l'en-tête de l'Espace, carte « Passer en mode recherche » dans l'onglet Boutique, carte « Revenir en mode vendeur » dans le Profil du mode recherche. La carte annonce les messages non lus qui attendent de l'autre côté.
+- Une personne sans boutique ne voit aucun élément vendeur, sauf la proposition « Ouvre ta boutique » dans son profil.
+- Le mode choisi est enregistré sur le compte (`profiles.active_mode`) : l'app rouvre dans le même monde.
+- Libellés : « Mode recherche » et « Mode vendeur » remplacent « Mode client » et « Mode prestataire ».
