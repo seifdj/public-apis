@@ -65,8 +65,13 @@ export function ContentMenu({ visible, onClose, target, seller, onBlocked }: Con
     <Sheet visible={visible} onClose={close} title={step === 'reasons' ? fr.report.title : step === 'block' ? fr.report.blockTitle(seller.name) : undefined}>
       {step === 'menu' ? (
         <View>
-          <ListRow first icon={<Flag color={colors.primary} size={20} />} label={target.type === 'post' ? fr.report.menuReportPost : fr.report.menuReportShop} onPress={() => setStep('reasons')} />
-          <ListRow tone="danger" icon={<Ban color={colors.danger} size={20} />} label={fr.report.menuBlock} onPress={() => setStep('block')} />
+          <ListRow
+            first
+            icon={<Flag color={colors.primary} size={20} />}
+            label={target.type === 'post' ? fr.report.menuReportPost : target.type === 'message' ? fr.report.menuReportMessage : fr.report.menuReportShop}
+            onPress={() => setStep('reasons')}
+          />
+          <ListRow tone="danger" icon={<Ban color={colors.danger} size={20} />} label={target.type === 'message' ? fr.report.menuBlockAccount : fr.report.menuBlock} onPress={() => setStep('block')} />
         </View>
       ) : null}
 
@@ -102,7 +107,9 @@ export function ContentMenu({ visible, onClose, target, seller, onBlocked }: Con
         </View>
       ) : null}
 
-      {step === 'blocked' ? <EmptyState icon={<Ban color={colors.primary} size={28} />} title={fr.report.blocked} actionLabel={fr.common.close} onAction={close} /> : null}
+      {step === 'blocked' ? (
+        <EmptyState icon={<Ban color={colors.primary} size={28} />} title={target.type === 'message' ? fr.report.blockedAccount : fr.report.blocked} actionLabel={fr.common.close} onAction={close} />
+      ) : null}
     </Sheet>
   );
 }

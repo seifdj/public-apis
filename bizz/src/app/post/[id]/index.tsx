@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Bookmark, CircleCheck, Ellipsis, Heart, MapPin, Pencil, Trash2 } from '@/ui/icons';
+import { ArrowRight, Bookmark, CircleCheck, Ellipsis, Heart, MapPin, Pencil, Trash2 } from '@/ui/icons';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
@@ -11,6 +11,7 @@ import { effectiveStatus } from '@/features/posts/api';
 import { useDeletePost, usePost, useSetPostStatus } from '@/features/posts/hooks';
 import { ContentMenu } from '@/features/social/ContentMenu';
 import { usePostFlags, useSocialActions } from '@/features/social/hooks';
+import { useContactSeller } from '@/features/messages/useContactSeller';
 import { fr } from '@/i18n/fr';
 import type { PostStatus } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
@@ -25,6 +26,7 @@ const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'lo
 export default function PostScreen() {
   const { id, published } = useLocalSearchParams<{ id: string; published?: string }>();
   const router = useRouter();
+  const contact = useContactSeller();
   const userId = useUserId();
   const { width } = useWindowDimensions();
   const query = usePost(id);
@@ -201,10 +203,17 @@ export default function PostScreen() {
         </GlassCard>
       ) : (
         <View style={styles.block}>
-          <PillButton label={fr.post.askAvailable} variant="accent" size="lg" fullWidth disabled />
-          <Text variant="caption" tone="secondary" align="center" style={styles.soon}>
-            {fr.post.askSoon}
-          </Text>
+          <PillButton
+            label={fr.post.askAvailable}
+            variant="accent"
+            size="lg"
+            fullWidth
+            loading={contact.busy}
+            disabled={status !== 'available' && status !== 'reserved'}
+            iconRight={<ArrowRight color={colors.textOnAccent} size={18} strokeWidth={2.6} />}
+            onPress={() => void contact.open({ shopId: post.shop_id, postId: post.id, ask: true })}
+            testID="post-ask"
+          />
         </View>
       )}
       {!isOwner && post.shop ? (
@@ -237,5 +246,4 @@ const styles = StyleSheet.create({
   shop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   statusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginVertical: spacing.md },
   actions: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
-  soon: { marginTop: spacing.sm },
 });

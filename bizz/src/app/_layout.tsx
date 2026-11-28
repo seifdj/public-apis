@@ -10,6 +10,8 @@ import { useGate } from '@/features/account/hooks';
 import { AuthProvider } from '@/features/auth/AuthProvider';
 import { queryClient } from '@/lib/queryClient';
 import { useAppFonts } from '@/theme/fonts';
+import { useInboxRealtime } from '@/features/messages/hooks';
+import { usePushNotifications } from '@/features/notifications/usePushNotifications';
 import { colors } from '@/theme/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -17,6 +19,8 @@ SplashScreen.setOptions({ fade: true, duration: 250 });
 
 function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   const { state } = useGate();
+  useInboxRealtime();
+  usePushNotifications(state === 'needsShop' || state === 'client' || state === 'seller');
   const ready = fontsReady && state !== 'loading';
 
   useEffect(() => {
@@ -55,6 +59,8 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="blocked" />
         <Stack.Screen name="search-results" />
         <Stack.Screen name="alerts" />
+        <Stack.Screen name="conversation/[id]" />
+        <Stack.Screen name="notifications" />
       </Stack.Protected>
       <Stack.Screen name="legal/[doc]" options={{ presentation: 'modal' }} />
       <Stack.Screen name="(gallery)" />

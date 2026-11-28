@@ -10,6 +10,7 @@ import { useCity } from '@/features/account/hooks';
 import { useUserId } from '@/features/auth/AuthProvider';
 import { useShopBySlug, useShopPosts } from '@/features/posts/hooks';
 import { PostTile } from '@/features/posts/PostTile';
+import { useContactSeller } from '@/features/messages/useContactSeller';
 import { ContentMenu } from '@/features/social/ContentMenu';
 import { useIsFollowing, useSocialActions } from '@/features/social/hooks';
 import { fr } from '@/i18n/fr';
@@ -42,6 +43,7 @@ export default function ShopScreen() {
   const [menuOpen, setMenuOpen] = useState(false);
   const following = useIsFollowing(shop?.id).data ?? false;
   const { follow } = useSocialActions();
+  const contact = useContactSeller();
   const insets = useSafeAreaInsets();
 
   if (shopQuery.isPending) {
@@ -113,7 +115,7 @@ export default function ShopScreen() {
                   style={styles.flex}
                   testID="shop-follow"
                 />
-                <PillButton label={fr.shop.message} variant="primary" disabled style={styles.flex} />
+                <PillButton label={fr.shop.message} variant="primary" loading={contact.busy} onPress={() => void contact.open({ shopId: shop.id })} style={styles.flex} testID="shop-message" />
               </>
             )}
           </View>

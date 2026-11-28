@@ -7,7 +7,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DropsRow } from '@/features/feed/DropsRow';
 import { PlaceChip } from '@/features/search/PlaceChip';
+import { useUserId } from '@/features/auth/AuthProvider';
 import { FeedCard } from '@/features/feed/FeedCard';
+import { useContactSeller } from '@/features/messages/useContactSeller';
 import { type FeedItem, type FeedTab, recordViews } from '@/features/social/api';
 import { ContentMenu } from '@/features/social/ContentMenu';
 import { useDrops, useFeed, useSocialActions } from '@/features/social/hooks';
@@ -32,6 +34,8 @@ export default function FeedScreen() {
   const feed = useFeed(tab);
   const drops = useDrops().data ?? [];
   const { like, save, follow } = useSocialActions();
+  const userId = useUserId();
+  const contact = useContactSeller();
   const items = useMemo(() => feed.data?.pages.flatMap((p) => p.items) ?? [], [feed.data]);
   const listRef = useRef<FlatList<FeedItem>>(null);
 
@@ -139,7 +143,7 @@ export default function FeedScreen() {
               onSave={() => save.mutate({ postId: item.id, saved: !item.saved })}
               onFollow={() => follow.mutate({ shopId: item.shop_id, following: !item.following })}
               onMore={() => setMenu(item)}
-              onAsk={() => openPost(item.id)}
+              onAsk={() => (item.author_id === userId ? openPost(item.id) : void contact.open({ shopId: item.shop_id, postId: item.id, ask: true }))}
             />
           )}
         />

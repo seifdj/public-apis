@@ -1,9 +1,6 @@
-import { MessageCircle } from '@/ui/icons';
+import { ConversationList } from '@/features/messages/ConversationList';
 
-import { Placeholder } from '@/features/shell/Placeholder';
-import { fr } from '@/i18n/fr';
-import { colors } from '@/theme/theme';
-
+/** Messages, seller side: requests and conversations with my clients. */
 export default function SellerMessagesScreen() {
-  return <Placeholder heading={fr.nav.messages} icon={<MessageCircle color={colors.primary} size={28} />} title={fr.placeholders.messages.title} body={fr.placeholders.messages.body} />;
+  return <ConversationList side="seller" />;
 }

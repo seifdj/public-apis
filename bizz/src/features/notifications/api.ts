@@ -1,0 +1,28 @@
+import type { AppNotification } from '@/lib/database.types';
+import { supabase } from '@/lib/supabase';
+
+export async function fetchNotifications(): Promise<AppNotification[]> {
+  const { data, error } = await supabase.from('notifications').select('*').order('created_at', { ascending: false }).limit(60);
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function markNotificationRead(id: string): Promise<void> {
+  const { error } = await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', id).is('read_at', null);
+  if (error) throw error;
+}
+
+export async function markAllNotificationsRead(): Promise<void> {
+  const { error } = await supabase.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null);
+  if (error) throw error;
+}
+
+/** What a notification (in the list or tapped on the lock screen) points to. */
+export type NotificationTarget = { pathname: '/conversation/[id]'; params: { id: string; as: 'client' | 'seller' } } | { pathname: '/post/[id]'; params: { id: string } } | null;
+
+export function notificationTarget(data: unknown): NotificationTarget {
+  const d = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
+  if (typeof d.conversation_id === 'string') return { pathname: '/conversation/[id]', params: { id: d.conversation_id, as: d.as === 'seller' ? 'seller' : 'client' } };
+  if (typeof d.post_id === 'string') return { pathname: '/post/[id]', params: { id: d.post_id } };
+  return null;
+}

@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router';
-import { Ban, Bell, Bookmark, Heart, MapPin, Repeat, Store } from '@/ui/icons';
+import { Ban, Bell, Bookmark, Heart, Inbox, MapPin, Repeat, Store } from '@/ui/icons';
 import { StyleSheet, View } from 'react-native';
 
 import { AccountMenu } from '@/features/account/AccountMenu';
 import { formatCity } from '@/features/account/CityPicker';
 import { useCity, useMyProfile, useMyShop, useSwitchMode } from '@/features/account/hooks';
+import { useNotifications } from '@/features/notifications/hooks';
 import { fr } from '@/i18n/fr';
 import { colors, sizes, spacing, tints } from '@/theme/theme';
 import { Avatar, CutShape, GlassCard, ListRow, PillButton, Screen, Text } from '@/ui';
@@ -12,6 +13,7 @@ import { Avatar, CutShape, GlassCard, ListRow, PillButton, Screen, Text } from '
 /** Client profile: identity, "Ouvre ta boutique" or "Mode prestataire", account settings. */
 export default function ProfileScreen() {
   const router = useRouter();
+  const unreadNotifications = (useNotifications().data ?? []).filter((n) => !n.read_at).length;
   const profile = useMyProfile().data;
   const city = useCity(profile?.city_id).data;
   const switchMode = useSwitchMode();
@@ -96,6 +98,7 @@ export default function ProfileScreen() {
       <GlassCard style={styles.block} padding={16}>
         <ListRow first icon={<Bookmark color={colors.primary} size={20} />} label={fr.library.saved} onPress={() => router.push('/saved')} />
         <ListRow icon={<Heart color={colors.primary} size={20} />} label={fr.library.following} onPress={() => router.push('/following')} />
+        <ListRow icon={<Inbox color={colors.primary} size={20} />} label={fr.notifications.title} value={unreadNotifications > 0 ? String(unreadNotifications) : undefined} onPress={() => router.push('/notifications')} />
         <ListRow icon={<Bell color={colors.primary} size={20} />} label={fr.alerts.title} onPress={() => router.push('/alerts')} />
         <ListRow icon={<Ban color={colors.primary} size={20} />} label={fr.library.blocked} onPress={() => router.push('/blocked')} />
       </GlassCard>

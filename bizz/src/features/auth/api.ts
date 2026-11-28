@@ -1,3 +1,4 @@
+import { unregisterPush } from '@/features/notifications/usePushNotifications';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
@@ -79,6 +80,7 @@ export async function signInWithGoogle(): Promise<boolean> {
 }
 
 export async function signOut(): Promise<void> {
+  await unregisterPush().catch(() => {});
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
 }

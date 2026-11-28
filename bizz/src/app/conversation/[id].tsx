@@ -1,0 +1,273 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
+
+import { useUserId } from '@/features/auth/AuthProvider';
+import { markConversationRead, sendMessage, type Side, uploadMessagePhoto } from '@/features/messages/api';
+import { shortWhen } from '@/features/messages/ConversationList';
+import { useConversation, useMessages, useSignedPhoto } from '@/features/messages/hooks';
+import { usePost } from '@/features/posts/hooks';
+import { coverUrl } from '@/features/posts/PostTile';
+import { ContentMenu } from '@/features/social/ContentMenu';
+import { fr } from '@/i18n/fr';
+import type { Message } from '@/lib/database.types';
+import { toUserMessage } from '@/lib/errors';
+import { queryKeys } from '@/lib/queryClient';
+import { colors, fonts, radius, spacing } from '@/theme/theme';
+import { Avatar, CutShape, EmptyState, formatPrice, IconButton, PressableScale, Screen, Text } from '@/ui';
+import { ArrowRight, Camera, ChevronLeft, Ellipsis } from '@/ui/icons';
+
+/** The post a message is about: small card, tap to open it. */
+function PostCard({ postId, mine }: { postId: string; mine: boolean }) {
+  const router = useRouter();
+  const post = usePost(postId).data;
+  if (!post) return null;
+  const uri = coverUrl(post);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${fr.messages.seePost} ${post.title}`}
+      onPress={() => router.push({ pathname: '/post/[id]', params: { id: post.id } })}
+      style={[styles.post, mine ? styles.postMine : styles.postTheirs]}
+    >
+      {uri ? <Image source={{ uri }} style={styles.postImage} contentFit="cover" /> : <View style={styles.postImage} />}
+      <View style={styles.flex}>
+        <Text variant="label" style={{ color: mine ? colors.accent : colors.textSecondary }}>
+          {fr.messages.request}
+        </Text>
+        <Text variant="bodyStrong" numberOfLines={1} style={mine ? styles.onInk : null}>
+          {post.title}
+        </Text>
+        <Text variant="caption" style={{ color: mine ? 'rgba(255, 255, 255, 0.8)' : colors.textSecondary }}>
+          {formatPrice(post.price_cents, post.price_mode)}
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+
+function Photo({ path }: { path: string }) {
+  const url = useSignedPhoto(path).data;
+  return url ? <Image source={{ uri: url }} style={styles.photo} contentFit="cover" transition={150} accessibilityLabel={fr.messages.photo} /> : <View style={[styles.photo, styles.photoLoading]} />;
+}
+
+function Bubble({ message, mine, showMeta, onLongPress }: { message: Message; mine: boolean; showMeta: boolean; onLongPress?: () => void }) {
+  return (
+    <View style={[styles.bubbleRow, mine ? styles.right : styles.left]} testID={mine ? 'message-mine' : 'message-theirs'}>
+      <Pressable onLongPress={onLongPress} delayLongPress={350} accessibilityHint={onLongPress ? fr.messages.reportMessage : undefined} style={styles.bubble}>
+        <CutShape color={mine ? colors.primary : colors.surface} cut="sm" radius={radius.md} />
+        {message.post_id ? <PostCard postId={message.post_id} mine={mine} /> : null}
+        {message.media_path ? <Photo path={message.media_path} /> : null}
+        {message.body ? (
+          <Text style={[styles.body, mine && styles.onInk]} selectable>
+            {message.body}
+          </Text>
+        ) : null}
+      </Pressable>
+      {showMeta ? (
+        <Text variant="caption" tone="secondary" style={styles.meta}>
+          {shortWhen(message.created_at)}
+          {mine ? ` · ${message.read_at ? fr.messages.seen : fr.messages.sent}` : ''}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+/** 8. Conversation : fil de messages en temps réel, demande de dispo avec la publication, photos, signalement et blocage. */
+export default function ConversationScreen() {
+  const params = useLocalSearchParams<{ id: string; as?: string }>();
+  const side: Side = params.as === 'seller' ? 'seller' : 'client';
+  const router = useRouter();
+  const userId = useUserId();
+  const client = useQueryClient();
+  const conversation = useConversation(side, params.id);
+  const messages = useMessages(params.id);
+  const [draft, setDraft] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [menu, setMenu] = useState<string | null>(null);
+
+  const c = conversation.data;
+  const list = messages.data ?? [];
+  const newestId = list[0]?.id;
+  const newestIsTheirs = !!list[0] && list[0].sender_id !== userId;
+
+  // Opening the conversation, or receiving a message while it is open, marks everything as read.
+  useEffect(() => {
+    if (!params.id || !newestId || !newestIsTheirs) return;
+    void markConversationRead(params.id).then(() => {
+      void client.invalidateQueries({ queryKey: queryKeys.unread });
+      void client.invalidateQueries({ queryKey: ['conversations'] });
+      void client.invalidateQueries({ queryKey: queryKeys.notifications });
+    });
+  }, [params.id, newestId, newestIsTheirs, client]);
+
+  if (conversation.isPending) {
+    return (
+      <Screen scroll={false}>
+        <ActivityIndicator color={colors.primary} style={styles.loader} />
+      </Screen>
+    );
+  }
+  if (!c || !userId) {
+    return (
+      <Screen>
+        <IconButton label={fr.common.back} icon={<ChevronLeft color={colors.text} size={22} strokeWidth={2.4} />} onPress={() => router.back()} />
+        <EmptyState title={fr.messages.notFound} />
+      </Screen>
+    );
+  }
+
+  const otherId = side === 'client' ? c.shop_owner_id : c.client_id;
+  const otherName = side === 'client' ? (c.shop_name ?? fr.messages.shopGone) : (c.client_name ?? (c.client_username ? `@${c.client_username}` : fr.messages.clientGone));
+  const otherAvatar = side === 'client' ? c.shop_avatar_url : c.client_avatar_url;
+  const lastTheirs = list.find((m) => m.sender_id !== userId);
+  const openShop = side === 'client' && c.shop_slug ? () => router.push({ pathname: '/shop/[slug]', params: { slug: c.shop_slug! } }) : undefined;
+
+  const push = (message: Message) => {
+    client.setQueryData<Message[]>(queryKeys.messages(c.id), (old) => (old?.some((m) => m.id === message.id) ? old : [message, ...(old ?? [])]));
+    void client.invalidateQueries({ queryKey: ['conversations'] });
+  };
+  const send = async () => {
+    const body = draft.trim();
+    if (!body || sending) return;
+    setSending(true);
+    setError(null);
+    try {
+      push(await sendMessage(c.id, body));
+      setDraft('');
+    } catch (e) {
+      setError(toUserMessage(e));
+    } finally {
+      setSending(false);
+    }
+  };
+  const sendPhoto = async () => {
+    if (sending) return;
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.9 });
+    const asset = result.canceled ? null : result.assets[0];
+    if (!asset) return;
+    setSending(true);
+    setError(null);
+    try {
+      push(await sendMessage(c.id, null, await uploadMessagePhoto(c.id, userId, asset.uri)));
+    } catch (e) {
+      setError(toUserMessage(e));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const composer = (
+    <View>
+      {error ? (
+        <Text variant="caption" tone="danger" style={styles.error} accessibilityLiveRegion="polite">
+          {error}
+        </Text>
+      ) : null}
+      <View style={styles.composer}>
+        <IconButton label={fr.messages.addPhoto} icon={<Camera color={colors.text} size={20} />} onPress={sendPhoto} disabled={sending} testID="message-photo" />
+        <View style={styles.inputBox}>
+          <TextInput
+            accessibilityLabel={fr.messages.placeholder}
+            value={draft}
+            onChangeText={setDraft}
+            placeholder={fr.messages.placeholder}
+            placeholderTextColor={colors.muted}
+            selectionColor={colors.primary}
+            multiline
+            maxLength={2000}
+            style={styles.input}
+            testID="message-input"
+          />
+        </View>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel={fr.messages.send}
+          accessibilityState={{ disabled: !draft.trim() || sending }}
+          disabled={!draft.trim() || sending}
+          haptic="light"
+          pressedScale={0.9}
+          onPress={send}
+          style={[styles.send, (!draft.trim() || sending) && styles.sendOff]}
+          testID="message-send"
+        >
+          <CutShape color={colors.accent} cut="sm" />
+          {sending ? <ActivityIndicator color={colors.textOnAccent} /> : <ArrowRight color={colors.textOnAccent} size={20} strokeWidth={2.6} />}
+        </PressableScale>
+      </View>
+    </View>
+  );
+
+  return (
+    <Screen scroll={false} padded={false} footer={<View style={styles.footer}>{composer}</View>}>
+      <View style={styles.header}>
+        <IconButton label={fr.common.back} icon={<ChevronLeft color={colors.text} size={22} strokeWidth={2.4} />} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        <Pressable accessibilityRole={openShop ? 'button' : 'header'} accessibilityLabel={openShop ? `${fr.messages.seeShop} ${otherName}` : otherName} onPress={openShop} disabled={!openShop} style={styles.who}>
+          <Avatar name={otherName} uri={otherAvatar} size={40} />
+          <View style={styles.flex}>
+            <Text variant="title" numberOfLines={1}>
+              {otherName}
+            </Text>
+            {c.last_post_title ? (
+              <Text variant="caption" tone="secondary" numberOfLines={1}>
+                {fr.messages.aboutPost} {c.last_post_title}
+              </Text>
+            ) : null}
+          </View>
+        </Pressable>
+        {lastTheirs ? <IconButton label={fr.feed.more} icon={<Ellipsis color={colors.text} size={20} />} onPress={() => setMenu(lastTheirs.id)} testID="conversation-more" /> : null}
+      </View>
+
+      <FlatList
+        data={list}
+        inverted
+        keyExtractor={(m) => m.id}
+        style={styles.flex}
+        contentContainerStyle={styles.list}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        ListEmptyComponent={messages.isPending ? <ActivityIndicator color={colors.primary} /> : undefined}
+        renderItem={({ item, index }) => {
+          const mine = item.sender_id === userId;
+          const newer = list[index - 1];
+          return <Bubble message={item} mine={mine} showMeta={!newer || newer.sender_id !== item.sender_id} onLongPress={mine ? undefined : () => setMenu(item.id)} />;
+        }}
+      />
+
+      {menu ? <ContentMenu visible onClose={() => setMenu(null)} target={{ type: 'message', id: menu }} seller={{ userId: otherId, name: otherName }} onBlocked={() => router.back()} /> : null}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  loader: { marginTop: spacing.xxxl },
+  flex: { flex: 1 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.screen, paddingBottom: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  who: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  list: { paddingHorizontal: spacing.screen, paddingVertical: spacing.md, gap: spacing.sm },
+  bubbleRow: { maxWidth: '82%' },
+  left: { alignSelf: 'flex-start', alignItems: 'flex-start' },
+  right: { alignSelf: 'flex-end', alignItems: 'flex-end' },
+  bubble: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm + 2, gap: spacing.sm },
+  body: { paddingRight: 4 },
+  onInk: { color: colors.textOnPrimary },
+  meta: { marginTop: 3, fontSize: 11, lineHeight: 14 },
+  post: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: 6, paddingRight: spacing.md, borderRadius: radius.sm, minWidth: 210 },
+  postMine: { backgroundColor: 'rgba(255, 255, 255, 0.12)' },
+  postTheirs: { backgroundColor: colors.background },
+  postImage: { width: 46, height: 46, borderRadius: radius.sm, backgroundColor: colors.tile },
+  photo: { width: 210, height: 210, borderRadius: radius.sm },
+  photoLoading: { backgroundColor: colors.tile },
+  footer: { paddingHorizontal: spacing.screen },
+  error: { marginBottom: spacing.sm },
+  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
+  inputBox: { flex: 1, minHeight: 44, maxHeight: 120, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: radius.sm, backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.border },
+  input: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 20, color: colors.text, paddingVertical: 10, outlineWidth: 0, outlineColor: 'transparent' },
+  send: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  sendOff: { opacity: 0.4 },
+});

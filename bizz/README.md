@@ -51,7 +51,7 @@ Réglages d'authentification du projet (faits le 28/11 via l'API d'administratio
 
 Reste à faire dans le dashboard :
 - Authentication > Sign In / Providers > Apple (Services ID + clé) et Google (client OAuth).
-- Database > Extensions > `pg_cron` (étape 6).
+- `pg_cron` et `pg_net` sont activés par la migration 0016 (rien à faire à la main).
 - Avant le lancement (étape 14) : vrais identifiants Twilio Verify, retrait des numéros de test, désactivation du provider Email.
 
 ### Données de démo
@@ -92,6 +92,18 @@ scripts/            test-migrations.sh, load-cities.sql, load-cities.ts, demo/ (
 docs/               cadrage (décisions, schéma, écrans, étapes)
 ```
 
+## Notifications push
+
+Dans Expo Go et sur le web, il n'y a pas de push : les messages et les alertes arrivent en temps réel dans l'app (pastilles sur l'onglet Messages, écran Notifications). Pour recevoir une notification téléphone verrouillé, il faut un build installé :
+
+```bash
+npx eas-cli login
+npx eas-cli init          # crée le projet Expo et écrit extra.eas.projectId dans app.json
+npx eas-cli build --profile development --platform android
+```
+
+Android : gratuit. iOS : compte Apple Developer payant (99 $ par an), nécessaire pour le build sur iPhone et pour la clé de push. L'app demande la permission après la connexion et enregistre le téléphone (`register_device_token`). L'envoi part de la base (`private.send_push`, via `pg_net`) vers le service de push d'Expo : pas de serveur à héberger.
+
 ## Avancement
 
 | Étape | État |
@@ -101,5 +113,6 @@ docs/               cadrage (décisions, schéma, écrans, étapes)
 | 3. Boutique et publications (photos) + quota | Fait (migrations 0009-0010, données de démo chargées) |
 | 4. Feed + abonnements + likes + favoris + signalement et blocage | Fait (migration 0011) |
 | 5. Recherche + annuaire + géolocalisation + alertes | Fait (migrations 0012-0014). Notifications d'alerte à l'étape 6 |
+| 6. Messagerie + notifications + tâches planifiées | Fait (migrations 0016-0017). Temps réel vérifié. Push sur écran verrouillé : demande un build installé, voir plus bas |
 | Refonte visuelle « glass sport » (hors roadmap) | Fait : nouvelles couleurs et typo, coin coupé, icônes et logo provisoire dessinés pour Bizz, animations. Voir `docs/00-decisions.md` |
 | Fil plein écran façon reels, photos en story, boutique personnalisable (hors roadmap) | Fait (migration 0015) |

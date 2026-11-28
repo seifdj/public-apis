@@ -105,6 +105,8 @@ do $$ declare leaked text; begin
        'public.block_user', 'public.unblock_user', 'public.my_blocked_users', 'public.report_target',
        'public.record_views', 'public.feed', 'public.drops_today',
        'public.search_posts', 'public.find_shops', 'private.search_origin',
+       'public.start_conversation', 'public.send_message', 'public.mark_conversation_read', 'public.my_conversations',
+       'public.unread_counts', 'public.register_device_token', 'private.is_conversation_participant',
        'private.is_admin', 'private.is_moderator', 'private.mod_covers', 'private.is_blocked_between',
        'private.paris_today', 'private.immutable_unaccent', 'private.post_search_vector');
   assert leaked is null, 'unexpected functions executable by authenticated: ' || leaked;
@@ -610,7 +612,7 @@ do $$ begin
   assert public.report_target('shop', (select v from public.test_ids where k = 'shop4'), 'counterfeit') is not null, 'shop report';
 end $$;
 select public.test_expect_error($q$select public.report_target('post', gen_random_uuid(), 'spam')$q$, 'TARGET_NOT_FOUND');
-select public.test_expect_error($q$select public.report_target('message', gen_random_uuid(), 'spam')$q$, 'UNSUPPORTED_TARGET');
+select public.test_expect_error($q$select public.report_target('review', gen_random_uuid(), 'spam')$q$, 'UNSUPPORTED_TARGET');
 select public.test_expect_error($q$insert into public.reports (reporter_id, target_type, shop_id, reason, department, city_id) values (auth.uid(), 'shop', (select v from public.test_ids where k = 'shop4'), 'spam', '75', 75056)$q$, 'permission denied');
 reset role;
 do $$ begin
@@ -759,6 +761,112 @@ do $$ begin
   assert (select count(*) from public.feed('nearby', 30)) = 2, 'feed nearby: my city by default';
   assert (select count(*) from public.feed('nearby', 30, null, null, null, null, 10, 75056)) = 3, 'feed nearby: around a chosen city';
   assert (select count(*) from public.feed('nearby', 30, null, null, 48.8566, 2.3522, 10, 69123)) = 3, 'feed nearby: GPS wins over the chosen city';
+end $$;
+
+-- 0016: messaging. User 2 is a client in Lyon, user 3 owns the shop "sweetcakes", user 4 is a third party.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ declare
+  v_shop uuid := (select id from public.shops where slug = 'sweetcakes');
+  v_post uuid := (select id from public.posts where shop_id = (select id from public.shops where slug = 'sweetcakes') and deleted_at is null order by created_at limit 1);
+  v_conv uuid; v_again uuid;
+begin
+  v_conv := public.start_conversation(v_shop, v_post, 'availability_request', 'Bonjour, c''est toujours dispo ?');
+  v_again := public.start_conversation(v_shop, v_post, 'availability_request', 'Bonjour, c''est toujours dispo ?');
+  assert v_conv = v_again, 'one conversation per shop and client';
+  assert (select count(*) from public.messages where conversation_id = v_conv) = 1, 'the same request is not sent twice';
+  perform public.send_message(v_conv, '  Je peux passer samedi ?  ');
+  assert (select body from public.messages where conversation_id = v_conv order by created_at desc limit 1) = 'Je peux passer samedi ?', 'body trimmed';
+  assert (select seller_unread = 2 and client_unread = 0 and is_request_pending and last_message_kind = 'text' and last_post_id = v_post
+            from public.conversations where id = v_conv), 'conversation summary kept by the trigger';
+  assert (select count(*) from public.my_conversations('client')) = 1 and (select unread from public.my_conversations('client')) = 0, 'my conversations as a client';
+  assert (select shop_name from public.my_conversations('client', v_conv)) is not null, 'one conversation by id';
+  assert (select count(*) from public.my_conversations('seller')) = 0, 'nothing as a seller';
+  assert (select as_client from public.unread_counts()) = 0, 'no unread for the sender';
+end $$;
+select public.test_expect_error($q$select public.send_message('00000000-0000-0000-0000-00000000dead', 'x')$q$, 'CONVERSATION_NOT_FOUND');
+select public.test_expect_error($q$select public.send_message((select id from public.conversations limit 1), '   ')$q$, 'EMPTY_MESSAGE');
+select public.test_expect_error($q$select public.send_message((select id from public.conversations limit 1), null, 'elsewhere/x.jpg')$q$, 'INVALID_MEDIA_PATH');
+select public.test_expect_error($q$insert into public.messages (conversation_id, sender_id, body) values ((select id from public.conversations limit 1), auth.uid(), 'direct')$q$, 'permission denied');
+select public.test_expect_error($q$update public.conversations set seller_unread = 0$q$, 'permission denied');
+select public.test_expect_error($q$select public.start_conversation((select id from public.shops where slug = 'sweetcakes'), null, 'system', 'x')$q$, 'INVALID_KIND');
+select public.test_expect_error($q$select public.register_device_token('nope', 'ios')$q$, 'INVALID_TOKEN');
+select public.register_device_token('ExponentPushToken[aaaaaaaaaaaaaaaaaaaaaa]', 'android');
+-- photo in a message: only inside my folder of a conversation I take part in
+insert into storage.objects (bucket_id, name, owner) select 'message-media', c.id || '/' || auth.uid() || '/p.jpg', auth.uid() from public.conversations c limit 1;
+select public.test_expect_error($q$insert into storage.objects (bucket_id, name) select 'message-media', c.id || '/00000000-0000-0000-0000-000000000003/p.jpg' from public.conversations c limit 1$q$, 'row-level security');
+do $$ declare v_conv uuid := (select id from public.conversations limit 1); m public.messages; begin
+  m := public.send_message(v_conv, null, v_conv || '/' || auth.uid() || '/p.jpg');
+  assert m.kind = 'image' and (select last_message_preview from public.conversations where id = v_conv) is null, 'photo message';
+end $$;
+
+-- the seller answers
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+do $$ declare v_conv uuid := (select id from public.conversations limit 1); v_msg uuid; v_report uuid; begin
+  assert (select as_seller from public.unread_counts()) = 3, 'unread on the seller side';
+  assert (select count(*) from public.my_conversations('seller')) = 1 and (select client_username from public.my_conversations('seller')) is not null, 'seller sees the client';
+  assert (select count(*) from public.notifications) = 3 and (select count(*) from public.notifications where kind = 'availability_request') = 1, 'one notification per message, for the recipient';
+  assert (select count(*) from storage.objects where bucket_id = 'message-media') = 1, 'the seller can read the photo';
+  perform public.mark_conversation_read(v_conv);
+  assert (select seller_unread from public.conversations where id = v_conv) = 0
+     and (select count(*) from public.messages where conversation_id = v_conv and read_at is null) = 0
+     and (select count(*) from public.notifications where read_at is null) = 0, 'opening the conversation reads everything';
+  perform public.send_message(v_conv, 'Oui, dispo samedi.');
+  assert (select client_unread = 1 and not is_request_pending from public.conversations where id = v_conv), 'the answer closes the pending request';
+  select id into v_msg from public.messages where conversation_id = v_conv and sender_id <> auth.uid() order by created_at limit 1;
+  v_report := public.report_target('message', v_msg, 'spam');
+  assert (select message_id = v_msg and target_type = 'message' and department = '69' from public.reports where id = v_report), 'message reported, routed to the shop zone';
+  assert public.report_target('message', v_msg, 'spam') = v_report, 'reporting twice gives the same report';
+end $$;
+select public.test_expect_error($q$select public.report_target('message', (select id from public.messages where sender_id = auth.uid() limit 1), 'spam')$q$, 'CANNOT_REPORT_OWN');
+select public.test_expect_error($q$select public.start_conversation((select id from public.shops where owner_id = auth.uid()))$q$, 'CANNOT_MESSAGE_SELF');
+
+-- a third party sees nothing and cannot write
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000004","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  assert (select count(*) from public.conversations) = 0 and (select count(*) from public.messages) = 0 and (select count(*) from public.notifications) = 0, 'conversations are private';
+  assert (select count(*) from storage.objects where bucket_id = 'message-media') = 0, 'photos of a conversation are private';
+end $$;
+reset role;
+select public.test_expect_error($q$set local role authenticated; select public.send_message((select id from public.conversations limit 1), 'intrus')$q$, 'CONVERSATION_NOT_FOUND');
+set role authenticated;
+
+-- blocking stops messages both ways
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+select public.block_user('00000000-0000-0000-0000-000000000003');
+select public.test_expect_error($q$select public.send_message((select id from public.conversations limit 1), 'encore moi')$q$, 'BLOCKED');
+select public.test_expect_error($q$select public.start_conversation((select shop_id from public.conversations limit 1))$q$, 'BLOCKED');
+select public.unblock_user('00000000-0000-0000-0000-000000000003');
+
+-- search alerts and scheduled functions (run by the database, not by users)
+reset role;
+do $$ declare
+  v_user uuid := '00000000-0000-0000-0000-000000000002';
+  v_post uuid := (select p.id from public.posts p join public.shops s on s.id = p.shop_id where s.slug = 'sweetcakes' and p.title ilike '%number cake%' limit 1);
+  n int;
+begin
+  assert (select count(*) from private.job_queue where kind = 'search_alert_match' and done_at is null) >= 1, 'new posts are queued for alerts';
+  n := private.process_job_queue();
+  assert n >= 1 and (select count(*) from private.job_queue where kind = 'search_alert_match' and done_at is null) = 0,
+    'queue not fully processed: ' || n || ' done, errors: ' || coalesce((select string_agg(distinct last_error, ' | ') from private.job_queue where done_at is null), 'none');
+  delete from public.notifications where kind = 'search_alert';
+  delete from public.search_alerts where user_id = v_user;
+  insert into public.search_alerts (user_id, query, city_id, radius_km, price_max_cents) values (v_user, 'numbr cake', 69123, 30, 9000);
+  insert into public.search_alerts (user_id, query) values (v_user, 'licorne');
+  insert into public.search_alerts (user_id, query, city_id, radius_km) values (v_user, 'number cake', 75056, 10);
+  n := private.match_search_alerts(v_post);
+  assert n = 1, 'only the matching alert fires (typo tolerated, wrong keyword and wrong zone ignored), got ' || n;
+  assert (select data->>'post_id' = v_post::text and title <> '' and body like '%Number cake%' from public.notifications where user_id = v_user and kind = 'search_alert'), 'alert notification';
+  assert private.match_search_alerts(v_post) = 0, 'an alert fires at most every 30 minutes';
+  update public.posts set price_cents = 5750 where id = v_post;
+  update public.search_alerts set last_notified_at = null where user_id = v_user;
+  delete from public.notifications where kind = 'search_alert';
+  n := private.match_search_alerts(v_post);
+  assert (select body like '%57,50 €%' from public.notifications where user_id = v_user and kind = 'search_alert'), 'price in French format (0017)';
+  assert private.send_push(v_user, 't', 'b', '{}') = 0, 'push is a no-op without pg_net';
+  update public.posts set expires_at = now() - interval '1 minute' where id = v_post;
+  n := private.expire_posts();
+  assert n = 1 and (select status from public.posts where id = v_post) = 'expired', 'hourly expiry, got ' || n;
+  perform private.purge_old_rows();
 end $$;
 reset role;
 SQL

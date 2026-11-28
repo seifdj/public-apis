@@ -101,7 +101,7 @@ export async function recordViews(postIds: string[]): Promise<void> {
 }
 
 export type ReportReason = Database['public']['Enums']['report_reason'];
-export type ReportTargetType = 'post' | 'shop';
+export type ReportTargetType = 'post' | 'shop' | 'message';
 
 export async function reportTarget(type: ReportTargetType, id: string, reason: ReportReason, details: string): Promise<void> {
   const { error } = await supabase.rpc('report_target', { p_target_type: type, p_target_id: id, p_reason: reason, ...(details.trim() ? { p_details: details.trim() } : {}) });

@@ -213,6 +213,97 @@ export type Database = {
         }
         Relationships: []
       }
+      conversations: {
+        Row: {
+          client_id: string
+          client_unread: number
+          created_at: string
+          id: string
+          is_request_pending: boolean
+          last_message_at: string | null
+          last_message_kind: Database["public"]["Enums"]["message_kind"] | null
+          last_message_preview: string | null
+          last_post_id: string | null
+          last_sender_id: string | null
+          seller_id: string
+          seller_unread: number
+          shop_id: string
+        }
+        Insert: {
+          client_id: string
+          client_unread?: number
+          created_at?: string
+          id?: string
+          is_request_pending?: boolean
+          last_message_at?: string | null
+          last_message_kind?: Database["public"]["Enums"]["message_kind"] | null
+          last_message_preview?: string | null
+          last_post_id?: string | null
+          last_sender_id?: string | null
+          seller_id: string
+          seller_unread?: number
+          shop_id: string
+        }
+        Update: {
+          client_id?: string
+          client_unread?: number
+          created_at?: string
+          id?: string
+          is_request_pending?: boolean
+          last_message_at?: string | null
+          last_message_kind?: Database["public"]["Enums"]["message_kind"] | null
+          last_message_preview?: string | null
+          last_post_id?: string | null
+          last_sender_id?: string | null
+          seller_id?: string
+          seller_unread?: number
+          shop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversations_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_last_post_id_fkey"
+            columns: ["last_post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       daily_post_usage: {
         Row: {
           count: number
@@ -361,6 +452,125 @@ export type Database = {
           },
           {
             foreignKeyName: "likes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          body: string | null
+          conversation_id: string
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["message_kind"]
+          media_path: string | null
+          post_id: string | null
+          read_at: string | null
+          sender_id: string
+          visibility: Database["public"]["Enums"]["visibility"]
+        }
+        Insert: {
+          body?: string | null
+          conversation_id: string
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["message_kind"]
+          media_path?: string | null
+          post_id?: string | null
+          read_at?: string | null
+          sender_id: string
+          visibility?: Database["public"]["Enums"]["visibility"]
+        }
+        Update: {
+          body?: string | null
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["message_kind"]
+          media_path?: string | null
+          post_id?: string | null
+          read_at?: string | null
+          sender_id?: string
+          visibility?: Database["public"]["Enums"]["visibility"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          data: Json
+          id: string
+          kind: Database["public"]["Enums"]["notification_kind"]
+          pushed_at: string | null
+          read_at: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          data?: Json
+          id?: string
+          kind: Database["public"]["Enums"]["notification_kind"]
+          pushed_at?: string | null
+          read_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          data?: Json
+          id?: string
+          kind?: Database["public"]["Enums"]["notification_kind"]
+          pushed_at?: string | null
+          read_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "public_profiles"
@@ -809,6 +1019,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "reports_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "reports_post_id_fkey"
             columns: ["post_id"]
             isOneToOne: false
@@ -1239,6 +1456,10 @@ export type Database = {
         }[]
       }
       is_username_available: { Args: { p_username: string }; Returns: boolean }
+      mark_conversation_read: {
+        Args: { p_conversation_id: string }
+        Returns: undefined
+      }
       my_blocked_users: {
         Args: never
         Returns: {
@@ -1248,6 +1469,29 @@ export type Database = {
           shop_name: string
           user_id: string
           username: string
+        }[]
+      }
+      my_conversations: {
+        Args: { p_as: string; p_id?: string }
+        Returns: {
+          client_avatar_url: string
+          client_id: string
+          client_name: string
+          client_username: string
+          id: string
+          is_request_pending: boolean
+          last_message_at: string
+          last_message_kind: Database["public"]["Enums"]["message_kind"]
+          last_message_preview: string
+          last_post_id: string
+          last_post_title: string
+          last_sender_id: string
+          shop_avatar_url: string
+          shop_id: string
+          shop_name: string
+          shop_owner_id: string
+          shop_slug: string
+          unread: number
         }[]
       }
       open_shop: {
@@ -1263,6 +1507,10 @@ export type Database = {
         Returns: string
       }
       record_views: { Args: { p_post_ids: string[] }; Returns: undefined }
+      register_device_token: {
+        Args: { p_platform: string; p_token: string }
+        Returns: undefined
+      }
       report_target: {
         Args: {
           p_details?: string
@@ -1339,11 +1587,52 @@ export type Database = {
           type: Database["public"]["Enums"]["post_type"]
         }[]
       }
+      send_message: {
+        Args: {
+          p_body?: string
+          p_conversation_id: string
+          p_media_path?: string
+        }
+        Returns: {
+          body: string | null
+          conversation_id: string
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["message_kind"]
+          media_path: string | null
+          post_id: string | null
+          read_at: string | null
+          sender_id: string
+          visibility: Database["public"]["Enums"]["visibility"]
+        }
+        SetofOptions: {
+          from: "*"
+          to: "messages"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       set_active_mode: {
         Args: { p_mode: Database["public"]["Enums"]["active_mode"] }
         Returns: undefined
       }
+      start_conversation: {
+        Args: {
+          p_body?: string
+          p_kind?: Database["public"]["Enums"]["message_kind"]
+          p_post_id?: string
+          p_shop_id: string
+        }
+        Returns: string
+      }
       unblock_user: { Args: { p_user_id: string }; Returns: undefined }
+      unread_counts: {
+        Args: never
+        Returns: {
+          as_client: number
+          as_seller: number
+        }[]
+      }
       update_post: { Args: { p: Json; p_post_id: string }; Returns: undefined }
     }
     Enums: {
@@ -1601,3 +1890,6 @@ export type Category = Tables<"categories">
 export type Post = Tables<"posts">
 export type PostMedia = Tables<"post_media">
 export type SearchAlert = Tables<"search_alerts">
+export type Message = Tables<"messages">
+export type AppNotification = Tables<"notifications">
+export type MessageKind = Enums<"message_kind">

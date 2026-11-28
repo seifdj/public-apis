@@ -888,6 +888,21 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - `shops.cover_url` existait déjà. La photo est stockée dans le bucket `avatars`, dossier du vendeur.
 - Seul le propriétaire modifie ces champs : droit de mise à jour par colonne, plus la RLS existante.
 
+## 7.9 Écarts entre ce document et les migrations (étape 6)
+
+- Une conversation par couple boutique et client (`unique (shop_id, client_id)`), pas une par publication. La publication concernée est portée par le message (`messages.post_id`) et rappelée dans `conversations.last_post_id`.
+- Aucune écriture directe : `start_conversation`, `send_message` et `mark_conversation_read` font les contrôles (blocage, limites, appartenance). Un trigger tient l'aperçu, les compteurs de non-lus, `is_request_pending` et crée la notification du destinataire.
+- « C'est dispo ? » : message de type `availability_request`, une seule fois par publication et par jour.
+- Limites : 30 messages par minute, 40 nouvelles conversations par jour.
+- `my_conversations(côté, id)` et `unread_counts()` s'exécutent avec les droits de l'appelant.
+- Photos des messages : bucket privé `message-media`, chemin `<conversation>/<expéditeur>/<fichier>`, lecture par URL signée, réservée aux deux participants.
+- `report_target` accepte les messages. Seul un participant peut signaler, et pas son propre message.
+- Push : pas d'Edge Function `send-push`. Un trigger sur `notifications` appelle `private.send_push`, qui poste vers le service d'Expo avec `pg_net`. Les accusés de réception d'Expo ne sont pas encore relus ; les jetons inactifs depuis 120 jours sont purgés.
+- Les textes des notifications sont écrits en français côté serveur (titre de l'alerte), puisque le push part de la base.
+- Alertes de recherche : chaque nouvelle publication est mise en file (`private.job_queue`), traitée chaque minute par `pg_cron`. Mêmes règles de correspondance que la recherche, une notification par alerte toutes les 30 minutes au plus.
+- Tâches `pg_cron` : `bizz-process-jobs` (chaque minute), `bizz-expire-posts` (chaque heure), `bizz-purge` (chaque nuit). `rollup_views` arrive à l'étape 7.
+- Realtime : `messages`, `conversations` et `notifications` sont publiées ; la RLS filtre ce que chaque personne reçoit.
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :
