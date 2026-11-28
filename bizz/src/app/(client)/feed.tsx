@@ -16,7 +16,7 @@ import { useDrops, useFeed, useSocialActions } from '@/features/social/hooks';
 import { fr } from '@/i18n/fr';
 import { requestPosition } from '@/lib/geo';
 import { usePlaceStore } from '@/store/place';
-import { colors, sizes, spacing } from '@/theme/theme';
+import { colors, spacing } from '@/theme/theme';
 import { EmptyState, Text, Wordmark } from '@/ui';
 
 const TABS: FeedTab[] = ['for_you', 'following', 'nearby'];
@@ -83,7 +83,6 @@ export default function FeedScreen() {
     }
   };
 
-  const tabBarSpace = sizes.tabBarHeight + sizes.tabBarBottomGap + insets.bottom;
   const openPost = (id: string) => router.push({ pathname: '/post/[id]', params: { id } });
   const openShop = (slug: string) => router.push({ pathname: '/shop/[slug]', params: { slug } });
 
@@ -136,7 +135,7 @@ export default function FeedScreen() {
               height={pageHeight}
               active={focused && menu === null && item.id === current}
               topInset={headerHeight + spacing.sm + underTabs}
-              bottomInset={tabBarSpace}
+              bottomInset={0}
               onOpen={() => openPost(item.id)}
               onOpenShop={() => openShop(item.shop_slug)}
               onLike={() => like.mutate({ postId: item.id, liked: !item.liked })}

@@ -28,7 +28,7 @@ export default function ClientLayout() {
     <Tabs
       screenOptions={{ headerShown: false }}
       tabBar={(props) => (
-        <GlassTabBar {...props} icons={icons} badges={{ messages: unread?.client || undefined }} centerAction={{ label: profile?.role === 'seller' ? fr.nav.publish : fr.nav.openShop, onPress: onPlus }} />
+        <GlassTabBar {...props} icons={icons} darkRoutes={['feed']} badges={{ messages: unread?.client || undefined }} centerAction={{ label: profile?.role === 'seller' ? fr.nav.publish : fr.nav.openShop, onPress: onPlus }} />
       )}
     >
       <Tabs.Screen name="feed" options={{ title: fr.nav.feed }} />

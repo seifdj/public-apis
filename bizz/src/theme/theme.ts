@@ -117,9 +117,8 @@ export const cut = {
 
 export const sizes = {
   touchMin: 44,
-  tabBarHeight: 58,
-  tabBarBottomGap: 10,
-  plusButton: 48,
+  tabBarHeight: 56,
+  plusButton: 54,
   avatarSm: 32,
   avatarMd: 48,
   avatarLg: 80,

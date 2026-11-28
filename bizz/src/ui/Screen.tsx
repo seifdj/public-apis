@@ -2,12 +2,12 @@ import type { PropsWithChildren, ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, sizes, spacing } from '@/theme/theme';
+import { colors, spacing } from '@/theme/theme';
 
 interface ScreenProps extends PropsWithChildren {
   /** Scrollable content (default) or a fixed container. */
   scroll?: boolean;
-  /** Reserve space for the floating tab bar. */
+  /** The screen sits above the tab bar: no bottom inset, just a little air. */
   withTabBar?: boolean;
   padded?: boolean;
   /** Pinned under the content, above the keyboard (primary action of a form). */
@@ -22,7 +22,8 @@ export function Halos() {
 
 export function Screen({ children, scroll = true, withTabBar = false, padded = true, footer, style }: ScreenProps) {
   const insets = useSafeAreaInsets();
-  const bottomPad = withTabBar ? sizes.tabBarHeight + sizes.tabBarBottomGap + insets.bottom + spacing.lg : footer ? spacing.lg : insets.bottom + spacing.lg;
+  // The tab bar is docked under the screen and already covers the bottom inset.
+  const bottomPad = withTabBar ? spacing.xl : footer ? spacing.lg : insets.bottom + spacing.lg;
   const horizontal = padded ? spacing.screen : 0;
   const content: ViewStyle = { paddingTop: insets.top + spacing.lg, paddingBottom: bottomPad, paddingHorizontal: horizontal };
   return (

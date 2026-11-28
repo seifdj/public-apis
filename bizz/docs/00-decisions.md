@@ -84,3 +84,10 @@ Remplace le fil de cartes essayé juste avant.
 - Logo, onglets, pastille de lieu et drops du jour flottent au-dessus de la photo. Les stories s'arrêtent quand on quitte l'onglet ou qu'un menu est ouvert.
 - Boutique personnalisable par le vendeur : photo de couverture (`shops.cover_url`), couleur parmi six (`shops.theme`), phrase d'accroche de 60 caractères (`shops.tagline`). Migration `0015`.
 - Page boutique : couverture bord à bord avec l'accroche en grand, avatar à cheval, bouton Suivre et onglets à la couleur de la boutique, compteurs en tuiles, liens Instagram, Snapchat, TikTok et WhatsApp cliquables.
+
+### Barre d'onglets collée en bas (2026-11-28, demande du propriétaire)
+
+- La barre n'est plus flottante : elle touche le bas et les bords de l'écran et prend sa propre place sous les écrans. Rien n'est caché derrière.
+- Verre dépoli clair sur les écrans clairs, noire sur le fil plein écran (`darkRoutes`).
+- Onglet actif marqué par un trait orange accroché au bord supérieur de la barre.
+- Bouton + : tuile orange à coin coupé posée sur une seconde tuile décalée (noire, ou blanche sur la barre noire), dans l'alignement des onglets.

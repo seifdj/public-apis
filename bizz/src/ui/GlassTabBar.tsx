@@ -5,7 +5,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useUiStore } from '@/store/ui';
-import { blur, colors, radius, shadows, sizes, spacing } from '@/theme/theme';
+import { blur, colors, radius, sizes } from '@/theme/theme';
 import { CutShape } from '@/ui/CutBox';
 import { Plus } from '@/ui/icons';
 import { PressableScale } from '@/ui/PressableScale';
@@ -20,22 +20,30 @@ export interface TabIconProps {
 export interface GlassTabBarProps extends BottomTabBarProps {
   /** Route name -> line icon. */
   icons: Record<string, ComponentType<TabIconProps>>;
-  /** Optional raised square button in the middle. */
+  /** Optional + button in the middle. */
   centerAction?: { label: string; onPress: () => void };
   /** Unread counters per route name. */
   badges?: Record<string, number | undefined>;
+  /** Routes shown full screen over photos: the bar turns black there, to blend with the content. */
+  darkRoutes?: string[];
 }
 
+const DARK = '#0A0A0A';
+
 /**
- * Floating frosted-glass tab bar used by the four navigations. Accepts any number of tabs; when
- * `centerAction` is set, the raised + button (an ink tile with the cut) is inserted in the middle.
+ * Tab bar docked to the bottom edge, full width, used by the four navigations. It takes its own
+ * space under the screens (nothing is hidden behind it). Frosted glass on light screens, black on
+ * the routes listed in `darkRoutes`. When `centerAction` is set, the + button sits in the middle.
  */
-export function GlassTabBar({ state, descriptors, emitter, navigateToTab, icons, centerAction, badges }: GlassTabBarProps) {
+export function GlassTabBar({ state, descriptors, emitter, navigateToTab, icons, centerAction, badges, darkRoutes }: GlassTabBarProps) {
   const insets = useSafeAreaInsets();
   const glassMode = useUiStore((s) => s.glassMode);
   // Expo Router hides a tab with `href: null`; the option is not in the base type.
   const routes = state.routes.filter((r) => (descriptors[r.key]?.options as { href?: string | null } | undefined)?.href !== null);
   const mid = Math.ceil(routes.length / 2);
+  const dark = !!darkRoutes?.includes(state.routes[state.index]?.name ?? '');
+  const on = dark ? '#FFFFFF' : colors.text;
+  const off = dark ? 'rgba(255, 255, 255, 0.62)' : colors.textSecondary;
 
   const renderTab = (route: (typeof routes)[number]) => {
     const index = state.routes.findIndex((r) => r.key === route.key);
@@ -44,7 +52,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, icons,
     const Icon = icons[route.name];
     const label = typeof options?.title === 'string' ? options.title : route.name;
     const badge = badges?.[route.name];
-    const color = focused ? colors.text : colors.textSecondary;
+    const color = focused ? on : off;
 
     const onPress = () => {
       const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -62,8 +70,9 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, icons,
         pressedScale={0.88}
         style={styles.tab}
       >
+        <View style={[styles.marker, focused && styles.markerOn]} />
         <View style={styles.iconWrap}>
-          {Icon ? <Icon color={color} size={20} strokeWidth={focused ? 2.6 : 2} /> : null}
+          {Icon ? <Icon color={color} size={22} strokeWidth={focused ? 2.6 : 2} /> : null}
           {badge ? (
             <View style={styles.badge} accessibilityLabel={`${badge}`}>
               <Text variant="label" style={styles.badgeText}>
@@ -75,48 +84,50 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, icons,
         <Text variant="label" style={[styles.label, { color }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
           {label}
         </Text>
-        <View style={[styles.marker, focused && styles.markerOn]} />
       </PressableScale>
     );
   };
 
   return (
-    <View pointerEvents="box-none" style={[styles.root, { bottom: insets.bottom + sizes.tabBarBottomGap }]}>
-      <View style={[styles.bar, shadows.floating]}>
-        <View style={styles.clip}>
-          {glassMode === 'blur' ? <BlurView intensity={blur.intensity} tint={blur.tint} blurMethod={Platform.OS === 'android' ? 'dimezisBlurViewSdk31Plus' : undefined} style={StyleSheet.absoluteFill} /> : null}
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: glassMode === 'blur' ? colors.glass : colors.glassOpaque }]} />
-          <View style={styles.border} pointerEvents="none" />
-          <View style={styles.row}>
-            {routes.slice(0, centerAction ? mid : routes.length).map(renderTab)}
-            {centerAction ? <View style={styles.centerSpacer} /> : null}
-            {centerAction ? routes.slice(mid).map(renderTab) : null}
+    <View style={[styles.bar, dark ? styles.barDark : styles.barLight, { paddingBottom: insets.bottom }]}>
+      {!dark && glassMode === 'blur' ? <BlurView intensity={blur.intensity} tint={blur.tint} blurMethod={Platform.OS === 'android' ? 'dimezisBlurViewSdk31Plus' : undefined} style={StyleSheet.absoluteFill} /> : null}
+      <View style={styles.row}>
+        {routes.slice(0, centerAction ? mid : routes.length).map(renderTab)}
+        {centerAction ? (
+          <View style={styles.center}>
+            {/* Two stacked cut tiles: the back one peeks out on the right and bottom, like a sticker with depth. */}
+            <PressableScale accessibilityRole="button" accessibilityLabel={centerAction.label} haptic="medium" pressedScale={0.9} hitSlop={6} onPress={centerAction.onPress} style={styles.plus}>
+              <View style={styles.plusBack}>
+                <CutShape color={dark ? '#FFFFFF' : colors.text} cut="md" radius={radius.sm} />
+              </View>
+              <View style={styles.plusFront}>
+                <CutShape color={colors.accent} cut="md" radius={radius.sm} />
+                <Plus color={colors.textOnAccent} size={22} strokeWidth={3} />
+              </View>
+            </PressableScale>
           </View>
-        </View>
+        ) : null}
+        {centerAction ? routes.slice(mid).map(renderTab) : null}
       </View>
-      {centerAction ? (
-        <PressableScale accessibilityRole="button" accessibilityLabel={centerAction.label} haptic="medium" pressedScale={0.9} onPress={centerAction.onPress} style={styles.plus}>
-          <CutShape color={colors.primary} cut="md" radius={radius.sm} />
-          <Plus color={colors.accent} size={24} strokeWidth={2.8} />
-        </PressableScale>
-      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { position: 'absolute', left: spacing.md, right: spacing.md, alignItems: 'center' },
-  bar: { alignSelf: 'stretch', borderRadius: radius.xl },
-  clip: { borderRadius: radius.xl, overflow: 'hidden' },
-  border: { ...StyleSheet.absoluteFill, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.glassBorder },
-  row: { flexDirection: 'row', alignItems: 'center', height: sizes.tabBarHeight, paddingHorizontal: 4 },
-  label: { fontSize: 9, lineHeight: 11, letterSpacing: 0.5 },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, minHeight: sizes.touchMin, height: sizes.tabBarHeight },
-  iconWrap: { width: 34, height: 24, alignItems: 'center', justifyContent: 'center' },
-  marker: { position: 'absolute', bottom: 4, width: 16, height: 3, borderRadius: 2, backgroundColor: 'transparent' },
+  bar: { borderTopWidth: StyleSheet.hairlineWidth },
+  barLight: { backgroundColor: colors.glassOpaque, borderTopColor: colors.border },
+  barDark: { backgroundColor: DARK, borderTopColor: 'rgba(255, 255, 255, 0.14)' },
+  row: { flexDirection: 'row', alignItems: 'stretch', height: sizes.tabBarHeight, paddingHorizontal: 6 },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 },
+  label: { fontSize: 9.5, lineHeight: 12, letterSpacing: 0.4 },
+  iconWrap: { width: 36, height: 24, alignItems: 'center', justifyContent: 'center' },
+  // the mark of the active tab hangs from the top edge of the bar
+  marker: { position: 'absolute', top: 0, width: 22, height: 3, backgroundColor: 'transparent' },
   markerOn: { backgroundColor: colors.accent },
-  centerSpacer: { width: sizes.plusButton + 8 },
-  plus: { position: 'absolute', top: (sizes.tabBarHeight - sizes.plusButton) / 2 - 8, width: sizes.plusButton, height: sizes.plusButton, alignItems: 'center', justifyContent: 'center' },
+  center: { width: 76, alignItems: 'center', justifyContent: 'center' },
+  plus: { width: sizes.plusButton, height: 38 },
+  plusBack: { position: 'absolute', left: 4, right: -4, top: 4, bottom: -4 },
+  plusFront: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: -5, right: -4, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 4, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   badgeText: { fontSize: 10, lineHeight: 12, letterSpacing: 0, color: colors.textOnAccent },
 });
