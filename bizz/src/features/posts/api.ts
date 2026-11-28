@@ -20,6 +20,20 @@ export async function fetchAllowance(): Promise<PostAllowance> {
   return { freeDaily: row.free_daily, usedToday: row.used_today, credits: row.credits, canPost: row.can_post, nextReset: row.next_reset, hasBizzPlus: row.has_bizzplus };
 }
 
+export interface ShowcaseAllowance {
+  used: number;
+  max: number;
+}
+
+/** How full my showcase is. Showcase articles do not use the publication quota; the showcase has a size instead. */
+export async function fetchShowcaseAllowance(): Promise<ShowcaseAllowance> {
+  const { data, error } = await supabase.rpc('showcase_allowance');
+  if (error) throw error;
+  const row = data?.[0];
+  if (!row) throw new Error('No showcase allowance returned');
+  return { used: row.used, max: row.max_items };
+}
+
 export async function fetchCategories(): Promise<Category[]> {
   const { data, error } = await supabase.from('categories').select('*').eq('is_active', true).is('parent_id', null).order('sort_order');
   if (error) throw error;
@@ -64,6 +78,8 @@ export interface PostInput {
   categoryId: number;
   cityId: number;
   images: DraftImage[];
+  /** Add to the shop showcase instead of publishing in the feed (creation only). */
+  showcase?: boolean;
 }
 
 async function toPayload(userId: string, input: PostInput): Promise<Json> {
@@ -78,10 +94,11 @@ async function toPayload(userId: string, input: PostInput): Promise<Json> {
     category_id: input.categoryId,
     city_id: input.cityId,
     media: media.map((m) => ({ kind: 'image', ...m })),
+    showcase: input.showcase === true,
   };
 }
 
-/** Uploads the photos, then publishes. The server checks and consumes the quota. */
+/** Uploads the photos, then publishes. The server checks and consumes the quota, or the showcase size for a showcase article. */
 export async function createPost(userId: string, input: PostInput): Promise<string> {
   const { data, error } = await supabase.rpc('create_post', { p: await toPayload(userId, input) });
   if (error) throw error;
@@ -127,7 +144,7 @@ export async function fetchShopBySlug(slug: string): Promise<Shop | null> {
   return data;
 }
 
-/** Posts shown on a shop page: everything still listed (available, reserved, sold), newest first. */
+/** Posts shown on a shop page, showcase articles and publications together: everything still listed (available, reserved, sold), newest first. */
 export async function fetchShopPosts(shopId: string): Promise<PostWithMedia[]> {
   const { data, error } = await supabase
     .from('posts')

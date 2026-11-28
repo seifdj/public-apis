@@ -68,7 +68,7 @@ export default function PostScreen() {
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPage(Math.round(e.nativeEvent.contentOffset.x / imageWidth));
 
   const confirmDelete = () =>
-    Alert.alert(fr.post.deleteTitle, fr.post.deleteBody, [
+    Alert.alert(post.is_showcase ? fr.showcase.deleteTitle : fr.post.deleteTitle, post.is_showcase ? fr.showcase.deleteBody : fr.post.deleteBody, [
       { text: fr.common.cancel, style: 'cancel' },
       { text: fr.post.delete, style: 'destructive', onPress: () => remove.mutate(undefined, { onSuccess: () => router.back(), onError: (e) => setError(toUserMessage(e)) }) },
     ]);
@@ -105,7 +105,7 @@ export default function PostScreen() {
         <View style={styles.published} testID="post-published">
           <CircleCheck color={colors.success} size={20} />
           <Text variant="bodyStrong" tone="success" style={styles.flex}>
-            {fr.post.published}
+            {published === 'showcase' ? fr.showcase.added : fr.post.published}
           </Text>
           <PillButton label={fr.story.open} size="sm" onPress={() => router.push({ pathname: '/story/[id]', params: { id: post.id } })} testID="published-story" />
         </View>
@@ -124,9 +124,10 @@ export default function PostScreen() {
             </Text>
           </View>
         ) : null}
-        {status !== 'available' ? (
+        {status !== 'available' || (isOwner && post.is_showcase) ? (
           <View style={styles.badge}>
-            <StatusBadge kind={status} solid />
+            {isOwner && post.is_showcase ? <StatusBadge kind="showcase" /> : null}
+            {status !== 'available' ? <StatusBadge kind={status} solid /> : null}
           </View>
         ) : null}
       </View>
@@ -174,7 +175,7 @@ export default function PostScreen() {
       {isOwner ? (
         <GlassCard style={styles.block} testID="post-stats">
           <Text variant="label" tone="secondary">
-            {fr.seller.postStats}
+            {post.is_showcase ? fr.showcase.stats : fr.seller.postStats}
           </Text>
           <View style={styles.statsRow}>
             {(
@@ -213,7 +214,9 @@ export default function PostScreen() {
             </View>
           )}
           <Text variant="caption" tone="secondary">
-            {fr.post.publishedOn(dateFormat.format(new Date(post.published_at)))} · {fr.post.expiresOn(dateFormat.format(new Date(post.expires_at)))}
+            {post.is_showcase
+              ? `${fr.showcase.addedOn(dateFormat.format(new Date(post.published_at)))} · ${fr.showcase.noExpiry}`
+              : `${fr.post.publishedOn(dateFormat.format(new Date(post.published_at)))} · ${fr.post.expiresOn(dateFormat.format(new Date(post.expires_at)))}`}
           </Text>
           {error ? (
             <Text variant="caption" tone="danger">
@@ -267,7 +270,7 @@ const styles = StyleSheet.create({
   published: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.successSoft, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.lg },
   gallery: { alignSelf: 'center', marginHorizontal: -spacing.screen, overflow: 'hidden', backgroundColor: colors.tile },
   counter: { position: 'absolute', right: spacing.md, bottom: spacing.md, backgroundColor: 'rgba(10, 10, 10, 0.6)', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
-  badge: { position: 'absolute', left: spacing.md, top: spacing.md },
+  badge: { position: 'absolute', left: spacing.md, top: spacing.md, flexDirection: 'row', gap: spacing.xs },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, marginTop: spacing.lg },
   title: { fontSize: 18, lineHeight: 23 },
   price: { fontSize: 28, lineHeight: 30 },

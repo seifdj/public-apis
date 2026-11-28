@@ -11,14 +11,14 @@ import { colors, spacing } from '@/theme/theme';
 import { Chip, EmptyState, GlassCard, Screen, Text } from '@/ui';
 
 type Filter = keyof typeof fr.myPosts.filters;
-const FILTERS: Filter[] = ['all', 'available', 'reserved', 'sold', 'expired'];
+const FILTERS: Filter[] = ['all', 'showcase', 'available', 'reserved', 'sold', 'expired'];
 
-/** « Mes publications » avec leur statut (Dispo / Réservé / Vendu / Expirées). */
+/** « Mes publications » avec leur statut (Dispo / Réservé / Vendu / Expirées) ; le filtre « Vitrine » isole les articles de la vitrine. */
 export default function PostsScreen() {
   const router = useRouter();
   const query = useMyPosts();
   const [filter, setFilter] = useState<Filter>('all');
-  const posts = (query.data ?? []).filter((p) => filter === 'all' || effectiveStatus(p) === filter);
+  const posts = (query.data ?? []).filter((p) => filter === 'all' || (filter === 'showcase' ? p.is_showcase : effectiveStatus(p) === filter));
 
   return (
     <Screen withTabBar>
@@ -35,7 +35,11 @@ export default function PostsScreen() {
           (query.data ?? []).length === 0 ? (
             <EmptyState icon={<LayoutGrid color={colors.primary} size={28} />} title={fr.myPosts.emptyTitle} description={fr.myPosts.emptyBody} actionLabel={fr.nav.publish} onAction={() => router.push('/publish')} />
           ) : (
-            <EmptyState title={fr.myPosts.emptyFilter} />
+            <EmptyState
+              title={filter === 'showcase' ? fr.showcase.emptyFilter : fr.myPosts.emptyFilter}
+              actionLabel={filter === 'showcase' ? fr.showcase.addShort : undefined}
+              onAction={() => router.push({ pathname: '/publish', params: { to: 'showcase' } })}
+            />
           )
         ) : (
           posts.map((post, i) => <PostRow key={post.id} post={post} first={i === 0} onPress={() => router.push({ pathname: '/post/[id]', params: { id: post.id } })} />)

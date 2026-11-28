@@ -768,6 +768,7 @@ export type Database = {
           expires_at: string
           hashtags: string[]
           id: string
+          is_showcase: boolean
           likes_count: number
           location: unknown
           price_cents: number | null
@@ -796,6 +797,7 @@ export type Database = {
           expires_at: string
           hashtags?: string[]
           id?: string
+          is_showcase?: boolean
           likes_count?: number
           location: unknown
           price_cents?: number | null
@@ -824,6 +826,7 @@ export type Database = {
           expires_at?: string
           hashtags?: string[]
           id?: string
+          is_showcase?: boolean
           likes_count?: number
           location?: unknown
           price_cents?: number | null
@@ -1675,6 +1678,13 @@ export type Database = {
       set_active_mode: {
         Args: { p_mode: Database["public"]["Enums"]["active_mode"] }
         Returns: undefined
+      }
+      showcase_allowance: {
+        Args: never
+        Returns: {
+          max_items: number
+          used: number
+        }[]
       }
       start_conversation: {
         Args: {

@@ -6,7 +6,7 @@ import { CutShape } from '@/ui/CutBox';
 import { Check } from '@/ui/icons';
 import { Text } from '@/ui/Text';
 
-export type BadgeKind = 'available' | 'reserved' | 'sold' | 'expired' | 'hidden' | 'sponsored' | 'founder' | 'plus';
+export type BadgeKind = 'available' | 'reserved' | 'sold' | 'expired' | 'hidden' | 'sponsored' | 'founder' | 'plus' | 'showcase';
 
 const config: Record<BadgeKind, { label: string; bg: string; fg: string }> = {
   available: { label: fr.status.available, bg: '#D5F3E4', fg: '#0F5C34' },
@@ -17,6 +17,7 @@ const config: Record<BadgeKind, { label: string; bg: string; fg: string }> = {
   sponsored: { label: fr.status.sponsored, bg: colors.accent, fg: colors.textOnAccent },
   founder: { label: fr.status.founder, bg: colors.primary, fg: colors.textOnPrimary },
   plus: { label: fr.common.appNamePlus, bg: colors.primary, fg: colors.textOnPrimary },
+  showcase: { label: fr.showcase.badge, bg: colors.primary, fg: colors.textOnPrimary },
 };
 
 export interface StatusBadgeProps {
@@ -34,7 +35,7 @@ export function StatusBadge({ kind, label, hideText = false, solid = false }: St
   const text = label ?? c.label;
   return (
     <View style={[styles.base, hideText && styles.iconOnly]} accessibilityLabel={text}>
-      <CutShape color={solid && kind !== 'founder' && kind !== 'sponsored' ? colors.surface : c.bg} cut="xs" radius={2} />
+      <CutShape color={solid && kind !== 'founder' && kind !== 'sponsored' && kind !== 'showcase' ? colors.surface : c.bg} cut="xs" radius={2} />
       {hideText ? (
         <Check color={c.fg} size={14} strokeWidth={3} />
       ) : (

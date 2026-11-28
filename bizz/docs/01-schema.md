@@ -912,6 +912,13 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - « Demandes à traiter » = conversations où le client a écrit en dernier (`is_request_pending`).
 - Les statistiques détaillées réservées à Bizz+ arriveront avec l'étape 9. Aujourd'hui tout vendeur voit ses chiffres.
 
+## 7.11 Vitrine (migration 0019)
+
+- `posts.is_showcase` (faux par défaut). `create_post` reçoit `"showcase": true` : pas de quota consommé, plafond `showcase.max_items` (12) vérifié sous verrou de la boutique, erreur `SHOWCASE_FULL` au-delà, `expires_at` à 100 ans.
+- `showcase_allowance()` renvoie le nombre d'articles en vitrine et le plafond.
+- `feed`, `drops_today` et `search_posts` excluent les articles de vitrine. Le trigger `posts_queue_alerts` ne met pas ces articles en file : aucune alerte de recherche.
+- `update_post` ne change pas la destination d'un article. `shops.posts_count` compte vitrine et publications.
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :

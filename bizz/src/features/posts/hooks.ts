@@ -1,13 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useUserId } from '@/features/auth/AuthProvider';
-import { createPost, deletePost, fetchAllowance, fetchCategories, fetchMyPosts, fetchPost, fetchShopBySlug, fetchShopPosts, type PostInput, setPostStatus, updatePost } from '@/features/posts/api';
+import { createPost, deletePost, fetchAllowance, fetchCategories, fetchMyPosts, fetchPost, fetchShopBySlug, fetchShopPosts, fetchShowcaseAllowance, type PostInput, setPostStatus, updatePost } from '@/features/posts/api';
 import type { PostStatus } from '@/lib/database.types';
 import { queryKeys } from '@/lib/queryClient';
 
 export function useAllowance() {
   const userId = useUserId();
   return useQuery({ queryKey: queryKeys.allowance(userId ?? 'none'), queryFn: fetchAllowance, enabled: !!userId, staleTime: 15_000 });
+}
+
+export function useShowcaseAllowance() {
+  const userId = useUserId();
+  return useQuery({ queryKey: queryKeys.showcaseAllowance(userId ?? 'none'), queryFn: fetchShowcaseAllowance, enabled: !!userId, staleTime: 15_000 });
 }
 
 export function useCategories() {
@@ -40,6 +45,7 @@ function useInvalidatePosts() {
       client.invalidateQueries({ queryKey: ['my-posts'] }),
       client.invalidateQueries({ queryKey: ['shop-posts'] }),
       client.invalidateQueries({ queryKey: ['allowance'] }),
+      client.invalidateQueries({ queryKey: ['showcase-allowance'] }),
       userId ? client.invalidateQueries({ queryKey: queryKeys.myShop(userId) }) : Promise.resolve(),
       postId ? client.invalidateQueries({ queryKey: queryKeys.post(postId) }) : Promise.resolve(),
     ]);

@@ -18,6 +18,7 @@ export const queryKeys = {
   citySearch: (q: string) => ['city-search', q] as const,
   usernameAvailable: (username: string) => ['username-available', username] as const,
   allowance: (userId: string) => ['allowance', userId] as const,
+  showcaseAllowance: (userId: string) => ['showcase-allowance', userId] as const,
   myPosts: (userId: string) => ['my-posts', userId] as const,
   post: (postId: string) => ['post', postId] as const,
   shop: (slug: string) => ['shop', slug] as const,

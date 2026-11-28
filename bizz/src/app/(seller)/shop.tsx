@@ -1,20 +1,25 @@
 import { useRouter } from 'expo-router';
-import { Eye, MapPin, Pencil } from '@/ui/icons';
-import { StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
+import { Eye, MapPin, Pencil, Plus } from '@/ui/icons';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AccountMenu } from '@/features/account/AccountMenu';
 import { formatCity } from '@/features/account/CityPicker';
 import { useCity, useMyProfile, useMyShop } from '@/features/account/hooks';
+import { useMyPosts, useShowcaseAllowance } from '@/features/posts/hooks';
+import { coverUrl } from '@/features/posts/PostTile';
 import { fr } from '@/i18n/fr';
-import { colors, sizes, spacing } from '@/theme/theme';
+import { colors, radius, sizes, spacing } from '@/theme/theme';
 import { Avatar, Chip, GlassCard, PillButton, Screen, StatusBadge, Text } from '@/ui';
 
-/** Seller "Boutique" tab: shop summary, public page and edit, then the account settings. */
+/** Seller "Boutique" tab: shop summary, public page and edit, the showcase (articles added without a publication), then the account settings. */
 export default function ShopScreen() {
   const router = useRouter();
   const profile = useMyProfile().data;
   const shop = useMyShop().data;
   const city = useCity(shop?.city_id).data;
+  const allowance = useShowcaseAllowance().data;
+  const showcase = (useMyPosts().data ?? []).filter((p) => p.is_showcase);
   if (!profile || !shop) return <Screen withTabBar>{null}</Screen>;
 
   const links = [
@@ -59,9 +64,52 @@ export default function ShopScreen() {
           </View>
         ) : null}
         <View style={styles.actions}>
-          <PillButton label={fr.shop.view} variant="secondary" icon={<Eye color={colors.primary} size={16} />} onPress={() => router.push({ pathname: '/shop/[slug]', params: { slug: shop.slug } })} style={styles.flex} testID="shop-view" />
+          <PillButton
+            label={fr.shop.view}
+            variant="secondary"
+            icon={<Eye color={colors.primary} size={16} />}
+            onPress={() => router.push({ pathname: '/shop/[slug]', params: { slug: shop.slug } })}
+            style={styles.flex}
+            testID="shop-view"
+          />
           <PillButton label={fr.post.edit} variant="ghost" icon={<Pencil color={colors.primary} size={16} />} onPress={() => router.push('/shop-edit')} style={styles.flex} testID="shop-edit" />
         </View>
+      </GlassCard>
+      <GlassCard style={styles.block} testID="my-showcase">
+        <View style={styles.showcaseHead}>
+          <Text variant="h3" style={styles.flex}>
+            {fr.showcase.mine}
+          </Text>
+          {allowance ? (
+            <Text variant="caption" tone="secondary" testID="my-showcase-count">
+              {fr.showcase.count(allowance.used, allowance.max)}
+            </Text>
+          ) : null}
+        </View>
+        <Text variant="caption" tone="secondary">
+          {fr.showcase.explain}
+        </Text>
+        {showcase.length > 0 ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.thumbs} style={styles.thumbRow}>
+            {showcase.map((post) => {
+              const uri = coverUrl(post);
+              return (
+                <Pressable key={post.id} accessibilityRole="button" accessibilityLabel={post.title} onPress={() => router.push({ pathname: '/post/[id]', params: { id: post.id } })}>
+                  {uri ? <Image source={{ uri }} style={styles.thumb} contentFit="cover" transition={150} /> : <View style={styles.thumb} />}
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        ) : null}
+        <PillButton
+          label={fr.showcase.addShort}
+          variant="accent"
+          fullWidth
+          icon={<Plus color={colors.textOnAccent} size={16} strokeWidth={2.8} />}
+          onPress={() => router.push({ pathname: '/publish', params: { to: 'showcase' } })}
+          style={styles.showcaseAdd}
+          testID="my-showcase-add"
+        />
       </GlassCard>
       <View style={styles.block}>
         <AccountMenu profile={profile} />
@@ -78,4 +126,9 @@ const styles = StyleSheet.create({
   links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm, marginTop: spacing.lg },
   actions: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
   flex: { flex: 1 },
+  showcaseHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.xs },
+  thumbRow: { marginTop: spacing.md, flexGrow: 0 },
+  thumbs: { gap: spacing.sm },
+  thumb: { width: 64, height: 80, borderRadius: radius.sm + 2, backgroundColor: colors.mutedSoft },
+  showcaseAdd: { marginTop: spacing.md },
 });

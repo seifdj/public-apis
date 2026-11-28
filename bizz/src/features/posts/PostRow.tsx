@@ -7,7 +7,7 @@ import { coverUrl } from '@/features/posts/PostTile';
 import { colors, radius, spacing } from '@/theme/theme';
 import { formatPrice, StatusBadge, Text } from '@/ui';
 
-/** List row of "Mes publications": thumbnail, title, price, status. */
+/** List row of "Mes publications": thumbnail, title, price, status, and a tag when the article is in the showcase. */
 export function PostRow({ post, onPress, first = false }: { post: PostWithMedia; onPress: () => void; first?: boolean }) {
   const uri = coverUrl(post);
   return (
@@ -21,6 +21,7 @@ export function PostRow({ post, onPress, first = false }: { post: PostWithMedia;
           <Text variant="caption" tone="accent" style={styles.price}>
             {formatPrice(post.price_cents, post.price_mode)}
           </Text>
+          {post.is_showcase ? <StatusBadge kind="showcase" /> : null}
           <StatusBadge kind={effectiveStatus(post)} />
           {post.views_count > 0 ? (
             <View style={styles.views}>

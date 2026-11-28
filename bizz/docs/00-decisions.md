@@ -99,3 +99,16 @@ Remplace le fil de cartes essayé juste avant.
 - Un lien ouvert alors que le compte n'est pas chargé (app fermée, ou déconnecté) est mémorisé puis ouvert une fois connecté (`usePendingLink`). C'était la limite notée aux étapes précédentes.
 - Liens `https` : le site statique est prêt dans `web-links/` mais rien n'est déployé ni acheté. Il manque le domaine, l'identifiant d'équipe Apple et l'empreinte du certificat Android. D'ici là, les liens partagés sont en `bizz://` (ou `exp://` dans Expo Go).
 - Pas d'Edge Function de redirection : Supabase ne sert pas de HTML sur son domaine par défaut, une page statique suffit.
+
+### Vitrine de la boutique (2026-11-28, demande du propriétaire)
+
+Le vendeur peut ajouter des articles directement dans la vitrine de sa boutique, sans passer par une publication dans le fil.
+
+- Un article de vitrine est une publication marquée `is_showcase` : mêmes photos, même page, mêmes j'aime, favoris, messages, signalements et statistiques. Rien n'est dupliqué.
+- Il n'utilise pas le quota de publications et n'expire pas. Il reste jusqu'à ce que le vendeur le retire.
+- Il n'apparaît que sur la page de la boutique : ni dans le fil, ni dans les nouveautés du jour, ni dans la recherche, ni dans les alertes. La publication reste donc le seul moyen d'être vu hors de sa boutique, et le quota garde son sens.
+- La vitrine est limitée à 12 articles (`app_settings`, clé `showcase.max_items`), vérifié côté serveur. Chiffre choisi par défaut, à ajuster.
+- Écran « Publier » : deux destinations, « Dans le fil » ou « En vitrine ». Quand le quota du jour est utilisé, la vitrine reste proposée.
+- Page boutique : onglets Vitrine, Publications, Avis. Un visiteur ne voit l'onglet Vitrine que s'il contient des articles ; il s'ouvre alors en premier.
+- Le compteur de la boutique compte tous les articles (vitrine et publications) et s'appelle « articles ».
+- Pas encore fait : pousser un article de la vitrine dans le fil, ou garder en vitrine une publication qui expire.

@@ -106,6 +106,7 @@ do $$ declare leaked text; begin
        'public.record_views', 'public.feed', 'public.drops_today',
        'public.search_posts', 'public.find_shops', 'private.search_origin',
        'public.seller_dashboard', 'public.post_stats',
+       'public.showcase_allowance',
        'public.start_conversation', 'public.send_message', 'public.mark_conversation_read', 'public.my_conversations',
        'public.unread_counts', 'public.register_device_token', 'private.is_conversation_participant',
        'private.is_admin', 'private.is_moderator', 'private.mod_covers', 'private.is_blocked_between',
@@ -910,6 +911,69 @@ select public.test_expect_error($q$select public.post_stats((select p.id from pu
 select public.test_expect_error($q$select * from public.post_stats_daily$q$, 'permission denied');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
 select public.test_expect_error($q$select public.seller_dashboard()$q$, 'NO_SHOP');
+
+-- 0019: showcase. User 3 adds an article to the showcase of "sweetcakes" without publishing it.
+reset role;
+delete from private.job_queue;
+delete from public.blocks;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+do $$ declare
+  v_used integer := (select used_today from public.get_post_allowance());
+  v_credits integer := (select credits from public.get_post_allowance());
+  v_count integer := (select posts_count from public.shops where slug = 'sweetcakes');
+  v_id uuid;
+begin
+  v_id := public.create_post(public.test_post_payload('Coffret macarons framboise', array['00000000-0000-0000-0000-000000000003/a.jpg'], '{"showcase": true}'));
+  insert into public.test_ids values ('sc1', v_id);
+  assert (select is_showcase and status = 'available' and expires_at > now() + interval '50 years' from public.posts where id = v_id), 'showcase article, no expiry';
+  assert (select used_today = v_used and credits = v_credits from public.get_post_allowance()), 'the showcase does not use the quota';
+  assert (select used = 1 and max_items = 12 from public.showcase_allowance()), 'showcase allowance';
+  assert (select posts_count from public.shops where slug = 'sweetcakes') = v_count + 1, 'counted in the shop articles';
+  assert (select count(*) from public.post_media where post_id = v_id) = 1, 'photos attached';
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from private.job_queue where kind = 'search_alert_match') = 0, 'no search alert for a showcase article';
+end $$;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ declare v_id uuid := (select v from public.test_ids where k = 'sc1');
+begin
+  assert exists (select 1 from public.posts where id = v_id and is_showcase), 'a client sees the article on the shop page';
+  assert not exists (select 1 from public.feed('for_you', 30) f where f.id = v_id), 'not in the feed';
+  assert not exists (select 1 from public.search_posts('Coffret macarons framboise') r where r.id = v_id), 'not in search';
+end $$;
+reset role;
+insert into public.follows (follower_id, shop_id) select '00000000-0000-0000-0000-000000000002', id from public.shops where slug = 'sweetcakes' on conflict do nothing;
+set role authenticated;
+do $$ declare v_id uuid := (select v from public.test_ids where k = 'sc1');
+begin
+  assert not exists (select 1 from public.drops_today() d where d.latest_post_id = v_id), 'not in the drops of the day';
+end $$;
+-- the same article as a publication is found everywhere: the three checks above are not vacuous
+reset role;
+update public.posts set is_showcase = false where id = (select v from public.test_ids where k = 'sc1');
+set role authenticated;
+do $$ declare v_id uuid := (select v from public.test_ids where k = 'sc1');
+begin
+  assert exists (select 1 from public.feed('for_you', 30) f where f.id = v_id), 'control: a publication is in the feed';
+  assert exists (select 1 from public.search_posts('Coffret macarons framboise') r where r.id = v_id), 'control: a publication is in search';
+  assert exists (select 1 from public.drops_today() d where d.latest_post_id = v_id), 'control: a publication is in the drops';
+end $$;
+reset role;
+update public.posts set is_showcase = true where id = (select v from public.test_ids where k = 'sc1');
+update public.app_settings set value = '1' where key = 'showcase.max_items';
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+select public.test_expect_error($q$select public.create_post(public.test_post_payload('Second article vitrine', array['00000000-0000-0000-0000-000000000003/a.jpg'], '{"showcase": true}'))$q$, 'SHOWCASE_FULL');
+select public.delete_post((select v from public.test_ids where k = 'sc1'));
+do $$ begin
+  assert (select used from public.showcase_allowance()) = 0, 'a removed article frees its place';
+  perform public.create_post(public.test_post_payload('Second article vitrine', array['00000000-0000-0000-0000-000000000003/a.jpg'], '{"showcase": true}'));
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+select public.test_expect_error($q$select public.create_post(public.test_post_payload('Article client', array['00000000-0000-0000-0000-000000000003/a.jpg'], '{"showcase": true}'))$q$, 'NO_SHOP');
 reset role;
 SQL
 

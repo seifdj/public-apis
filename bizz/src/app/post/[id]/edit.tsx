@@ -9,7 +9,7 @@ import { fr } from '@/i18n/fr';
 import { colors, spacing } from '@/theme/theme';
 import { EmptyState, Screen, ScreenHeader } from '@/ui';
 
-/** Modifier une publication. Never consumes quota. */
+/** Modifier une publication ou un article de la vitrine. Never consumes quota, never changes where the article is shown. */
 export default function EditPostScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -22,7 +22,7 @@ export default function EditPostScreen() {
   const ready = !query.isPending && (!post || !city.isPending);
   return (
     <Screen>
-      <ScreenHeader title={fr.post.editTitle} />
+      <ScreenHeader title={post?.is_showcase ? fr.showcase.editTitle : fr.post.editTitle} />
       {!ready ? (
         <ActivityIndicator color={colors.primary} style={styles.loader} />
       ) : !post || post.author_id !== userId ? (

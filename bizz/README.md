@@ -118,3 +118,4 @@ Android : gratuit. iOS : compte Apple Developer payant (99 $ par an), nécessair
 | 8. Story et liens | Fait côté app (image de story, QR code, liens `bizz://`, lien mémorisé à l'ouverture). Liens `https` : en attente du domaine, voir `web-links/README.md` |
 | Refonte visuelle « glass sport » (hors roadmap) | Fait : nouvelles couleurs et typo, coin coupé, icônes et logo provisoire dessinés pour Bizz, animations. Voir `docs/00-decisions.md` |
 | Fil plein écran façon reels, photos en story, boutique personnalisable (hors roadmap) | Fait (migration 0015) |
+| Vitrine : articles ajoutés à la boutique sans publication (hors roadmap) | Fait (migration 0019). Hors quota, 12 articles au plus, visibles sur la page boutique uniquement |

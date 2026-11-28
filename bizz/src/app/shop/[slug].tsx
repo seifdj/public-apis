@@ -15,8 +15,11 @@ import { ContentMenu } from '@/features/social/ContentMenu';
 import { useIsFollowing, useSocialActions } from '@/features/social/hooks';
 import { fr } from '@/i18n/fr';
 import { colors, radius, shopThemeColor, spacing } from '@/theme/theme';
-import { Avatar, Chip, CutShape, EmptyState, IconButton, PillButton, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
-import { ArrowRight, BizzMark, ChevronLeft, Ellipsis, MapPin, Pencil } from '@/ui/icons';
+import { Avatar, Chip, CutShape, EmptyState, IconButton, PillButton, PressableScale, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
+import { ArrowRight, BizzMark, ChevronLeft, Ellipsis, MapPin, Pencil, Plus } from '@/ui/icons';
+
+type Tab = 'showcase' | 'posts' | 'reviews';
+const tabLabels: Record<Tab, string> = { showcase: fr.shop.tabShowcase, posts: fr.shop.tabPosts, reviews: fr.shop.tabReviews };
 
 function Counter({ value, label }: { value: string; label: string }) {
   return (
@@ -30,7 +33,26 @@ function Counter({ value, label }: { value: string; label: string }) {
   );
 }
 
-/** 6. Profil boutique : couverture et couleur choisies par le vendeur, accroche, identité, compteurs, liens, grille, onglet Avis. */
+/** Owner-only first tile of the showcase grid: adds an article without publishing it in the feed. */
+function AddTile({ onPress }: { onPress: () => void }) {
+  return (
+    <PressableScale accessibilityRole="button" accessibilityLabel={fr.showcase.addShort} onPress={onPress} style={styles.addTile} testID="showcase-add">
+      <CutShape color={colors.surface} cut="lg" />
+      <View style={styles.addIcon}>
+        <CutShape color={colors.accent} cut="sm" />
+        <Plus color={colors.textOnAccent} size={22} strokeWidth={2.8} />
+      </View>
+      <Text variant="label" align="center">
+        {fr.showcase.addShort}
+      </Text>
+    </PressableScale>
+  );
+}
+
+/**
+ * 6. Profil boutique : couverture et couleur choisies par le vendeur, accroche, identité, compteurs, liens,
+ * puis trois onglets : Vitrine (articles ajoutés directement à la boutique), Publications (passées par le fil), Avis.
+ */
 export default function ShopScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const router = useRouter();
@@ -39,7 +61,7 @@ export default function ShopScreen() {
   const shop = shopQuery.data;
   const city = useCity(shop?.city_id).data;
   const posts = useShopPosts(shop?.id);
-  const [tab, setTab] = useState<'posts' | 'reviews'>('posts');
+  const [chosenTab, setChosenTab] = useState<Tab | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const following = useIsFollowing(shop?.id).data ?? false;
   const { follow } = useSocialActions();
@@ -70,9 +92,16 @@ export default function ShopScreen() {
   if (shop.snapchat) links.push({ label: fr.openShop.snapchat, url: `https://www.snapchat.com/add/${shop.snapchat}` });
   if (shop.tiktok) links.push({ label: fr.openShop.tiktok, url: `https://www.tiktok.com/@${shop.tiktok}` });
   if (shop.whatsapp) links.push({ label: fr.openShop.whatsapp, url: `https://wa.me/${whatsappDigits}` });
-  const list = posts.data ?? [];
-  const rows: (typeof list)[] = [];
-  for (let i = 0; i < list.length; i += 3) rows.push(list.slice(i, i + 3));
+  const all = posts.data ?? [];
+  const showcase = all.filter((p) => p.is_showcase);
+  // a visitor only sees the Vitrine tab when there is something in it; it opens first when it does
+  const tabs: Tab[] = isOwner || showcase.length > 0 ? ['showcase', 'posts', 'reviews'] : ['posts', 'reviews'];
+  const tab: Tab = chosenTab && tabs.includes(chosenTab) ? chosenTab : showcase.length > 0 ? 'showcase' : 'posts';
+  const list = tab === 'showcase' ? showcase : all.filter((p) => !p.is_showcase);
+  const addToShowcase = () => router.push({ pathname: '/publish', params: { to: 'showcase' } });
+  const cells: ((typeof all)[number] | 'add')[] = tab === 'showcase' && isOwner ? ['add', ...list] : list;
+  const rows: (typeof cells)[] = [];
+  for (let i = 0; i < cells.length; i += 3) rows.push(cells.slice(i, i + 3));
 
   const themeColor = shopThemeColor(shop.theme);
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -157,10 +186,10 @@ export default function ShopScreen() {
         ) : null}
 
         <View style={styles.tabs} accessibilityRole="tablist">
-          {(['posts', 'reviews'] as const).map((t) => (
-            <Pressable key={t} accessibilityRole="tab" accessibilityState={{ selected: tab === t }} onPress={() => setTab(t)} hitSlop={6} style={styles.tab}>
+          {tabs.map((t) => (
+            <Pressable key={t} accessibilityRole="tab" accessibilityState={{ selected: tab === t }} onPress={() => setChosenTab(t)} hitSlop={6} style={styles.tab} testID={`shop-tab-${t}`}>
               <Text variant="button" style={{ color: tab === t ? colors.text : colors.textSecondary }}>
-                {t === 'posts' ? fr.shop.tabPosts : fr.shop.tabReviews}
+                {tabLabels[t]}
               </Text>
               <View style={[styles.tabMarker, tab === t && { backgroundColor: themeColor }]} />
             </Pressable>
@@ -172,14 +201,18 @@ export default function ShopScreen() {
         ) : posts.isPending ? (
           <ActivityIndicator color={colors.primary} style={styles.loader} />
         ) : list.length === 0 ? (
-          <EmptyState title={fr.shop.empty} />
+          tab === 'showcase' ? (
+            <EmptyState title={fr.showcase.emptyOwnerTitle} description={fr.showcase.emptyOwnerBody} actionLabel={fr.showcase.addShort} onAction={addToShowcase} />
+          ) : (
+            <EmptyState title={fr.shop.empty} />
+          )
         ) : (
-          <View style={styles.grid} testID="shop-grid">
+          <View style={styles.grid} testID={tab === 'showcase' ? 'shop-showcase' : 'shop-grid'}>
             {rows.map((row, i) => (
               <View key={i} style={styles.gridRow}>
-                {row.map((post) => (
-                  <PostTile key={post.id} post={post} onPress={() => router.push({ pathname: '/post/[id]', params: { id: post.id } })} />
-                ))}
+                {row.map((cell) =>
+                  cell === 'add' ? <AddTile key="add" onPress={addToShowcase} /> : <PostTile key={cell.id} post={cell} onPress={() => router.push({ pathname: '/post/[id]', params: { id: cell.id } })} />,
+                )}
                 {Array.from({ length: 3 - row.length }, (_, k) => (
                   <View key={`pad-${k}`} style={styles.flex} />
                 ))}
@@ -226,4 +259,6 @@ const styles = StyleSheet.create({
   tabMarker: { position: 'absolute', bottom: 2, left: 0, right: 0, height: 3, backgroundColor: 'transparent' },
   grid: { gap: spacing.sm },
   gridRow: { flexDirection: 'row', gap: spacing.sm },
+  addTile: { flex: 1, aspectRatio: 0.8, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm },
+  addIcon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });
