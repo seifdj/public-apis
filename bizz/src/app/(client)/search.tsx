@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Search, Store } from '@/ui/icons';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
 import { CategoryIcon } from '@/features/posts/CategoryPicker';
 import { useCategories } from '@/features/posts/hooks';
@@ -50,7 +50,7 @@ export default function SearchScreen() {
       <Text variant="h3" style={styles.section}>
         {fr.search.categories}
       </Text>
-      <View style={styles.grid}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.catScroll} contentContainerStyle={styles.catRow}>
         {categories.map((category, index) => (
           <PressableScale
             key={category.id}
@@ -63,14 +63,14 @@ export default function SearchScreen() {
           >
             <View style={styles.cellIcon}>
               <CutShape color={tintAt(index)} cut="md" />
-              <CategoryIcon name={category.icon} size={26} />
+              <CategoryIcon name={category.icon} size={24} />
             </View>
             <Text variant="label" align="center" numberOfLines={2} style={styles.cellLabel}>
               {category.label}
             </Text>
           </PressableScale>
         ))}
-      </View>
+      </ScrollView>
 
       <Text variant="h3" style={styles.section}>
         {fr.search.nearbyShops}
@@ -91,10 +91,11 @@ export default function SearchScreen() {
 const styles = StyleSheet.create({
   block: { marginTop: spacing.lg },
   place: { flexDirection: 'row', marginTop: spacing.md },
-  section: { marginTop: spacing.xxl, marginBottom: spacing.md },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.lg },
-  cell: { width: '25%', alignItems: 'center', gap: 6, paddingHorizontal: 2 },
-  cellIcon: { width: 64, height: 64, alignItems: 'center', justifyContent: 'center' },
+  section: { marginTop: spacing.xl, marginBottom: spacing.md },
+  catScroll: { marginHorizontal: -spacing.screen },
+  catRow: { paddingHorizontal: spacing.screen, gap: spacing.md },
+  cell: { width: 68, alignItems: 'center', gap: 6 },
+  cellIcon: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
   cellLabel: { fontSize: 10, lineHeight: 13, letterSpacing: 0.4 },
   loader: { marginVertical: spacing.xl },
 });

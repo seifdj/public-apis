@@ -64,3 +64,12 @@ Décision du propriétaire, qui remplace le style Liquid Glass bleu marine et or
 - Logo provisoire : le « double Z » (`BizzMark`, `BizzLogo`). Le propriétaire le retravaillera plus tard. L'icône de l'app et l'écran de démarrage ne sont pas encore refaits. Vérifier la disponibilité à l'INPI avant le lancement.
 - Mouvement : pression élastique sur tout ce qui se touche (`PressableScale`), retour haptique, « pop » du cœur et du favori, apparition en fondu des panneaux et des résultats.
 - Les jetons restent dans `src/theme/theme.ts`. Les noms de composants `GlassCard` et `PillButton` sont gardés pour ne pas toucher tous les écrans.
+
+### Disposition allégée (2026-11-28, retour du propriétaire : « trop gros, trop chargé »)
+
+- Feed : fil de cartes (boutique, photo, titre et prix, une rangée d'actions) à la place d'une publication plein écran par page. Onglets en texte souligné.
+- Tailles réduites partout : titres, boutons, pastilles, champs, barre d'onglets, marges d'écran à 16.
+- Les titres de publication et les noms de boutique sont en casse normale (variante `title`). Les capitales condensées restent pour les titres d'écran, les sections et les prix.
+- Fiche publication : photo carrée bord à bord, puis titre, type et ville sur une ligne, prix à droite.
+- Page boutique : avatar et compteurs sur une ligne, puis nom, ville, bio, liens en texte, deux boutons côte à côte.
+- Accueil recherche : catégories sur une seule rangée à faire défiler.

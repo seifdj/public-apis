@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, type PressableProps, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { colors, sizes, spacing } from '@/theme/theme';
+import { colors, spacing } from '@/theme/theme';
 import { CutShape } from '@/ui/CutBox';
 import { PressableScale } from '@/ui/PressableScale';
 import { Text } from '@/ui/Text';
@@ -21,7 +21,7 @@ export interface PillButtonProps extends Omit<PressableProps, 'style' | 'childre
   style?: ViewStyle;
 }
 
-const heights: Record<Size, number> = { sm: sizes.touchMin, md: 50, lg: 56 };
+const heights: Record<Size, number> = { sm: 38, md: 44, lg: 50 };
 
 /** fill + text colour per variant. `ghost` has no fill: a text button. */
 const looks: Record<Variant, { fill: string | null; text: string }> = {
@@ -44,9 +44,10 @@ export function PillButton({ label, variant = 'primary', size = 'md', loading, i
       accessibilityState={{ disabled: !!isDisabled, busy: !!loading }}
       disabled={isDisabled}
       haptic={haptic ? 'light' : 'none'}
+      hitSlop={size === 'sm' ? 4 : 0}
       style={[
         styles.base,
-        { height: heights[size], paddingLeft: size === 'sm' ? spacing.lg : spacing.xl, paddingRight: (size === 'sm' ? spacing.lg : spacing.xl) + 4 },
+        { height: heights[size], paddingLeft: size === 'sm' ? spacing.md : spacing.lg, paddingRight: (size === 'sm' ? spacing.md : spacing.lg) + 4 },
         isDisabled && styles.disabled,
         fullWidth && styles.fullWidth,
         style,
@@ -66,7 +67,7 @@ export function PillButton({ label, variant = 'primary', size = 'md', loading, i
 }
 
 const styles = StyleSheet.create({
-  base: { alignItems: 'center', justifyContent: 'center', minHeight: sizes.touchMin, alignSelf: 'flex-start' },
+  base: { alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
   content: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   disabled: { opacity: 0.45 },
   fullWidth: { alignSelf: 'stretch' },

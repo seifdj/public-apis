@@ -63,7 +63,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, icons,
         style={styles.tab}
       >
         <View style={styles.iconWrap}>
-          {Icon ? <Icon color={color} size={22} strokeWidth={focused ? 2.6 : 2} /> : null}
+          {Icon ? <Icon color={color} size={20} strokeWidth={focused ? 2.6 : 2} /> : null}
           {badge ? (
             <View style={styles.badge} accessibilityLabel={`${badge}`}>
               <Text variant="label" style={styles.badgeText}>
@@ -97,7 +97,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, icons,
       {centerAction ? (
         <PressableScale accessibilityRole="button" accessibilityLabel={centerAction.label} haptic="medium" pressedScale={0.9} onPress={centerAction.onPress} style={styles.plus}>
           <CutShape color={colors.primary} cut="md" radius={radius.sm} />
-          <Plus color={colors.accent} size={28} strokeWidth={2.8} />
+          <Plus color={colors.accent} size={24} strokeWidth={2.8} />
         </PressableScale>
       ) : null}
     </View>
@@ -110,13 +110,13 @@ const styles = StyleSheet.create({
   clip: { borderRadius: radius.xl, overflow: 'hidden' },
   border: { ...StyleSheet.absoluteFill, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.glassBorder },
   row: { flexDirection: 'row', alignItems: 'center', height: sizes.tabBarHeight, paddingHorizontal: 4 },
-  label: { fontSize: 9.5, lineHeight: 12, letterSpacing: 0.6 },
+  label: { fontSize: 9, lineHeight: 11, letterSpacing: 0.5 },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, minHeight: sizes.touchMin, height: sizes.tabBarHeight },
-  iconWrap: { width: 36, height: 26, alignItems: 'center', justifyContent: 'center' },
-  marker: { position: 'absolute', bottom: 5, width: 16, height: 3, borderRadius: 2, backgroundColor: 'transparent' },
+  iconWrap: { width: 34, height: 24, alignItems: 'center', justifyContent: 'center' },
+  marker: { position: 'absolute', bottom: 4, width: 16, height: 3, borderRadius: 2, backgroundColor: 'transparent' },
   markerOn: { backgroundColor: colors.accent },
   centerSpacer: { width: sizes.plusButton + 8 },
-  plus: { position: 'absolute', top: (sizes.tabBarHeight - sizes.plusButton) / 2 - 10, width: sizes.plusButton, height: sizes.plusButton, alignItems: 'center', justifyContent: 'center' },
+  plus: { position: 'absolute', top: (sizes.tabBarHeight - sizes.plusButton) / 2 - 8, width: sizes.plusButton, height: sizes.plusButton, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: -5, right: -4, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 4, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   badgeText: { fontSize: 10, lineHeight: 12, letterSpacing: 0, color: colors.textOnAccent },
 });

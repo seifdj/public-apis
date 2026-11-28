@@ -57,7 +57,8 @@ export default function PostScreen() {
 
   const isOwner = post.author_id === userId;
   const status = effectiveStatus(post);
-  const imageWidth = width - spacing.screen * 2;
+  // edge-to-edge square photo; capped so a tablet or a wide window does not get a giant image
+  const imageWidth = Math.min(width, 520);
   const images = post.post_media.filter((m) => m.storage_path);
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPage(Math.round(e.nativeEvent.contentOffset.x / imageWidth));
@@ -102,10 +103,10 @@ export default function PostScreen() {
         </View>
       ) : null}
 
-      <View style={[styles.gallery, { width: imageWidth, height: imageWidth * 1.25 }]}>
+      <View style={[styles.gallery, { width: imageWidth, height: imageWidth }]}>
         <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={32}>
           {images.map((m) => (
-            <Image key={m.id} source={{ uri: publicUrl('post-media', m.storage_path!) }} style={{ width: imageWidth, height: imageWidth * 1.25 }} contentFit="cover" transition={150} />
+            <Image key={m.id} source={{ uri: publicUrl('post-media', m.storage_path!) }} style={{ width: imageWidth, height: imageWidth }} contentFit="cover" transition={150} />
           ))}
         </ScrollView>
         {images.length > 1 ? (
@@ -123,26 +124,24 @@ export default function PostScreen() {
       </View>
 
       <View style={styles.titleRow}>
-        <Text variant="h2" style={styles.flex}>
-          {post.title}
-        </Text>
-        <PriceTag priceCents={post.price_cents} mode={post.price_mode} />
-      </View>
-      <View style={styles.meta}>
-        <Chip label={fr.post.types[post.type]} />
-        {city ? (
+        <View style={styles.flex}>
+          <Text variant="title" style={styles.title}>
+            {post.title}
+          </Text>
           <View style={styles.city}>
-            <MapPin color={colors.textSecondary} size={14} />
+            <MapPin color={colors.textSecondary} size={13} />
             <Text variant="caption" tone="secondary">
-              {formatCity(city)}
+              {fr.post.types[post.type]}
+              {city ? ` · ${formatCity(city)}` : ''}
             </Text>
           </View>
-        ) : null}
+        </View>
+        <PriceTag priceCents={post.price_cents} mode={post.price_mode} style={styles.price} />
       </View>
 
       {post.description ? <Text style={styles.block}>{post.description}</Text> : null}
       {post.hashtags.length > 0 ? (
-        <Text tone="primary" style={styles.block}>
+        <Text variant="caption" tone="secondary" style={styles.tags}>
           {post.hashtags.map((t) => `#${t}`).join('  ')}
         </Text>
       ) : null}
@@ -151,7 +150,7 @@ export default function PostScreen() {
         <Pressable accessibilityRole="button" accessibilityLabel={`${fr.post.seeShop} ${post.shop.name}`} onPress={() => router.push({ pathname: '/shop/[slug]', params: { slug: post.shop!.slug } })} style={styles.block}>
           <GlassCard padding={spacing.md}>
             <View style={styles.shop}>
-              <Avatar name={post.shop.name} uri={post.shop.avatar_url} />
+              <Avatar name={post.shop.name} uri={post.shop.avatar_url} size={40} />
               <View style={styles.flex}>
                 <Text variant="bodyStrong">{post.shop.name}</Text>
                 <Text variant="caption" tone="secondary">
@@ -189,7 +188,14 @@ export default function PostScreen() {
             </Text>
           ) : null}
           <View style={styles.actions}>
-            <PillButton label={fr.post.edit} variant="secondary" icon={<Pencil color={colors.primary} size={16} />} onPress={() => router.push({ pathname: '/post/[id]/edit', params: { id: post.id } })} style={styles.flex} testID="post-edit" />
+            <PillButton
+              label={fr.post.edit}
+              variant="secondary"
+              icon={<Pencil color={colors.primary} size={16} />}
+              onPress={() => router.push({ pathname: '/post/[id]/edit', params: { id: post.id } })}
+              style={styles.flex}
+              testID="post-edit"
+            />
             <PillButton label={fr.post.delete} variant="ghost" icon={<Trash2 color={colors.primary} size={16} />} loading={remove.isPending} onPress={confirmDelete} style={styles.flex} testID="post-delete" />
           </View>
         </GlassCard>
@@ -202,7 +208,13 @@ export default function PostScreen() {
         </View>
       )}
       {!isOwner && post.shop ? (
-        <ContentMenu visible={menuOpen} onClose={() => setMenuOpen(false)} target={{ type: 'post', id: post.id }} seller={{ userId: post.author_id, name: post.shop.name }} onBlocked={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        <ContentMenu
+          visible={menuOpen}
+          onClose={() => setMenuOpen(false)}
+          target={{ type: 'post', id: post.id }}
+          seller={{ userId: post.author_id, name: post.shop.name }}
+          onBlocked={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+        />
       ) : null}
     </Screen>
   );
@@ -213,12 +225,14 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   headerActions: { flexDirection: 'row', gap: spacing.sm },
   published: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.successSoft, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.lg },
-  gallery: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.mutedSoft },
+  gallery: { alignSelf: 'center', marginHorizontal: -spacing.screen, overflow: 'hidden', backgroundColor: colors.tile },
   counter: { position: 'absolute', right: spacing.md, bottom: spacing.md, backgroundColor: 'rgba(10, 10, 10, 0.6)', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
   badge: { position: 'absolute', left: spacing.md, top: spacing.md },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, marginTop: spacing.lg },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.sm },
-  city: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  title: { fontSize: 18, lineHeight: 23 },
+  price: { fontSize: 28, lineHeight: 30 },
+  tags: { marginTop: spacing.sm },
+  city: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
   block: { marginTop: spacing.lg },
   shop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   statusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginVertical: spacing.md },

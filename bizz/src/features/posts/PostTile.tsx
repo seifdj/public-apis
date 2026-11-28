@@ -42,7 +42,7 @@ export function PostTile({ post, onPress }: { post: PostWithMedia; onPress: () =
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, aspectRatio: 0.8, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.tile },
+  root: { flex: 1, aspectRatio: 0.8, borderRadius: radius.md, borderTopRightRadius: 0, overflow: 'hidden', backgroundColor: colors.tile },
   pressed: { opacity: 0.85 },
   image: { width: '100%', height: '100%' },
   dim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(255, 255, 255, 0.45)' },

@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    minHeight: 54,
+    minHeight: 48,
     paddingHorizontal: spacing.lg,
     borderRadius: radius.sm,
     backgroundColor: colors.surface,
@@ -83,6 +83,6 @@ const styles = StyleSheet.create({
   boxFocused: { borderColor: colors.primary },
   boxError: { borderColor: colors.danger },
   // minWidth 0 lets the input shrink beside a suffix; the box already shows focus, so no web outline.
-  input: { flex: 1, minWidth: 0, minHeight: sizes.touchMin, fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.text, paddingVertical: 0, outlineWidth: 0, outlineColor: 'transparent' },
+  input: { flex: 1, minWidth: 0, minHeight: sizes.touchMin, fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text, paddingVertical: 0, outlineWidth: 0, outlineColor: 'transparent' },
   inputMultiline: { minHeight: 84, textAlignVertical: 'top' },
 });

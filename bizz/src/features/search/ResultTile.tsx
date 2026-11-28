@@ -33,7 +33,7 @@ export function ResultTile({ item, onPress }: { item: FeedItem; onPress: () => v
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  photo: { aspectRatio: 0.8, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.tile },
+  photo: { aspectRatio: 0.85, borderRadius: radius.md, borderTopRightRadius: 0, overflow: 'hidden', backgroundColor: colors.tile },
   image: { width: '100%', height: '100%' },
   shop: { marginTop: spacing.sm, fontSize: 10, lineHeight: 14 },
   price: { fontSize: 22, lineHeight: 24 },

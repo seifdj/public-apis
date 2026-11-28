@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, type ViewStyle } from 'react-native';
 
-import { colors, spacing } from '@/theme/theme';
+import { colors } from '@/theme/theme';
 import { CutShape } from '@/ui/CutBox';
 import { PressableScale } from '@/ui/PressableScale';
 import { Text } from '@/ui/Text';
@@ -20,7 +20,7 @@ export interface ChipProps {
 /** Filter chip: a small cut tag, grey (or white) when idle, ink when selected. */
 export function Chip({ label, selected = false, icon, onPress, style, testID, onBackground = false }: ChipProps) {
   return (
-    <PressableScale accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} disabled={!onPress} testID={testID} style={[styles.base, style]}>
+    <PressableScale accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} disabled={!onPress} testID={testID} hitSlop={5} style={[styles.base, style]}>
       <CutShape color={selected ? colors.primary : onBackground ? colors.surface : colors.tile} cut="sm" />
       {icon}
       <Text variant="button" style={[styles.label, { color: selected ? colors.textOnPrimary : colors.text }]} numberOfLines={1}>
@@ -31,6 +31,6 @@ export function Chip({ label, selected = false, icon, onPress, style, testID, on
 }
 
 const styles = StyleSheet.create({
-  base: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingLeft: spacing.md, paddingRight: spacing.md + 6 },
-  label: { fontSize: 12, lineHeight: 16 },
+  base: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 34, paddingLeft: 10, paddingRight: 15 },
+  label: { fontSize: 11, lineHeight: 15 },
 });

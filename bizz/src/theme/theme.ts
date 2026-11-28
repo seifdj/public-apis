@@ -58,18 +58,20 @@ export const fonts = {
 } as const;
 
 export const typography = {
-  display: { fontFamily: fonts.titleStrong, fontSize: 56, lineHeight: 52, letterSpacing: -1, textTransform: 'uppercase' },
-  h1: { fontFamily: fonts.titleStrong, fontSize: 44, lineHeight: 42, letterSpacing: -0.5, textTransform: 'uppercase' },
-  h2: { fontFamily: fonts.titleStrong, fontSize: 32, lineHeight: 32, textTransform: 'uppercase' },
-  h3: { fontFamily: fonts.titleStrong, fontSize: 24, lineHeight: 26, textTransform: 'uppercase' },
+  display: { fontFamily: fonts.titleStrong, fontSize: 42, lineHeight: 40, letterSpacing: -0.5, textTransform: 'uppercase' },
+  h1: { fontFamily: fonts.titleStrong, fontSize: 30, lineHeight: 30, textTransform: 'uppercase' },
+  h2: { fontFamily: fonts.titleStrong, fontSize: 23, lineHeight: 25, textTransform: 'uppercase' },
+  h3: { fontFamily: fonts.titleStrong, fontSize: 19, lineHeight: 22, textTransform: 'uppercase' },
   bodyLg: { fontFamily: fonts.body, fontSize: 17, lineHeight: 24 },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
   bodyStrong: { fontFamily: fonts.bodySemibold, fontSize: 15, lineHeight: 22 },
   caption: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18 },
-  label: { fontFamily: fonts.bodyBold, fontSize: 11, lineHeight: 15, letterSpacing: 0.8, textTransform: 'uppercase' },
+  /** Post and shop names: sentence case, so user text stays calm next to the uppercase titles. */
+  title: { fontFamily: fonts.bodySemibold, fontSize: 16, lineHeight: 21 },
+  label: { fontFamily: fonts.bodyBold, fontSize: 10.5, lineHeight: 14, letterSpacing: 0.6, textTransform: 'uppercase' },
   /** Button and chip text. */
-  button: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, letterSpacing: 0.8, textTransform: 'uppercase' },
-  price: { fontFamily: fonts.titleStrong, fontSize: 26, lineHeight: 28 },
+  button: { fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 16, letterSpacing: 0.6, textTransform: 'uppercase' },
+  price: { fontFamily: fonts.titleStrong, fontSize: 21, lineHeight: 23 },
 } as const;
 
 export const spacing = {
@@ -80,7 +82,7 @@ export const spacing = {
   xl: 20,
   xxl: 24,
   xxxl: 32,
-  screen: 20,
+  screen: 16,
 } as const;
 
 /** Small radii: the three uncut corners stay slightly soft. `pill` is kept for round avatars and dots. */
@@ -94,18 +96,18 @@ export const radius = {
 
 /** Size of the clipped corner, by component scale. */
 export const cut = {
-  xs: 7,
-  sm: 10,
-  md: 14,
-  lg: 20,
-  xl: 28,
+  xs: 6,
+  sm: 8,
+  md: 11,
+  lg: 15,
+  xl: 22,
 } as const;
 
 export const sizes = {
   touchMin: 44,
-  tabBarHeight: 66,
-  tabBarBottomGap: 12,
-  plusButton: 56,
+  tabBarHeight: 58,
+  tabBarBottomGap: 10,
+  plusButton: 48,
   avatarSm: 32,
   avatarMd: 48,
   avatarLg: 80,

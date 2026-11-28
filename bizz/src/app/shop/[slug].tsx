@@ -11,8 +11,8 @@ import { PostTile } from '@/features/posts/PostTile';
 import { ContentMenu } from '@/features/social/ContentMenu';
 import { useIsFollowing, useSocialActions } from '@/features/social/hooks';
 import { fr } from '@/i18n/fr';
-import { colors, sizes, spacing } from '@/theme/theme';
-import { Avatar, Chip, EmptyState, GlassCard, IconButton, PillButton, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
+import { colors, spacing } from '@/theme/theme';
+import { Avatar, Chip, EmptyState, IconButton, PillButton, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
 
 function Counter({ value, label }: { value: string; label: string }) {
   return (
@@ -70,54 +70,57 @@ export default function ShopScreen() {
   return (
     <Screen>
       <ScreenHeader right={isOwner ? undefined : <IconButton label={fr.feed.more} icon={<Ellipsis color={colors.primary} size={20} />} onPress={() => setMenuOpen(true)} testID="shop-more" />} />
-      <GlassCard size="xl">
-        <View style={styles.center}>
-          <Avatar name={shop.name} uri={shop.avatar_url} size={sizes.avatarLg} />
-          <Text variant="h2" align="center">
-            {shop.name}
-          </Text>
-          <Text tone="secondary">@{shop.slug}</Text>
-          <View style={styles.row}>
-            {shop.is_founder ? <StatusBadge kind="founder" /> : null}
-            {city ? (
-              <View style={styles.city}>
-                <MapPin color={colors.textSecondary} size={14} />
-                <Text variant="caption" tone="secondary">
-                  {formatCity(city)}
-                </Text>
-              </View>
-            ) : null}
-          </View>
-          {shop.bio ? (
-            <Text align="center" tone="secondary">
-              {shop.bio}
-            </Text>
-          ) : null}
-        </View>
-
+      <View style={styles.identity}>
+        <Avatar name={shop.name} uri={shop.avatar_url} size={72} />
         <View style={styles.counters}>
-          <Counter value={String(shop.followers_count)} label={fr.shop.followers} />
           <Counter value={String(shop.posts_count)} label={fr.shop.posts} />
+          <Counter value={String(shop.followers_count)} label={fr.shop.followers} />
           <Counter value={shop.rating_count > 0 && shop.rating_avg !== null ? shop.rating_avg.toFixed(1).replace('.', ',') : fr.shop.noRating} label={fr.shop.rating} />
         </View>
+      </View>
 
-        {isOwner ? (
-          <PillButton label={fr.shop.edit} variant="secondary" fullWidth icon={<Pencil color={colors.primary} size={16} />} onPress={() => router.push('/shop-edit')} testID="shop-edit" />
-        ) : (
-          <View style={styles.actions}>
-            <PillButton label={following ? fr.feed.following : fr.shop.follow} variant={following ? 'secondary' : 'primary'} onPress={() => follow.mutate({ shopId: shop.id, following: !following })} style={styles.flex} testID="shop-follow" />
-            <PillButton label={fr.shop.message} variant="ghost" disabled style={styles.flex} />
-          </View>
-        )}
-
-        {links.length > 0 ? (
-          <View style={styles.links}>
-            {links.map((l) => (
-              <Chip key={l} label={l} />
-            ))}
-          </View>
+      <View style={styles.nameRow}>
+        <Text variant="title" style={styles.name} numberOfLines={2}>
+          {shop.name}
+        </Text>
+        {shop.is_founder ? <StatusBadge kind="founder" /> : null}
+      </View>
+      <View style={styles.city}>
+        <Text variant="caption" tone="secondary">
+          @{shop.slug}
+        </Text>
+        {city ? (
+          <>
+            <MapPin color={colors.textSecondary} size={13} />
+            <Text variant="caption" tone="secondary">
+              {formatCity(city)}
+            </Text>
+          </>
         ) : null}
-      </GlassCard>
+      </View>
+      {shop.bio ? <Text style={styles.bio}>{shop.bio}</Text> : null}
+      {links.length > 0 ? (
+        <Text variant="caption" tone="secondary" style={styles.links}>
+          {links.join('  ·  ')}
+        </Text>
+      ) : null}
+
+      <View style={styles.actions}>
+        {isOwner ? (
+          <PillButton label={fr.shop.edit} variant="secondary" icon={<Pencil color={colors.primary} size={16} />} onPress={() => router.push('/shop-edit')} style={styles.flex} testID="shop-edit" />
+        ) : (
+          <>
+            <PillButton
+              label={following ? fr.feed.following : fr.shop.follow}
+              variant={following ? 'secondary' : 'primary'}
+              onPress={() => follow.mutate({ shopId: shop.id, following: !following })}
+              style={styles.flex}
+              testID="shop-follow"
+            />
+            <PillButton label={fr.shop.message} variant="secondary" disabled style={styles.flex} />
+          </>
+        )}
+      </View>
 
       <View style={styles.tabs}>
         <Chip label={fr.shop.tabPosts} selected={tab === 'posts'} onPress={() => setTab('posts')} />
@@ -145,7 +148,13 @@ export default function ShopScreen() {
         </View>
       )}
       {!isOwner ? (
-        <ContentMenu visible={menuOpen} onClose={() => setMenuOpen(false)} target={{ type: 'shop', id: shop.id }} seller={{ userId: shop.owner_id, name: shop.name }} onBlocked={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        <ContentMenu
+          visible={menuOpen}
+          onClose={() => setMenuOpen(false)}
+          target={{ type: 'shop', id: shop.id }}
+          seller={{ userId: shop.owner_id, name: shop.name }}
+          onBlocked={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+        />
       ) : null}
     </Screen>
   );
@@ -154,13 +163,15 @@ export default function ShopScreen() {
 const styles = StyleSheet.create({
   loader: { marginTop: spacing.xxxl },
   flex: { flex: 1 },
-  center: { alignItems: 'center', gap: spacing.xs },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginVertical: spacing.xs },
-  city: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  counters: { flexDirection: 'row', marginVertical: spacing.lg },
+  identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  counters: { flex: 1, flexDirection: 'row' },
   counter: { flex: 1, alignItems: 'center' },
-  actions: { flexDirection: 'row', gap: spacing.md },
-  links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm, marginTop: spacing.lg },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md },
+  name: { flexShrink: 1, fontSize: 18, lineHeight: 23 },
+  city: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
+  bio: { marginTop: spacing.sm },
+  links: { marginTop: spacing.xs },
+  actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg },
   tabs: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xl, marginBottom: spacing.md },
   grid: { gap: spacing.sm },
   gridRow: { flexDirection: 'row', gap: spacing.sm },
