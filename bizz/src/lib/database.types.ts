@@ -1531,6 +1531,80 @@ export type Database = {
       }
     }
     Functions: {
+      admin_add_keyword: {
+        Args: { p_severity: string; p_term: string }
+        Returns: number
+      }
+      admin_categories: {
+        Args: never
+        Returns: {
+          icon: string
+          id: number
+          is_active: boolean
+          label: string
+          posts: number
+          slug: string
+          sort_order: number
+        }[]
+      }
+      admin_find_users: {
+        Args: { p_query: string }
+        Returns: {
+          avatar_url: string
+          city_name: string
+          display_name: string
+          id: string
+          is_admin: boolean
+          is_moderator: boolean
+          username: string
+        }[]
+      }
+      admin_keywords: {
+        Args: never
+        Returns: {
+          created_at: string
+          id: number
+          severity: string
+          term: string
+        }[]
+      }
+      admin_overview: { Args: never; Returns: Json }
+      admin_remove_keyword: { Args: { p_id: number }; Returns: undefined }
+      admin_remove_moderator: {
+        Args: { p_user_id: string }
+        Returns: undefined
+      }
+      admin_save_category: {
+        Args: {
+          p_id: number
+          p_is_active?: boolean
+          p_label: string
+          p_sort_order?: number
+        }
+        Returns: number
+      }
+      admin_set_moderator: {
+        Args: {
+          p_scope: Database["public"]["Enums"]["moderation_scope"]
+          p_user_id: string
+          p_zone?: string
+        }
+        Returns: undefined
+      }
+      admin_settings: {
+        Args: never
+        Returns: {
+          description: string
+          key: string
+          updated_at: string
+          value: Json
+        }[]
+      }
+      admin_team: { Args: never; Returns: Json }
+      admin_update_setting: {
+        Args: { p_key: string; p_value: Json }
+        Returns: undefined
+      }
       appeal_action: {
         Args: { p_action_id: string; p_text: string }
         Returns: undefined

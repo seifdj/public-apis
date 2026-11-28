@@ -75,6 +75,12 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="(moderation)" />
         <Stack.Screen name="moderation-report/[id]" />
       </Stack.Protected>
+      <Stack.Protected guard={signedIn && !!profile?.is_admin}>
+        <Stack.Screen name="(admin)" />
+        <Stack.Screen name="admin-moderator" />
+        <Stack.Screen name="admin-categories" />
+        <Stack.Screen name="admin-keywords" />
+      </Stack.Protected>
       <Stack.Screen name="legal/[doc]" options={{ presentation: 'modal' }} />
       <Stack.Screen name="(gallery)" />
     </Stack>

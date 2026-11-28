@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { FileText, Flag, LayoutGrid, LogOut, ShieldCheck, Smartphone, Trash2 } from '@/ui/icons';
+import { FileText, Flag, LayoutDashboard, LayoutGrid, LogOut, ShieldCheck, Smartphone, Trash2 } from '@/ui/icons';
 import { Alert } from 'react-native';
 
 import { useAccountDeletion } from '@/features/account/hooks';
@@ -39,6 +39,7 @@ export function AccountMenu({ profile }: { profile: Profile }) {
       ) : (
         <ListRow first icon={<Smartphone color={colors.primary} size={20} />} label={fr.profile.verifyPhone} onPress={() => router.push('/verify-phone')} />
       )}
+      {profile.is_admin ? <ListRow icon={<LayoutDashboard color={colors.primary} size={20} />} label={fr.admin.space} onPress={() => router.push('/(admin)/overview')} /> : null}
       {staff ? <ListRow icon={<Flag color={colors.primary} size={20} />} label={fr.moderation.space} onPress={() => router.push('/(moderation)/queue')} /> : null}
       {decisions.length > 0 ? <ListRow icon={<ShieldCheck color={colors.primary} size={20} />} label={fr.decisions.menu} value={String(decisions.length)} onPress={() => router.push('/decisions')} /> : null}
       <ListRow icon={<FileText color={colors.primary} size={20} />} label={fr.profile.terms} onPress={() => router.push('/legal/terms')} />

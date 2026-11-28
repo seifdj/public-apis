@@ -1,5 +1,5 @@
 import { type ComponentRef, type ReactNode, type Ref, useState } from 'react';
-import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
+import { Platform, StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 
 import { colors, fonts, radius, sizes, spacing } from '@/theme/theme';
 import { Text } from '@/ui/Text';
@@ -43,7 +43,7 @@ export function TextField({ label, hint, error, success, left, right, optional, 
           placeholderTextColor={colors.muted}
           selectionColor={colors.primary}
           multiline={multiline}
-          style={[styles.input, multiline && styles.inputMultiline, style]}
+          style={[styles.input, webNoOutline, multiline && styles.inputMultiline, style]}
           onFocus={(e) => {
             setFocused(true);
             onFocus?.(e);
@@ -64,6 +64,10 @@ export function TextField({ label, hint, error, success, left, right, optional, 
     </View>
   );
 }
+
+// The box already shows focus. Browsers draw their own two-tone ring around a focused input, whose white
+// inner line hid the top and bottom of the box border: it is switched off on the web.
+const webNoOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null;
 
 const styles = StyleSheet.create({
   root: { gap: 6 },

@@ -933,6 +933,12 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 
 - `top_shops(lat, lng, ville, rayon, limite)` : boutiques actives classées sur `shop_stats_daily` des 7 derniers jours. Fonction `security definer` (les tables de statistiques ne sont pas lisibles directement) qui applique elle-même les règles de visibilité : boutique active, non supprimée, au moins un article, pas de blocage.
 
+## 7.14 Admin (migrations 0022 et 0023)
+
+- Fonctions réservées aux admins (droit lu dans `profiles`) : `admin_overview()`, `admin_team()`, `admin_find_users(q)`, `admin_set_moderator(user, scope, zone)`, `admin_remove_moderator(user)`, `admin_settings()`, `admin_update_setting(key, value)`, `admin_categories()`, `admin_save_category(id, label, actif, ordre)`, `admin_keywords()`, `admin_add_keyword(terme, gravité)`, `admin_remove_keyword(id)`.
+- Trigger `app_settings_validate` : même type JSON qu'avant, entier dans les bornes du réglage, et pour un prix seul `display` peut changer.
+- `app_settings.updated_by` et `banned_keywords.created_by` passent en `on delete set null`.
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :

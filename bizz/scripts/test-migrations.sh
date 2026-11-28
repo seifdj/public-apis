@@ -110,6 +110,9 @@ do $$ declare leaked text; begin
        'public.moderate', 'public.revert_moderation', 'public.appeal_action', 'public.decide_appeal',
        'public.moderation_queue', 'public.moderation_history', 'private.is_reported_media',
        'public.top_shops',
+       'public.admin_overview', 'public.admin_team', 'public.admin_find_users', 'public.admin_set_moderator', 'public.admin_remove_moderator',
+       'public.admin_settings', 'public.admin_update_setting', 'public.admin_categories', 'public.admin_save_category',
+       'public.admin_keywords', 'public.admin_add_keyword', 'public.admin_remove_keyword',
        'public.start_conversation', 'public.send_message', 'public.mark_conversation_read', 'public.my_conversations',
        'public.unread_counts', 'public.register_device_token', 'private.is_conversation_participant',
        'private.is_admin', 'private.is_moderator', 'private.mod_covers', 'private.is_blocked_between',
@@ -1220,6 +1223,136 @@ do $$ begin
   assert (select count(*) from public.top_shops() where slug = 'drip_vintage') = 0, 'a suspended shop is not ranked';
   update public.shops set status = 'active' where slug = 'drip_vintage';
 end $$;
+
+-- 0022: admin. User 1 is an admin in the table; its token says nothing about it.
+update public.profiles set is_admin = true, is_moderator = false, moderation_scope = null, moderation_zone = null where id = '00000000-0000-0000-0000-000000000001';
+update public.profiles set suspended_until = null; update public.shops set status = 'active';
+delete from public.notifications;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+select public.test_expect_error($q$select public.admin_overview()$q$, 'NOT_ALLOWED');
+select public.test_expect_error($q$select public.admin_team()$q$, 'NOT_ALLOWED');
+select public.test_expect_error($q$select * from public.admin_find_users('sweet')$q$, 'NOT_ALLOWED');
+select public.test_expect_error($q$select public.admin_set_moderator('00000000-0000-0000-0000-000000000002', 'all')$q$, 'NOT_ALLOWED');
+select public.test_expect_error($q$select public.admin_remove_moderator('00000000-0000-0000-0000-000000000002')$q$, 'NOT_ALLOWED');
+select public.test_expect_error($q$select * from public.admin_settings()$q$, 'NOT_ALLOWED');
+select public.test_expect_error($q$select public.admin_update_setting('quota.free_daily', '5')$q$, 'NOT_ALLOWED');
+select public.test_expect_error($q$select * from public.admin_categories()$q$, 'NOT_ALLOWED');
+select public.test_expect_error($q$select public.admin_save_category(null, 'Catégorie pirate')$q$, 'NOT_ALLOWED');
+select public.test_expect_error($q$select * from public.admin_keywords()$q$, 'NOT_ALLOWED');
+select public.test_expect_error($q$select public.admin_add_keyword('mot pirate', 'block')$q$, 'NOT_ALLOWED');
+select public.test_expect_error($q$select public.admin_remove_keyword(1)$q$, 'NOT_ALLOWED');
+do $$ declare n integer;
+begin
+  update public.app_settings set value = '9' where key = 'quota.free_daily';
+  get diagnostics n = row_count;
+  assert n = 0, 'RLS: a client changes no setting';
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+do $$ declare o jsonb := public.admin_overview(); t jsonb;
+begin
+  assert (o->>'users')::int >= 4 and (o->>'shops')::int >= 2 and (o->>'sellers_active')::int >= 1 and o ? 'posts_today' and o->'revenue_month_cents' = 'null'::jsonb, 'overview: ' || o::text;
+  assert (o->>'moderators')::int = 0 and (o->>'pending_appeals')::int >= 0 and (o->>'open_reports')::int >= 0, 'overview moderation numbers';
+  assert (select count(*) from public.admin_find_users('SWEET') where username = 'sweetcakes') = 1, 'find a user by pseudo';
+  assert (select count(*) from public.admin_find_users('s')) = 0, 'at least two characters';
+  -- naming a moderator of the 69
+  perform public.admin_set_moderator('00000000-0000-0000-0000-000000000002', 'department', '69');
+  t := public.admin_team();
+  assert (select count(*) from jsonb_array_elements(t) x where x->>'id' = '00000000-0000-0000-0000-000000000002' and x->>'moderation_scope' = 'department' and x->>'moderation_zone' = '69' and (x->>'is_moderator')::boolean) = 1, 'team: ' || t::text;
+  assert (select count(*) from jsonb_array_elements(t) x where x->>'id' = '00000000-0000-0000-0000-000000000001' and (x->>'is_admin')::boolean) = 1, 'the admin is in the team';
+  perform public.admin_set_moderator('00000000-0000-0000-0000-000000000002', 'city', '69123');
+  assert (select x->>'zone_city' from jsonb_array_elements(public.admin_team()) x where x->>'id' = '00000000-0000-0000-0000-000000000002') = 'Lyon', 'city zone with its name';
+  perform public.admin_set_moderator('00000000-0000-0000-0000-000000000002', 'all', 'ignored');
+  assert (select x->'moderation_zone' from jsonb_array_elements(public.admin_team()) x where x->>'id' = '00000000-0000-0000-0000-000000000002') = 'null'::jsonb, 'all of France: no zone';
+  assert (public.admin_overview()->>'moderators')::int = 1, 'one moderator';
+end $$;
+select public.test_expect_error($q$select public.admin_set_moderator('00000000-0000-0000-0000-000000000002', 'department', '99')$q$, 'INVALID_ZONE');
+select public.test_expect_error($q$select public.admin_set_moderator('00000000-0000-0000-0000-000000000002', 'department')$q$, 'INVALID_ZONE');
+select public.test_expect_error($q$select public.admin_set_moderator('00000000-0000-0000-0000-000000000002', 'city', 'lyon')$q$, 'INVALID_ZONE');
+select public.test_expect_error($q$select public.admin_set_moderator('00000000-0000-0000-0000-000000000002', 'city', '1')$q$, 'INVALID_ZONE');
+select public.test_expect_error($q$select public.admin_set_moderator(gen_random_uuid(), 'all')$q$, 'USER_NOT_FOUND');
+-- the person named can moderate at once, with a token that still says nothing
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  assert jsonb_typeof(public.moderation_queue()) = 'array', 'the new moderator reads the queue';
+  assert (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000002' and title = 'Tu rejoins l’équipe de modération') = 1 and
+         (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000002' and title = 'Ta zone de modération a changé') = 2, 'the person is told';
+end $$;
+select public.test_expect_error($q$select public.admin_set_moderator('00000000-0000-0000-0000-000000000003', 'all')$q$, 'NOT_ALLOWED');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+select public.admin_remove_moderator('00000000-0000-0000-0000-000000000002');
+select public.test_expect_error($q$select public.admin_remove_moderator('00000000-0000-0000-0000-000000000002')$q$, 'USER_NOT_FOUND');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+select public.test_expect_error($q$select public.moderation_queue()$q$, 'NOT_ALLOWED');
+
+-- settings: applied at once, and a wrong value cannot be stored
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+select public.admin_update_setting('quota.free_daily', '2');
+select public.admin_update_setting('features.video', 'true');
+select public.admin_update_setting('pricing.pack_3', '"1,29 €"');
+do $$ begin
+  assert (select value from public.admin_settings() where key = 'quota.free_daily') = '2'::jsonb, 'setting stored';
+  assert (select value from public.admin_settings() where key = 'pricing.pack_3') = '{"credits": 3, "display": "1,29 €", "rc_product": "bizz_pack_3"}'::jsonb, 'only the displayed price changes';
+  assert (select count(*) from public.admin_settings()) >= 16, 'every setting is listed';
+end $$;
+select public.test_expect_error($q$select public.admin_update_setting('quota.free_daily', '"deux"')$q$, 'INVALID_SETTING');
+select public.test_expect_error($q$select public.admin_update_setting('quota.free_daily', '2.5')$q$, 'INVALID_SETTING_VALUE');
+select public.test_expect_error($q$select public.admin_update_setting('quota.free_daily', '999')$q$, 'INVALID_SETTING_VALUE');
+select public.test_expect_error($q$select public.admin_update_setting('quota.post_expiry_days', '1')$q$, 'INVALID_SETTING_VALUE');
+select public.test_expect_error($q$select public.admin_update_setting('features.video', '1')$q$, 'INVALID_SETTING');
+select public.test_expect_error($q$select public.admin_update_setting('quota.nope', '1')$q$, 'SETTING_NOT_FOUND');
+select public.test_expect_error($q$select public.admin_update_setting('pricing.pack_3', '{"credits": 99, "display": "0,99 €", "rc_product": "bizz_pack_3"}')$q$, 'INVALID_SETTING');
+select public.test_expect_error($q$select public.admin_update_setting('pricing.pack_3', '""')$q$, 'INVALID_SETTING_VALUE');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  assert (select free_daily from public.get_post_allowance()) = 2, 'the new free quota applies at the next call';
+end $$;
+-- the validation also covers a direct update allowed by the token
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{"is_admin":true}}', false);
+select public.test_expect_error($q$update public.app_settings set value = '"x"' where key = 'quota.free_daily'$q$, 'INVALID_SETTING');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+select public.admin_update_setting('quota.free_daily', '1');
+select public.admin_update_setting('features.video', 'false');
+select public.admin_update_setting('pricing.pack_3', '"0,99 €"');
+
+-- categories
+do $$ declare v_id smallint;
+begin
+  v_id := public.admin_save_category(null, '  Jeux vidéo ');
+  assert (select slug = 'jeux_video' and label = 'Jeux vidéo' and icon = 'package' and is_active and posts = 0 from public.admin_categories() where id = v_id), 'category created';
+  assert (select sort_order from public.categories where id = v_id) = (select max(sort_order) from public.categories), 'placed last';
+  perform public.admin_save_category(v_id, 'Jeux et consoles', false, 3::smallint);
+  assert (select label = 'Jeux et consoles' and not is_active and sort_order = 3 and slug = 'jeux_video' from public.admin_categories() where id = v_id), 'category updated, slug kept';
+  insert into public.test_ids values ('cat', gen_random_uuid());
+  perform set_config('test.cat', v_id::text, false);
+end $$;
+select public.test_expect_error($q$select public.admin_save_category(null, 'jeux ET consoles')$q$, 'CATEGORY_EXISTS');
+select public.test_expect_error($q$select public.admin_save_category(null, 'x')$q$, 'INVALID_LABEL');
+select public.test_expect_error($q$select public.admin_save_category(null, '!!!')$q$, 'INVALID_LABEL');
+select public.test_expect_error($q$select public.admin_save_category(9999::smallint, 'Introuvable')$q$, 'CATEGORY_NOT_FOUND');
+
+-- keywords
+do $$ declare v_id integer;
+begin
+  v_id := public.admin_add_keyword('  Faux   Billets ', 'block');
+  assert (select term = 'faux billets' and severity = 'block' from public.admin_keywords() where id = v_id), 'keyword added, cleaned';
+  perform set_config('test.kw', v_id::text, false);
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+select public.test_expect_error($q$select public.create_post(public.test_post_payload('Vends faux billets de collection', array['00000000-0000-0000-0000-000000000003/a.jpg']))$q$, 'FORBIDDEN_CONTENT');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+do $$ declare v_id integer := current_setting('test.kw')::integer;
+begin
+  assert public.admin_add_keyword('faux billets', 'flag') = v_id, 'same keyword: its severity changes';
+  assert (select severity from public.admin_keywords() where id = v_id) = 'flag', 'severity changed';
+  perform public.admin_remove_keyword(v_id);
+  assert (select count(*) from public.admin_keywords() where id = v_id) = 0, 'keyword removed';
+end $$;
+select public.test_expect_error($q$select public.admin_remove_keyword(current_setting('test.kw')::integer)$q$, 'KEYWORD_NOT_FOUND');
+select public.test_expect_error($q$select public.admin_add_keyword('a', 'block')$q$, 'INVALID_KEYWORD');
+select public.test_expect_error($q$select public.admin_add_keyword('contrefaçon', 'interdit')$q$, 'INVALID_KEYWORD');
+reset role;
+update public.profiles set is_admin = false where id = '00000000-0000-0000-0000-000000000001';
 SQL
 
 $PSQL -c "drop database $DB" >/dev/null

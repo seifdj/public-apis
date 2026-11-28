@@ -149,3 +149,17 @@ Le vendeur peut ajouter des articles directement dans la vitrine de sa boutique,
 - Une boutique suspendue, sans article, ou d'un vendeur bloqué n'est pas classée. Sa propre boutique est classée, pour voir son rang.
 - Favoris redevient un écran ouvert depuis le Profil.
 - Données de démo : des abonnements entre boutiques de démonstration et une activité de la semaine ont été ajoutés pour que le classement soit lisible. Ils partiront avec les comptes de démo (étape 14).
+
+### Admin (étape 11, 2026-11-28)
+
+- L'espace admin s'ouvre depuis le profil (ligne « Espace admin »), comme l'espace modérateur. Trois onglets : Vue d'ensemble, Modération (l'équipe), Réglages.
+- Le droit d'admin est lu dans `profiles` à chaque appel. Nommer un admin reste une opération en base (cadrage : « Admin : défini en base »). Un admin nomme et retire les modérateurs depuis l'app.
+- Nommer un modérateur : chercher la personne par pseudo ou nom, choisir la zone (toute la France, un département, une ville). La personne est prévenue et voit l'espace modérateur au prochain lancement, sans se déconnecter ; côté serveur ses droits valent tout de suite.
+- Vue d'ensemble : utilisateurs, vendeurs actifs (boutique active avec au moins un article en ligne), publications du jour, revenus du mois (vide jusqu'à l'étape 9), puis ce qui attend : signalements ouverts, contestations, comptes suspendus, publications masquées.
+- Réglages : chaque valeur est contrôlée par un trigger (type, bornes) quel que soit le chemin, car les fonctions lisent ces valeurs en direct. Un quota modifié s'applique à l'appel suivant, sans mise à jour de l'app.
+- Prix : seul le texte affiché se change ici. Le montant réellement payé se règle dans l'App Store et Google Play ; le nombre de crédits d'un pack et l'identifiant du produit ne sont pas modifiables depuis l'app.
+- Catégories : ajouter, renommer, activer ou désactiver. Jamais de suppression, des articles y sont rangés. Une nouvelle catégorie reçoit l'icône par défaut.
+- Mots-clés : « Bloquer » refuse la publication, « À vérifier » la laisse passer et l'envoie dans la file des modérateurs.
+- Les contestations se tranchent dans l'Historique de l'espace modérateur (accessible depuis l'onglet Modération de l'admin).
+- Pas encore fait : changer l'ordre des catégories et choisir leur icône depuis l'app (la fonction accepte l'ordre), filtrer le journal par modérateur.
+- Correction au passage : sur le web, le contour d'un champ de saisie actif était rogné par l'anneau de focus du navigateur.
