@@ -94,6 +94,21 @@ export async function cancelAccountDeletion(): Promise<void> {
 }
 
 /** Resizes to 512 px JPEG and uploads to avatars/<uid>/avatar-<ts>.jpg. Returns the public URL. */
+/** Shop cover: wide photo, stored next to the avatar (avatars/<user id>/cover-*.jpg). Returns its public URL. */
+export async function uploadShopCover(userId: string, localUri: string): Promise<string> {
+  const context = ImageManipulator.manipulate(localUri);
+  context.resize({ width: 1280 });
+  const rendered = await context.renderAsync();
+  const result = await rendered.saveAsync({ format: SaveFormat.JPEG, compress: 0.8 });
+
+  const response = await fetch(result.uri);
+  const body = await response.arrayBuffer();
+  const path = `${userId}/cover-${Date.now()}.jpg`;
+  const { error } = await supabase.storage.from('avatars').upload(path, body, { contentType: 'image/jpeg', upsert: true });
+  if (error) throw error;
+  return supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+}
+
 export async function uploadAvatar(userId: string, localUri: string): Promise<string> {
   const context = ImageManipulator.manipulate(localUri);
   context.resize({ width: 512 });

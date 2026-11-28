@@ -80,9 +80,7 @@ export function useBlockedUsers() {
 
 /** Applies a change to every cached feed item matching `match`, in the three tabs. */
 function patchFeeds(client: QueryClient, match: (item: FeedItem) => boolean, patch: (item: FeedItem) => FeedItem) {
-  client.setQueriesData<FeedData>({ queryKey: ['feed'] }, (data) =>
-    data ? { ...data, pages: data.pages.map((page) => ({ ...page, items: page.items.map((item) => (match(item) ? patch(item) : item)) })) } : data,
-  );
+  client.setQueriesData<FeedData>({ queryKey: ['feed'] }, (data) => (data ? { ...data, pages: data.pages.map((page) => ({ ...page, items: page.items.map((item) => (match(item) ? patch(item) : item)) })) } : data));
 }
 
 /** Like, save and follow with an instant UI: the caches are updated first, the server follows. */
@@ -93,11 +91,19 @@ export function useSocialActions() {
   const like = useMutation({
     mutationFn: ({ postId, liked }: { postId: string; liked: boolean }) => setLiked(userId!, postId, liked),
     onMutate: ({ postId, liked }) => {
-      patchFeeds(client, (i) => i.id === postId && i.liked !== liked, (i) => ({ ...i, liked, likes_count: Math.max(0, i.likes_count + (liked ? 1 : -1)) }));
+      patchFeeds(
+        client,
+        (i) => i.id === postId && i.liked !== liked,
+        (i) => ({ ...i, liked, likes_count: Math.max(0, i.likes_count + (liked ? 1 : -1)) }),
+      );
       client.setQueryData<{ liked: boolean; saved: boolean }>(socialKeys.postFlags(postId), (f) => (f ? { ...f, liked } : f));
     },
     onError: (_e, { postId, liked }) => {
-      patchFeeds(client, (i) => i.id === postId, (i) => ({ ...i, liked: !liked, likes_count: Math.max(0, i.likes_count + (liked ? -1 : 1)) }));
+      patchFeeds(
+        client,
+        (i) => i.id === postId,
+        (i) => ({ ...i, liked: !liked, likes_count: Math.max(0, i.likes_count + (liked ? -1 : 1)) }),
+      );
       void client.invalidateQueries({ queryKey: socialKeys.postFlags(postId) });
     },
     onSettled: (_d, _e, { postId }) => void client.invalidateQueries({ queryKey: ['post', postId] }),
@@ -106,11 +112,19 @@ export function useSocialActions() {
   const save = useMutation({
     mutationFn: ({ postId, saved }: { postId: string; saved: boolean }) => setSaved(userId!, postId, saved),
     onMutate: ({ postId, saved }) => {
-      patchFeeds(client, (i) => i.id === postId, (i) => ({ ...i, saved }));
+      patchFeeds(
+        client,
+        (i) => i.id === postId,
+        (i) => ({ ...i, saved }),
+      );
       client.setQueryData<{ liked: boolean; saved: boolean }>(socialKeys.postFlags(postId), (f) => (f ? { ...f, saved } : f));
     },
     onError: (_e, { postId, saved }) => {
-      patchFeeds(client, (i) => i.id === postId, (i) => ({ ...i, saved: !saved }));
+      patchFeeds(
+        client,
+        (i) => i.id === postId,
+        (i) => ({ ...i, saved: !saved }),
+      );
       void client.invalidateQueries({ queryKey: socialKeys.postFlags(postId) });
     },
     onSettled: () => void client.invalidateQueries({ queryKey: socialKeys.saved }),
@@ -119,11 +133,19 @@ export function useSocialActions() {
   const follow = useMutation({
     mutationFn: ({ shopId, following }: { shopId: string; following: boolean }) => setFollowing(userId!, shopId, following),
     onMutate: ({ shopId, following }) => {
-      patchFeeds(client, (i) => i.shop_id === shopId, (i) => ({ ...i, following }));
+      patchFeeds(
+        client,
+        (i) => i.shop_id === shopId,
+        (i) => ({ ...i, following }),
+      );
       client.setQueryData(socialKeys.following(shopId), following);
     },
     onError: (_e, { shopId, following }) => {
-      patchFeeds(client, (i) => i.shop_id === shopId, (i) => ({ ...i, following: !following }));
+      patchFeeds(
+        client,
+        (i) => i.shop_id === shopId,
+        (i) => ({ ...i, following: !following }),
+      );
       client.setQueryData(socialKeys.following(shopId), !following);
     },
     onSettled: () => {
@@ -141,11 +163,7 @@ export function useSocialActions() {
 export function useBlockActions() {
   const client = useQueryClient();
   const refresh = () =>
-    Promise.all(
-      [['feed'], socialKeys.drops, socialKeys.saved, socialKeys.followedShops, socialKeys.blocked, ['shop'], ['shop-posts'], ['is-following']].map((queryKey) =>
-        client.invalidateQueries({ queryKey }),
-      ),
-    );
+    Promise.all([['feed'], socialKeys.drops, socialKeys.saved, socialKeys.followedShops, socialKeys.blocked, ['shop'], ['shop-posts'], ['is-following']].map((queryKey) => client.invalidateQueries({ queryKey })));
   const block = useMutation({ mutationFn: blockUser, onSuccess: refresh });
   const unblock = useMutation({ mutationFn: unblockUser, onSuccess: refresh });
   return { block, unblock };

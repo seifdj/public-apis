@@ -881,6 +881,13 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - `find_shops(texte, ville, position, rayon, catégorie, limite)` : annuaire « Vendeurs près de toi » trié par distance, ou boutiques par nom (approximatif) sans limite de rayon.
 - `search_alerts` : au moins un mot-clé ou une catégorie, 20 alertes par personne au maximum (`TOO_MANY_ALERTS`), lecture et écriture réservées au propriétaire. L'envoi des notifications arrive à l'étape 6.
 
+## 7.8 Personnalisation de la boutique (migration 0015)
+
+- `shops.theme` : clé de couleur (`orange`, `citron`, `ciel`, `rose`, `menthe`, `lilas`), contrôlée par une contrainte. L'app la traduit en couleur (`shopThemes` dans `src/theme/theme.ts`).
+- `shops.tagline` : accroche de 1 à 60 caractères, facultative.
+- `shops.cover_url` existait déjà. La photo est stockée dans le bucket `avatars`, dossier du vendeur.
+- Seul le propriétaire modifie ces champs : droit de mise à jour par colonne, plus la RLS existante.
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :

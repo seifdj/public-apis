@@ -743,6 +743,17 @@ do $$ begin
   assert (select count(*) from public.search_posts('number cake')) = 1, 'the author also finds their own post in search';
   assert (select count(*) from public.find_shops('sweet')) = 0, 'my own shop is not in the directory';
 end $$;
+-- 0015: shop personalisation (theme, tagline) by the owner only
+update public.shops set theme = 'lilas', tagline = 'Gâteaux sur commande' where owner_id = auth.uid();
+select public.test_expect_error($q$update public.shops set theme = 'fluo' where owner_id = auth.uid()$q$, 'shops_theme_known');
+select public.test_expect_error($q$update public.shops set tagline = repeat('x', 61) where owner_id = auth.uid()$q$, 'shops_tagline_len');
+select public.test_expect_error($q$update public.shops set is_founder = true where owner_id = auth.uid()$q$, 'permission denied');
+do $$ declare n int; begin
+  assert (select theme || '/' || tagline from public.shops where owner_id = auth.uid()) = 'lilas/Gâteaux sur commande', 'owner personalises the shop';
+  update public.shops set theme = 'rose' where owner_id <> auth.uid();
+  get diagnostics n = row_count;
+  assert n = 0, 'cannot restyle the shop of someone else';
+end $$;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
 do $$ begin
   assert (select count(*) from public.feed('nearby', 30)) = 2, 'feed nearby: my city by default';

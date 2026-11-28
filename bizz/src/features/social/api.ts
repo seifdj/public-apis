@@ -89,11 +89,7 @@ export async function fetchSavedPosts(userId: string): Promise<PostWithMedia[]> 
 export type FollowedShop = Pick<Shop, 'id' | 'slug' | 'name' | 'avatar_url' | 'is_founder' | 'posts_count' | 'city_id'>;
 
 export async function fetchFollowedShops(userId: string): Promise<FollowedShop[]> {
-  const { data, error } = await supabase
-    .from('follows')
-    .select('created_at, shop:shops(id, slug, name, avatar_url, is_founder, posts_count, city_id)')
-    .eq('follower_id', userId)
-    .order('created_at', { ascending: false });
+  const { data, error } = await supabase.from('follows').select('created_at, shop:shops(id, slug, name, avatar_url, is_founder, posts_count, city_id)').eq('follower_id', userId).order('created_at', { ascending: false });
   if (error) throw error;
   return (data ?? []).map((row) => row.shop).filter((shop): shop is FollowedShop => shop !== null);
 }

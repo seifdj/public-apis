@@ -44,13 +44,7 @@ export function CityPicker({ label, value, onChange, error }: CityPickerProps) {
       <Text variant="label" tone="secondary" style={styles.label}>
         {label}
       </Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${label}${value ? `, ${formatCity(value)}` : ''}`}
-        onPress={() => setOpen(true)}
-        style={[styles.box, !!error && styles.boxError]}
-        testID="city-field"
-      >
+      <Pressable accessibilityRole="button" accessibilityLabel={`${label}${value ? `, ${formatCity(value)}` : ''}`} onPress={() => setOpen(true)} style={[styles.box, !!error && styles.boxError]} testID="city-field">
         <MapPin color={colors.primary} size={18} />
         <Text variant="bodyStrong" tone={value ? 'default' : 'muted'} style={styles.flex}>
           {value ? formatCity(value) : fr.profileSetup.cityPlaceholder}

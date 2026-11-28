@@ -73,3 +73,14 @@ Décision du propriétaire, qui remplace le style Liquid Glass bleu marine et or
 - Fiche publication : photo carrée bord à bord, puis titre, type et ville sur une ligne, prix à droite.
 - Page boutique : avatar et compteurs sur une ligne, puis nom, ville, bio, liens en texte, deux boutons côte à côte.
 - Accueil recherche : catégories sur une seule rangée à faire défiler.
+
+### Fil plein écran façon reels et boutique personnalisable (2026-11-28, demande du propriétaire)
+
+Remplace le fil de cartes essayé juste avant.
+
+- Feed : une publication par écran, à faire défiler verticalement. La photo remplit l'écran ; une photo nettement plus large que l'écran est montrée entière sur son propre flou.
+- Story : les photos d'une publication défilent seules toutes les 4,5 s, avec des barres de progression en haut. Tap à droite : photo suivante. Tap à gauche : précédente. Une seule photo : le tap ouvre la publication.
+- Boutique, titre, hashtags, prix et « C'est dispo ? » sont écrits sur la photo, sur un fondu noir (`expo-linear-gradient`). Actions empilées à droite.
+- Logo, onglets, pastille de lieu et drops du jour flottent au-dessus de la photo. Les stories s'arrêtent quand on quitte l'onglet ou qu'un menu est ouvert.
+- Boutique personnalisable par le vendeur : photo de couverture (`shops.cover_url`), couleur parmi six (`shops.theme`), phrase d'accroche de 60 caractères (`shops.tagline`). Migration `0015`.
+- Page boutique : couverture bord à bord avec l'accroche en grand, avatar à cheval, bouton Suivre et onglets à la couleur de la boutique, compteurs en tuiles, liens Instagram, Snapchat, TikTok et WhatsApp cliquables.

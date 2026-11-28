@@ -1,19 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useUserId } from '@/features/auth/AuthProvider';
-import {
-  createPost,
-  deletePost,
-  fetchAllowance,
-  fetchCategories,
-  fetchMyPosts,
-  fetchPost,
-  fetchShopBySlug,
-  fetchShopPosts,
-  type PostInput,
-  setPostStatus,
-  updatePost,
-} from '@/features/posts/api';
+import { createPost, deletePost, fetchAllowance, fetchCategories, fetchMyPosts, fetchPost, fetchShopBySlug, fetchShopPosts, type PostInput, setPostStatus, updatePost } from '@/features/posts/api';
 import type { PostStatus } from '@/lib/database.types';
 import { queryKeys } from '@/lib/queryClient';
 

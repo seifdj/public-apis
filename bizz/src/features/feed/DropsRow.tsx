@@ -6,11 +6,12 @@ import { colors, radius, spacing } from '@/theme/theme';
 import { Avatar, Text } from '@/ui';
 
 /** "Drops du jour": followed shops that published today, as a row of ringed avatars. */
-export function DropsRow({ drops, onOpen }: { drops: Drop[]; onOpen: (drop: Drop) => void }) {
+export function DropsRow({ drops, onOpen, onPhoto = false }: { drops: Drop[]; onOpen: (drop: Drop) => void; onPhoto?: boolean }) {
+  const ink = onPhoto ? { color: '#FFFFFF' } : null;
   if (drops.length === 0) return null;
   return (
     <View style={styles.root} testID="drops-row">
-      <Text variant="label" tone="secondary" style={styles.label}>
+      <Text variant="label" tone="secondary" style={[styles.label, ink]}>
         {fr.feed.drops}
       </Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
@@ -19,7 +20,7 @@ export function DropsRow({ drops, onOpen }: { drops: Drop[]; onOpen: (drop: Drop
             <View style={styles.ring}>
               <Avatar name={drop.name} uri={drop.avatar_url} size={48} />
             </View>
-            <Text variant="label" numberOfLines={1} style={styles.name}>
+            <Text variant="label" numberOfLines={1} style={[styles.name, ink]}>
               {drop.slug}
             </Text>
           </Pressable>

@@ -1,8 +1,3 @@
-/**
- * Generated from the Supabase project "Bizz" (migrations 0001-0013).
- * Regenerate after each migration: `npx supabase gen types typescript --project-id <ref> > src/lib/database.types.ts`
- * then put this header and the aliases at the bottom back.
- */
 export type Json =
   | string
   | number
@@ -979,6 +974,8 @@ export type Database = {
           slug: string
           snapchat: string | null
           status: Database["public"]["Enums"]["shop_status"]
+          tagline: string | null
+          theme: string
           tiktok: string | null
           updated_at: string
           whatsapp: string | null
@@ -1004,6 +1001,8 @@ export type Database = {
           slug: string
           snapchat?: string | null
           status?: Database["public"]["Enums"]["shop_status"]
+          tagline?: string | null
+          theme?: string
           tiktok?: string | null
           updated_at?: string
           whatsapp?: string | null
@@ -1029,6 +1028,8 @@ export type Database = {
           slug?: string
           snapchat?: string | null
           status?: Database["public"]["Enums"]["shop_status"]
+          tagline?: string | null
+          theme?: string
           tiktok?: string | null
           updated_at?: string
           whatsapp?: string | null
@@ -1521,6 +1522,69 @@ export type CompositeTypes<
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
     : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      active_mode: ["client", "seller"],
+      appeal_status: ["none", "appealed", "upheld", "overturned"],
+      boost_kind: ["bump", "featured_24h"],
+      boost_source: ["paid", "bizzplus_weekly"],
+      credit_source: ["pack", "referral", "founder", "admin", "compensation"],
+      media_kind: ["image", "video"],
+      message_kind: ["text", "image", "availability_request", "system"],
+      moderation_action_kind: [
+        "ignore",
+        "hide_post",
+        "unhide_post",
+        "remove_post",
+        "suspend_shop",
+        "unsuspend_shop",
+        "warn",
+        "delete_message",
+      ],
+      moderation_scope: ["all", "department", "city"],
+      notification_kind: [
+        "message",
+        "follow",
+        "like",
+        "availability_request",
+        "search_alert",
+        "moderation",
+        "referral",
+        "system",
+      ],
+      post_status: ["available", "reserved", "sold", "expired"],
+      post_type: ["object", "service", "creation", "rental"],
+      price_mode: ["fixed", "on_quote"],
+      purchase_kind: ["pack", "subscription", "boost"],
+      report_reason: [
+        "forbidden_item",
+        "counterfeit",
+        "scam",
+        "adult",
+        "harassment",
+        "spam",
+        "wrong_category",
+        "other",
+      ],
+      report_status: ["open", "handled"],
+      report_target: ["post", "shop", "message", "review"],
+      shop_status: ["active", "hidden", "suspended"],
+      store: ["app_store", "play_store"],
+      subscription_status: [
+        "active",
+        "grace_period",
+        "billing_issue",
+        "cancelled",
+        "expired",
+      ],
+      user_role: ["client", "seller"],
+      video_state: ["uploading", "processing", "ready", "errored"],
+      visibility: ["visible", "hidden_by_moderation", "removed"],
+    },
+  },
+} as const
 
 // Convenience aliases used across the app.
 export type UserRole = Enums<"user_role">

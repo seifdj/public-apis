@@ -43,6 +43,18 @@ export const colors = {
   overPhoto: 'rgba(255, 255, 255, 0.96)',
 } as const;
 
+/** Colours a seller can pick for the shop page (shops.theme). Ink text on all of them. */
+export const shopThemes = {
+  orange: '#FF5A1F',
+  citron: '#D7FF3E',
+  ciel: '#3DDCFF',
+  rose: '#FF8FC7',
+  menthe: '#7CF5D0',
+  lilas: '#B9A6FF',
+} as const;
+export type ShopTheme = keyof typeof shopThemes;
+export const shopThemeColor = (key: string | null | undefined): string => shopThemes[(key ?? 'orange') as ShopTheme] ?? shopThemes.orange;
+
 /** Soft tints that bring colour to category tiles and empty photo backdrops. Ink text on all of them. */
 export const tints = ['#FFE1D2', '#E4F5BF', '#D3EEFF', '#E8DEFF', '#FFF0B8', '#D5F3E4'] as const;
 export const tintAt = (index: number): string => tints[((index % tints.length) + tints.length) % tints.length]!;

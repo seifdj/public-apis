@@ -4,16 +4,17 @@ import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { AvatarPicker } from '@/features/account/AvatarPicker';
-import { type CityLite, uploadAvatar } from '@/features/account/api';
+import { type CityLite, uploadAvatar, uploadShopCover } from '@/features/account/api';
 import { CityPicker } from '@/features/account/CityPicker';
 import { useCity, useInvalidateAccount, useMyShop } from '@/features/account/hooks';
+import { ShopStylePicker } from '@/features/account/ShopStylePicker';
 import { useUserId } from '@/features/auth/AuthProvider';
 import { updateShop } from '@/features/posts/api';
 import { fr } from '@/i18n/fr';
 import type { Shop } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
 import { formatFrenchMobileInput } from '@/lib/phone';
-import { colors, spacing } from '@/theme/theme';
+import { colors, type ShopTheme, shopThemes, spacing } from '@/theme/theme';
 import { PillButton, Screen, ScreenHeader, Text, TextField } from '@/ui';
 
 function ShopEditForm({ shop, shopCity }: { shop: Shop; shopCity: CityLite | null }) {
@@ -24,6 +25,9 @@ function ShopEditForm({ shop, shopCity }: { shop: Shop; shopCity: CityLite | nul
   const [bio, setBio] = useState(shop.bio ?? '');
   const [city, setCity] = useState<CityLite | null>(shopCity);
   const [avatarUri, setAvatarUri] = useState<string | null>(shop.avatar_url);
+  const [coverUri, setCoverUri] = useState<string | null>(shop.cover_url);
+  const [theme, setTheme] = useState<ShopTheme>(shop.theme in shopThemes ? (shop.theme as ShopTheme) : 'orange');
+  const [tagline, setTagline] = useState(shop.tagline ?? '');
   const [instagram, setInstagram] = useState(shop.instagram ?? '');
   const [snapchat, setSnapchat] = useState(shop.snapchat ?? '');
   const [tiktok, setTiktok] = useState(shop.tiktok ?? '');
@@ -41,11 +45,15 @@ function ShopEditForm({ shop, shopCity }: { shop: Shop; shopCity: CityLite | nul
     try {
       const isLocalFile = !!avatarUri && !/^https?:/.test(avatarUri);
       const avatarUrl = isLocalFile ? await uploadAvatar(userId, avatarUri) : undefined;
+      const coverUrl = coverUri && !/^https?:/.test(coverUri) ? await uploadShopCover(userId, coverUri) : undefined;
       await updateShop(shop.id, {
         name: name.trim(),
         bio: bio.trim() || null,
         city_id: city.id,
         ...(avatarUrl ? { avatar_url: avatarUrl } : {}),
+        ...(coverUrl ? { cover_url: coverUrl } : {}),
+        theme,
+        tagline: tagline.trim() || null,
         instagram: instagram || null,
         snapchat: snapchat || null,
         tiktok: tiktok || null,
@@ -66,12 +74,51 @@ function ShopEditForm({ shop, shopCity }: { shop: Shop; shopCity: CityLite | nul
       <TextField label={fr.openShop.bio} optional={fr.common.optional} value={bio} onChangeText={setBio} placeholder={fr.openShop.bioPlaceholder} maxLength={300} multiline testID="shop-bio" />
       <CityPicker label={fr.openShop.city} value={city} onChange={setCity} />
       <Text variant="h3" style={styles.links}>
+        {fr.shop.personalize}
+      </Text>
+      <ShopStylePicker coverUri={coverUri} onCoverPicked={setCoverUri} theme={theme} onTheme={setTheme} />
+      <TextField label={fr.shop.tagline} optional={fr.common.optional} value={tagline} onChangeText={setTagline} placeholder={fr.shop.taglinePlaceholder} maxLength={60} testID="shop-tagline" />
+      <Text variant="h3" style={styles.links}>
         {fr.openShop.links}
       </Text>
-      <TextField label={fr.openShop.instagram} optional={fr.common.optional} value={instagram} onChangeText={handle(setInstagram)} placeholder={fr.openShop.handlePlaceholder} autoCapitalize="none" autoCorrect={false} left={<AtSign color={colors.muted} size={18} />} />
-      <TextField label={fr.openShop.snapchat} optional={fr.common.optional} value={snapchat} onChangeText={handle(setSnapchat)} placeholder={fr.openShop.handlePlaceholder} autoCapitalize="none" autoCorrect={false} left={<AtSign color={colors.muted} size={18} />} />
-      <TextField label={fr.openShop.tiktok} optional={fr.common.optional} value={tiktok} onChangeText={handle(setTiktok)} placeholder={fr.openShop.handlePlaceholder} autoCapitalize="none" autoCorrect={false} left={<AtSign color={colors.muted} size={18} />} />
-      <TextField label={fr.openShop.whatsapp} optional={fr.common.optional} value={whatsapp} onChangeText={(t) => setWhatsapp(formatFrenchMobileInput(t))} placeholder={fr.openShop.whatsappPlaceholder} keyboardType="phone-pad" />
+      <TextField
+        label={fr.openShop.instagram}
+        optional={fr.common.optional}
+        value={instagram}
+        onChangeText={handle(setInstagram)}
+        placeholder={fr.openShop.handlePlaceholder}
+        autoCapitalize="none"
+        autoCorrect={false}
+        left={<AtSign color={colors.muted} size={18} />}
+      />
+      <TextField
+        label={fr.openShop.snapchat}
+        optional={fr.common.optional}
+        value={snapchat}
+        onChangeText={handle(setSnapchat)}
+        placeholder={fr.openShop.handlePlaceholder}
+        autoCapitalize="none"
+        autoCorrect={false}
+        left={<AtSign color={colors.muted} size={18} />}
+      />
+      <TextField
+        label={fr.openShop.tiktok}
+        optional={fr.common.optional}
+        value={tiktok}
+        onChangeText={handle(setTiktok)}
+        placeholder={fr.openShop.handlePlaceholder}
+        autoCapitalize="none"
+        autoCorrect={false}
+        left={<AtSign color={colors.muted} size={18} />}
+      />
+      <TextField
+        label={fr.openShop.whatsapp}
+        optional={fr.common.optional}
+        value={whatsapp}
+        onChangeText={(t) => setWhatsapp(formatFrenchMobileInput(t))}
+        placeholder={fr.openShop.whatsappPlaceholder}
+        keyboardType="phone-pad"
+      />
       {error ? (
         <Text variant="caption" tone="danger" align="center">
           {error}
@@ -82,7 +129,7 @@ function ShopEditForm({ shop, shopCity }: { shop: Shop; shopCity: CityLite | nul
   );
 }
 
-/** Modifier la boutique : nom, bio, photo, ville, réseaux. */
+/** Modifier la boutique : nom, bio, photo, ville, couverture, couleur, accroche, réseaux. */
 export default function ShopEditScreen() {
   const shop = useMyShop();
   const city = useCity(shop.data?.city_id);

@@ -18,6 +18,8 @@ export interface PillButtonProps extends Omit<PressableProps, 'style' | 'childre
   iconRight?: ReactNode;
   fullWidth?: boolean;
   haptic?: boolean;
+  /** Overrides the fill (a shop's theme colour). The label turns ink: every theme colour is light. */
+  fill?: string;
   style?: ViewStyle;
 }
 
@@ -35,9 +37,9 @@ const looks: Record<Variant, { fill: string | null; text: string }> = {
 };
 
 /** Main button of the app: a solid block with the cut corner, uppercase label, springy press. (Name kept from the first design.) */
-export function PillButton({ label, variant = 'primary', size = 'md', loading, icon, iconRight, fullWidth, haptic = true, disabled, style, ...rest }: PillButtonProps) {
+export function PillButton({ label, variant = 'primary', size = 'md', loading, icon, iconRight, fullWidth, haptic = true, disabled, fill, style, ...rest }: PillButtonProps) {
   const isDisabled = disabled || loading;
-  const look = looks[variant];
+  const look = fill ? { fill, text: colors.textOnAccent } : looks[variant];
   return (
     <PressableScale
       accessibilityRole="button"
