@@ -129,6 +129,22 @@ export const shadows = {
   glass: { boxShadow: '0px 8px 22px rgba(10, 10, 10, 0.08)' },
   floating: { boxShadow: '0px 12px 30px rgba(10, 10, 10, 0.16)' },
   button: { boxShadow: '0px 6px 14px rgba(10, 10, 10, 0.18)' },
+  /** Barely there: lifts a white card off the page. */
+  card: { boxShadow: '0px 1px 2px rgba(10, 10, 10, 0.04), 0px 8px 20px rgba(10, 10, 10, 0.05)' },
+  /** Orange halo under the main action of a screen. */
+  glow: { boxShadow: '0px 12px 22px -6px rgba(255, 90, 31, 0.55)' },
+} as const;
+
+/** Gradients (expo-linear-gradient colour stops). */
+export const gradients = {
+  /** Warm light falling from the top of a page. */
+  aura: ['rgba(255, 90, 31, 0.13)', 'rgba(255, 90, 31, 0.04)', 'rgba(255, 90, 31, 0)'],
+  /** Orange light in the corner of an ink block. */
+  ember: ['rgba(255, 90, 31, 0.62)', 'rgba(255, 90, 31, 0.20)', 'rgba(255, 90, 31, 0)'],
+  /** Ink block with a little depth. */
+  ink: ['#262626', '#0A0A0A'],
+  /** Fade under a photo, for text and controls drawn over it. */
+  photoFade: ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.26)'],
 } as const;
 
 export const blur = {
@@ -141,7 +157,9 @@ export const motion = {
   pressScale: 0.96,
   spring: { damping: 16, stiffness: 320, mass: 0.6 },
   pop: { damping: 9, stiffness: 380, mass: 0.5 },
+  /** Sections of a screen coming in one after the other. */
+  appear: { duration: 420, stagger: 60, distance: 16 },
 } as const;
 
-export const theme = { colors, tints, fonts, typography, spacing, radius, cut, sizes, shadows, blur, motion } as const;
+export const theme = { colors, tints, fonts, typography, spacing, radius, cut, sizes, shadows, gradients, blur, motion } as const;
 export type Theme = typeof theme;

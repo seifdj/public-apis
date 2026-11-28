@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from 'react';
 import { View, type ViewProps, type ViewStyle } from 'react-native';
 
-import { colors, radius, spacing } from '@/theme/theme';
+import { colors, radius, shadows, spacing } from '@/theme/theme';
 import { CutShape } from '@/ui/CutBox';
 
 export interface GlassCardProps extends Omit<ViewProps, 'children'>, PropsWithChildren {
@@ -18,12 +18,12 @@ export interface GlassCardProps extends Omit<ViewProps, 'children'>, PropsWithCh
 }
 
 /**
- * Card of the app: a white block with the cut corner. Flat, no shadow: the contrast with the
- * off-white page is enough. (Name kept from the first, frosted-glass design.)
+ * Card of the app: a white block with the cut corner, lifted off the page by a very soft shadow.
+ * A coloured card (`color`) stays flat. (Name kept from the first, frosted-glass design.)
  */
 export function GlassCard({ children, size = 'lg', padding = spacing.lg, opaque = true, color, style, ...rest }: GlassCardProps) {
   return (
-    <View {...rest} style={style}>
+    <View {...rest} style={[color === undefined && opaque ? shadows.card : null, style]}>
       <CutShape color={color ?? (opaque ? colors.surface : colors.overPhoto)} cut={size} radius={radius.md} />
       <View style={{ padding }}>{children}</View>
     </View>

@@ -176,3 +176,16 @@ Le vendeur peut ajouter des articles directement dans la vitrine de sa boutique,
 - Réglage `moderation.review_required`, activé. Il se coupe dans Espace admin, Réglages : les publications repassent alors en ligne tout de suite ; celles déjà en attente restent à valider.
 - Conséquence à connaître : sans modérateur disponible, rien ne paraît. Les zones sans modérateur dépendent des admins, qui couvrent toute la France.
 - États ajoutés à `visibility` : `pending_review` et `rejected`. Toutes les lectures existantes filtrent sur `visible` et les excluent donc d'elles-mêmes.
+
+### Passage « glow up » (2026-11-28, demande du propriétaire)
+
+L'identité ne change pas (encre, un orange, coin coupé, titres condensés). Ce passage ajoute de la lumière, de la profondeur et du mouvement.
+
+- Lumière : une lueur orange sous le bouton principal de chaque écran (`shadows.glow`), une lumière chaude en haut des pages (`gradients.aura`), et une braise orange dans le coin des blocs noirs (`Ember` : carte de quota, carte de mode, en-tête du profil).
+- Profondeur : les cartes blanches sont très légèrement soulevées (`shadows.card`). Les blocs de couleur restent à plat.
+- Mouvement : les blocs d'un écran arrivent l'un après l'autre (`Appear`), l'icône d'un onglet rebondit quand on l'ouvre, des silhouettes animées remplacent le rond de chargement dans la recherche. Rien ne bouge si le téléphone demande moins d'animations.
+- Recherche : phrase d'accroche, barre plus grande avec un bouton pour lancer, tendances en un geste, catégories en grandes tuiles de couleur.
+- Profil : en-tête noir éclairé, trois tuiles chiffrées (favoris, abonnements, alertes).
+- Page d'une publication : photo plein cadre sous la barre d'état avec les boutons posés dessus, prix en étiquette orange, hashtags en pastilles, bouton « C'est dispo ? » fixé en bas de l'écran.
+- Espace vendeur : tuiles de chiffres en couleur.
+- Tous ces réglages sont des jetons de `theme.ts` (`shadows`, `gradients`, `motion.appear`).

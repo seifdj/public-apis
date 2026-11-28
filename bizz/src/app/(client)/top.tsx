@@ -9,7 +9,7 @@ import type { TopScope, TopShop } from '@/features/top/api';
 import { useTopShops } from '@/features/top/hooks';
 import { fr } from '@/i18n/fr';
 import { colors, shopThemeColor, spacing } from '@/theme/theme';
-import { Avatar, Chip, CutShape, EmptyState, GlassCard, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
+import { Appear, Avatar, Chip, CutShape, EmptyState, GlassCard, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
 import { ChevronRight, Sparkles } from '@/ui/icons';
 
 const SCOPES: TopScope[] = ['nearby', 'everywhere'];
@@ -159,32 +159,38 @@ export default function TopScreen() {
         )
       ) : (
         <View testID="top-list">
-          <Leader
-            shop={leader}
-            mine={leader.owner_id === userId}
-            following={followed[leader.id] ?? leader.following}
-            onOpen={() => open(leader)}
-            onFollow={() => {
-              const next = !(followed[leader.id] ?? leader.following);
-              setFollowed((f) => ({ ...f, [leader.id]: next }));
-              follow.mutate({ shopId: leader.id, following: next });
-            }}
-          />
-          {runners.length > 0 ? (
-            <View style={styles.runners}>
-              {runners.map((shop) => (
-                <RunnerUp key={shop.id} shop={shop} onOpen={() => open(shop)} />
-              ))}
-              {runners.length === 1 ? <View style={styles.flex} /> : null}
-            </View>
-          ) : null}
-          {rest.length > 0 ? (
-            <GlassCard style={styles.rest} padding={spacing.md}>
-              {rest.map((shop, i) => (
-                <RankRow key={shop.id} shop={shop} first={i === 0} onOpen={() => open(shop)} />
-              ))}
-            </GlassCard>
-          ) : null}
+          <Appear>
+            <Leader
+              shop={leader}
+              mine={leader.owner_id === userId}
+              following={followed[leader.id] ?? leader.following}
+              onOpen={() => open(leader)}
+              onFollow={() => {
+                const next = !(followed[leader.id] ?? leader.following);
+                setFollowed((f) => ({ ...f, [leader.id]: next }));
+                follow.mutate({ shopId: leader.id, following: next });
+              }}
+            />
+          </Appear>
+          <Appear index={1}>
+            {runners.length > 0 ? (
+              <View style={styles.runners}>
+                {runners.map((shop) => (
+                  <RunnerUp key={shop.id} shop={shop} onOpen={() => open(shop)} />
+                ))}
+                {runners.length === 1 ? <View style={styles.flex} /> : null}
+              </View>
+            ) : null}
+          </Appear>
+          <Appear index={2}>
+            {rest.length > 0 ? (
+              <GlassCard style={styles.rest} padding={spacing.md}>
+                {rest.map((shop, i) => (
+                  <RankRow key={shop.id} shop={shop} first={i === 0} onOpen={() => open(shop)} />
+                ))}
+              </GlassCard>
+            ) : null}
+          </Appear>
         </View>
       )}
     </Screen>

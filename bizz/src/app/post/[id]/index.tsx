@@ -1,7 +1,9 @@
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowRight, Bookmark, CircleCheck, Ellipsis, Heart, MapPin, Pencil, Share2, Trash2 } from '@/ui/icons';
+import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, CircleCheck, Ellipsis, Heart, MapPin, Pencil, Share2, Trash2 } from '@/ui/icons';
 import { useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActivityIndicator, Alert, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { formatCity } from '@/features/account/CityPicker';
@@ -18,8 +20,8 @@ import { fr } from '@/i18n/fr';
 import type { PostStatus } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
 import { publicUrl } from '@/lib/media';
-import { colors, radius, spacing } from '@/theme/theme';
-import { Avatar, Chip, EmptyState, GlassCard, IconButton, PillButton, PriceTag, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
+import { colors, gradients, radius, spacing } from '@/theme/theme';
+import { Appear, Avatar, Chip, CutShape, EmptyState, formatPrice, GlassCard, IconButton, PillButton, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
 
 const SELLER_STATUSES: Exclude<PostStatus, 'expired'>[] = ['available', 'reserved', 'sold'];
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
@@ -40,6 +42,7 @@ export default function PostScreen() {
   const [page, setPage] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const insets = useSafeAreaInsets();
   const flags = usePostFlags(id).data;
   // the decision that hides this post, for its author
   const hiding = (useMyDecisions().data ?? []).find((d) => d.post_id === id && d.action === 'hide_post' && !d.reverted_at);
@@ -66,6 +69,7 @@ export default function PostScreen() {
   const status = effectiveStatus(post);
   // edge-to-edge square photo; capped so a tablet or a wide window does not get a giant image
   const imageWidth = Math.min(width, 520);
+  const imageHeight = Math.round(imageWidth * 1.12);
   const images = post.post_media.filter((m) => m.storage_path);
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPage(Math.round(e.nativeEvent.contentOffset.x / imageWidth));
@@ -77,11 +81,34 @@ export default function PostScreen() {
     ]);
 
   return (
-    <Screen>
-      <ScreenHeader
-        onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-        right={
-          isOwner ? (
+    <Screen
+      style={styles.screen}
+      footer={
+        isOwner ? undefined : (
+          <PillButton
+            label={fr.post.askAvailable}
+            variant="accent"
+            size="lg"
+            fullWidth
+            loading={contact.busy}
+            disabled={status !== 'available' && status !== 'reserved'}
+            iconRight={<ArrowRight color={colors.textOnAccent} size={18} strokeWidth={2.6} />}
+            onPress={() => void contact.open({ shopId: post.shop_id, postId: post.id, ask: true })}
+            testID="post-ask"
+          />
+        )
+      }
+    >
+      <View style={[styles.gallery, { width: imageWidth, height: imageHeight }]}>
+        <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={32}>
+          {images.map((m) => (
+            <Image key={m.id} source={{ uri: publicUrl('post-media', m.storage_path!) }} style={{ width: imageWidth, height: imageHeight }} contentFit="cover" transition={150} />
+          ))}
+        </ScrollView>
+        <LinearGradient pointerEvents="none" colors={gradients.photoFade} style={styles.fade} />
+        <View style={[styles.bar, { top: insets.top + spacing.sm }]}>
+          <IconButton label={fr.common.back} icon={<ChevronLeft color={colors.text} size={22} strokeWidth={2.4} />} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+          {isOwner ? (
             // nothing to share while the post is not online
             post.visibility === 'visible' ? (
               <IconButton label={fr.story.open} icon={<Share2 color={colors.primary} size={20} />} onPress={() => router.push({ pathname: '/story/[id]', params: { id: post.id } })} testID="post-story" />
@@ -103,9 +130,22 @@ export default function PostScreen() {
               />
               <IconButton label={fr.feed.more} icon={<Ellipsis color={colors.primary} size={20} />} onPress={() => setMenuOpen(true)} testID="post-more" />
             </View>
-          )
-        }
-      />
+          )}
+        </View>
+        {images.length > 1 ? (
+          <View style={styles.counter}>
+            <Text variant="label" tone="onPrimary">
+              {fr.post.photoCount(page + 1, images.length)}
+            </Text>
+          </View>
+        ) : null}
+        {status !== 'available' || (isOwner && post.is_showcase) ? (
+          <View style={styles.badge}>
+            {isOwner && post.is_showcase ? <StatusBadge kind="showcase" /> : null}
+            {status !== 'available' ? <StatusBadge kind={status} solid /> : null}
+          </View>
+        ) : null}
+      </View>
 
       {isOwner && status === 'pending' ? (
         <View style={styles.waiting} testID="post-pending">
@@ -140,27 +180,6 @@ export default function PostScreen() {
         </View>
       ) : null}
 
-      <View style={[styles.gallery, { width: imageWidth, height: imageWidth }]}>
-        <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={32}>
-          {images.map((m) => (
-            <Image key={m.id} source={{ uri: publicUrl('post-media', m.storage_path!) }} style={{ width: imageWidth, height: imageWidth }} contentFit="cover" transition={150} />
-          ))}
-        </ScrollView>
-        {images.length > 1 ? (
-          <View style={styles.counter}>
-            <Text variant="label" tone="onPrimary">
-              {fr.post.photoCount(page + 1, images.length)}
-            </Text>
-          </View>
-        ) : null}
-        {status !== 'available' || (isOwner && post.is_showcase) ? (
-          <View style={styles.badge}>
-            {isOwner && post.is_showcase ? <StatusBadge kind="showcase" /> : null}
-            {status !== 'available' ? <StatusBadge kind={status} solid /> : null}
-          </View>
-        ) : null}
-      </View>
-
       {isOwner && status === 'hidden' ? (
         <View style={styles.moderated} testID="post-moderated">
           <Text variant="bodyStrong" tone="danger">
@@ -171,28 +190,33 @@ export default function PostScreen() {
         </View>
       ) : null}
 
-      <View style={styles.titleRow}>
-        <View style={styles.flex}>
-          <Text variant="title" style={styles.title}>
-            {post.title}
+      <Appear>
+        <View style={styles.city}>
+          <MapPin color={colors.textSecondary} size={13} />
+          <Text variant="caption" tone="secondary">
+            {fr.post.types[post.type]}
+            {city ? ` · ${formatCity(city)}` : ''}
           </Text>
-          <View style={styles.city}>
-            <MapPin color={colors.textSecondary} size={13} />
-            <Text variant="caption" tone="secondary">
-              {fr.post.types[post.type]}
-              {city ? ` · ${formatCity(city)}` : ''}
-            </Text>
-          </View>
         </View>
-        <PriceTag priceCents={post.price_cents} mode={post.price_mode} style={styles.price} />
-      </View>
-
-      {post.description ? <Text style={styles.block}>{post.description}</Text> : null}
-      {post.hashtags.length > 0 ? (
-        <Text variant="caption" tone="secondary" style={styles.tags}>
-          {post.hashtags.map((t) => `#${t}`).join('  ')}
+        <Text variant="title" style={styles.title}>
+          {post.title}
         </Text>
-      ) : null}
+        <View style={styles.priceTag} testID="post-price">
+          <CutShape color={colors.accent} cut="md" />
+          <Text variant="h2" style={styles.priceText}>
+            {formatPrice(post.price_cents, post.price_mode)}
+          </Text>
+        </View>
+
+        {post.description ? <Text style={styles.block}>{post.description}</Text> : null}
+        {post.hashtags.length > 0 ? (
+          <View style={styles.tags}>
+            {post.hashtags.map((t) => (
+              <Chip key={t} label={`#${t}`} onBackground />
+            ))}
+          </View>
+        ) : null}
+      </Appear>
 
       {post.shop ? (
         <Pressable accessibilityRole="button" accessibilityLabel={`${fr.post.seeShop} ${post.shop.name}`} onPress={() => router.push({ pathname: '/shop/[slug]', params: { slug: post.shop!.slug } })} style={styles.block}>
@@ -206,6 +230,7 @@ export default function PostScreen() {
                 </Text>
               </View>
               {post.shop.is_founder ? <StatusBadge kind="founder" /> : null}
+              <ChevronRight color={colors.muted} size={18} />
             </View>
           </GlassCard>
         </Pressable>
@@ -274,21 +299,7 @@ export default function PostScreen() {
             <PillButton label={fr.post.delete} variant="ghost" icon={<Trash2 color={colors.primary} size={16} />} loading={remove.isPending} onPress={confirmDelete} style={styles.flex} testID="post-delete" />
           </View>
         </GlassCard>
-      ) : (
-        <View style={styles.block}>
-          <PillButton
-            label={fr.post.askAvailable}
-            variant="accent"
-            size="lg"
-            fullWidth
-            loading={contact.busy}
-            disabled={status !== 'available' && status !== 'reserved'}
-            iconRight={<ArrowRight color={colors.textOnAccent} size={18} strokeWidth={2.6} />}
-            onPress={() => void contact.open({ shopId: post.shop_id, postId: post.id, ask: true })}
-            testID="post-ask"
-          />
-        </View>
-      )}
+      ) : null}
       {!isOwner && post.shop ? (
         <ContentMenu
           visible={menuOpen}
@@ -306,20 +317,24 @@ const styles = StyleSheet.create({
   loader: { marginTop: spacing.xxxl },
   flex: { flex: 1 },
   headerActions: { flexDirection: 'row', gap: spacing.sm },
-  published: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.successSoft, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.lg },
-  aboveGallery: { marginTop: 0, marginBottom: spacing.lg },
-  waiting: { backgroundColor: '#FFF0B8', borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.lg, gap: 2 },
+  published: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.successSoft, borderRadius: radius.md, padding: spacing.md, marginTop: spacing.lg },
+  aboveGallery: {},
+  waiting: { backgroundColor: '#FFF0B8', borderRadius: radius.md, padding: spacing.md, marginTop: spacing.lg, gap: 2 },
   rejectedActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.xs },
   moderated: { backgroundColor: '#FBDAD6', borderRadius: radius.md, padding: spacing.md, marginTop: spacing.lg, gap: spacing.xs },
   moderatedAction: { alignSelf: 'flex-start', marginTop: spacing.xs },
+  // the photo goes under the status bar and from edge to edge; the controls float over it
+  screen: { paddingTop: 0 },
   gallery: { alignSelf: 'center', marginHorizontal: -spacing.screen, overflow: 'hidden', backgroundColor: colors.tile },
+  fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 72 },
+  bar: { position: 'absolute', left: spacing.screen, right: spacing.screen, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  priceTag: { alignSelf: 'flex-start', paddingLeft: spacing.md, paddingRight: spacing.lg, paddingVertical: 5, marginTop: spacing.md },
+  priceText: { color: colors.textOnAccent },
   counter: { position: 'absolute', right: spacing.md, bottom: spacing.md, backgroundColor: 'rgba(10, 10, 10, 0.6)', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
-  badge: { position: 'absolute', left: spacing.md, top: spacing.md, flexDirection: 'row', gap: spacing.xs },
-  titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, marginTop: spacing.lg },
-  title: { fontSize: 18, lineHeight: 23 },
-  price: { fontSize: 28, lineHeight: 30 },
-  tags: { marginTop: spacing.sm },
-  city: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
+  badge: { position: 'absolute', left: spacing.screen, bottom: spacing.md, flexDirection: 'row', gap: spacing.xs },
+  title: { fontSize: 22, lineHeight: 27, marginTop: 4 },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md },
+  city: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: spacing.lg },
   block: { marginTop: spacing.lg },
   shop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   statsRow: { flexDirection: 'row', marginTop: spacing.md },

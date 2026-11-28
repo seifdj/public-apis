@@ -156,6 +156,7 @@ export const fr = {
     deleteConfirm: 'Supprimer',
     devGallery: 'Galerie des composants',
     memberSince: (year: number) => `Membre depuis ${year}`,
+    tiles: { saved: 'Favoris', following: 'Abonnements', alerts: 'Alertes' },
   },
   top: {
     title: 'Boutiques du moment',
@@ -614,6 +615,10 @@ export const fr = {
     placeholder: 'Ongles, sneakers, gâteaux…',
     categories: 'Catégories',
     nearbyShops: 'Vendeurs près de toi',
+    lead: 'Qu’est-ce que tu cherches ?',
+    trending: 'Tendances',
+    trends: ['Sneakers', 'Gâteaux', 'Ongles', 'Coiffure', 'Location', 'Déco'],
+    go: 'Lancer la recherche',
     noShops: { title: 'Aucun vendeur dans ce rayon', body: 'Élargis le rayon ou change de ville.' },
     results: (n: number, more: boolean) => (n === 0 ? 'Aucun résultat' : `${n}${more ? '+' : ''} résultat${n > 1 ? 's' : ''}`),
     shops: 'Boutiques',

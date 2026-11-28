@@ -1,11 +1,12 @@
 import { BlurView } from 'expo-blur';
 import type { BottomTabBarProps } from 'expo-router/tabs';
-import type { ComponentType } from 'react';
+import { type ComponentType, type PropsWithChildren, useEffect } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useUiStore } from '@/store/ui';
-import { blur, colors, radius, sizes } from '@/theme/theme';
+import { blur, colors, motion, radius, shadows, sizes } from '@/theme/theme';
 import { CutShape } from '@/ui/CutBox';
 import { Plus } from '@/ui/icons';
 import { PressableScale } from '@/ui/PressableScale';
@@ -32,6 +33,16 @@ export interface GlassTabBarProps extends BottomTabBarProps {
 }
 
 const DARK = '#0A0A0A';
+
+/** The icon of a tab gives a small bounce when its tab becomes the open one. */
+function Pop({ active, children }: PropsWithChildren<{ active: boolean }>) {
+  const scale = useSharedValue(1);
+  useEffect(() => {
+    if (active) scale.set(withSequence(withTiming(0.78, { duration: 90 }), withSpring(1, motion.pop)));
+  }, [active, scale]);
+  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
+  return <Animated.View style={animated}>{children}</Animated.View>;
+}
 
 /**
  * Tab bar docked to the bottom edge, full width, used by the four navigations. It takes its own
@@ -85,7 +96,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, icons,
       >
         <View style={[styles.marker, focused && styles.markerOn]} />
         <View style={styles.iconWrap}>
-          {Icon ? <Icon color={color} size={22} strokeWidth={focused ? 2.6 : 2} /> : null}
+          <Pop active={focused}>{Icon ? <Icon color={color} size={22} strokeWidth={focused ? 2.6 : 2} /> : null}</Pop>
           {badge ? (
             <View style={styles.badge} accessibilityLabel={`${badge}`}>
               <Text variant="label" style={styles.badgeText}>
@@ -124,7 +135,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, icons,
               <View style={styles.plusBack}>
                 <CutShape color={dark ? '#FFFFFF' : colors.text} cut="md" radius={radius.sm} />
               </View>
-              <View style={styles.plusFront}>
+              <View style={[styles.plusFront, shadows.glow]}>
                 <CutShape color={colors.accent} cut="md" radius={radius.sm} />
                 {centerAction.icon ? <centerAction.icon color={colors.textOnAccent} size={22} strokeWidth={3} /> : <Plus color={colors.textOnAccent} size={22} strokeWidth={3} />}
               </View>

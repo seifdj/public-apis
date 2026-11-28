@@ -3,8 +3,8 @@ import { StyleSheet, View } from 'react-native';
 
 import type { PostAllowance } from '@/features/posts/api';
 import { fr } from '@/i18n/fr';
-import { colors, radius, shadows, spacing } from '@/theme/theme';
-import { PillButton, Text } from '@/ui';
+import { colors, radius, spacing } from '@/theme/theme';
+import { CutShape, Ember, PillButton, Text } from '@/ui';
 
 export function resetCountdown(nextReset: string, now = Date.now()): string {
   const ms = Math.max(0, new Date(nextReset).getTime() - now);
@@ -19,12 +19,14 @@ export function quotaHeadline(a: PostAllowance): { title: string; body: string }
   return { title: fr.quota.freeUsed, body: resetCountdown(a.nextReset) };
 }
 
-/** Navy card of the seller dashboard: what is left today, and the Publier (or Publier plus) button. */
+/** Ink card of the seller dashboard, lit from its corner: what is left today, and the Publier (or Publier plus) button. */
 export function QuotaCard({ allowance, onPublish, onPublishMore }: { allowance: PostAllowance | undefined; onPublish: () => void; onPublishMore: () => void }) {
   const headline = allowance ? quotaHeadline(allowance) : { title: fr.common.loading, body: '' };
   const canPost = allowance?.canPost ?? true;
   return (
-    <View style={[styles.root, shadows.button]} testID="quota-card">
+    <View style={styles.root} testID="quota-card">
+      <CutShape color={colors.primary} cut="xl" radius={radius.lg} />
+      <Ember corner={radius.lg} />
       <View style={styles.flex}>
         <Text variant="h3" tone="onPrimary">
           {headline.title}
@@ -45,7 +47,7 @@ export function QuotaCard({ allowance, onPublish, onPublishMore }: { allowance: 
 }
 
 const styles = StyleSheet.create({
-  root: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.xl, borderRadius: radius.lg, backgroundColor: colors.primary },
+  root: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.xl },
   flex: { flex: 1 },
   body: { color: 'rgba(255,255,255,0.88)', marginTop: 2 },
 });

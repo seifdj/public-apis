@@ -1,7 +1,9 @@
+export { Appear } from './Appear';
 export { Avatar } from './Avatar';
 export { Checkbox } from './Checkbox';
 export { Chip } from './Chip';
 export { CutBox, CutCorner, CutShape } from './CutBox';
+export { Ember } from './Ember';
 export { EmptyState } from './EmptyState';
 export { GlassCard } from './GlassCard';
 export { GlassTabBar, type TabIconProps } from './GlassTabBar';

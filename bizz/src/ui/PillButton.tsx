@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, type PressableProps, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { colors, spacing } from '@/theme/theme';
+import { colors, shadows, spacing } from '@/theme/theme';
 import { CutShape } from '@/ui/CutBox';
 import { PressableScale } from '@/ui/PressableScale';
 import { Text } from '@/ui/Text';
@@ -50,6 +50,8 @@ export function PillButton({ label, variant = 'primary', size = 'md', loading, i
       style={[
         styles.base,
         { height: heights[size], paddingLeft: size === 'sm' ? spacing.md : spacing.lg, paddingRight: (size === 'sm' ? spacing.md : spacing.lg) + 4 },
+        // the orange button is the main action of a screen: it carries the glow
+        variant === 'accent' && !fill && !isDisabled ? shadows.glow : null,
         isDisabled && styles.disabled,
         fullWidth && styles.fullWidth,
         style,

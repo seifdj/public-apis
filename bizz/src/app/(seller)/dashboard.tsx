@@ -12,17 +12,15 @@ import { useDashboard } from '@/features/seller/hooks';
 import { ViewsChart } from '@/features/seller/ViewsChart';
 import { fr } from '@/i18n/fr';
 import { publicUrl } from '@/lib/media';
-import { colors, radius, spacing } from '@/theme/theme';
+import { colors, radius, spacing, tintAt } from '@/theme/theme';
 import { Avatar, CutShape, EmptyState, formatPrice, GlassCard, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
 import { LayoutGrid, Search } from '@/ui/icons';
 
-function Stat({ value, label, hint, testID }: { value: string; label: string; hint?: string | null; testID?: string }) {
+function Stat({ value, label, hint, tint, testID }: { value: string; label: string; hint?: string | null; tint: string; testID?: string }) {
   return (
-    <GlassCard style={styles.stat} padding={spacing.md} testID={testID}>
+    <GlassCard style={styles.stat} padding={spacing.md} color={tint} testID={testID}>
       <Text variant="h1">{value}</Text>
-      <Text variant="label" tone="secondary">
-        {label}
-      </Text>
+      <Text variant="label">{label}</Text>
       {hint ? (
         <Text variant="caption" tone="success" style={styles.hint} numberOfLines={2}>
           {hint}
@@ -124,9 +122,10 @@ export default function DashboardScreen() {
       ) : null}
 
       <View style={styles.stats}>
-        <Stat testID="stat-views" value={String(stats?.views_7d ?? 0)} label={fr.seller.statsViews} hint={viewsTrend ? fr.seller.vsLastWeek(viewsTrend) : null} />
-        <Stat testID="stat-messages" value={String(stats?.messages_7d ?? 0)} label={fr.seller.statsMessages} />
+        <Stat tint={tintAt(0)} testID="stat-views" value={String(stats?.views_7d ?? 0)} label={fr.seller.statsViews} hint={viewsTrend ? fr.seller.vsLastWeek(viewsTrend) : null} />
+        <Stat tint={tintAt(2)} testID="stat-messages" value={String(stats?.messages_7d ?? 0)} label={fr.seller.statsMessages} />
         <Stat
+          tint={tintAt(1)}
           testID="stat-followers"
           value={String(stats?.followers ?? shop?.followers_count ?? 0)}
           label={fr.seller.statsFollowers}
