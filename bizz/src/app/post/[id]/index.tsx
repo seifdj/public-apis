@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowRight, Bookmark, CircleCheck, Ellipsis, Heart, MapPin, Pencil, Trash2 } from '@/ui/icons';
+import { ArrowRight, Bookmark, CircleCheck, Ellipsis, Heart, MapPin, Pencil, Share2, Trash2 } from '@/ui/icons';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
@@ -78,8 +78,11 @@ export default function PostScreen() {
       <ScreenHeader
         onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
         right={
-          isOwner ? undefined : (
+          isOwner ? (
+            <IconButton label={fr.story.open} icon={<Share2 color={colors.primary} size={20} />} onPress={() => router.push({ pathname: '/story/[id]', params: { id: post.id } })} testID="post-story" />
+          ) : (
             <View style={styles.headerActions}>
+              <IconButton label={fr.story.open} icon={<Share2 color={colors.primary} size={20} />} onPress={() => router.push({ pathname: '/story/[id]', params: { id: post.id } })} testID="post-story" />
               <IconButton
                 label={flags?.liked ? fr.feed.unlike : fr.feed.like}
                 icon={<Heart color={flags?.liked ? colors.accent : colors.primary} fill={flags?.liked ? colors.accent : 'transparent'} size={20} />}
@@ -101,9 +104,10 @@ export default function PostScreen() {
       {published ? (
         <View style={styles.published} testID="post-published">
           <CircleCheck color={colors.success} size={20} />
-          <Text variant="bodyStrong" tone="success">
+          <Text variant="bodyStrong" tone="success" style={styles.flex}>
             {fr.post.published}
           </Text>
+          <PillButton label={fr.story.open} size="sm" onPress={() => router.push({ pathname: '/story/[id]', params: { id: post.id } })} testID="published-story" />
         </View>
       ) : null}
 

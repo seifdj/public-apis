@@ -91,3 +91,11 @@ Remplace le fil de cartes essayé juste avant.
 - Verre dépoli clair sur les écrans clairs, noire sur le fil plein écran (`darkRoutes`).
 - Onglet actif marqué par un trait orange accroché au bord supérieur de la barre.
 - Bouton + : tuile orange à coin coupé posée sur une seconde tuile décalée (noire, ou blanche sur la barre noire), dans l'alignement des onglets.
+
+### Story et liens (étape 8, 2026-11-28)
+
+- Image de story créée dans l'app (`react-native-view-shot`), exportée en 1080 x 1920 : photo, logo, boutique, titre, prix, ticket blanc avec QR code. Partage par le menu du téléphone (`expo-sharing`) : l'utilisateur choisit Instagram, Snapchat ou TikTok. Pas d'envoi direct vers les stories Instagram, qui demande un identifiant d'app Meta.
+- Liens : `src/lib/links.ts` fabrique les liens partagés, `src/lib/linkRoutes.ts` lit les liens reçus (testé). Formes acceptées : `bizz://post/<id>`, `bizz://shop/<pseudo>`, `https://<domaine>/p/<id>`, `/s/<pseudo>`, et la forme Expo Go.
+- Un lien ouvert alors que le compte n'est pas chargé (app fermée, ou déconnecté) est mémorisé puis ouvert une fois connecté (`usePendingLink`). C'était la limite notée aux étapes précédentes.
+- Liens `https` : le site statique est prêt dans `web-links/` mais rien n'est déployé ni acheté. Il manque le domaine, l'identifiant d'équipe Apple et l'empreinte du certificat Android. D'ici là, les liens partagés sont en `bizz://` (ou `exp://` dans Expo Go).
+- Pas d'Edge Function de redirection : Supabase ne sert pas de HTML sur son domaine par défaut, une page statique suffit.

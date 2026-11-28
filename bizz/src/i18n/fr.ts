@@ -385,6 +385,18 @@ export const fr = {
     around: (city: string, km: number) => `${km} km autour de ${city}`,
     notifications: 'Les notifications d’alerte arrivent bientôt.',
   },
+  story: {
+    title: 'Story',
+    open: 'Partager en story',
+    share: 'Partager l’image',
+    copy: 'Copier le lien',
+    shareLink: 'Envoyer le lien',
+    copied: 'Lien copié.',
+    failed: 'L’image n’a pas pu être créée. Réessaie.',
+    scan: 'Scanne pour voir',
+    hint: 'Choisis Instagram, Snapchat ou TikTok dans le menu de partage, puis « Story ».',
+    hintWeb: 'Le partage de l’image se fait depuis l’app sur téléphone. Ici, tu peux copier le lien.',
+  },
   messages: {
     title: 'Messages',
     emptyClient: { title: 'Aucun message', body: 'Appuie sur « C’est dispo ? » sous une publication pour écrire au vendeur.' },

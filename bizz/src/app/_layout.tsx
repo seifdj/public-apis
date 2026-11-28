@@ -11,6 +11,7 @@ import { AuthProvider } from '@/features/auth/AuthProvider';
 import { queryClient } from '@/lib/queryClient';
 import { useAppFonts } from '@/theme/fonts';
 import { useInboxRealtime } from '@/features/messages/hooks';
+import { usePendingLink } from '@/features/shell/usePendingLink';
 import { usePushNotifications } from '@/features/notifications/usePushNotifications';
 import { colors } from '@/theme/theme';
 
@@ -20,6 +21,7 @@ SplashScreen.setOptions({ fade: true, duration: 250 });
 function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   const { state } = useGate();
   useInboxRealtime();
+  usePendingLink(state === 'client' || state === 'seller');
   usePushNotifications(state === 'needsShop' || state === 'client' || state === 'seller');
   const ready = fontsReady && state !== 'loading';
 
@@ -61,6 +63,9 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="alerts" />
         <Stack.Screen name="conversation/[id]" />
         <Stack.Screen name="notifications" />
+        <Stack.Screen name="story/[id]" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="p/[id]" />
+        <Stack.Screen name="s/[slug]" />
       </Stack.Protected>
       <Stack.Screen name="legal/[doc]" options={{ presentation: 'modal' }} />
       <Stack.Screen name="(gallery)" />

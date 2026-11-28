@@ -7,6 +7,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withS
 import { APP_NAME } from '@/config/brand';
 import type { FeedItem } from '@/features/social/api';
 import { fr } from '@/i18n/fr';
+import { postLink } from '@/lib/links';
 import { publicUrl } from '@/lib/media';
 import { colors, motion, radius, spacing } from '@/theme/theme';
 import { Avatar, CutShape, formatPrice, PillButton, PressableScale, Text } from '@/ui';
@@ -92,7 +93,7 @@ export function FeedCard({ item, height, active, topInset, bottomInset, onOpen, 
   const photo = item.media[Math.min(index, Math.max(count - 1, 0))];
   const uri = photo ? publicUrl('post-media', photo.storage_path) : null;
   const price = formatPrice(item.price_cents, item.price_mode);
-  const share = () => void Share.share({ message: fr.feed.shareText(item.title, price, item.shop_slug, APP_NAME) }).catch(() => {});
+  const share = () => void Share.share({ message: `${fr.feed.shareText(item.title, price, item.shop_slug, APP_NAME)}\n${postLink(item.id)}` }).catch(() => {});
 
   // Story: next photo after STORY_MS, back to the first after the last.
   useEffect(() => {
