@@ -105,6 +105,7 @@ do $$ declare leaked text; begin
        'public.block_user', 'public.unblock_user', 'public.my_blocked_users', 'public.report_target',
        'public.record_views', 'public.feed', 'public.drops_today',
        'public.search_posts', 'public.find_shops', 'private.search_origin',
+       'public.seller_dashboard', 'public.post_stats',
        'public.start_conversation', 'public.send_message', 'public.mark_conversation_read', 'public.my_conversations',
        'public.unread_counts', 'public.register_device_token', 'private.is_conversation_participant',
        'private.is_admin', 'private.is_moderator', 'private.mod_covers', 'private.is_blocked_between',
@@ -868,6 +869,47 @@ begin
   assert n = 1 and (select status from public.posts where id = v_post) = 'expired', 'hourly expiry, got ' || n;
   perform private.purge_old_rows();
 end $$;
+
+-- 0018: seller statistics. User 3 owns "sweetcakes"; users 2 and 4 looked at one of its posts.
+do $$ declare
+  v_shop uuid := (select id from public.shops where slug = 'sweetcakes');
+  v_post uuid := (select id from public.posts where shop_id = (select id from public.shops where slug = 'sweetcakes') and deleted_at is null order by created_at limit 1);
+begin
+  delete from public.post_views;
+  insert into public.post_views (post_id, viewer_id, viewed_hour) values
+    (v_post, '00000000-0000-0000-0000-000000000002', date_trunc('hour', now())),
+    (v_post, '00000000-0000-0000-0000-000000000004', date_trunc('hour', now())),
+    (v_post, '00000000-0000-0000-0000-000000000002', date_trunc('hour', now()) - interval '1 day');
+  -- days already rolled up: one in the last 7 days, one in the 7 days before
+  insert into public.post_stats_daily (post_id, day, views) values (v_post, private.paris_today() - 5, 7), (v_post, private.paris_today() - 10, 4);
+  perform private.rollup_stats();
+  perform private.rollup_stats();   -- running it twice changes nothing
+  assert (select views from public.post_stats_daily where post_id = v_post and day = private.paris_today()) = 2, 'today rolled up';
+  assert (select views_count from public.posts where id = v_post) = 14, 'post counter = all days';
+  assert (select conversations_count from public.posts where id = v_post) = 1, 'requests counter';
+  assert (select views = 2 and messages >= 1 from public.shop_stats_daily where shop_id = v_shop and day = private.paris_today()), 'shop day';
+  insert into public.post_views (post_id, viewer_id, viewed_hour) values (v_post, '00000000-0000-0000-0000-000000000004', date_trunc('hour', now()) - interval '1 hour')
+    on conflict do nothing;   -- a view the job has not seen yet (may fall on yesterday just after midnight)
+end $$;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+do $$ declare
+  d jsonb := public.seller_dashboard();
+  v_post uuid := (d->'top_posts'->0->>'id')::uuid;
+  s jsonb;
+begin
+  assert (d->>'views_7d')::int = 11, 'views 7 d = rolled-up day + live views, got ' || (d->>'views_7d');
+  assert (d->>'views_prev_7d')::int = 4, 'previous 7 days';
+  assert jsonb_array_length(d->'days') = 7 and (select sum((x->>'views')::int) from jsonb_array_elements(d->'days') x) = 11, 'one bar per day';
+  assert (d->'top_posts'->0->>'views_7d')::int = 11 and (d->'top_posts'->0->>'requests')::int = 1 and d->'top_posts'->0->>'cover_path' is not null, 'top post';
+  assert (d->>'messages_7d')::int = 3 and (d->>'pending_requests')::int = 0 and (d->>'followers')::int >= 0, 'messages and requests';
+  s := public.post_stats(v_post);
+  assert (s->>'views_total')::int = 15 and (s->>'views_7d')::int = 11 and (s->>'requests')::int = 1, 'post stats: ' || s::text;
+end $$;
+select public.test_expect_error($q$select public.post_stats((select p.id from public.posts p join public.shops s on s.id = p.shop_id where s.slug = 'drip_vintage' limit 1))$q$, 'POST_NOT_FOUND');
+select public.test_expect_error($q$select * from public.post_stats_daily$q$, 'permission denied');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+select public.test_expect_error($q$select public.seller_dashboard()$q$, 'NO_SHOP');
 reset role;
 SQL
 

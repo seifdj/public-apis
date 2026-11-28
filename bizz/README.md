@@ -114,5 +114,6 @@ Android : gratuit. iOS : compte Apple Developer payant (99 $ par an), nécessair
 | 4. Feed + abonnements + likes + favoris + signalement et blocage | Fait (migration 0011) |
 | 5. Recherche + annuaire + géolocalisation + alertes | Fait (migrations 0012-0014). Notifications d'alerte à l'étape 6 |
 | 6. Messagerie + notifications + tâches planifiées | Fait (migrations 0016-0017). Temps réel vérifié. Push sur écran verrouillé : demande un build installé, voir plus bas |
+| 7. Espace vendeur : statistiques et demandes à traiter | Fait (migration 0018) |
 | Refonte visuelle « glass sport » (hors roadmap) | Fait : nouvelles couleurs et typo, coin coupé, icônes et logo provisoire dessinés pour Bizz, animations. Voir `docs/00-decisions.md` |
 | Fil plein écran façon reels, photos en story, boutique personnalisable (hors roadmap) | Fait (migration 0015) |

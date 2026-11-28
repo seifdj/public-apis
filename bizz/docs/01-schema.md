@@ -903,6 +903,15 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - Tâches `pg_cron` : `bizz-process-jobs` (chaque minute), `bizz-expire-posts` (chaque heure), `bizz-purge` (chaque nuit). `rollup_views` arrive à l'étape 7.
 - Realtime : `messages`, `conversations` et `notifications` sont publiées ; la RLS filtre ce que chaque personne reçoit.
 
+## 7.10 Écarts entre ce document et les migrations (étape 7)
+
+- `post_views` garde une ligne par personne, publication et heure pendant trois jours. `private.rollup_stats`, toutes les 10 minutes, réécrit les totaux du jour et de la veille dans `post_stats_daily` et `shop_stats_daily` (idempotent), met à jour `posts.views_count` et `posts.conversations_count`, puis purge.
+- `shop_stats_daily.messages` compte les messages reçus des clients ; `new_followers` les abonnements du jour.
+- Les tableaux de statistiques ne sont pas lisibles directement. `seller_dashboard()` et `post_stats(id)` vérifient que la boutique ou la publication appartient à l'appelant.
+- Les chiffres du tableau de bord sont exacts à l'instant : jours anciens lus dans les totaux, aujourd'hui et hier comptés sur les vues brutes.
+- « Demandes à traiter » = conversations où le client a écrit en dernier (`is_request_pending`).
+- Les statistiques détaillées réservées à Bizz+ arriveront avec l'étape 9. Aujourd'hui tout vendeur voit ses chiffres.
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :

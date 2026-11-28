@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { ChevronRight } from '@/ui/icons';
+import { ChevronRight, Eye } from '@/ui/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { effectiveStatus, type PostWithMedia } from '@/features/posts/api';
@@ -22,6 +22,14 @@ export function PostRow({ post, onPress, first = false }: { post: PostWithMedia;
             {formatPrice(post.price_cents, post.price_mode)}
           </Text>
           <StatusBadge kind={effectiveStatus(post)} />
+          {post.views_count > 0 ? (
+            <View style={styles.views}>
+              <Eye color={colors.textSecondary} size={14} />
+              <Text variant="caption" tone="secondary">
+                {post.views_count}
+              </Text>
+            </View>
+          ) : null}
         </View>
       </View>
       <ChevronRight color={colors.muted} size={18} />
@@ -37,4 +45,5 @@ const styles = StyleSheet.create({
   body: { flex: 1, gap: 6 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   price: { fontFamily: 'Inter_700Bold' },
+  views: { flexDirection: 'row', alignItems: 'center', gap: 3 },
 });

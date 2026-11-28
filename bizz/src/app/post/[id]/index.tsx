@@ -12,6 +12,7 @@ import { useDeletePost, usePost, useSetPostStatus } from '@/features/posts/hooks
 import { ContentMenu } from '@/features/social/ContentMenu';
 import { usePostFlags, useSocialActions } from '@/features/social/hooks';
 import { useContactSeller } from '@/features/messages/useContactSeller';
+import { usePostStats } from '@/features/seller/hooks';
 import { fr } from '@/i18n/fr';
 import type { PostStatus } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
@@ -31,6 +32,7 @@ export default function PostScreen() {
   const { width } = useWindowDimensions();
   const query = usePost(id);
   const post = query.data;
+  const stats = usePostStats(id, !!post && !!userId && post.author_id === userId).data;
   const city = useCity(post?.city_id).data;
   const setStatus = useSetPostStatus(id);
   const remove = useDeletePost(id);
@@ -166,6 +168,31 @@ export default function PostScreen() {
       ) : null}
 
       {isOwner ? (
+        <GlassCard style={styles.block} testID="post-stats">
+          <Text variant="label" tone="secondary">
+            {fr.seller.postStats}
+          </Text>
+          <View style={styles.statsRow}>
+            {(
+              [
+                [stats?.views_total, fr.seller.statTotal],
+                [stats?.views_7d, fr.seller.stat7d],
+                [stats?.likes ?? post.likes_count, fr.seller.statLikes],
+                [stats?.saves ?? post.saves_count, fr.seller.statSaves],
+                [stats?.requests, fr.seller.statRequests],
+              ] as const
+            ).map(([value, label]) => (
+              <View key={label} style={styles.statCell}>
+                <Text variant="price">{value ?? '–'}</Text>
+                <Text variant="caption" tone="secondary" align="center" style={styles.statLabel}>
+                  {label}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </GlassCard>
+      ) : null}
+      {isOwner ? (
         <GlassCard style={styles.block}>
           <Text variant="label" tone="secondary">
             {fr.post.changeStatus.toUpperCase()}
@@ -244,6 +271,9 @@ const styles = StyleSheet.create({
   city: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
   block: { marginTop: spacing.lg },
   shop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  statsRow: { flexDirection: 'row', marginTop: spacing.md },
+  statCell: { flex: 1, alignItems: 'center' },
+  statLabel: { fontSize: 10.5, lineHeight: 13 },
   statusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginVertical: spacing.md },
   actions: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
 });

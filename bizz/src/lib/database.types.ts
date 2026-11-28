@@ -688,6 +688,32 @@ export type Database = {
           },
         ]
       }
+      post_stats_daily: {
+        Row: {
+          day: string
+          post_id: string
+          views: number
+        }
+        Insert: {
+          day: string
+          post_id: string
+          views?: number
+        }
+        Update: {
+          day?: string
+          post_id?: string
+          views?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_stats_daily_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       post_views: {
         Row: {
           post_id: string
@@ -1169,6 +1195,38 @@ export type Database = {
           },
         ]
       }
+      shop_stats_daily: {
+        Row: {
+          day: string
+          messages: number
+          new_followers: number
+          shop_id: string
+          views: number
+        }
+        Insert: {
+          day: string
+          messages?: number
+          new_followers?: number
+          shop_id: string
+          views?: number
+        }
+        Update: {
+          day?: string
+          messages?: number
+          new_followers?: number
+          shop_id?: string
+          views?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_stats_daily_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shops: {
         Row: {
           avatar_url: string | null
@@ -1506,6 +1564,7 @@ export type Database = {
         }
         Returns: string
       }
+      post_stats: { Args: { p_post_id: string }; Returns: Json }
       record_views: { Args: { p_post_ids: string[] }; Returns: undefined }
       register_device_token: {
         Args: { p_platform: string; p_token: string }
@@ -1587,6 +1646,7 @@ export type Database = {
           type: Database["public"]["Enums"]["post_type"]
         }[]
       }
+      seller_dashboard: { Args: never; Returns: Json }
       send_message: {
         Args: {
           p_body?: string
