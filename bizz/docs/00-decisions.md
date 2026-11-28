@@ -140,3 +140,12 @@ Le vendeur peut ajouter des articles directement dans la vitrine de sa boutique,
 - L'espace modérateur n'est pas un mode : on y entre depuis le profil (ligne « Espace modérateur ») et on en sort par « Retour à l'app ».
 - En attendant l'étape 11 (admin), un modérateur ou un admin se nomme en base. Voir le README.
 - Pas encore fait : retirer définitivement une publication (`remove_post`), modération des avis (étape 12), tri de la file par ancienneté ou gravité.
+
+### Recherche au milieu et « Boutiques du moment » (2026-11-28, demande du propriétaire)
+
+- Barre du mode recherche : Feed, Top, bouton Recherche au milieu (à la place du +), Messages, Profil. Ce choix remplace la barre décrite plus haut (Favoris au milieu).
+- Le bouton du milieu est un onglet comme les autres, dessiné en relief au centre. Côté vendeur le même emplacement reste le + qui publie.
+- Onglet Top : « Boutiques du moment », classement sur l'activité des 7 derniers jours (vues des articles + 3 x messages reçus + 5 x nouveaux abonnés), à égalité par abonnés puis par nombre d'articles. Deux portées : près de moi (même lieu et rayon que la recherche) ou partout. Le score n'est pas affiché, seulement le rang, les abonnés et les abonnés gagnés dans la semaine.
+- Une boutique suspendue, sans article, ou d'un vendeur bloqué n'est pas classée. Sa propre boutique est classée, pour voir son rang.
+- Favoris redevient un écran ouvert depuis le Profil.
+- Données de démo : des abonnements entre boutiques de démonstration et une activité de la semaine ont été ajoutés pour que le classement soit lisible. Ils partiront avec les comptes de démo (étape 14).

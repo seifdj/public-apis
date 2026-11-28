@@ -69,6 +69,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="p/[id]" />
         <Stack.Screen name="s/[slug]" />
         <Stack.Screen name="decisions" />
+        <Stack.Screen name="favorites" />
       </Stack.Protected>
       <Stack.Protected guard={staff}>
         <Stack.Screen name="(moderation)" />

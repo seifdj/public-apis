@@ -20,8 +20,11 @@ export interface TabIconProps {
 export interface GlassTabBarProps extends BottomTabBarProps {
   /** Route name -> line icon. */
   icons: Record<string, ComponentType<TabIconProps>>;
-  /** Optional + button in the middle. */
-  centerAction?: { label: string; onPress: () => void };
+  /**
+   * Optional raised button in the middle. With `onPress` it is an action (the seller's +, which opens the publish screen).
+   * With `route` it is one of the tabs, drawn in the middle instead of in the row (the searcher's search).
+   */
+  centerAction?: { label: string; icon?: ComponentType<TabIconProps>; onPress?: () => void; route?: string };
   /** Unread counters per route name. */
   badges?: Record<string, number | undefined>;
   /** Routes shown full screen over photos: the bar turns black there, to blend with the content. */
@@ -33,17 +36,26 @@ const DARK = '#0A0A0A';
 /**
  * Tab bar docked to the bottom edge, full width, used by the four navigations. It takes its own
  * space under the screens (nothing is hidden behind it). Frosted glass on light screens, black on
- * the routes listed in `darkRoutes`. When `centerAction` is set, the + button sits in the middle.
+ * the routes listed in `darkRoutes`. When `centerAction` is set, a raised button sits in the middle:
+ * + for the seller (publish), the magnifier for the searcher (search).
  */
 export function GlassTabBar({ state, descriptors, emitter, navigateToTab, icons, centerAction, badges, darkRoutes }: GlassTabBarProps) {
   const insets = useSafeAreaInsets();
   const glassMode = useUiStore((s) => s.glassMode);
   // Expo Router hides a tab with `href: null`; the option is not in the base type.
-  const routes = state.routes.filter((r) => (descriptors[r.key]?.options as { href?: string | null } | undefined)?.href !== null);
+  const centerRoute = centerAction?.route ? state.routes.find((r) => r.name === centerAction.route) : undefined;
+  const centerActive = !!centerRoute && state.routes[state.index]?.key === centerRoute.key;
+  const routes = state.routes.filter((r) => r.key !== centerRoute?.key && (descriptors[r.key]?.options as { href?: string | null } | undefined)?.href !== null);
   const mid = Math.ceil(routes.length / 2);
   const dark = !!darkRoutes?.includes(state.routes[state.index]?.name ?? '');
   const on = dark ? '#FFFFFF' : colors.text;
   const off = dark ? 'rgba(255, 255, 255, 0.62)' : colors.textSecondary;
+
+  const onCenter = () => {
+    if (!centerRoute) return centerAction?.onPress?.();
+    const event = emitter.emit({ type: 'tabPress', target: centerRoute.key, canPreventDefault: true });
+    if (!centerActive && !event.defaultPrevented) navigateToTab(centerRoute.key);
+  };
 
   const renderTab = (route: (typeof routes)[number]) => {
     const index = state.routes.findIndex((r) => r.key === route.key);
@@ -64,6 +76,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, icons,
         key={route.key}
         accessibilityRole="tab"
         accessibilityState={{ selected: focused }}
+        aria-selected={focused}
         accessibilityLabel={options?.tabBarAccessibilityLabel ?? label}
         onPress={onPress}
         onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
@@ -95,14 +108,25 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, icons,
         {routes.slice(0, centerAction ? mid : routes.length).map(renderTab)}
         {centerAction ? (
           <View style={styles.center}>
+            <View style={[styles.marker, centerActive && styles.markerOn]} />
             {/* Two stacked cut tiles: the back one peeks out on the right and bottom, like a sticker with depth. */}
-            <PressableScale accessibilityRole="button" accessibilityLabel={centerAction.label} haptic="medium" pressedScale={0.9} hitSlop={6} onPress={centerAction.onPress} style={styles.plus}>
+            <PressableScale
+              accessibilityRole={centerRoute ? 'tab' : 'button'}
+              accessibilityState={{ selected: centerActive }}
+              aria-selected={centerActive}
+              accessibilityLabel={centerAction.label}
+              haptic="medium"
+              pressedScale={0.9}
+              hitSlop={6}
+              onPress={onCenter}
+              style={styles.plus}
+            >
               <View style={styles.plusBack}>
                 <CutShape color={dark ? '#FFFFFF' : colors.text} cut="md" radius={radius.sm} />
               </View>
               <View style={styles.plusFront}>
                 <CutShape color={colors.accent} cut="md" radius={radius.sm} />
-                <Plus color={colors.textOnAccent} size={22} strokeWidth={3} />
+                {centerAction.icon ? <centerAction.icon color={colors.textOnAccent} size={22} strokeWidth={3} /> : <Plus color={colors.textOnAccent} size={22} strokeWidth={3} />}
               </View>
             </PressableScale>
           </View>

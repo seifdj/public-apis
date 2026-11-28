@@ -32,8 +32,8 @@ app/
 │   └── open-shop.tsx                3d. Si "Je propose" : nom de boutique, bio, liens sociaux  (réutilisé par le + côté client)
 │
 ├── (client)/
-│   ├── _layout.tsx                  Tabs du mode recherche : [Feed] [Recherche] [Favoris] [Messages] [Profil], sans bouton Publier
-│   ├── favorites.tsx                Favoris : articles enregistrés et boutiques suivies
+│   ├── _layout.tsx                  Tabs du mode recherche : [Feed] [Top] (Recherche au milieu) [Messages] [Profil], sans bouton Publier
+│   ├── top.tsx                      Boutiques du moment : classement de la semaine, près de moi ou partout
 │   ├── feed/
 │   │   ├── index.tsx                4. Feed plein écran, onglets Pour toi / Abonnements / Près de moi, rangée Drops du jour
 │   │   └── drops.tsx                   Liste complète des drops du jour (modal)

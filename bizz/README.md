@@ -134,5 +134,6 @@ Au prochain lancement de l'app, la ligne « Espace modérateur » apparaît dans
 | 8. Story et liens | Fait côté app (image de story, QR code, liens `bizz://`, lien mémorisé à l'ouverture). Liens `https` : en attente du domaine, voir `web-links/README.md` |
 | Refonte visuelle « glass sport » (hors roadmap) | Fait : nouvelles couleurs et typo, coin coupé, icônes et logo provisoire dessinés pour Bizz, animations. Voir `docs/00-decisions.md` |
 | Fil plein écran façon reels, photos en story, boutique personnalisable (hors roadmap) | Fait (migration 0015) |
-| Deux mondes : menu du mode recherche (avec Favoris) et menu du mode vendeur, bouton pour passer de l'un à l'autre (hors roadmap) | Fait |
+| Deux mondes : menu du mode recherche et menu du mode vendeur, bouton pour passer de l'un à l'autre (hors roadmap) | Fait |
+| Mode recherche : bouton Recherche au milieu de la barre, onglet Top « Boutiques du moment » (hors roadmap) | Fait (migration 0021) |
 | Vitrine : articles ajoutés à la boutique sans publication (hors roadmap) | Fait (migration 0019). Hors quota, 12 articles au plus, visibles sur la page boutique uniquement |

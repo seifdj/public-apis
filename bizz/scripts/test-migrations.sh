@@ -109,6 +109,7 @@ do $$ declare leaked text; begin
        'public.showcase_allowance',
        'public.moderate', 'public.revert_moderation', 'public.appeal_action', 'public.decide_appeal',
        'public.moderation_queue', 'public.moderation_history', 'private.is_reported_media',
+       'public.top_shops',
        'public.start_conversation', 'public.send_message', 'public.mark_conversation_read', 'public.my_conversations',
        'public.unread_counts', 'public.register_device_token', 'private.is_conversation_participant',
        'private.is_admin', 'private.is_moderator', 'private.mod_covers', 'private.is_blocked_between',
@@ -1189,7 +1190,36 @@ update public.profiles set is_admin = false, is_moderator = false, moderation_sc
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{"is_moderator":true,"is_admin":false,"mod_scope":"department","mod_zone":"69"}}', false);
 select public.test_expect_error($q$select public.moderation_queue()$q$, 'NOT_ALLOWED');
+
+-- 0021: shops of the moment. User 2 (Lyon) looks at the ranking; sweetcakes is in Lyon, drip_vintage in Paris.
 reset role;
+delete from public.blocks; delete from public.shop_stats_daily;
+insert into public.shop_stats_daily (shop_id, day, views, messages, new_followers) select id, private.paris_today() - 1, 10, 1, 1 from public.shops where slug = 'sweetcakes';      -- 10 + 3 + 5 = 18
+insert into public.shop_stats_daily (shop_id, day, views, messages, new_followers) select id, private.paris_today() - 10, 5000, 0, 0 from public.shops where slug = 'sweetcakes';   -- too old: ignored
+insert into public.shop_stats_daily (shop_id, day, views, messages, new_followers) select id, private.paris_today() - 2, 40, 0, 0 from public.shops where slug = 'drip_vintage';     -- 40
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ declare r record;
+begin
+  select * into r from public.top_shops() where rank = 1;
+  assert r.slug = 'drip_vintage' and r.city_name = 'Paris' and not r.following, 'the most active shop of the week is first, got ' || coalesce(r.slug, 'nothing');
+  select * into r from public.top_shops() where slug = 'sweetcakes';
+  assert r.rank = 2 and r.new_followers = 1 and r.following and r.posts_count > 0, 'second shop, old activity ignored: rank ' || r.rank;
+  assert (select count(*) from public.top_shops(null, null, 69123, 30) where slug = 'drip_vintage') = 0, 'near Lyon: no Paris shop';
+  assert (select rank from public.top_shops(null, null, 69123, 30) where slug = 'sweetcakes') = 1, 'near Lyon: the Lyon shop is first';
+  assert (select count(*) from public.top_shops(p_limit => 1)) = 1, 'limit';
+  perform public.block_user('00000000-0000-0000-0000-000000000004');
+  assert (select count(*) from public.top_shops() where slug = 'drip_vintage') = 0, 'a blocked seller is not ranked';
+  perform public.unblock_user('00000000-0000-0000-0000-000000000004');
+end $$;
+select public.test_expect_error($q$select * from public.shop_stats_daily$q$, 'permission denied');
+reset role;
+do $$ begin
+  update public.shops set status = 'suspended' where slug = 'drip_vintage';
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', true);
+  assert (select count(*) from public.top_shops() where slug = 'drip_vintage') = 0, 'a suspended shop is not ranked';
+  update public.shops set status = 'active' where slug = 'drip_vintage';
+end $$;
 SQL
 
 $PSQL -c "drop database $DB" >/dev/null

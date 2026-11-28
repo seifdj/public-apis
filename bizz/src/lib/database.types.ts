@@ -1875,6 +1875,36 @@ export type Database = {
         }
         Returns: string
       }
+      top_shops: {
+        Args: {
+          p_city_id?: number
+          p_lat?: number
+          p_limit?: number
+          p_lng?: number
+          p_radius_km?: number
+        }
+        Returns: {
+          avatar_url: string
+          city_name: string
+          cover_url: string
+          department: string
+          distance_km: number
+          followers_count: number
+          following: boolean
+          id: string
+          is_founder: boolean
+          name: string
+          new_followers: number
+          owner_id: string
+          posts_count: number
+          rank: number
+          rating_avg: number
+          rating_count: number
+          slug: string
+          tagline: string
+          theme: string
+        }[]
+      }
       unblock_user: { Args: { p_user_id: string }; Returns: undefined }
       unread_counts: {
         Args: never

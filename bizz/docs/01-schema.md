@@ -929,6 +929,10 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - `process_job_queue` traite aussi `keyword_flag` et `post_auto_hidden`. Tâche `bizz-lift-suspensions` toutes les 10 minutes.
 - Storage : policy `message_media_select_moderation` sur le bucket `message-media`.
 
+## 7.13 Classement des boutiques (migration 0021)
+
+- `top_shops(lat, lng, ville, rayon, limite)` : boutiques actives classées sur `shop_stats_daily` des 7 derniers jours. Fonction `security definer` (les tables de statistiques ne sont pas lisibles directement) qui applique elle-même les règles de visibilité : boutique active, non supprimée, au moins un article, pas de blocage.
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :

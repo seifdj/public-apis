@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Ban, Bell, Inbox, MapPin, Store } from '@/ui/icons';
+import { Ban, Bell, Bookmark, Inbox, MapPin, Store } from '@/ui/icons';
 import { StyleSheet, View } from 'react-native';
 
 import { AccountMenu } from '@/features/account/AccountMenu';
@@ -69,13 +69,8 @@ export default function ProfileScreen() {
       )}
 
       <GlassCard style={styles.block} padding={16}>
-        <ListRow
-          first
-          icon={<Inbox color={colors.primary} size={20} />}
-          label={fr.notifications.title}
-          value={unreadNotifications > 0 ? String(unreadNotifications) : undefined}
-          onPress={() => router.push('/notifications')}
-        />
+        <ListRow first icon={<Bookmark color={colors.primary} size={20} />} label={fr.nav.favorites} onPress={() => router.push('/favorites')} />
+        <ListRow icon={<Inbox color={colors.primary} size={20} />} label={fr.notifications.title} value={unreadNotifications > 0 ? String(unreadNotifications) : undefined} onPress={() => router.push('/notifications')} />
         <ListRow icon={<Bell color={colors.primary} size={20} />} label={fr.alerts.title} onPress={() => router.push('/alerts')} />
         <ListRow icon={<Ban color={colors.primary} size={20} />} label={fr.library.blocked} onPress={() => router.push('/blocked')} />
       </GlassCard>
