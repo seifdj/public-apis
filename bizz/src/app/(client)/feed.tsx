@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Compass } from 'lucide-react-native';
+import { Compass } from '@/ui/icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

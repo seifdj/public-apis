@@ -1,4 +1,4 @@
-import { Ban } from 'lucide-react-native';
+import { Ban } from '@/ui/icons';
 import { ActivityIndicator, StyleSheet } from 'react-native';
 
 import { useBlockActions, useBlockedUsers } from '@/features/social/hooks';

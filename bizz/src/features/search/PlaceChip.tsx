@@ -1,4 +1,4 @@
-import { MapPin } from 'lucide-react-native';
+import { MapPin } from '@/ui/icons';
 import { useState } from 'react';
 
 import { PlaceSheet } from '@/features/search/PlaceSheet';

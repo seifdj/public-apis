@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { AtSign, BadgeCheck } from 'lucide-react-native';
+import { AtSign, BadgeCheck } from '@/ui/icons';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 

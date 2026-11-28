@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Repeat } from 'lucide-react-native';
+import { Repeat } from '@/ui/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useMyShop, useSwitchMode } from '@/features/account/hooks';
@@ -8,7 +8,7 @@ import { PostRow } from '@/features/posts/PostRow';
 import { QuotaCard } from '@/features/posts/QuotaCard';
 import { fr } from '@/i18n/fr';
 import { colors, spacing } from '@/theme/theme';
-import { Avatar, GlassCard, PillButton, Screen, StatusBadge, Text } from '@/ui';
+import { Avatar, GlassCard, IconButton, Screen, StatusBadge, Text } from '@/ui';
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
@@ -45,15 +45,7 @@ export default function DashboardScreen() {
             {shop?.name ?? ''}
           </Text>
         </View>
-        <PillButton
-          label={fr.profile.clientMode}
-          size="sm"
-          variant="secondary"
-          icon={<Repeat color={colors.primary} size={16} />}
-          loading={switchMode.isPending}
-          onPress={() => switchMode.mutate('client', { onSuccess: () => router.replace('/(client)/feed') })}
-          testID="switch-client"
-        />
+        <IconButton label={fr.profile.clientMode} icon={<Repeat color={colors.text} size={20} />} disabled={switchMode.isPending} onPress={() => switchMode.mutate('client', { onSuccess: () => router.replace('/(client)/feed') })} testID="switch-client" />
       </View>
 
       <View style={styles.block}>

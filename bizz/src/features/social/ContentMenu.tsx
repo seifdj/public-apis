@@ -1,4 +1,4 @@
-import { Ban, CircleCheck, Flag } from 'lucide-react-native';
+import { Ban, CircleCheck, Flag } from '@/ui/icons';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 

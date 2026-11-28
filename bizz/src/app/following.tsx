@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Store } from 'lucide-react-native';
+import { Store } from '@/ui/icons';
 import { ActivityIndicator, StyleSheet } from 'react-native';
 
 import { useFollowedShops } from '@/features/social/hooks';

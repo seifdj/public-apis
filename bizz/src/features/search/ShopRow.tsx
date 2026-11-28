@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight } from '@/ui/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { DirectoryShop } from '@/features/search/api';

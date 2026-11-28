@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { LayoutGrid } from 'lucide-react-native';
+import { LayoutGrid } from '@/ui/icons';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
 

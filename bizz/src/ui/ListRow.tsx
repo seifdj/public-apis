@@ -1,8 +1,8 @@
-import { ChevronRight } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { colors, sizes, spacing } from '@/theme/theme';
+import { ChevronRight } from '@/ui/icons';
 import { Text } from '@/ui/Text';
 
 export interface ListRowProps {

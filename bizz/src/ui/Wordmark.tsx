@@ -1,11 +1,14 @@
-import { APP_NAME, APP_WORDMARK } from '@/config/brand';
-import { colors, fonts } from '@/theme/theme';
-import { Text } from '@/ui/Text';
+import { View } from 'react-native';
 
-export function Wordmark({ size = 26 }: { size?: number }) {
+import { APP_NAME } from '@/config/brand';
+import { colors } from '@/theme/theme';
+import { BizzLogo } from '@/ui/icons';
+
+/** The logo as a header. `size` is its height. */
+export function Wordmark({ size = 26, color = colors.text }: { size?: number; color?: string }) {
   return (
-    <Text accessibilityRole="header" accessibilityLabel={APP_NAME} style={{ fontFamily: fonts.titleStrong, fontSize: size, lineHeight: size * 1.2, color: colors.accentText, letterSpacing: -0.5 }}>
-      {APP_WORDMARK}
-    </Text>
+    <View accessibilityRole="header" accessibilityLabel={APP_NAME}>
+      <BizzLogo size={size} color={color} />
+    </View>
   );
 }

@@ -101,3 +101,4 @@ docs/               cadrage (décisions, schéma, écrans, étapes)
 | 3. Boutique et publications (photos) + quota | Fait (migrations 0009-0010, données de démo chargées) |
 | 4. Feed + abonnements + likes + favoris + signalement et blocage | Fait (migration 0011) |
 | 5. Recherche + annuaire + géolocalisation + alertes | Fait (migrations 0012-0014). Notifications d'alerte à l'étape 6 |
+| Refonte visuelle « glass sport » (hors roadmap) | Fait : nouvelles couleurs et typo, coin coupé, icônes et logo provisoire dessinés pour Bizz, animations. Voir `docs/00-decisions.md` |

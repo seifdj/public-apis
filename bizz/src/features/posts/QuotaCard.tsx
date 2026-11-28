@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react-native';
+import { Plus } from '@/ui/icons';
 import { StyleSheet, View } from 'react-native';
 
 import type { PostAllowance } from '@/features/posts/api';

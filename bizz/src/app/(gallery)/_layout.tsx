@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Home, MessageCircle, Search, User } from 'lucide-react-native';
+import { Home, MessageCircle, Search, User } from '@/ui/icons';
 import { Alert } from 'react-native';
 
 import { fr } from '@/i18n/fr';

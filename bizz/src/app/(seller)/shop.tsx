@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Eye, MapPin, Pencil } from 'lucide-react-native';
+import { Eye, MapPin, Pencil } from '@/ui/icons';
 import { StyleSheet, View } from 'react-native';
 
 import { AccountMenu } from '@/features/account/AccountMenu';

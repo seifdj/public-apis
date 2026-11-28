@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react-native';
+import { Sparkles } from '@/ui/icons';
 import { StyleSheet } from 'react-native';
 
 import { useAllowance } from '@/features/posts/hooks';

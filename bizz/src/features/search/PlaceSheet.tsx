@@ -1,4 +1,4 @@
-import { CircleCheck, LocateFixed, MapPin } from 'lucide-react-native';
+import { CircleCheck, LocateFixed, MapPin } from '@/ui/icons';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 

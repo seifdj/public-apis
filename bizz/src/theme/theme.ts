@@ -1,39 +1,55 @@
 /**
- * Design tokens. Every colour, font, radius, shadow and spacing used in the app
- * comes from here. Based on SPEC.md §6; navy and orange were made slightly more vivid on 2026-11-28
- * at the owner's request (#163E6F -> #12498F, #EF8412 -> #FF8A0A, #D9700A -> #D96500).
+ * Design tokens. Every colour, font, radius, shadow and spacing used in the app comes from here.
+ *
+ * Visual identity chosen by the owner on 2026-11-28 ("glass sport"): black ink on off-white, one
+ * vivid orange accent, condensed italic uppercase titles, frosted glass for floating bars, and
+ * "the cut": one clipped corner (top right) on solid surfaces, like a price tag.
+ * It replaces the navy/orange Liquid Glass look of SPEC.md §6.
  */
 export const colors = {
-  primary: '#12498F',
-  primaryPressed: '#0D3972',
-  primarySoft: 'rgba(18, 73, 143, 0.09)',
-  accent: '#FF8A0A',
-  accentText: '#D96500', // orange used as text on white (contrast 4.5:1)
-  accentSoft: 'rgba(255, 138, 10, 0.14)',
-  text: '#15122B',
-  textSecondary: '#55516E',
+  /** Ink: main action colour (buttons, selected chips, active icons). */
+  primary: '#0A0A0A',
+  primaryPressed: '#2A2A2A',
+  primarySoft: 'rgba(10, 10, 10, 0.06)',
+  accent: '#FF5A1F',
+  accentText: '#C43D0A', // orange used as text on white (contrast 5.5:1)
+  accentSoft: 'rgba(255, 90, 31, 0.14)',
+  text: '#0A0A0A',
+  textSecondary: '#5C5C5C',
   textOnPrimary: '#FFFFFF',
-  background: '#FFFFFF',
+  /** Text and icons on the accent colour (white would fail contrast). */
+  textOnAccent: '#0A0A0A',
+  /** Page background (off-white). */
+  background: '#F4F4F2',
+  /** Cards, fields, sheets. */
   surface: '#FFFFFF',
-  border: 'rgba(21, 18, 43, 0.08)',
+  /** Flat backdrop behind product photos and neutral tiles. */
+  tile: '#E9E9E6',
+  border: 'rgba(10, 10, 10, 0.10)',
   danger: '#B42318',
   dangerSoft: 'rgba(180, 35, 24, 0.10)',
   success: '#1B7F4A',
   successSoft: 'rgba(27, 127, 74, 0.12)',
   warning: '#9A6700',
-  warningSoft: 'rgba(255, 138, 10, 0.16)',
-  muted: '#8B889B',
-  mutedSoft: 'rgba(21, 18, 43, 0.05)',
+  warningSoft: 'rgba(255, 190, 60, 0.28)',
+  muted: '#8A8A85',
+  mutedSoft: 'rgba(10, 10, 10, 0.05)',
   // glass
-  glass: 'rgba(255, 255, 255, 0.70)',
-  glassOpaque: 'rgba(255, 255, 255, 0.92)',
+  glass: 'rgba(255, 255, 255, 0.62)',
+  glassOpaque: 'rgba(255, 255, 255, 0.94)',
   glassBorder: 'rgba(255, 255, 255, 0.90)',
-  glassStroke: 'rgba(18, 73, 143, 0.06)',
+  glassStroke: 'rgba(10, 10, 10, 0.06)',
+  /** Translucent white for controls drawn over a photo. */
+  overPhoto: 'rgba(255, 255, 255, 0.96)',
 } as const;
 
+/** Soft tints that bring colour to category tiles and empty photo backdrops. Ink text on all of them. */
+export const tints = ['#FFE1D2', '#E4F5BF', '#D3EEFF', '#E8DEFF', '#FFF0B8', '#D5F3E4'] as const;
+export const tintAt = (index: number): string => tints[((index % tints.length) + tints.length) % tints.length]!;
+
 export const fonts = {
-  title: 'Montserrat_700Bold',
-  titleStrong: 'Montserrat_800ExtraBold',
+  title: 'BarlowCondensed_700Bold',
+  titleStrong: 'BarlowCondensed_800ExtraBold_Italic',
   body: 'Inter_400Regular',
   bodyMedium: 'Inter_500Medium',
   bodySemibold: 'Inter_600SemiBold',
@@ -42,16 +58,18 @@ export const fonts = {
 } as const;
 
 export const typography = {
-  display: { fontFamily: fonts.titleStrong, fontSize: 34, lineHeight: 40, letterSpacing: -0.5 },
-  h1: { fontFamily: fonts.titleStrong, fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
-  h2: { fontFamily: fonts.title, fontSize: 22, lineHeight: 28, letterSpacing: -0.2 },
-  h3: { fontFamily: fonts.title, fontSize: 18, lineHeight: 24 },
+  display: { fontFamily: fonts.titleStrong, fontSize: 56, lineHeight: 52, letterSpacing: -1, textTransform: 'uppercase' },
+  h1: { fontFamily: fonts.titleStrong, fontSize: 44, lineHeight: 42, letterSpacing: -0.5, textTransform: 'uppercase' },
+  h2: { fontFamily: fonts.titleStrong, fontSize: 32, lineHeight: 32, textTransform: 'uppercase' },
+  h3: { fontFamily: fonts.titleStrong, fontSize: 24, lineHeight: 26, textTransform: 'uppercase' },
   bodyLg: { fontFamily: fonts.body, fontSize: 17, lineHeight: 24 },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
   bodyStrong: { fontFamily: fonts.bodySemibold, fontSize: 15, lineHeight: 22 },
   caption: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18 },
-  label: { fontFamily: fonts.bodySemibold, fontSize: 12, lineHeight: 16, letterSpacing: 0.2 },
-  price: { fontFamily: fonts.bodyExtrabold, fontSize: 18, lineHeight: 24 },
+  label: { fontFamily: fonts.bodyBold, fontSize: 11, lineHeight: 15, letterSpacing: 0.8, textTransform: 'uppercase' },
+  /** Button and chip text. */
+  button: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, letterSpacing: 0.8, textTransform: 'uppercase' },
+  price: { fontFamily: fonts.titleStrong, fontSize: 26, lineHeight: 28 },
 } as const;
 
 export const spacing = {
@@ -65,17 +83,27 @@ export const spacing = {
   screen: 20,
 } as const;
 
+/** Small radii: the three uncut corners stay slightly soft. `pill` is kept for round avatars and dots. */
 export const radius = {
-  sm: 10,
-  md: 16,
-  lg: 24,
-  xl: 30,
+  sm: 4,
+  md: 8,
+  lg: 12,
+  xl: 18,
   pill: 999,
+} as const;
+
+/** Size of the clipped corner, by component scale. */
+export const cut = {
+  xs: 7,
+  sm: 10,
+  md: 14,
+  lg: 20,
+  xl: 28,
 } as const;
 
 export const sizes = {
   touchMin: 44,
-  tabBarHeight: 64,
+  tabBarHeight: 66,
   tabBarBottomGap: 12,
   plusButton: 56,
   avatarSm: 32,
@@ -83,17 +111,24 @@ export const sizes = {
   avatarLg: 80,
 } as const;
 
-/** Soft navy shadows. `boxShadow` renders on iOS, Android 9+ and web with the same look. */
+/** Neutral soft shadows. `boxShadow` renders on iOS, Android 9+ and web with the same look. */
 export const shadows = {
-  glass: { boxShadow: '0px 10px 24px rgba(18, 73, 143, 0.10)' },
-  floating: { boxShadow: '0px 12px 28px rgba(18, 73, 143, 0.18)' },
-  button: { boxShadow: '0px 6px 14px rgba(18, 73, 143, 0.25)' },
+  glass: { boxShadow: '0px 8px 22px rgba(10, 10, 10, 0.08)' },
+  floating: { boxShadow: '0px 12px 30px rgba(10, 10, 10, 0.16)' },
+  button: { boxShadow: '0px 6px 14px rgba(10, 10, 10, 0.18)' },
 } as const;
 
 export const blur = {
-  intensity: 40,
+  intensity: 50,
   tint: 'light' as const,
 };
 
-export const theme = { colors, fonts, typography, spacing, radius, sizes, shadows, blur } as const;
+/** Shared motion values, so every press and pop in the app feels the same. */
+export const motion = {
+  pressScale: 0.96,
+  spring: { damping: 16, stiffness: 320, mass: 0.6 },
+  pop: { damping: 9, stiffness: 380, mass: 0.5 },
+} as const;
+
+export const theme = { colors, tints, fonts, typography, spacing, radius, cut, sizes, shadows, blur, motion } as const;
 export type Theme = typeof theme;

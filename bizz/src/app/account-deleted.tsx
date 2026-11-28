@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react-native';
+import { Trash2 } from '@/ui/icons';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 

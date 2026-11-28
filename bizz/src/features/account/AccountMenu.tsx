@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { FileText, LayoutGrid, LogOut, ShieldCheck, Smartphone, Trash2 } from 'lucide-react-native';
+import { FileText, LayoutGrid, LogOut, ShieldCheck, Smartphone, Trash2 } from '@/ui/icons';
 import { Alert } from 'react-native';
 
 import { useAccountDeletion } from '@/features/account/hooks';

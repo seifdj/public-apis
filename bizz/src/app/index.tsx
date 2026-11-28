@@ -1,5 +1,5 @@
 import { Redirect } from 'expo-router';
-import { WifiOff } from 'lucide-react-native';
+import { WifiOff } from '@/ui/icons';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useGate } from '@/features/account/hooks';

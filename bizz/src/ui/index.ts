@@ -1,6 +1,7 @@
 export { Avatar } from './Avatar';
 export { Checkbox } from './Checkbox';
 export { Chip } from './Chip';
+export { CutBox, CutCorner, CutShape } from './CutBox';
 export { EmptyState } from './EmptyState';
 export { GlassCard } from './GlassCard';
 export { GlassTabBar, type TabIconProps } from './GlassTabBar';
@@ -8,6 +9,7 @@ export { IconButton } from './IconButton';
 export { ListRow } from './ListRow';
 export { OtpInput } from './OtpInput';
 export { PillButton } from './PillButton';
+export { PressableScale } from './PressableScale';
 export { formatPrice, PriceTag } from './PriceTag';
 export { Halos, Screen } from './Screen';
 export { Sheet } from './Sheet';

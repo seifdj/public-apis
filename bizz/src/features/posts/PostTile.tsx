@@ -1,11 +1,11 @@
 import { Image } from 'expo-image';
-import { Images } from 'lucide-react-native';
+import { Images } from '@/ui/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { effectiveStatus, type PostWithMedia } from '@/features/posts/api';
 import { publicUrl } from '@/lib/media';
 import { colors, radius, spacing } from '@/theme/theme';
-import { formatPrice, StatusBadge, Text } from '@/ui';
+import { CutCorner, CutShape, formatPrice, StatusBadge, Text } from '@/ui';
 
 export function coverUrl(post: PostWithMedia): string | null {
   const first = post.post_media[0];
@@ -30,7 +30,9 @@ export function PostTile({ post, onPress }: { post: PostWithMedia; onPress: () =
           <StatusBadge kind={status} solid />
         </View>
       ) : null}
+      <CutCorner color={colors.background} cut="lg" />
       <View style={styles.price}>
+        <CutShape color={colors.surface} cut="xs" radius={2} />
         <Text variant="label" style={styles.priceText}>
           {formatPrice(post.price_cents, post.price_mode)}
         </Text>
@@ -40,12 +42,12 @@ export function PostTile({ post, onPress }: { post: PostWithMedia; onPress: () =
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, aspectRatio: 0.8, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.mutedSoft },
+  root: { flex: 1, aspectRatio: 0.8, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.tile },
   pressed: { opacity: 0.85 },
   image: { width: '100%', height: '100%' },
   dim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(255, 255, 255, 0.45)' },
-  multi: { position: 'absolute', top: spacing.sm, right: spacing.sm, width: 24, height: 24, borderRadius: 8, backgroundColor: 'rgba(21, 18, 43, 0.55)', alignItems: 'center', justifyContent: 'center' },
+  multi: { position: 'absolute', bottom: spacing.sm, right: spacing.sm, width: 24, height: 24, borderRadius: radius.sm, backgroundColor: 'rgba(10, 10, 10, 0.6)', alignItems: 'center', justifyContent: 'center' },
   status: { position: 'absolute', top: spacing.sm, left: spacing.sm },
-  price: { position: 'absolute', left: spacing.sm, bottom: spacing.sm, backgroundColor: colors.background, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
-  priceText: { color: colors.text, fontSize: 12 },
+  price: { position: 'absolute', left: spacing.sm, bottom: spacing.sm, paddingLeft: 8, paddingRight: 13, paddingVertical: 3 },
+  priceText: { color: colors.text, fontSize: 12, letterSpacing: 0.2 },
 });

@@ -1,4 +1,4 @@
-import { Bell, Trash2 } from 'lucide-react-native';
+import { Bell, Trash2 } from '@/ui/icons';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useCity } from '@/features/account/hooks';

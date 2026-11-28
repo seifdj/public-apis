@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
-import { BellPlus, ChevronLeft, Search, SearchX, SlidersHorizontal } from 'lucide-react-native';
+import { BellPlus, ChevronLeft, Search, SearchX, SlidersHorizontal } from '@/ui/icons';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMyProfile } from '@/features/account/hooks';
@@ -141,10 +142,10 @@ export default function SearchResultsScreen() {
           onEndReached={() => results.hasNextPage && !results.isFetchingNextPage && void results.fetchNextPage()}
           onEndReachedThreshold={0.6}
           ListFooterComponent={results.isFetchingNextPage ? <ActivityIndicator color={colors.primary} style={styles.loader} /> : undefined}
-          renderItem={({ item }) => (
-            <View style={styles.cell}>
+          renderItem={({ item, index }) => (
+            <Animated.View entering={FadeInDown.delay(Math.min(index, 7) * 45).duration(260)} style={styles.cell}>
               <ResultTile item={item} onPress={() => router.push({ pathname: '/post/[id]', params: { id: item.id } })} />
-            </View>
+            </Animated.View>
           )}
         />
       )}

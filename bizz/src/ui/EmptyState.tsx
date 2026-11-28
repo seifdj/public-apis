@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { colors, spacing } from '@/theme/theme';
+import { spacing, tints } from '@/theme/theme';
+import { CutShape } from '@/ui/CutBox';
 import { PillButton } from '@/ui/PillButton';
 import { Text } from '@/ui/Text';
 
@@ -16,7 +17,12 @@ export interface EmptyStateProps {
 export function EmptyState({ icon, title, description, actionLabel, onAction }: EmptyStateProps) {
   return (
     <View style={styles.root}>
-      {icon ? <View style={styles.icon}>{icon}</View> : null}
+      {icon ? (
+        <View style={styles.icon}>
+          <CutShape color={tints[0]} cut="md" />
+          {icon}
+        </View>
+      ) : null}
       <Text variant="h3" align="center">
         {title}
       </Text>
@@ -32,6 +38,6 @@ export function EmptyState({ icon, title, description, actionLabel, onAction }: 
 
 const styles = StyleSheet.create({
   root: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxxl, paddingHorizontal: spacing.xl },
-  icon: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
+  icon: { width: 68, height: 68, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md },
   action: { marginTop: spacing.md },
 });

@@ -1,43 +1,32 @@
-import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
-import { Pressable, type PressableProps, StyleSheet, type ViewStyle } from 'react-native';
+import { type PressableProps, StyleSheet, type ViewStyle } from 'react-native';
 
-import { colors, radius, sizes } from '@/theme/theme';
+import { colors, sizes } from '@/theme/theme';
+import { CutShape } from '@/ui/CutBox';
+import { PressableScale } from '@/ui/PressableScale';
 
 export interface IconButtonProps extends Omit<PressableProps, 'style' | 'children'> {
   icon: ReactNode;
   /** Required for screen readers. */
   label: string;
+  /** glass: white tile (translucent over photos). primary: ink tile. plain: no tile. */
   variant?: 'glass' | 'primary' | 'plain';
   size?: number;
   style?: ViewStyle;
 }
 
-export function IconButton({ icon, label, variant = 'glass', size = sizes.touchMin, onPress, style, ...rest }: IconButtonProps) {
+const fills = { glass: colors.glassOpaque, primary: colors.primary, plain: null } as const;
+
+export function IconButton({ icon, label, variant = 'glass', size = sizes.touchMin, style, ...rest }: IconButtonProps) {
+  const fill = fills[variant];
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      hitSlop={6}
-      onPress={(e) => {
-        void Haptics.selectionAsync();
-        onPress?.(e);
-      }}
-      style={({ pressed }) => [styles.base, { width: size, height: size }, variants[variant], pressed && styles.pressed, style]}
-      {...rest}
-    >
+    <PressableScale accessibilityRole="button" accessibilityLabel={label} hitSlop={6} pressedScale={0.9} style={[styles.base, { width: size, height: size }, style]} {...rest}>
+      {fill ? <CutShape color={fill} cut="sm" /> : null}
       {icon}
-    </Pressable>
+    </PressableScale>
   );
 }
 
-const variants = StyleSheet.create({
-  glass: { backgroundColor: colors.glassOpaque, borderWidth: 1, borderColor: colors.glassBorder },
-  primary: { backgroundColor: colors.primary },
-  plain: { backgroundColor: 'transparent' },
-});
-
 const styles = StyleSheet.create({
-  base: { borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  pressed: { opacity: 0.7 },
+  base: { alignItems: 'center', justifyContent: 'center' },
 });

@@ -67,15 +67,15 @@ export function TextField({ label, hint, error, success, left, right, optional, 
 
 const styles = StyleSheet.create({
   root: { gap: 6 },
-  labelRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4 },
+  labelRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 2 },
   box: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    minHeight: 52,
+    minHeight: 54,
     paddingHorizontal: spacing.lg,
-    borderRadius: radius.md,
-    backgroundColor: colors.glassOpaque,
+    borderRadius: radius.sm,
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
     borderColor: colors.border,
   },
@@ -83,6 +83,6 @@ const styles = StyleSheet.create({
   boxFocused: { borderColor: colors.primary },
   boxError: { borderColor: colors.danger },
   // minWidth 0 lets the input shrink beside a suffix; the box already shows focus, so no web outline.
-  input: { flex: 1, minWidth: 0, minHeight: sizes.touchMin, fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.text, paddingVertical: 0, outlineWidth: 0 },
+  input: { flex: 1, minWidth: 0, minHeight: sizes.touchMin, fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.text, paddingVertical: 0, outlineWidth: 0, outlineColor: 'transparent' },
   inputMultiline: { minHeight: 84, textAlignVertical: 'top' },
 });

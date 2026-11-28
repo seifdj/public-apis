@@ -1,52 +1,40 @@
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { FeedItem } from '@/features/social/api';
 import { fr } from '@/i18n/fr';
 import { publicUrl } from '@/lib/media';
 import { colors, radius, spacing } from '@/theme/theme';
-import { formatPrice, Text } from '@/ui';
+import { CutCorner, formatPrice, PressableScale, Text } from '@/ui';
 
-/** Search result: cover photo with the price, then title, shop and place. Two per row. */
+/** Search result: cover photo with the cut corner, then shop and place, title, and the price in big type. Two per row. */
 export function ResultTile({ item, onPress }: { item: FeedItem; onPress: () => void }) {
   const cover = item.media[0];
   const price = formatPrice(item.price_cents, item.price_mode);
   const where = item.distance_km !== null && item.distance_km > 0 ? `${item.city_name} · ${fr.feed.kmAway(item.distance_km)}` : item.city_name;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${item.title}, ${price}, ${item.shop_name}, ${where}`}
-      onPress={onPress}
-      style={({ pressed }) => [styles.root, pressed && styles.pressed]}
-      testID="result-tile"
-    >
+    <PressableScale accessibilityRole="button" accessibilityLabel={`${item.title}, ${price}, ${item.shop_name}, ${where}`} onPress={onPress} haptic="none" pressedScale={0.97} style={styles.root} testID="result-tile">
       <View style={styles.photo}>
         {cover ? <Image source={{ uri: publicUrl('post-media', cover.storage_path) }} style={styles.image} contentFit="cover" transition={150} /> : null}
-        <View style={styles.price}>
-          <Text variant="label" style={styles.priceText}>
-            {price}
-          </Text>
-        </View>
+        <CutCorner color={colors.background} cut="lg" />
       </View>
-      <Text variant="bodyStrong" numberOfLines={1} style={styles.title}>
+      <Text variant="label" tone="secondary" numberOfLines={1} style={styles.shop}>
+        {item.shop_name} · {where}
+      </Text>
+      <Text variant="bodyStrong" numberOfLines={1}>
         {item.title}
       </Text>
-      <Text variant="caption" tone="secondary" numberOfLines={1}>
-        {item.shop_name}
+      <Text variant="price" style={styles.price}>
+        {price}
       </Text>
-      <Text variant="caption" tone="secondary" numberOfLines={1}>
-        {where}
-      </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  pressed: { opacity: 0.85 },
-  photo: { aspectRatio: 0.8, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.mutedSoft },
+  photo: { aspectRatio: 0.8, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.tile },
   image: { width: '100%', height: '100%' },
-  price: { position: 'absolute', left: spacing.sm, bottom: spacing.sm, backgroundColor: colors.background, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
-  priceText: { color: colors.text, fontSize: 12 },
-  title: { marginTop: spacing.sm },
+  shop: { marginTop: spacing.sm, fontSize: 10, lineHeight: 14 },
+  price: { fontSize: 22, lineHeight: 24 },
 });

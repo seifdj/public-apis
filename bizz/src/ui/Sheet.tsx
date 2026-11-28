@@ -35,8 +35,8 @@ export function Sheet({ visible, onClose, title, children }: SheetProps) {
 
 const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end' },
-  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(21, 18, 43, 0.45)' },
-  panel: { backgroundColor: colors.background, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingHorizontal: spacing.screen, paddingTop: spacing.md, maxHeight: '88%' },
-  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border, marginBottom: spacing.md },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(10, 10, 10, 0.5)' },
+  panel: { backgroundColor: colors.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingHorizontal: spacing.screen, paddingTop: spacing.md, maxHeight: '88%' },
+  handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: colors.text, marginBottom: spacing.md },
   title: { marginBottom: spacing.sm },
 });

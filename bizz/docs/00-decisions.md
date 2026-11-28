@@ -50,3 +50,17 @@ Chaque point ci-dessous a un impact sur le coût, sur la validation des stores, 
 ## E. Ajustements validés en cours de route
 
 - **28/11 — couleurs légèrement plus vives** : marine `#163E6F` → `#12498F`, orange `#EF8412` → `#FF8A0A`, orange texte `#D9700A` → `#D96500`, halos un peu plus présents. Danger et succès inchangés. Tout est dans `src/theme/theme.ts`.
+
+
+## Identité visuelle « glass sport » (2026-11-28)
+
+Décision du propriétaire, qui remplace le style Liquid Glass bleu marine et orange du cahier des charges (§6).
+
+- Encre noire `#0A0A0A` sur fond blanc cassé `#F4F4F2`, une seule couleur vive : orange `#FF5A1F`. Six teintes douces pour les catégories et les avatars sans photo.
+- Titres en Barlow Condensed 800 italique, en majuscules. Texte courant en Inter.
+- « La coupe » : le coin haut droit coupé sur les boutons, pastilles, cartes, étiquettes et photos, comme une étiquette de prix. Composant `CutShape` (trois vues, sans clip-path, identique sur iOS, Android et web).
+- Verre dépoli conservé pour la barre d'onglets. Les panneaux posés sur une photo sont en blanc translucide.
+- Icônes : jeu dessiné pour Bizz (`src/ui/icons.tsx`, 55 icônes, trait de 2, angles vifs). `lucide-react-native` n'est plus importé par les écrans.
+- Logo provisoire : le « double Z » (`BizzMark`, `BizzLogo`). Le propriétaire le retravaillera plus tard. L'icône de l'app et l'écran de démarrage ne sont pas encore refaits. Vérifier la disponibilité à l'INPI avant le lancement.
+- Mouvement : pression élastique sur tout ce qui se touche (`PressableScale`), retour haptique, « pop » du cœur et du favori, apparition en fondu des panneaux et des résultats.
+- Les jetons restent dans `src/theme/theme.ts`. Les noms de composants `GlassCard` et `PillButton` sont gardés pour ne pas toucher tous les écrans.

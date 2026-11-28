@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Bookmark } from 'lucide-react-native';
+import { Bookmark } from '@/ui/icons';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { PostTile } from '@/features/posts/PostTile';

@@ -2,7 +2,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import type { Drop } from '@/features/social/api';
 import { fr } from '@/i18n/fr';
-import { colors, spacing } from '@/theme/theme';
+import { colors, radius, spacing } from '@/theme/theme';
 import { Avatar, Text } from '@/ui';
 
 /** "Drops du jour": followed shops that published today, as a row of ringed avatars. */
@@ -11,7 +11,7 @@ export function DropsRow({ drops, onOpen }: { drops: Drop[]; onOpen: (drop: Drop
   return (
     <View style={styles.root} testID="drops-row">
       <Text variant="label" tone="secondary" style={styles.label}>
-        {fr.feed.drops.toUpperCase()}
+        {fr.feed.drops}
       </Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         {drops.map((drop) => (
@@ -34,6 +34,6 @@ const styles = StyleSheet.create({
   label: { paddingHorizontal: spacing.screen, marginBottom: 6 },
   row: { paddingHorizontal: spacing.screen, gap: spacing.md },
   item: { alignItems: 'center', width: 64, gap: 4 },
-  ring: { padding: 2, borderRadius: 30, borderWidth: 2, borderColor: colors.accent },
-  name: { fontSize: 11, maxWidth: 64 },
+  ring: { padding: 2, borderRadius: radius.md + 4, borderWidth: 2, borderColor: colors.accent },
+  name: { fontSize: 10, maxWidth: 64, letterSpacing: 0.3 },
 });

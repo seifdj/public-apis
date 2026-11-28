@@ -1,8 +1,9 @@
-import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, type PressableProps, StyleSheet, View, type ViewStyle } from 'react-native';
+import { ActivityIndicator, type PressableProps, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { colors, radius, shadows, sizes, spacing } from '@/theme/theme';
+import { colors, sizes, spacing } from '@/theme/theme';
+import { CutShape } from '@/ui/CutBox';
+import { PressableScale } from '@/ui/PressableScale';
 import { Text } from '@/ui/Text';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'danger' | 'light';
@@ -20,58 +21,54 @@ export interface PillButtonProps extends Omit<PressableProps, 'style' | 'childre
   style?: ViewStyle;
 }
 
-const heights: Record<Size, number> = { sm: sizes.touchMin, md: 48, lg: 54 };
+const heights: Record<Size, number> = { sm: sizes.touchMin, md: 50, lg: 56 };
 
-export function PillButton({ label, variant = 'primary', size = 'md', loading, icon, iconRight, fullWidth, haptic = true, disabled, onPress, style, ...rest }: PillButtonProps) {
+/** fill + text colour per variant. `ghost` has no fill: a text button. */
+const looks: Record<Variant, { fill: string | null; text: string }> = {
+  primary: { fill: colors.primary, text: colors.textOnPrimary },
+  accent: { fill: colors.accent, text: colors.textOnAccent },
+  danger: { fill: colors.danger, text: colors.textOnPrimary },
+  secondary: { fill: colors.tile, text: colors.text },
+  ghost: { fill: null, text: colors.text },
+  // solid white, for buttons drawn over a photo
+  light: { fill: colors.surface, text: colors.text },
+};
+
+/** Main button of the app: a solid block with the cut corner, uppercase label, springy press. (Name kept from the first design.) */
+export function PillButton({ label, variant = 'primary', size = 'md', loading, icon, iconRight, fullWidth, haptic = true, disabled, style, ...rest }: PillButtonProps) {
   const isDisabled = disabled || loading;
-  const tone = variant === 'primary' || variant === 'accent' || variant === 'danger' ? 'onPrimary' : variant === 'secondary' ? 'primary' : 'primary';
-
+  const look = looks[variant];
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityState={{ disabled: !!isDisabled, busy: !!loading }}
       disabled={isDisabled}
-      onPress={(e) => {
-        if (haptic) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        onPress?.(e);
-      }}
-      style={({ pressed }) => [
+      haptic={haptic ? 'light' : 'none'}
+      style={[
         styles.base,
-        { height: heights[size], paddingHorizontal: size === 'sm' ? spacing.lg : spacing.xxl },
-        variantStyles[variant],
-        variant === 'primary' || variant === 'accent' ? shadows.button : null,
-        pressed && styles.pressed,
+        { height: heights[size], paddingLeft: size === 'sm' ? spacing.lg : spacing.xl, paddingRight: (size === 'sm' ? spacing.lg : spacing.xl) + 4 },
         isDisabled && styles.disabled,
         fullWidth && styles.fullWidth,
         style,
       ]}
       {...rest}
     >
+      {look.fill ? <CutShape color={look.fill} cut={size === 'sm' ? 'sm' : 'md'} /> : null}
       <View style={styles.content}>
-        {loading ? <ActivityIndicator color={tone === 'onPrimary' ? colors.textOnPrimary : colors.primary} /> : icon}
-        <Text variant="bodyStrong" tone={tone}>
+        {loading ? <ActivityIndicator color={look.text} /> : icon}
+        <Text variant="button" style={[{ color: look.text }, variant === 'ghost' && styles.ghostLabel]} numberOfLines={1}>
           {label}
         </Text>
         {iconRight}
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 
-const variantStyles = StyleSheet.create({
-  primary: { backgroundColor: colors.primary },
-  accent: { backgroundColor: colors.accent },
-  danger: { backgroundColor: colors.danger },
-  secondary: { backgroundColor: colors.primarySoft },
-  ghost: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.primary },
-  // solid white, for buttons drawn over a photo
-  light: { backgroundColor: colors.background },
-});
-
 const styles = StyleSheet.create({
-  base: { borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', minHeight: sizes.touchMin, alignSelf: 'flex-start' },
+  base: { alignItems: 'center', justifyContent: 'center', minHeight: sizes.touchMin, alignSelf: 'flex-start' },
   content: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
-  disabled: { opacity: 0.5 },
+  disabled: { opacity: 0.45 },
   fullWidth: { alignSelf: 'stretch' },
+  ghostLabel: { textDecorationLine: 'underline' },
 });

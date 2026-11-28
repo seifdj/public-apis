@@ -1,4 +1,4 @@
-import { MessageCircle } from 'lucide-react-native';
+import { MessageCircle } from '@/ui/icons';
 
 import { Placeholder } from '@/features/shell/Placeholder';
 import { fr } from '@/i18n/fr';

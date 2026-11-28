@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import { Camera, X } from 'lucide-react-native';
+import { Camera, X } from '@/ui/icons';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import type { DraftImage } from '@/features/posts/api';
@@ -103,5 +103,5 @@ const styles = StyleSheet.create({
   image: { width: '100%', height: '100%' },
   cover: { position: 'absolute', left: 6, bottom: 6, backgroundColor: colors.primary, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2 },
   coverText: { fontSize: 10, lineHeight: 14 },
-  remove: { position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(21, 18, 43, 0.65)', alignItems: 'center', justifyContent: 'center' },
+  remove: { position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(10, 10, 10, 0.65)', alignItems: 'center', justifyContent: 'center' },
 });

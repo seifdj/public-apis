@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Clock, Smartphone } from 'lucide-react-native';
+import { Clock, Smartphone } from '@/ui/icons';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useCity, useMyProfile, useMyShop } from '@/features/account/hooks';

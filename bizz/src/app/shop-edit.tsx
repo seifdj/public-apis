@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { AtSign } from 'lucide-react-native';
+import { AtSign } from '@/ui/icons';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 

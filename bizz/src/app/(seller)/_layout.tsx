@@ -1,5 +1,5 @@
 import { Tabs, useRouter } from 'expo-router';
-import { LayoutDashboard, LayoutGrid, MessageCircle, Store } from 'lucide-react-native';
+import { LayoutDashboard, LayoutGrid, MessageCircle, Store } from '@/ui/icons';
 
 import { fr } from '@/i18n/fr';
 import { GlassTabBar } from '@/ui';

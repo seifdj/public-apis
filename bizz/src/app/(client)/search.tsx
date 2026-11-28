@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
-import { Search, Store } from 'lucide-react-native';
+import { Search, Store } from '@/ui/icons';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { CategoryIcon } from '@/features/posts/CategoryPicker';
 import { useCategories } from '@/features/posts/hooks';
@@ -10,8 +10,8 @@ import { PlaceChip } from '@/features/search/PlaceChip';
 import { ShopRow } from '@/features/search/ShopRow';
 import { fr } from '@/i18n/fr';
 import { useSearchStore } from '@/store/search';
-import { colors, radius, spacing } from '@/theme/theme';
-import { EmptyState, GlassCard, Screen, Text, TextField } from '@/ui';
+import { colors, spacing, tintAt } from '@/theme/theme';
+import { CutShape, EmptyState, GlassCard, PressableScale, Screen, Text, TextField } from '@/ui';
 
 /** 5. Recherche et annuaire : barre de recherche, lieu et rayon, grille de catégories, vendeurs près de toi. */
 export default function SearchScreen() {
@@ -51,22 +51,24 @@ export default function SearchScreen() {
         {fr.search.categories}
       </Text>
       <View style={styles.grid}>
-        {categories.map((category) => (
-          <Pressable
+        {categories.map((category, index) => (
+          <PressableScale
             key={category.id}
             accessibilityRole="button"
             accessibilityLabel={category.label}
             onPress={() => go({ categoryId: category.id })}
-            style={({ pressed }) => [styles.cell, pressed && styles.pressed]}
+            pressedScale={0.92}
+            style={styles.cell}
             testID={`search-category-${category.slug}`}
           >
             <View style={styles.cellIcon}>
-              <CategoryIcon name={category.icon} size={24} />
+              <CutShape color={tintAt(index)} cut="md" />
+              <CategoryIcon name={category.icon} size={26} />
             </View>
             <Text variant="label" align="center" numberOfLines={2} style={styles.cellLabel}>
               {category.label}
             </Text>
-          </Pressable>
+          </PressableScale>
         ))}
       </View>
 
@@ -92,8 +94,7 @@ const styles = StyleSheet.create({
   section: { marginTop: spacing.xxl, marginBottom: spacing.md },
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.lg },
   cell: { width: '25%', alignItems: 'center', gap: 6, paddingHorizontal: 2 },
-  cellIcon: { width: 56, height: 56, borderRadius: radius.md + 2, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  cellLabel: { fontSize: 11, lineHeight: 14 },
-  pressed: { opacity: 0.7 },
+  cellIcon: { width: 64, height: 64, alignItems: 'center', justifyContent: 'center' },
+  cellLabel: { fontSize: 10, lineHeight: 13, letterSpacing: 0.4 },
   loader: { marginVertical: spacing.xl },
 });

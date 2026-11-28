@@ -1,20 +1,21 @@
-import { Check } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { fr } from '@/i18n/fr';
-import { colors, radius, spacing } from '@/theme/theme';
+import { colors, spacing } from '@/theme/theme';
+import { CutShape } from '@/ui/CutBox';
+import { Check } from '@/ui/icons';
 import { Text } from '@/ui/Text';
 
 export type BadgeKind = 'available' | 'reserved' | 'sold' | 'expired' | 'hidden' | 'sponsored' | 'founder' | 'plus';
 
 const config: Record<BadgeKind, { label: string; bg: string; fg: string }> = {
-  available: { label: fr.status.available, bg: colors.successSoft, fg: colors.success },
-  reserved: { label: fr.status.reserved, bg: colors.warningSoft, fg: colors.warning },
-  sold: { label: fr.status.sold, bg: colors.mutedSoft, fg: colors.textSecondary },
-  expired: { label: fr.status.expired, bg: colors.mutedSoft, fg: colors.muted },
-  hidden: { label: fr.status.hidden, bg: colors.dangerSoft, fg: colors.danger },
-  sponsored: { label: fr.status.sponsored, bg: colors.accentSoft, fg: colors.accentText },
-  founder: { label: fr.status.founder, bg: colors.accentSoft, fg: colors.accentText },
+  available: { label: fr.status.available, bg: '#D5F3E4', fg: '#0F5C34' },
+  reserved: { label: fr.status.reserved, bg: '#FFF0B8', fg: '#6B4700' },
+  sold: { label: fr.status.sold, bg: colors.tile, fg: colors.textSecondary },
+  expired: { label: fr.status.expired, bg: colors.tile, fg: colors.textSecondary },
+  hidden: { label: fr.status.hidden, bg: '#FBDAD6', fg: colors.danger },
+  sponsored: { label: fr.status.sponsored, bg: colors.accent, fg: colors.textOnAccent },
+  founder: { label: fr.status.founder, bg: colors.primary, fg: colors.textOnPrimary },
   plus: { label: fr.common.appNamePlus, bg: colors.primary, fg: colors.textOnPrimary },
 };
 
@@ -32,7 +33,8 @@ export function StatusBadge({ kind, label, hideText = false, solid = false }: St
   const c = config[kind];
   const text = label ?? c.label;
   return (
-    <View style={[styles.base, hideText && styles.iconOnly, { backgroundColor: solid ? colors.background : c.bg }]} accessibilityLabel={text}>
+    <View style={[styles.base, hideText && styles.iconOnly]} accessibilityLabel={text}>
+      <CutShape color={solid && kind !== 'founder' && kind !== 'sponsored' ? colors.surface : c.bg} cut="xs" radius={2} />
       {hideText ? (
         <Check color={c.fg} size={14} strokeWidth={3} />
       ) : (
@@ -45,6 +47,6 @@ export function StatusBadge({ kind, label, hideText = false, solid = false }: St
 }
 
 const styles = StyleSheet.create({
-  base: { alignSelf: 'flex-start', paddingHorizontal: spacing.sm + 2, paddingVertical: 4, borderRadius: radius.pill },
+  base: { alignSelf: 'flex-start', paddingLeft: spacing.sm, paddingRight: spacing.sm + 5, paddingVertical: 4 },
   iconOnly: { width: 24, height: 24, paddingHorizontal: 0, paddingVertical: 0, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
 });

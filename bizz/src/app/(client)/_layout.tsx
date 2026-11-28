@@ -1,5 +1,5 @@
 import { Tabs, useRouter } from 'expo-router';
-import { Home, MessageCircle, Search, User } from 'lucide-react-native';
+import { Home, MessageCircle, Search, User } from '@/ui/icons';
 
 import { useMyProfile, useSwitchMode } from '@/features/account/hooks';
 import { fr } from '@/i18n/fr';

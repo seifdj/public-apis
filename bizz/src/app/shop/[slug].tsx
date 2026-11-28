@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Ellipsis, MapPin, Pencil } from 'lucide-react-native';
+import { Ellipsis, MapPin, Pencil } from '@/ui/icons';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 

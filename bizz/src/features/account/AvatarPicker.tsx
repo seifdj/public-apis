@@ -1,5 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
-import { Camera } from 'lucide-react-native';
+import { Camera } from '@/ui/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { fr } from '@/i18n/fr';

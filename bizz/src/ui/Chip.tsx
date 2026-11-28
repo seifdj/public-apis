@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, type ViewStyle } from 'react-native';
+import { StyleSheet, type ViewStyle } from 'react-native';
 
-import { colors, radius, spacing } from '@/theme/theme';
+import { colors, spacing } from '@/theme/theme';
+import { CutShape } from '@/ui/CutBox';
+import { PressableScale } from '@/ui/PressableScale';
 import { Text } from '@/ui/Text';
 
 export interface ChipProps {
@@ -11,30 +13,24 @@ export interface ChipProps {
   onPress?: () => void;
   style?: ViewStyle;
   testID?: string;
+  /** White instead of grey when idle: for chips placed on the page background or over a photo. */
+  onBackground?: boolean;
 }
 
-/** Filter chip: white glass by default, navy when selected. */
-export function Chip({ label, selected = false, icon, onPress, style, testID }: ChipProps) {
+/** Filter chip: a small cut tag, grey (or white) when idle, ink when selected. */
+export function Chip({ label, selected = false, icon, onPress, style, testID, onBackground = false }: ChipProps) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      disabled={!onPress}
-      testID={testID}
-      style={({ pressed }) => [styles.base, selected ? styles.selected : styles.idle, pressed && styles.pressed, style]}
-    >
+    <PressableScale accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} disabled={!onPress} testID={testID} style={[styles.base, style]}>
+      <CutShape color={selected ? colors.primary : onBackground ? colors.surface : colors.tile} cut="sm" />
       {icon}
-      <Text variant="caption" tone={selected ? 'onPrimary' : 'primary'}>
+      <Text variant="button" style={[styles.label, { color: selected ? colors.textOnPrimary : colors.text }]} numberOfLines={1}>
         {label}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
-  base: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: 36, paddingHorizontal: spacing.md, borderRadius: radius.pill, borderWidth: 1 },
-  idle: { backgroundColor: colors.primarySoft, borderColor: 'transparent' },
-  selected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  pressed: { opacity: 0.8 },
+  base: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingLeft: spacing.md, paddingRight: spacing.md + 6 },
+  label: { fontSize: 12, lineHeight: 16 },
 });

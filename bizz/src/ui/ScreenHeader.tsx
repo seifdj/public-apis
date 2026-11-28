@@ -1,11 +1,11 @@
 import { useRouter } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { fr } from '@/i18n/fr';
 import { colors, sizes, spacing } from '@/theme/theme';
 import { IconButton } from '@/ui/IconButton';
+import { ChevronLeft } from '@/ui/icons';
 import { Text } from '@/ui/Text';
 
 export interface ScreenHeaderProps {
@@ -20,9 +20,7 @@ export function ScreenHeader({ title, onBack, right }: ScreenHeaderProps) {
   const showBack = onBack !== null && (onBack !== undefined || router.canGoBack());
   return (
     <View style={styles.root}>
-      <View style={styles.side}>
-        {showBack ? <IconButton label={fr.common.back} icon={<ChevronLeft color={colors.primary} size={22} />} onPress={onBack ?? (() => router.back())} /> : null}
-      </View>
+      <View style={styles.side}>{showBack ? <IconButton label={fr.common.back} icon={<ChevronLeft color={colors.text} size={22} strokeWidth={2.4} />} onPress={onBack ?? (() => router.back())} /> : null}</View>
       {title ? (
         <Text variant="h3" align="center" style={styles.title} numberOfLines={1}>
           {title}

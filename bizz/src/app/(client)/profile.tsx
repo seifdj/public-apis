@@ -1,13 +1,13 @@
 import { useRouter } from 'expo-router';
-import { Ban, Bell, Bookmark, Heart, MapPin, Repeat, Store } from 'lucide-react-native';
+import { Ban, Bell, Bookmark, Heart, MapPin, Repeat, Store } from '@/ui/icons';
 import { StyleSheet, View } from 'react-native';
 
 import { AccountMenu } from '@/features/account/AccountMenu';
 import { formatCity } from '@/features/account/CityPicker';
 import { useCity, useMyProfile, useMyShop, useSwitchMode } from '@/features/account/hooks';
 import { fr } from '@/i18n/fr';
-import { colors, sizes, spacing } from '@/theme/theme';
-import { Avatar, GlassCard, ListRow, PillButton, Screen, Text } from '@/ui';
+import { colors, sizes, spacing, tints } from '@/theme/theme';
+import { Avatar, CutShape, GlassCard, ListRow, PillButton, Screen, Text } from '@/ui';
 
 /** Client profile: identity, "Ouvre ta boutique" or "Mode prestataire", account settings. */
 export default function ProfileScreen() {
@@ -79,6 +79,7 @@ export default function ProfileScreen() {
         <GlassCard style={styles.block}>
           <View style={styles.shopRow}>
             <View style={styles.shopIcon}>
+              <CutShape color={tints[0]} cut="sm" />
               <Store color={colors.accentText} size={24} />
             </View>
             <View style={styles.flex}>
@@ -118,8 +119,6 @@ const styles = StyleSheet.create({
   shopIcon: {
     width: 48,
     height: 48,
-    borderRadius: 16,
-    backgroundColor: colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },

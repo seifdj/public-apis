@@ -1,4 +1,4 @@
-import { Bookmark, Heart, Inbox, Share2, Sparkles } from 'lucide-react-native';
+import { Bookmark, Heart, Inbox, Share2, Sparkles } from '@/ui/icons';
 import { useState } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 

@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Bookmark, CircleCheck, Ellipsis, Heart, MapPin, Pencil, Trash2 } from 'lucide-react-native';
+import { Bookmark, CircleCheck, Ellipsis, Heart, MapPin, Pencil, Trash2 } from '@/ui/icons';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   headerActions: { flexDirection: 'row', gap: spacing.sm },
   published: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.successSoft, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.lg },
   gallery: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.mutedSoft },
-  counter: { position: 'absolute', right: spacing.md, bottom: spacing.md, backgroundColor: 'rgba(21, 18, 43, 0.6)', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
+  counter: { position: 'absolute', right: spacing.md, bottom: spacing.md, backgroundColor: 'rgba(10, 10, 10, 0.6)', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
   badge: { position: 'absolute', left: spacing.md, top: spacing.md },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, marginTop: spacing.lg },
   meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.sm },
