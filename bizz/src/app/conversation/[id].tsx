@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
   body: { paddingRight: 4 },
   onInk: { color: colors.textOnPrimary },
   meta: { marginTop: 3, fontSize: 11, lineHeight: 14 },
-  hidden: { fontStyle: 'italic', paddingVertical: spacing.xs },
+  hidden: { paddingVertical: spacing.xs },
   post: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: 6, paddingRight: spacing.md, borderRadius: radius.sm, minWidth: 210 },
   postMine: { backgroundColor: 'rgba(255, 255, 255, 0.12)' },
   postTheirs: { backgroundColor: colors.background },

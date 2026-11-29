@@ -1,11 +1,11 @@
 import { Tabs, useRouter } from 'expo-router';
-import { LayoutDashboard, LayoutGrid, MessageCircle, Store } from '@/ui/icons';
+import { NavMessages, NavPosts, NavShop, NavSpace } from '@/ui/icons';
 
 import { useUnreadCounts } from '@/features/messages/hooks';
 import { fr } from '@/i18n/fr';
 import { GlassTabBar } from '@/ui';
 
-const icons = { dashboard: LayoutDashboard, posts: LayoutGrid, messages: MessageCircle, shop: Store };
+const icons = { dashboard: NavSpace, posts: NavPosts, messages: NavMessages, shop: NavShop };
 
 /** Seller navigation: Espace, Publications, (+ Publier), Messages, Boutique. */
 export default function SellerLayout() {

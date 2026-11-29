@@ -16,10 +16,10 @@ export function formatPrice(priceCents: number | null, mode: 'fixed' | 'on_quote
   return (priceCents % 100 === 0 ? whole : withCents).format(priceCents / 100);
 }
 
-/** Price in accent orange (text variant, 4.5:1 on white). */
+/** Price in bold ink. On a detail page the caller wraps it in the lime highlight. */
 export function PriceTag({ priceCents, mode = 'fixed', ...rest }: PriceTagProps) {
   return (
-    <Text variant="price" tone="accent" {...rest}>
+    <Text variant="price" {...rest}>
       {formatPrice(priceCents, mode)}
     </Text>
   );

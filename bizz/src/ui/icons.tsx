@@ -1,13 +1,15 @@
 import type { FunctionComponent } from 'react';
-import type { StyleProp, ViewStyle } from 'react-native';
-import Svg, { G, Path, Polygon, Rect } from 'react-native-svg';
+import { type StyleProp, Text as RNText, type ViewStyle } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 
-import { colors } from '@/theme/theme';
+import { APP_NAME } from '@/config/brand';
+import { colors, fonts } from '@/theme/theme';
 
 /**
- * Bizz icon set. Drawn for the app on a 24 grid: 2 px stroke, sharp joins, no curves, and the same
- * clipped corner as the logo. Each icon keeps the name and props of the generic icon it replaced
- * (color, size, strokeWidth, fill), so screens only change their import.
+ * Bizz icon set. Drawn for the app on a 24 grid: 2 px stroke, round caps and joins, soft curves.
+ * Each icon keeps the name and props of the generic icon it replaced (color, size, strokeWidth,
+ * fill), so screens only change their import. The icons of the bottom bar are apart (see `Nav*`):
+ * each carries a dot, the one of the "bizz." logo, orange when its tab is open.
  */
 export interface IconProps {
   color?: string;
@@ -20,67 +22,75 @@ export interface IconProps {
 
 export type Icon = FunctionComponent<IconProps>;
 
+/** Closed shape used by several icons: three round corners, one square (bottom left), like a message bubble. */
+const LEAF = 'M9 4h6a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5H4V9a5 5 0 0 1 5-5z';
+const BUBBLE = 'M9 4h6a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5H4V9a5 5 0 0 1 5-5z';
+const CIRCLE = 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18';
+const LENS = 'M10 3.5h1a6.5 6.5 0 0 1 6.5 6.5v1a6.5 6.5 0 0 1-6.5 6.5h-1a6.5 6.5 0 0 1-6.5-6.5v-1a6.5 6.5 0 0 1 6.5-6.5z M16 16l4.5 4.5';
+const AWNING = 'M4 10l1.6-5.5h12.8L20 10 M4 10a2.67 2.67 0 0 0 5.33 0a2.67 2.67 0 0 0 5.34 0a2.67 2.67 0 0 0 5.33 0 M5.5 13.5V20h13v-6.5';
+
 /** Path data on a 24 x 24 grid. Several sub-paths per icon are separated by a space before `M`. */
 export const ICON_PATHS = {
-  Search: 'M4 4H12L16 8V16H4Z M16 16L21 21',
-  SearchX: 'M4 4H12L16 8V16H4Z M16 16L21 21 M7 7.5L12 12.5 M12 7.5L7 12.5',
-  Plus: 'M12 4V20 M4 12H20',
-  MessageCircle: 'M3 4H16L21 9V17H10L5 21V17H3Z',
-  User: 'M10 3H14L16 5V9L14 11H10L8 9V5Z M4 21V17L7 14H17L20 17V21',
-  Heart: 'M12 21L3 12V7L7 3H9L12 6L15 3H17L21 7V12Z',
-  Bookmark: 'M6 3H15L18 6V21L12 16L6 21Z',
-  Share2: 'M4 13V20H20V13 M7 9L12 4L17 9 M12 4V15',
-  MapPin: 'M12 22L5 13V6L8 3H16L19 6V13Z M10 8H14V12H10Z',
-  LocateFixed: 'M12 2V6 M12 18V22 M2 12H6 M18 12H22 M8 8H14L16 10V16H8Z',
-  Bell: 'M6 17V9L9 5H15L18 9V17 M4 17H20 M10 20H14',
-  BellPlus: 'M5 18V10L8 6H12 M17 12V18 M3 18H19 M9 21H13 M18 3V9 M15 6H21',
-  SlidersHorizontal: 'M4 7H10 M14 7H20 M4 17H8 M12 17H20 M10 5H14V9H10Z M8 15H12V19H8Z',
-  ArrowRight: 'M4 12H19 M13 6L19 12L13 18',
-  ChevronRight: 'M9 5L16 12L9 19',
-  ChevronLeft: 'M15 5L8 12L15 19',
-  ChevronDown: 'M5 9L12 16L19 9',
-  X: 'M5 5L19 19 M19 5L5 19',
-  Check: 'M4 12L10 18L20 6',
-  CircleCheck: 'M4 4H16L20 8V20H4Z M8 12L11 15L16 9',
-  BadgeCheck: 'M12 2L15 4H19V8L21 12L19 16V20H15L12 22L9 20H5V16L3 12L5 8V4H9Z M8.5 12L11 14.5L15.5 9.5',
-  ShieldCheck: 'M12 3L20 6V13L12 21L4 13V6Z M8.5 11.5L11 14L15.5 9',
-  Ban: 'M4 4H16L20 8V20H4Z M7 17L17 7',
-  Flag: 'M5 3V21 M5 4H19L16 8L19 12H5',
-  Store: 'M4 10V20H20V10 M3 10L5 4H19L21 10Z M10 20V14H14V20',
-  Trash2: 'M4 7H20 M9 7V4H15V7 M6 7L7 21H17L18 7 M10 11V17 M14 11V17',
-  Pencil: 'M4 20L5 15L16 4L20 8L9 19Z M14 6L18 10',
-  Camera: 'M3 7H7L9 4H15L17 7H21V20H3Z M9 11H15V16H9Z',
-  Images: 'M7 4H18L21 7V17H7Z M3 8V21H17 M7 14L11 11L14 13L17 10L21 13',
-  FileText: 'M6 3H14L18 7V21H6Z M9 11H15 M9 15H15',
-  Eye: 'M2 12L7 7H17L22 12L17 17H7Z M10 10H14V14H10Z',
-  Clock: 'M4 4H16L20 8V20H4Z M12 8V13H16',
-  Repeat: 'M4 11V7H18 M15 4L18 7L15 10 M20 13V17H6 M9 14L6 17L9 20',
-  LogOut: 'M10 4H4V20H10 M9 12H20 M16 8L20 12L16 16',
-  Inbox: 'M4 13L6 5H18L20 13V20H4Z M4 13H9L10 16H14L15 13H20',
-  LayoutGrid: 'M4 4H10V10H4Z M14 4H17L20 7V10H14Z M4 14H10V20H4Z M14 14H20V20H14Z',
-  LayoutDashboard: 'M4 4H11V13H4Z M13 4H17L20 7V9H13Z M13 11H20V20H13Z M4 15H11V20H4Z',
-  Ellipsis: 'M4 11H6V13H4Z M11 11H13V13H11Z M18 11H20V13H18Z',
-  AtSign: 'M9 9H15V15H9Z M15 15H19V6L16 3H5V21H17',
-  WifiOff: 'M3 10L12 5L21 10 M7 14L12 11L17 14 M11 17H13V19H11Z M4 3L20 21',
-  Compass: 'M12 3L21 12L12 21L3 12Z M10 14L11 11L14 10L13 13Z',
-  Sparkles: 'M11 4L13 10L19 12L13 14L11 20L9 14L3 12L9 10Z M19 3V7 M17 5H21',
+  Search: LENS,
+  SearchX: `${LENS} M8.5 8.5l4 4 M12.5 8.5l-4 4`,
+  Plus: 'M12 5V19 M5 12H19',
+  MessageCircle: BUBBLE,
+  User: 'M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M4 20.5c1-3.5 4-5.5 8-5.5s7 2 8 5.5',
+  Heart: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+  Bookmark: 'M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z',
+  Share2: 'M12 15V4 M8 8l4-4 4 4 M5 13v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5',
+  MapPin: 'M12 21s-6-5.4-6-10a6 6 0 0 1 12 0c0 4.6-6 10-6 10z M12 9a2 2 0 1 0 0 4a2 2 0 1 0 0-4',
+  LocateFixed: 'M12 2v3 M12 19v3 M2 12h3 M19 12h3 M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10 M12 11.5v1',
+  Bell: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z M10 21h4',
+  BellPlus: 'M6 16v-5a6 6 0 0 1 7-5.9 M18 13v3l2 2H4l2-2 M10 21h4 M18 3v6 M15 6h6',
+  SlidersHorizontal: 'M4 7h9 M19 7h1 M4 17h1 M11 17h9 M16 5a2 2 0 1 0 0 4a2 2 0 1 0 0-4 M8 15a2 2 0 1 0 0 4a2 2 0 1 0 0-4',
+  ArrowRight: 'M5 12h14 M13 6l6 6-6 6',
+  ChevronRight: 'M9 5l7 7-7 7',
+  ChevronLeft: 'M15 5l-7 7 7 7',
+  ChevronDown: 'M5 9l7 7 7-7',
+  X: 'M6 6l12 12 M18 6L6 18',
+  Check: 'M5 12.5l4.5 4.5L19 7.5',
+  CircleCheck: `${CIRCLE} M8 12.5l2.8 2.8L16 9.5`,
+  BadgeCheck: 'M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5z M8 12.5l2.8 2.8L16 9.5',
+  ShieldCheck: 'M12 3l7 2.5V11c0 4.5-3 8-7 10c-4-2-7-5.5-7-10V5.5z M8.5 11.8l2.5 2.5 4.5-5',
+  Ban: `${CIRCLE} M5.6 18.4L18.4 5.6`,
+  Flag: 'M5 21V4 M5 4h12l-2.5 4 2.5 4H5',
+  Store: AWNING,
+  Trash2: 'M4 7h16 M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2 M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12 M10 11v5 M14 11v5',
+  Pencil: 'M4 20l1-4L16 5l3 3L8 19z M14 7l3 3',
+  Camera: 'M4 8h3l1.5-3h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z M12 10.5a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
+  Images: 'M9 4h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M3 8v10a2 2 0 0 0 2 2h11 M7 14l3.5-3 3 2.5 3-3.5 4.5 4',
+  FileText: 'M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M9 12h6 M9 16h6',
+  Eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
+  Clock: `${CIRCLE} M12 7.5V12l3 2`,
+  Repeat: 'M4 11V9a2 2 0 0 1 2-2h12 M15 4l3 3-3 3 M20 13v2a2 2 0 0 1-2 2H6 M9 14l-3 3 3 3',
+  LogOut: 'M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4 M9 12h11 M16 8l4 4-4 4',
+  Inbox: 'M4 13l2-7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1l2 7v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z M4 13h5l1 2.5h4l1-2.5h5',
+  LayoutGrid:
+    'M6 4h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M15 4h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M6 13h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z M15 13h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z',
+  LayoutDashboard: `${LEAF} M8 15l3-3.2 2.2 2 2.6-3.6`,
+  Ellipsis: 'M5 11.5v1 M12 11.5v1 M19 11.5v1',
+  AtSign: 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M16 8v5a2.5 2.5 0 0 0 5 0v-1a9 9 0 1 0-3.5 7.1',
+  WifiOff: 'M3 9.5a13 13 0 0 1 18 0 M6.5 13a8 8 0 0 1 11 0 M12 17.5v1 M4 4l16 16',
+  Compass: `${CIRCLE} M15.5 8.5l-2 5-5 2 2-5z`,
+  Sparkles: 'M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8z M18.5 3v4 M16.5 5h4',
   // categories
-  Cake: 'M3 21V14H21V21Z M7 14V9H17V14 M12 9V4',
-  Scissors: 'M4 4H8V8H4Z M4 16H8V20H4Z M8 7L20 18 M8 17L20 6',
-  Shirt: 'M8 3L3 6L5 10L8 9V21H16V9L19 10L21 6L16 3L14 5H10Z',
-  Palette: 'M4 4H16L20 8V20H4Z M8 8H10V10H8Z M13 9H15V11H13Z M8 14H10V16H8Z M14 15H16V17H14Z',
-  Lamp: 'M8 3H16L19 12H5Z M12 12V19 M8 20H16',
-  Smartphone: 'M7 2H14L17 5V22H7Z M11 18H13',
-  Baby: 'M3 12H12V21H3Z M12 12H21V21H12Z M7.5 3H16.5V12H7.5Z',
-  Wrench: 'M5 5H15L18 8V10H5Z M11 10V21',
-  PartyPopper: 'M4 20L8 9L15 16Z M13 4V7 M18 6L16 8 M20 11H17',
-  Car: 'M3 17V12L6 11L8 6H15L18 11L21 12V17Z M6 17V19H9V17 M15 17V19H18V17',
-  KeyRound: 'M3 9H9V15H3Z M9 12H21 M17 12V16 M20 12V15',
-  Dumbbell: 'M3 9V15 M6 7V17 M18 7V17 M21 9V15 M6 12H18',
-  Package: 'M4 8L12 4L20 8V17L12 21L4 17Z M4 8L12 12L20 8 M12 12V21',
+  Cake: 'M4 20h16 M5 20v-6a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v6 M5 16.5c2-1.5 3 1.5 5 0s3 1.5 4.5 0 3 1 4.5 0 M12 13V9 M12 5.5v.5',
+  Scissors: 'M6 4a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5 M6 15a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5 M8 8l12 10 M8 16L20 6',
+  Shirt: 'M8.5 4L3 7l2 4 2-1v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-9l2 1 2-4-5.5-3a3.5 3.5 0 0 1-7 0z',
+  Palette: 'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-.5-2 1-2h2a4 4 0 0 0 4-4c0-5-4-10-9-10z M8 10.5v.5 M12 7.5v.5 M16 10.5v.5',
+  Lamp: 'M8 3h8l3 9H5z M12 12v8 M8 20h8',
+  Smartphone: 'M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z M11 18h2',
+  Baby: 'M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16 M9 11v.5 M15 11v.5 M9.5 15c1.5 1.3 3.5 1.3 5 0',
+  Wrench: 'M14.5 5a4.5 4.5 0 0 0-4.2 6.2L4 17.5 6.5 20l6.3-6.3A4.5 4.5 0 0 0 19 9.5l-3 3-2.5-2.5 3-3A4.5 4.5 0 0 0 14.5 5z',
+  PartyPopper: 'M4 20l4-11 7 7z M13 4v3 M18 6l-2 2 M20 11h-3',
+  Car: 'M3 17v-4l2-1 2-5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1l2 5 2 1v4z M6 17v2 M18 17v2 M7.5 14h.5 M16 14h.5',
+  KeyRound: 'M7 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6 M10 12h11 M17 12v4 M20 12v3',
+  Dumbbell: 'M3 9v6 M6 7v10 M18 7v10 M21 9v6 M6 12h12',
+  Package: 'M4 8l8-4 8 4v9l-8 4-8-4z M4 8l8 4 8-4 M12 12v9',
   // reviews and referral
   Star: 'M12 3L14.7 9.1L21 9.8L16.3 14.2L17.6 21L12 17.5L6.4 21L7.7 14.2L3 9.8L9.3 9.1Z',
-  Gift: 'M4 11H20V21H4Z M3 7H21V11H3Z M12 7V21 M12 7L8 3 M12 7L16 3',
+  Gift: 'M5 11h14v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z M3 7h18v4H3z M12 7v14 M12 7c-1-3-5-3-4 0 M12 7c1-3 5-3 4 0',
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;
@@ -90,7 +100,7 @@ function make(name: IconName): Icon {
   function BizzIcon({ color = colors.text, size = 24, strokeWidth = 2, fill = 'none', style }: IconProps) {
     return (
       <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style}>
-        <Path d={d} stroke={color} strokeWidth={strokeWidth} strokeLinejoin="miter" strokeLinecap="butt" fill={fill === 'transparent' ? 'none' : fill} />
+        <Path d={d} stroke={color} strokeWidth={strokeWidth} strokeLinejoin="round" strokeLinecap="round" fill={fill === 'transparent' ? 'none' : fill} />
       </Svg>
     );
   }
@@ -156,35 +166,61 @@ export const Package = make('Package');
 export const Star = make('Star');
 export const Gift = make('Gift');
 
+// --- Bottom bar -----------------------------------------------------------------------------
+
+export interface NavIconProps extends IconProps {
+  /** The tab is open: the dot turns orange. */
+  active?: boolean;
+}
+
+/** One icon of the bottom bar: its lines, then its dot. */
+function nav(name: string, d: string, dot: [number, number] | null, dotRadius = 1.6): FunctionComponent<NavIconProps> {
+  function NavIcon({ color = colors.text, size = 24, strokeWidth = 2, active = false, style }: NavIconProps) {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style}>
+        <Path d={d} stroke={color} strokeWidth={strokeWidth} strokeLinejoin="round" strokeLinecap="round" />
+        {dot ? <Circle cx={dot[0]} cy={dot[1]} r={dotRadius} fill={active ? colors.accent : color} /> : null}
+      </Svg>
+    );
+  }
+  NavIcon.displayName = `NavIcon(${name})`;
+  return NavIcon;
+}
+
+/** The "b." of the logo. */
+export const NavHome = nav('Home', 'M7 3.5v16.5 M7 14.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0', [20.3, 19.6]);
+/** A podium, the dot on the first step. */
+export const NavTop = nav('Top', 'M3 20v-6h6V8.5h6V17h6v3z', [12, 4.2]);
+export const NavSearch = nav('Search', LENS, [10.5, 10.5]);
+export const NavMessages = nav('Messages', `${BUBBLE} M12.5 11h3.5`, [8.7, 11]);
+/** The dot is the head. */
+export const NavProfile = nav('Profile', 'M3.8 20.5v-.5a6.7 6.7 0 0 1 6.7-6.7h3a6.7 6.7 0 0 1 6.7 6.7v.5', [12, 6.8], 3.5);
+export const NavSpace = nav('Space', `${LEAF} M8 15l3-3.2 2.2 2 2.6-3.6`, [15.8, 10.2]);
+export const NavPosts = nav('Posts', 'M8.5 4H15a5 5 0 0 1 5 5v6.5 M8 8.5h4a4 4 0 0 1 4 4v3.5a4 4 0 0 1-4 4H4v-7.5a4 4 0 0 1 4-4z', [10, 14.2]);
+export const NavShop = nav('Shop', AWNING, [12, 17]);
+export const NavPlus = nav('Plus', 'M12 5v14 M5 12h14', null);
+
 // --- Brand mark -----------------------------------------------------------------------------
 
-/** The double Z: the two Zs of the name stacked into a bolt. Drawn on 64 x 100, slanted 10 degrees. */
-export const MARK_POINTS = '0,0 64,0 64,16 24,42 64,42 64,58 24,84 64,84 64,100 0,100 0,84 40,58 0,58 0,42 40,16 0,16';
-const LETTER_B = 'M0 0H44L60 14V40L52 50L60 60V86L44 100H0Z M16 16V42H40L44 38V20L40 16Z M16 58V84H40L44 80V62L40 58Z';
-
-/** Symbol alone. `size` is the height. */
+/** Symbol alone: the "b." of the logo, its dot in orange. `size` is the height. */
 export function BizzMark({ color = colors.text, size = 24, style }: Pick<IconProps, 'color' | 'size' | 'style'>) {
   return (
-    <Svg width={(size * 84) / 100} height={size} viewBox="0 0 84 100" style={style}>
-      <Polygon transform="translate(19 0) skewX(-10)" points={MARK_POINTS} fill={color} />
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={style}>
+      <Path d="M7 3.5v16.5 M7 14.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0" stroke={color} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+      <Circle cx={20.6} cy={19.4} r={1.9} fill={colors.accent} />
     </Svg>
   );
 }
 
-/** Home tab: the brand mark, slightly larger than the line icons so it weighs the same. */
-export function Home({ color = colors.text, size = 24 }: IconProps) {
-  return <BizzMark color={color} size={size + 3} />;
-}
+/** Home tab of the previous look; kept as an alias. */
+export const Home = NavHome;
 
-/** Full logo: hand-drawn B and I, then the double Z. `size` is the height. */
-export function BizzLogo({ color = colors.text, size = 28, style }: Pick<IconProps, 'color' | 'size' | 'style'>) {
+/** Full logo: "bizz." in the app typeface, the dot in orange. `size` is the height of the letters. */
+export function BizzLogo({ color = colors.text, size = 28 }: Pick<IconProps, 'color' | 'size' | 'style'>) {
   return (
-    <Svg width={(size * 188) / 100} height={size} viewBox="0 0 188 100" style={style}>
-      <G transform="translate(18 0) skewX(-10)" fill={color}>
-        <Path fillRule="evenodd" d={LETTER_B} />
-        <Rect x={74} y={0} width={16} height={100} />
-        <Polygon transform="translate(104 0)" points={MARK_POINTS} />
-      </G>
-    </Svg>
+    <RNText allowFontScaling={false} style={{ fontFamily: fonts.titleStrong, fontSize: size, lineHeight: size * 1.2, letterSpacing: -size * 0.04, color }}>
+      {APP_NAME.toLowerCase()}
+      <RNText style={{ color: colors.accent }}>.</RNText>
+    </RNText>
   );
 }

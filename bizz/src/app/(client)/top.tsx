@@ -8,7 +8,7 @@ import { useSocialActions } from '@/features/social/hooks';
 import type { TopScope, TopShop } from '@/features/top/api';
 import { useTopShops } from '@/features/top/hooks';
 import { fr } from '@/i18n/fr';
-import { colors, shopThemeColor, spacing } from '@/theme/theme';
+import { colors, fonts, shopThemeColor, spacing } from '@/theme/theme';
 import { Appear, Avatar, Chip, CutShape, EmptyState, GlassCard, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
 import { ChevronRight, Sparkles } from '@/ui/icons';
 
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
   loader: { marginTop: spacing.xxxl },
   // every theme colour is light: ink text on all of them
   ink: { color: colors.text },
-  inkStrong: { color: colors.text, fontFamily: 'Inter_700Bold' },
+  inkStrong: { color: colors.text, fontFamily: fonts.bodyBold },
   leader: { padding: spacing.lg, gap: spacing.md },
   leaderHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   leaderBody: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

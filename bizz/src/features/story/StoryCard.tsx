@@ -72,11 +72,11 @@ export function StoryCard({ width, title, price, shopName, shopSlug, city, cover
 const styles = StyleSheet.create({
   root: { backgroundColor: colors.accent, overflow: 'hidden' },
   flex: { flex: 1 },
-  shop: { fontFamily: fonts.bodyBold, color: 'rgba(255, 255, 255, 0.86)', textTransform: 'uppercase' },
+  shop: { fontFamily: fonts.bodyBold, color: 'rgba(255, 255, 255, 0.86)' },
   title: { fontFamily: fonts.bodySemibold, color: '#FFFFFF' },
   price: { fontFamily: fonts.titleStrong, color: '#FFFFFF' },
   ticket: { flexDirection: 'row', alignItems: 'center' },
-  scan: { fontFamily: fonts.titleStrong, color: colors.text, textTransform: 'uppercase' },
+  scan: { fontFamily: fonts.titleStrong, color: colors.text },
   handle: { fontFamily: fonts.bodySemibold, color: colors.text },
   link: { fontFamily: fonts.bodyMedium, color: colors.textSecondary },
 });

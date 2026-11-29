@@ -5,7 +5,7 @@ import { type Decision, decisionsFor, type QueueItem } from '@/features/moderati
 import { isFuture } from '@/features/moderation/format';
 import { fr } from '@/i18n/fr';
 import { publicUrl } from '@/lib/media';
-import { colors, radius, spacing } from '@/theme/theme';
+import { colors, fonts, radius, spacing } from '@/theme/theme';
 import { Avatar, formatPrice, GlassCard, PillButton, PressableScale, StatusBadge, Text } from '@/ui';
 import { Flag, Images, MessageCircle, Star } from '@/ui/icons';
 
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
   thumb: { borderRadius: radius.sm + 2, backgroundColor: colors.tile },
   thumbIcon: { alignItems: 'center', justifyContent: 'center' },
   reports: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
-  count: { fontFamily: 'Inter_700Bold' },
+  count: { fontFamily: fonts.bodyBold },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: spacing.xs },
   actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
   flex: { flex: 1 },

@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, type ViewStyle } from 'react-native';
 
-import { colors } from '@/theme/theme';
-import { CutShape } from '@/ui/CutBox';
+import { colors, radius } from '@/theme/theme';
 import { PressableScale } from '@/ui/PressableScale';
 import { Text } from '@/ui/Text';
 
@@ -13,17 +12,16 @@ export interface ChipProps {
   onPress?: () => void;
   style?: ViewStyle;
   testID?: string;
-  /** White instead of grey when idle: for chips placed on the page background or over a photo. */
+  /** Kept for callers of the previous look; chips look the same on every background now. */
   onBackground?: boolean;
 }
 
-/** Filter chip: a small cut tag, grey (or white) when idle, ink when selected. */
-export function Chip({ label, selected = false, icon, onPress, style, testID, onBackground = false }: ChipProps) {
+/** Filter chip: white with a hairline when idle; ink outline, light fill and a bolder label when selected. */
+export function Chip({ label, selected = false, icon, onPress, style, testID }: ChipProps) {
   return (
-    <PressableScale accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} disabled={!onPress} testID={testID} hitSlop={5} style={[styles.base, style]}>
-      <CutShape color={selected ? colors.primary : onBackground ? colors.surface : colors.tile} cut="sm" />
+    <PressableScale accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} disabled={!onPress} testID={testID} hitSlop={4} style={[styles.base, selected ? styles.on : styles.off, style]}>
       {icon}
-      <Text variant="button" style={[styles.label, { color: selected ? colors.textOnPrimary : colors.text }]} numberOfLines={1}>
+      <Text variant={selected ? 'bodyStrong' : 'body'} style={styles.label} numberOfLines={1}>
         {label}
       </Text>
     </PressableScale>
@@ -31,6 +29,8 @@ export function Chip({ label, selected = false, icon, onPress, style, testID, on
 }
 
 const styles = StyleSheet.create({
-  base: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 34, paddingLeft: 10, paddingRight: 15 },
-  label: { fontSize: 11, lineHeight: 15 },
+  base: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 38, paddingHorizontal: 12, borderRadius: radius.md },
+  off: { backgroundColor: colors.surface, borderWidth: 1, borderColor: '#D9D9D5' },
+  on: { backgroundColor: colors.soft, borderWidth: 1.5, borderColor: colors.text, paddingHorizontal: 11.5 },
+  label: { fontSize: 14, lineHeight: 19, color: colors.text },
 });

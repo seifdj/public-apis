@@ -2,9 +2,7 @@ import type { PropsWithChildren, ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { LinearGradient } from 'expo-linear-gradient';
-
-import { colors, gradients, spacing } from '@/theme/theme';
+import { colors, spacing } from '@/theme/theme';
 
 interface ScreenProps extends PropsWithChildren {
   /** Scrollable content (default) or a fixed container. */
@@ -17,7 +15,7 @@ interface ScreenProps extends PropsWithChildren {
   style?: ViewStyle;
 }
 
-/** The first design drew two soft halos behind every screen. A single warm light at the top of the page replaced them; kept so screens need no change. */
+/** Earlier looks drew halos, then a warm light, behind every screen. The page is plain white now; kept so screens need no change. */
 export function Halos() {
   return null;
 }
@@ -30,7 +28,6 @@ export function Screen({ children, scroll = true, withTabBar = false, padded = t
   const content: ViewStyle = { paddingTop: insets.top + spacing.lg, paddingBottom: bottomPad, paddingHorizontal: horizontal };
   return (
     <View style={styles.root}>
-      <LinearGradient pointerEvents="none" colors={gradients.aura} style={styles.aura} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {scroll ? (
           <ScrollView style={styles.flex} contentContainerStyle={[styles.grow, content, style]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -48,8 +45,6 @@ export function Screen({ children, scroll = true, withTabBar = false, padded = t
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
-  // a warm light falling from the top of the page, behind the content; it fades to nothing, no edge
-  aura: { position: 'absolute', top: 0, left: 0, right: 0, height: 300 },
   grow: { flexGrow: 1 },
   footer: { paddingTop: spacing.md, gap: spacing.sm },
 });

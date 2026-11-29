@@ -211,3 +211,16 @@ Parrainage
 - Un code faux à l'inscription ne bloque pas la création du compte : un message le signale et le code se ressaisit depuis l'écran Parrainage.
 
 File de modération : elle s'ouvre maintenant sur le premier onglet qui a du travail, au lieu de toujours s'ouvrir sur « À valider ».
+
+### Nouvelle identité « épurée » (2026-11-29, décision du propriétaire)
+
+Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans, une planche de fondations, une planche d'icônes) et a choisi une identité plus sobre. Elle remplace « glass sport ».
+
+- Base : fond blanc, encre `#111111`, gris neutres. La photo du vendeur apporte la couleur.
+- Orange `#FF5A1F` réservé à l'action principale d'un écran (« C'est dispo ? », « Publier ») et au bouton central de la barre du bas. Citron `#D7FF3E` en petite touche : le prix surligné, l'avatar d'une boutique.
+- Une seule police pour tout : Plus Jakarta Sans. Plus de capitales forcées ni d'italique.
+- Formes : angles arrondis. Le coin coupé, la lueur sous les boutons, la lumière en haut des pages et les teintes pastel disparaissent.
+- Icônes redessinées en traits ronds. Celles de la barre du bas portent un point, celui du logo « bizz. » : gris au repos, orange quand l'onglet est ouvert. L'accueil est le « b. » du logo.
+- Logo provisoire : « bizz. » écrit dans la police de l'app, le point en orange. L'icône de l'app et l'écran de démarrage (fichiers image) gardent l'ancien dessin jusqu'à l'étape 14.
+- Mise en œuvre en plusieurs passes. Passe 1 (faite) : les jetons de `theme.ts`, les composants de base et la barre du bas, ce qui rhabille tous les écrans d'un coup. Les noms `CutShape`, `GlassCard`, `PillButton`, `Ember` sont gardés pour ne pas toucher chaque écran ; ils dessinent maintenant des blocs arrondis. Passes suivantes : accueil en grille avec option fil, boutique en profil, fiche de publication, recherche.
+

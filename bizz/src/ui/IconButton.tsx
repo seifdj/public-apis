@@ -21,7 +21,7 @@ export function IconButton({ icon, label, variant = 'glass', size = 40, style, .
   const fill = fills[variant];
   return (
     <PressableScale accessibilityRole="button" accessibilityLabel={label} hitSlop={6} pressedScale={0.9} style={[styles.base, { width: size, height: size }, style]} {...rest}>
-      {fill ? <CutShape color={fill} cut="sm" /> : null}
+      {fill ? <CutShape color={fill} cut={999} /> : null}
       {icon}
     </PressableScale>
   );

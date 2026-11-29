@@ -5,7 +5,7 @@ import type { ReviewItem } from '@/features/moderation/api';
 import { formatMoment } from '@/features/moderation/format';
 import { fr } from '@/i18n/fr';
 import { publicUrl } from '@/lib/media';
-import { colors, radius, spacing } from '@/theme/theme';
+import { colors, fonts, radius, spacing } from '@/theme/theme';
 import { Avatar, formatPrice, GlassCard, PillButton, StatusBadge, Text } from '@/ui';
 
 export interface ReviewCardProps {
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   photo: { width: 128, height: 160, borderRadius: radius.sm + 2, backgroundColor: colors.tile },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginBottom: spacing.xs },
   description: { marginTop: spacing.sm },
-  note: { marginTop: spacing.sm, fontFamily: 'Inter_700Bold' },
+  note: { marginTop: spacing.sm, fontFamily: fonts.bodyBold },
   shop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.md, paddingTop: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
 });

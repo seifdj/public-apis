@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
-import { colors, radius, sizes, tintAt } from '@/theme/theme';
+import { colors, sizes, tintAt } from '@/theme/theme';
 import { Text } from '@/ui/Text';
 
 export interface AvatarProps {
@@ -28,7 +28,7 @@ function tintFor(name: string): string {
 
 /** Square avatar with soft corners. Without a photo: initials on one of the theme tints. */
 export function Avatar({ uri, name, size = sizes.avatarMd }: AvatarProps) {
-  const r = size >= sizes.avatarLg ? radius.lg : radius.md;
+  const r = size / 2; // round, like every profile picture of the app
   if (uri) return <Image source={{ uri }} style={{ width: size, height: size, borderRadius: r }} accessibilityLabel={name} contentFit="cover" transition={150} />;
   return (
     <View style={[styles.fallback, { width: size, height: size, borderRadius: r, backgroundColor: tintFor(name) }]} accessibilityLabel={name}>

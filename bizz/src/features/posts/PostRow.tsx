@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { effectiveStatus, type PostWithMedia } from '@/features/posts/api';
 import { coverUrl } from '@/features/posts/PostTile';
-import { colors, radius, spacing } from '@/theme/theme';
+import { colors, fonts, radius, spacing } from '@/theme/theme';
 import { formatPrice, StatusBadge, Text } from '@/ui';
 
 /** List row of "Mes publications": thumbnail, title, price, status, and a tag when the article is in the showcase. */
@@ -45,6 +45,6 @@ const styles = StyleSheet.create({
   thumb: { width: 56, height: 70, borderRadius: radius.sm + 2, backgroundColor: colors.mutedSoft },
   body: { flex: 1, gap: 6 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  price: { fontFamily: 'Inter_700Bold' },
+  price: { fontFamily: fonts.bodyBold },
   views: { flexDirection: 'row', alignItems: 'center', gap: 3 },
 });

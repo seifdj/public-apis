@@ -3,9 +3,9 @@ import { Tabs } from 'expo-router';
 import { useUnreadCounts } from '@/features/messages/hooks';
 import { fr } from '@/i18n/fr';
 import { GlassTabBar } from '@/ui';
-import { Home, MessageCircle, Search, Sparkles, User } from '@/ui/icons';
+import { NavHome, NavMessages, NavProfile, NavSearch, NavTop } from '@/ui/icons';
 
-const icons = { feed: Home, top: Sparkles, messages: MessageCircle, profile: User };
+const icons = { feed: NavHome, top: NavTop, messages: NavMessages, profile: NavProfile };
 
 /**
  * Searcher navigation: Feed, Top, (Recherche), Messages, Profil. The raised button in the middle is
@@ -17,7 +17,7 @@ export default function ClientLayout() {
   return (
     <Tabs
       screenOptions={{ headerShown: false }}
-      tabBar={(props) => <GlassTabBar {...props} icons={icons} darkRoutes={['feed']} badges={{ messages: unread?.client || undefined }} centerAction={{ label: fr.nav.search, icon: Search, route: 'search' }} />}
+      tabBar={(props) => <GlassTabBar {...props} icons={icons} darkRoutes={['feed']} badges={{ messages: unread?.client || undefined }} centerAction={{ label: fr.nav.search, icon: NavSearch, route: 'search' }} />}
     >
       <Tabs.Screen name="feed" options={{ title: fr.nav.feed }} />
       <Tabs.Screen name="top" options={{ title: fr.nav.top }} />
