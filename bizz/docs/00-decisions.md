@@ -189,3 +189,25 @@ L'identité ne change pas (encre, un orange, coin coupé, titres condensés). Ce
 - Page d'une publication : photo plein cadre sous la barre d'état avec les boutons posés dessus, prix en étiquette orange, hashtags en pastilles, bouton « C'est dispo ? » fixé en bas de l'écran.
 - Espace vendeur : tuiles de chiffres en couleur.
 - Tous ces réglages sont des jetons de `theme.ts` (`shadows`, `gradients`, `motion.appear`).
+
+### Étape 12 : avis et parrainage (2026-11-28)
+
+Avis
+
+- Pour noter une boutique, il faut lui avoir écrit et qu'elle ait répondu. Un message envoyé sans réponse ne suffit pas : sinon n'importe qui note n'importe quelle boutique en un message.
+- Un avis par personne et par boutique : une note de 1 à 5, un commentaire facultatif de 500 caractères au plus. Les mots interdits s'appliquent au commentaire.
+- L'auteur modifie son avis pendant 7 jours, et le supprime quand il veut. Un avis masqué par la modération ne se modifie plus.
+- La moyenne et le nombre d'avis de la boutique sont recalculés par un trigger à chaque changement ; un avis masqué ne compte plus. La moyenne s'affiche sur la page boutique, dans la recherche et dans le filtre « note ».
+- La boutique reçoit une notification à chaque nouvel avis. Elle ne peut ni le supprimer ni y répondre ; elle peut le signaler.
+- Un avis se signale comme le reste (menu trois points). Les modérateurs ont un onglet « Avis » dans la file : ignorer ou masquer, avec motif. L'auteur est prévenu et peut contester ; un admin tranche.
+- On ne note pas sa propre boutique.
+
+Parrainage
+
+- Chaque compte a un code de 8 caractères. Seul le code d'un vendeur (un compte qui a une boutique) est accepté.
+- Le code se saisit à l'inscription (champ facultatif) ou plus tard dans l'écran Parrainage, tant qu'on n'a encore rien publié. Un seul parrain par compte, pas son propre code.
+- Le bonus tombe quand la première publication du filleul est en ligne, donc après validation par un modérateur : 3 publications pour chacun (réglage `quota.referral_bonus`, modifiable dans Espace admin). Un article de vitrine ne compte pas. Cela évite les comptes créés uniquement pour le bonus.
+- Les deux reçoivent une notification. L'écran Parrainage montre le code, les boutons Partager et Copier, le nombre de vendeurs invités, ceux qui ont publié et les publications gagnées.
+- Un code faux à l'inscription ne bloque pas la création du compte : un message le signale et le code se ressaisit depuis l'écran Parrainage.
+
+File de modération : elle s'ouvre maintenant sur le premier onglet qui a du travail, au lieu de toujours s'ouvrir sur « À valider ».

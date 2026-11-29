@@ -10,6 +10,7 @@ import { useCity } from '@/features/account/hooks';
 import { useUserId } from '@/features/auth/AuthProvider';
 import { useShopBySlug, useShopPosts } from '@/features/posts/hooks';
 import { PostTile } from '@/features/posts/PostTile';
+import { ReviewsTab } from '@/features/reviews/ReviewsTab';
 import { useContactSeller } from '@/features/messages/useContactSeller';
 import { ContentMenu } from '@/features/social/ContentMenu';
 import { useIsFollowing, useSocialActions } from '@/features/social/hooks';
@@ -197,7 +198,7 @@ export default function ShopScreen() {
         </View>
 
         {tab === 'reviews' ? (
-          <EmptyState title={fr.shop.reviewsSoon} />
+          <ReviewsTab shopId={shop.id} average={shop.rating_avg} count={shop.rating_count} />
         ) : posts.isPending ? (
           <ActivityIndicator color={colors.primary} style={styles.loader} />
         ) : list.length === 0 ? (

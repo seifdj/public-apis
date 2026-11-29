@@ -7,12 +7,13 @@ import { fr } from '@/i18n/fr';
 import { publicUrl } from '@/lib/media';
 import { colors, radius, spacing } from '@/theme/theme';
 import { Avatar, formatPrice, GlassCard, PillButton, PressableScale, StatusBadge, Text } from '@/ui';
-import { Flag, Images, MessageCircle } from '@/ui/icons';
+import { Flag, Images, MessageCircle, Star } from '@/ui/icons';
 
 /** What was reported, in one line. */
 export function queueTitle(item: QueueItem): string {
   if (item.target_type === 'post') return item.post?.title ?? fr.post.notFound;
   if (item.target_type === 'message') return item.message?.body ?? fr.moderation.reportedPhoto;
+  if (item.target_type === 'review') return item.review?.body ?? fr.reviews.noComment;
   return item.shop?.name ?? fr.moderation.reportedShop;
 }
 
@@ -21,12 +22,20 @@ export function QueueThumb({ item, size = 64 }: { item: QueueItem; size?: number
   const box = { width: size, height: Math.round(size * 1.25) };
   if (item.target_type === 'post' && cover) return <Image source={{ uri: publicUrl('post-media', cover) }} style={[styles.thumb, box]} contentFit="cover" transition={150} />;
   if (item.target_type === 'shop') return <Avatar name={item.shop?.name ?? ''} uri={item.shop?.avatar_url} size={size} />;
+  if (item.target_type === 'review') {
+    return (
+      <View style={[styles.thumb, styles.thumbIcon, box]}>
+        <Star color={colors.accentText} fill={colors.accent} size={20} />
+        <Text variant="label">{item.review?.rating ?? ''} / 5</Text>
+      </View>
+    );
+  }
   return <View style={[styles.thumb, styles.thumbIcon, box]}>{item.message?.media_path ? <Images color={colors.textSecondary} size={22} /> : <MessageCircle color={colors.textSecondary} size={22} />}</View>;
 }
 
 /** Small tags that change how a report is read: automatic flag, already hidden, account already suspended. */
 export function QueueTags({ item }: { item: QueueItem }) {
-  const hidden = item.post?.visibility === 'hidden_by_moderation' || item.message?.visibility === 'hidden_by_moderation';
+  const hidden = item.post?.visibility === 'hidden_by_moderation' || item.message?.visibility === 'hidden_by_moderation' || item.review?.visibility === 'hidden_by_moderation';
   const suspended = isFuture(item.user?.suspended_until);
   if (!item.has_flag && !hidden && !suspended) return null;
   return (
@@ -38,7 +47,7 @@ export function QueueTags({ item }: { item: QueueItem }) {
   );
 }
 
-const variants: Record<Decision, 'secondary' | 'primary' | 'danger'> = { ignore: 'secondary', warn: 'primary', hide_post: 'primary', delete_message: 'primary', suspend_shop: 'danger' };
+const variants: Record<Decision, 'secondary' | 'primary' | 'danger'> = { ignore: 'secondary', warn: 'primary', hide_post: 'primary', delete_message: 'primary', hide_review: 'primary', suspend_shop: 'danger' };
 
 /** The decisions offered for a reported content: Ignorer / Masquer (or Avertir) / Suspendre. */
 export function DecisionButtons({ item, onDecide }: { item: QueueItem; onDecide: (decision: Decision) => void }) {
@@ -53,7 +62,12 @@ export function DecisionButtons({ item, onDecide }: { item: QueueItem; onDecide:
 
 /** Card of the moderation queue: the content, who it belongs to, how many reports and why, and the three decisions. */
 export function QueueCard({ item, onOpen, onDecide }: { item: QueueItem; onOpen: () => void; onDecide: (decision: Decision) => void }) {
-  const who = item.target_type === 'message' && item.user ? fr.moderation.sentBy(item.user.name) : (item.shop?.name ?? '');
+  const who =
+    item.target_type === 'message' && item.user
+      ? fr.moderation.sentBy(item.user.name)
+      : item.target_type === 'review' && item.user
+        ? `${fr.moderation.reviewBy(item.user.name)} · ${item.shop?.name ?? ''}`
+        : (item.shop?.name ?? '');
   return (
     <GlassCard style={styles.card} testID="queue-card">
       <PressableScale accessibilityRole="button" accessibilityLabel={`${queueTitle(item)}. ${fr.moderation.open}`} onPress={onOpen} haptic="none" pressedScale={0.98} style={styles.head} testID="queue-open">

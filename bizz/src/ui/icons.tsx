@@ -78,6 +78,9 @@ export const ICON_PATHS = {
   KeyRound: 'M3 9H9V15H3Z M9 12H21 M17 12V16 M20 12V15',
   Dumbbell: 'M3 9V15 M6 7V17 M18 7V17 M21 9V15 M6 12H18',
   Package: 'M4 8L12 4L20 8V17L12 21L4 17Z M4 8L12 12L20 8 M12 12V21',
+  // reviews and referral
+  Star: 'M12 3L14.7 9.1L21 9.8L16.3 14.2L17.6 21L12 17.5L6.4 21L7.7 14.2L3 9.8L9.3 9.1Z',
+  Gift: 'M4 11H20V21H4Z M3 7H21V11H3Z M12 7V21 M12 7L8 3 M12 7L16 3',
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;
@@ -150,6 +153,8 @@ export const Car = make('Car');
 export const KeyRound = make('KeyRound');
 export const Dumbbell = make('Dumbbell');
 export const Package = make('Package');
+export const Star = make('Star');
+export const Gift = make('Gift');
 
 // --- Brand mark -----------------------------------------------------------------------------
 

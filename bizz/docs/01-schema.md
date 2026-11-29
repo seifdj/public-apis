@@ -946,6 +946,17 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - `create_post` et `update_post` décident de l'état selon `private.review_required(uid)`. `review_post(post, valider, motif)` et `moderation_review_queue()` pour les modérateurs. `private.approve_post` met en ligne et date la publication ; `private.notify_reviewers` prévient les modérateurs de la zone.
 - Un refus écrit une ligne `remove_post` dans `moderation_actions` ; `revert_action` et `decide_appeal` savent la lever.
 
+## 7.16 Avis et parrainage (migrations 0026 et 0027)
+
+- `moderation_action_kind` gagne `hide_review` (migration séparée, même raison que 0024).
+- `reviews` : un avis par (`shop_id`, `author_id`), `rating` de 1 à 5, `body` de 500 caractères au plus, `visibility`. Lecture : avis visibles pour tous, le sien toujours, ceux de sa zone pour un modérateur. Aucune écriture directe : tout passe par les fonctions.
+- Trigger `reviews_refresh_rating` : recalcule `shops.rating_avg` et `shops.rating_count` sur les avis visibles.
+- `review_status(shop)` renvoie `{can_review, reason, review}` avec `reason` parmi `ok`, `own_shop`, `no_message`, `no_reply`. `save_review(shop, note, commentaire)` crée ou modifie (erreurs `CANNOT_REVIEW_OWN`, `REVIEW_NEEDS_EXCHANGE`, `INVALID_RATING`, `REVIEW_TOO_LONG`, `FORBIDDEN_CONTENT`, `REVIEW_LOCKED`). `delete_review(avis)`. `shop_reviews(shop, limit, offset)`.
+- `private.review_exchange(shop, uid)` : vrai si le client a écrit à la boutique et que le vendeur a répondu dans la même conversation.
+- Signalement et modération : `report_target('review', …)`, `reports.review_id` et `moderation_actions.review_id`, décision `hide_review` dans `moderate`, levée dans `revert_action` et `decide_appeal`, objet `review` dans `moderation_queue()`.
+- `referrals` : (`referrer_id`, `referee_id` unique, `rewarded_at`). `apply_referral(code)` (erreurs `REFERRAL_ALREADY_SET`, `REFERRAL_TOO_LATE`, `REFERRAL_CODE_UNKNOWN`, `REFERRAL_OWN_CODE`). `my_referral()` renvoie le code, le bonus, les compteurs et le parrain.
+- Trigger `posts_reward_referral` : à la première publication (hors vitrine) qui passe à `visible`, `private.reward_referral` crédite `quota.referral_bonus` publications à chacun (`post_credits`, source `referral`) et notifie les deux.
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :

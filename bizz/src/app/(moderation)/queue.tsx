@@ -15,13 +15,14 @@ import { colors, spacing } from '@/theme/theme';
 import { Chip, EmptyState, Screen, Text } from '@/ui';
 import { CircleCheck } from '@/ui/icons';
 
-type ReportTab = Exclude<ReportTargetKind, 'review'>;
-type Tab = 'review' | ReportTab;
-const TABS: Tab[] = ['review', 'post', 'shop', 'message'];
+type ReportTab = ReportTargetKind;
+type Tab = 'validate' | ReportTab;
+// 'validate' = posts waiting to go online; the four others are the kinds of reported content
+const TABS: Tab[] = ['validate', 'post', 'shop', 'message', 'review'];
 
 /**
- * 11. Modération : compteur « à traiter », puis quatre onglets. « À valider » : les publications qui attendent
- * d'être mises en ligne (Valider / Refuser). Publications / Comptes / Messages : les signalements (Ignorer / Masquer / Suspendre).
+ * 11. Modération : compteur « à traiter », puis cinq onglets. « À valider » : les publications qui attendent
+ * d'être mises en ligne (Valider / Refuser). Publications / Comptes / Messages / Avis : les signalements (Ignorer / Masquer / Suspendre).
  */
 export default function QueueScreen() {
   const router = useRouter();
@@ -29,30 +30,34 @@ export default function QueueScreen() {
   const reviews = useReviewQueue();
   const act = useModerate();
   const review = useReviewPost();
-  const [tab, setTab] = useState<Tab>('review');
+  const [picked, setPicked] = useState<Tab | null>(null);
   const [pending, setPending] = useState<{ item: QueueItem; decision: Decision } | null>(null);
   const [refusing, setRefusing] = useState<ReviewItem | null>(null);
   const allReports = reports.data ?? [];
   const toValidate = reviews.data ?? [];
-  const count = (t: Tab) => (t === 'review' ? toValidate.length : allReports.filter((i) => i.target_type === t).length);
-  const label = (t: Tab) => (t === 'review' ? fr.review.tab : fr.moderation.tabs[t]);
-  const shown = tab === 'review' ? [] : allReports.filter((i) => i.target_type === tab);
-  const query = tab === 'review' ? reviews : reports;
+  const count = (t: Tab) => (t === 'validate' ? toValidate.length : allReports.filter((i) => i.target_type === t).length);
+  const label = (t: Tab) => (t === 'validate' ? fr.review.tab : fr.moderation.tabs[t]);
+  // until the moderator picks a tab, open the first one that has work
+  const tab = picked ?? TABS.find((t) => count(t) > 0) ?? 'validate';
+  const shown = tab === 'validate' ? [] : allReports.filter((i) => i.target_type === tab);
+  const query = tab === 'validate' ? reviews : reports;
+  // both lists are needed to choose the opening tab
+  const loading = picked === null ? reviews.isPending || reports.isPending : query.isPending;
 
   return (
     <Screen withTabBar>
       <ModerationHeader title={fr.moderation.toHandle(allReports.length + toValidate.length)} />
       <View style={styles.tabs}>
         {TABS.map((t) => (
-          <Chip key={t} label={count(t) > 0 ? `${label(t)} ${count(t)}` : label(t)} selected={tab === t} onPress={() => setTab(t)} onBackground testID={`queue-tab-${t}`} />
+          <Chip key={t} label={count(t) > 0 ? `${label(t)} ${count(t)}` : label(t)} selected={tab === t} onPress={() => setPicked(t)} onBackground testID={`queue-tab-${t}`} />
         ))}
       </View>
 
-      {query.isPending ? (
+      {loading ? (
         <ActivityIndicator color={colors.primary} style={styles.loader} />
       ) : query.isError ? (
         <EmptyState title={fr.moderation.notAllowed.title} description={toUserMessage(query.error)} />
-      ) : tab === 'review' ? (
+      ) : tab === 'validate' ? (
         toValidate.length === 0 ? (
           <EmptyState icon={<CircleCheck color={colors.success} size={28} />} title={fr.review.empty.title} description={fr.review.empty.body} />
         ) : (

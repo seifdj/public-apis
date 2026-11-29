@@ -15,5 +15,6 @@ export const formatMoment = (iso: string) => dayMonthTime.format(new Date(iso));
 /** "Publication masquée", "Message rétabli"… A lifted hide is stored as unhide_post whatever was hidden. */
 export function actionLabel(a: Pick<HistoryItem | MyDecision, 'action' | 'target_type'>): string {
   if (a.action === 'unhide_post' && a.target_type === 'message') return fr.moderation.actions.unhide_message;
+  if (a.action === 'unhide_post' && a.target_type === 'review') return fr.moderation.actions.unhide_review;
   return fr.moderation.actions[a.action];
 }

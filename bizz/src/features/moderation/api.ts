@@ -24,6 +24,7 @@ export interface QueueItem {
   user: { id: string; name: string; username: string; suspended_until: string | null } | null;
   post: { id: string; title: string; description: string | null; price_cents: number | null; price_mode: 'fixed' | 'on_quote'; visibility: string; is_showcase: boolean; deleted: boolean; media: string[] } | null;
   message: { id: string; body: string | null; kind: string; media_path: string | null; visibility: string; created_at: string } | null;
+  review: { id: string; rating: number; body: string | null; visibility: string; created_at: string } | null;
   past_actions: { action: ModerationActionKind; reason: string; created_at: string; appeal_status: AppealStatus; reverted: boolean }[];
 }
 
@@ -105,7 +106,7 @@ export async function fetchModerationHistory(): Promise<HistoryItem[]> {
   return (data ?? []) as unknown as HistoryItem[];
 }
 
-export type Decision = 'ignore' | 'warn' | 'hide_post' | 'delete_message' | 'suspend_shop';
+export type Decision = 'ignore' | 'warn' | 'hide_post' | 'delete_message' | 'hide_review' | 'suspend_shop';
 
 export async function moderate(reportId: string, action: Decision, reason: string, days?: number): Promise<string> {
   const { data, error } = await supabase.rpc('moderate', { p_report_id: reportId, p_action: action, p_reason: reason.trim() || undefined, p_days: action === 'suspend_shop' ? days : undefined });
@@ -157,12 +158,13 @@ export async function appealAction(actionId: string, text: string): Promise<void
 
 /** Decisions a person can contest: everything that restricts them, as long as it was not lifted. */
 export function canAppeal(d: Pick<MyDecision, 'action' | 'appeal_status' | 'reverted_at'>): boolean {
-  return d.appeal_status === 'none' && !d.reverted_at && ['hide_post', 'remove_post', 'delete_message', 'suspend_shop', 'warn'].includes(d.action);
+  return d.appeal_status === 'none' && !d.reverted_at && ['hide_post', 'remove_post', 'delete_message', 'hide_review', 'suspend_shop', 'warn'].includes(d.action);
 }
 
 /** What the moderator may decide for a kind of content. */
 export function decisionsFor(target: ReportTargetKind): Decision[] {
   if (target === 'post') return ['ignore', 'hide_post', 'suspend_shop'];
   if (target === 'message') return ['ignore', 'delete_message', 'suspend_shop'];
+  if (target === 'review') return ['ignore', 'hide_review', 'suspend_shop'];
   return ['ignore', 'warn', 'suspend_shop'];
 }

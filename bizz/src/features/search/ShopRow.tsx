@@ -20,6 +20,7 @@ export function ShopRow({ shop, onPress, first = false }: { shop: DirectoryShop;
           {shop.is_founder ? <StatusBadge kind="founder" /> : null}
         </View>
         <Text variant="caption" tone="secondary" numberOfLines={1}>
+          {shop.rating_count > 0 && shop.rating_avg !== null ? `${fr.reviews.average(shop.rating_avg.toFixed(1).replace('.', ','))} · ` : ''}
           {where} · {fr.library.postsCount(shop.posts_count)}
         </Text>
       </View>

@@ -116,6 +116,7 @@ do $$ declare leaked text; begin
        'public.admin_settings', 'public.admin_update_setting', 'public.admin_categories', 'public.admin_save_category',
        'public.admin_keywords', 'public.admin_add_keyword', 'public.admin_remove_keyword',
        'public.review_post', 'public.moderation_review_queue',
+       'public.review_status', 'public.save_review', 'public.delete_review', 'public.shop_reviews', 'public.apply_referral', 'public.my_referral',
        'public.start_conversation', 'public.send_message', 'public.mark_conversation_read', 'public.my_conversations',
        'public.unread_counts', 'public.register_device_token', 'private.is_conversation_participant',
        'private.is_admin', 'private.is_moderator', 'private.mod_covers', 'private.is_blocked_between',
@@ -623,7 +624,7 @@ do $$ begin
   assert public.report_target('shop', (select v from public.test_ids where k = 'shop4'), 'counterfeit') is not null, 'shop report';
 end $$;
 select public.test_expect_error($q$select public.report_target('post', gen_random_uuid(), 'spam')$q$, 'TARGET_NOT_FOUND');
-select public.test_expect_error($q$select public.report_target('review', gen_random_uuid(), 'spam')$q$, 'UNSUPPORTED_TARGET');
+select public.test_expect_error($q$select public.report_target('review', gen_random_uuid(), 'spam')$q$, 'TARGET_NOT_FOUND');
 select public.test_expect_error($q$insert into public.reports (reporter_id, target_type, shop_id, reason, department, city_id) values (auth.uid(), 'shop', (select v from public.test_ids where k = 'shop4'), 'spam', '75', 75056)$q$, 'permission denied');
 reset role;
 do $$ begin
@@ -1504,6 +1505,181 @@ begin
   assert (select visibility = 'visible' and approved_at is not null from public.posts where id = v_id), 'validation switched off: online at once';
 end $$;
 reset role;
+
+-- 0027: reviews. User 2 already exchanged messages with "sweetcakes" (user 3); user 4 never wrote to it.
+delete from public.notifications; delete from public.reports; delete from public.moderation_actions; delete from public.blocks;
+update public.profiles set is_moderator = true, is_admin = false, moderation_scope = 'department', moderation_zone = '69' where id = '00000000-0000-0000-0000-000000000001';
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  assert public.review_status((select id from public.shops where slug = 'sweetcakes'))->>'reason' = 'own_shop', 'nobody reviews their own shop';
+end $$;
+select public.test_expect_error($q$select public.save_review((select id from public.shops where slug = 'sweetcakes'), 5, 'Je suis le meilleur')$q$, 'CANNOT_REVIEW_OWN');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000004","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  assert public.review_status((select id from public.shops where slug = 'sweetcakes')) = '{"can_review": false, "reason": "no_message", "review": null}'::jsonb, 'never wrote: cannot review';
+end $$;
+select public.test_expect_error($q$select public.save_review((select id from public.shops where slug = 'sweetcakes'), 5, 'Top')$q$, 'REVIEW_NEEDS_EXCHANGE');
+insert into public.test_ids select 'rev_conv', public.start_conversation((select id from public.shops where slug = 'sweetcakes'), null, 'text', 'Bonjour, vous livrez à Paris ?');
+do $$ begin
+  assert public.review_status((select id from public.shops where slug = 'sweetcakes'))->>'reason' = 'no_reply', 'wrote, but the shop has not answered yet';
+end $$;
+select public.test_expect_error($q$select public.save_review((select id from public.shops where slug = 'sweetcakes'), 5, 'Top')$q$, 'REVIEW_NEEDS_EXCHANGE');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+select public.send_message((select v from public.test_ids where k = 'rev_conv'), 'Oui, en point relais.', null);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+select public.test_expect_error($q$select public.save_review((select id from public.shops where slug = 'sweetcakes'), 6, 'Trop bien')$q$, 'INVALID_RATING');
+select public.test_expect_error($q$select public.save_review((select id from public.shops where slug = 'sweetcakes'), 0)$q$, 'INVALID_RATING');
+select public.test_expect_error($q$select public.save_review((select id from public.shops where slug = 'sweetcakes'), 4, repeat('a', 501))$q$, 'REVIEW_TOO_LONG');
+select public.test_expect_error($q$select public.save_review((select id from public.shops where slug = 'sweetcakes'), 1, 'Il vend des armes de collection')$q$, 'FORBIDDEN_CONTENT');
+select public.test_expect_error($q$select public.save_review(gen_random_uuid(), 4)$q$, 'SHOP_NOT_FOUND');
+insert into public.test_ids select 'rev2', public.save_review((select id from public.shops where slug = 'sweetcakes'), 4, '  Très bon gâteau, livré à l''heure.  ');
+do $$ declare st jsonb := public.review_status((select id from public.shops where slug = 'sweetcakes'));
+begin
+  assert (select rating_avg = 4.00 and rating_count = 1 from public.shops where slug = 'sweetcakes'), 'the average follows the first review';
+  assert (st->>'can_review')::boolean and st->'review'->>'body' = 'Très bon gâteau, livré à l''heure.' and (st->'review'->>'editable')::boolean, 'my review: ' || st::text;
+  assert public.save_review((select id from public.shops where slug = 'sweetcakes'), 2) = (select v from public.test_ids where k = 'rev2'), 'one review per person: saving again changes it';
+  assert (select rating_avg = 2.00 and rating_count = 1 from public.shops where slug = 'sweetcakes'), 'the average follows the change';
+  assert (select body is null and rating = 2 from public.reviews where id = (select v from public.test_ids where k = 'rev2')), 'comment removed';
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000004","role":"authenticated","app_metadata":{}}', false);
+insert into public.test_ids select 'rev4', public.save_review((select id from public.shops where slug = 'sweetcakes'), 5, 'Parfait.');
+do $$ begin
+  assert (select rating_avg = 3.50 and rating_count = 2 from public.shops where slug = 'sweetcakes'), 'average of two reviews';
+  assert (select count(*) from public.shop_reviews((select id from public.shops where slug = 'sweetcakes'))) = 2 and (select count(*) from public.shop_reviews((select id from public.shops where slug = 'sweetcakes')) where mine) = 1, 'reviews listed';
+  assert (select author_name from public.shop_reviews((select id from public.shops where slug = 'sweetcakes')) where mine) = 'Karim', 'with the name of who wrote them';
+end $$;
+select public.test_expect_error($q$select public.delete_review((select v from public.test_ids where k = 'rev2'))$q$, 'REVIEW_NOT_FOUND');
+reset role;
+do $$ begin
+  assert (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000003' and title = 'Nouvel avis : 4 sur 5') = 1 and
+         (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000003' and title like 'Nouvel avis%') = 2, 'the seller is told about a new review, not about a change';
+end $$;
+update public.reviews set created_at = now() - interval '8 days' where id = (select v from public.test_ids where k = 'rev4');
+set role authenticated;
+select public.test_expect_error($q$select public.save_review((select id from public.shops where slug = 'sweetcakes'), 1, 'Je change d''avis')$q$, 'REVIEW_LOCKED');
+select public.delete_review((select v from public.test_ids where k = 'rev4'));
+do $$ begin
+  assert (select rating_avg = 2.00 and rating_count = 1 from public.shops where slug = 'sweetcakes'), 'a deleted review leaves the average';
+end $$;
+insert into public.test_ids select 'rev4b', public.save_review((select id from public.shops where slug = 'sweetcakes'), 1, 'Arnaque totale, à fuir.');
+-- the seller reports the review; a moderator hides it, then restores it
+select public.test_expect_error($q$select public.report_target('review', (select v from public.test_ids where k = 'rev4b'), 'harassment')$q$, 'CANNOT_REPORT_OWN');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+insert into public.test_ids select 'rev_report', public.report_target('review', (select v from public.test_ids where k = 'rev4b'), 'harassment', 'Ce client n''a jamais commandé.');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+do $$ declare q jsonb := public.moderation_queue();
+begin
+  assert jsonb_array_length(q) = 1 and q->0->>'target_type' = 'review' and q->0->'review'->>'body' = 'Arnaque totale, à fuir.' and (q->0->'review'->>'rating')::int = 1
+         and q->0->'user'->>'id' = '00000000-0000-0000-0000-000000000004' and q->0->'shop'->>'slug' = 'sweetcakes', 'reported review in the queue: ' || q::text;
+end $$;
+select public.test_expect_error($q$select public.moderate((select v from public.test_ids where k = 'rev_report'), 'hide_post', 'Pas une publication')$q$, 'INVALID_ACTION');
+insert into public.test_ids select 'rev_action', public.moderate((select v from public.test_ids where k = 'rev_report'), 'hide_review', 'Accusation sans commande à l''appui.');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000004","role":"authenticated","app_metadata":{}}', false);
+do $$ declare st jsonb := public.review_status((select id from public.shops where slug = 'sweetcakes'));
+begin
+  assert st->'review'->>'visibility' = 'hidden_by_moderation' and not (st->'review'->>'editable')::boolean, 'its author sees it hidden';
+  assert (select count(*) from public.shop_reviews((select id from public.shops where slug = 'sweetcakes'))) = 1, 'a hidden review is not listed';
+  assert (select count(*) from public.moderation_actions where action = 'hide_review' and review_id = (select v from public.test_ids where k = 'rev4b')) = 1, 'its author reads the decision';
+end $$;
+select public.test_expect_error($q$select public.save_review((select id from public.shops where slug = 'sweetcakes'), 5, 'Finalement très bien')$q$, 'REVIEW_LOCKED');
+reset role;
+do $$ begin
+  assert (select rating_avg = 2.00 and rating_count = 1 from public.shops where slug = 'sweetcakes'), 'a hidden review leaves the average';
+  assert (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000004' and title = 'Avis masqué' and body = 'Accusation sans commande à l''appui.') = 1, 'its author is told why';
+end $$;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+select public.revert_moderation((select v from public.test_ids where k = 'rev_action'), 'Commande retrouvée, avis rétabli.');
+reset role;
+do $$ begin
+  assert (select visibility from public.reviews where id = (select v from public.test_ids where k = 'rev4b')) = 'visible' and (select rating_avg = 1.50 and rating_count = 2 from public.shops where slug = 'sweetcakes'), 'restored review counts again';
+  assert (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000004' and title = 'Avis rétabli') = 1, 'restoration notified';
+end $$;
+
+-- 0027: referral. User 5 and user 6 are new sellers in Lyon; user 3 ("sweetcakes") is the referrer.
+insert into auth.users (id, phone, phone_confirmed_at) values ('00000000-0000-0000-0000-000000000005', '+33600000005', now()), ('00000000-0000-0000-0000-000000000006', '+33600000006', now());
+insert into storage.objects (bucket_id, name, owner) values ('post-media', '00000000-0000-0000-0000-000000000005/a.jpg', '00000000-0000-0000-0000-000000000005'), ('post-media', '00000000-0000-0000-0000-000000000006/a.jpg', '00000000-0000-0000-0000-000000000006');
+update public.app_settings set value = '3' where key = 'quota.referral_bonus';
+delete from public.notifications; delete from public.post_credits;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000005","role":"authenticated","app_metadata":{}}', false);
+select public.complete_profile('filleul_cinq', 'Lina', 69123);
+select public.open_shop('Les douceurs de Lina');
+select public.test_expect_error($q$select public.apply_referral('ZZZZZZZZ')$q$, 'REFERRAL_CODE_UNKNOWN');
+select public.test_expect_error($q$select public.apply_referral('')$q$, 'REFERRAL_CODE_UNKNOWN');
+select public.test_expect_error($q$select public.apply_referral((select referral_code from public.get_my_profile()))$q$, 'REFERRAL_OWN_CODE');
+do $$ begin
+  assert (public.my_referral()->>'can_apply')::boolean and public.my_referral()->>'referrer' is null and char_length(public.my_referral()->>'code') = 8, 'my code, nothing applied yet';
+end $$;
+reset role;
+insert into public.test_ids values ('ref_code', gen_random_uuid());
+do $$ begin perform set_config('test.code', (select referral_code from public.profiles where id = '00000000-0000-0000-0000-000000000003'), false); end $$;
+set role authenticated;
+select public.apply_referral(' ' || lower(current_setting('test.code')) || ' ');
+select public.test_expect_error($q$select public.apply_referral(current_setting('test.code'))$q$, 'REFERRAL_ALREADY_SET');
+do $$ declare m jsonb := public.my_referral();
+begin
+  assert m->>'referrer' = 'Sarah' and not (m->>'can_apply')::boolean and not (m->>'referrer_rewarded')::boolean, 'referrer set: ' || m::text;
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+do $$ declare m jsonb := public.my_referral();
+begin
+  assert (m->>'invited')::int = 1 and (m->>'rewarded')::int = 0 and (m->>'credits_earned')::int = 0 and (m->>'bonus')::int = 3, 'referrer side before the first publication: ' || m::text;
+end $$;
+select public.test_expect_error($q$select public.apply_referral('ZZZZZZZZ')$q$, 'REFERRAL_TOO_LATE');
+-- first publication of the referee (validation is off here: online at once): both get 3 publications
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000005","role":"authenticated","app_metadata":{}}', false);
+insert into public.test_ids select 'ref_post', public.create_post(public.test_post_payload('Cannelés bordelais par six', array['00000000-0000-0000-0000-000000000005/a.jpg']));
+do $$ begin
+  assert (select credits from public.get_post_allowance()) = 3, 'the referee gets the bonus';
+  assert (public.my_referral()->>'referrer_rewarded')::boolean, 'reward recorded';
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+do $$ declare m jsonb := public.my_referral();
+begin
+  assert (select credits from public.get_post_allowance()) = 3, 'the referrer gets the bonus';
+  assert (m->>'rewarded')::int = 1 and (m->>'credits_earned')::int = 3, 'referrer side after: ' || m::text;
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000005","role":"authenticated","app_metadata":{}}', false);
+select public.create_post(public.test_post_payload('Financiers aux amandes', array['00000000-0000-0000-0000-000000000005/a.jpg']));
+reset role;
+do $$ begin
+  assert (select coalesce(sum(amount), 0) from public.post_credits where user_id = '00000000-0000-0000-0000-000000000003' and source = 'referral') = 3, 'only the first publication is rewarded';
+  assert (select count(*) from public.notifications where kind = 'referral' and user_id in ('00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000005')) = 2, 'both are told';
+  assert (select body like 'Lina vient de publier%' from public.notifications where kind = 'referral' and user_id = '00000000-0000-0000-0000-000000000003'), 'the referrer learns who';
+end $$;
+-- with validation on, the bonus waits for the moderator; a showcase article never counts
+update public.app_settings set value = 'true' where key = 'moderation.review_required';
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000006","role":"authenticated","app_metadata":{}}', false);
+select public.complete_profile('filleul_six', 'Noé', 69123);
+select public.open_shop('Chez Noé');
+select public.apply_referral(current_setting('test.code'));
+insert into public.test_ids select 'ref_sc', public.create_post(public.test_post_payload('Granola maison en vitrine', array['00000000-0000-0000-0000-000000000006/a.jpg'], '{"showcase": true}'));
+insert into public.test_ids select 'ref_post6', public.create_post(public.test_post_payload('Granola maison au miel', array['00000000-0000-0000-0000-000000000006/a.jpg']));
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+select public.review_post((select v from public.test_ids where k = 'ref_sc'), true);
+reset role;
+do $$ begin
+  assert (select rewarded_at is null from public.referrals where referee_id = '00000000-0000-0000-0000-000000000006'), 'no bonus for a showcase article, nor while the publication waits';
+end $$;
+set role authenticated;
+select public.review_post((select v from public.test_ids where k = 'ref_post6'), true);
+reset role;
+do $$ begin
+  assert (select rewarded_at is not null from public.referrals where referee_id = '00000000-0000-0000-0000-000000000006'), 'bonus when the first publication is validated';
+  assert (select coalesce(sum(amount), 0) from public.post_credits where user_id = '00000000-0000-0000-0000-000000000003' and source = 'referral') = 6 and
+         (select coalesce(sum(amount), 0) from public.post_credits where user_id = '00000000-0000-0000-0000-000000000006' and source = 'referral') = 3, 'credits of the second referral';
+end $$;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  assert (select count(*) from public.referrals) = 0, 'RLS: the referrals of others are not readable';
+end $$;
+reset role;
+update public.app_settings set value = 'false' where key = 'moderation.review_required';
+update public.profiles set is_moderator = false, moderation_scope = null, moderation_zone = null where id = '00000000-0000-0000-0000-000000000001';
 SQL
 
 $PSQL -c "drop database $DB" >/dev/null

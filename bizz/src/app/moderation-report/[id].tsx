@@ -9,6 +9,7 @@ import { DecisionSheet } from '@/features/moderation/DecisionSheet';
 import { formatMoment } from '@/features/moderation/format';
 import { useModerate, useModerationQueue } from '@/features/moderation/hooks';
 import { DecisionButtons, QueueTags, queueTitle } from '@/features/moderation/QueueCard';
+import { Stars } from '@/features/reviews/Stars';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { publicUrl } from '@/lib/media';
@@ -48,6 +49,23 @@ function Content({ item }: { item: QueueItem }) {
         {item.message.media_path ? photo ? <Image source={{ uri: photo }} style={styles.messagePhoto} contentFit="cover" transition={150} /> : <Text tone="secondary">{fr.moderation.reportedPhoto}</Text> : null}
         <Text variant="caption" tone="muted" style={styles.gap}>
           {formatMoment(item.message.created_at)}
+        </Text>
+      </GlassCard>
+    );
+  }
+  if (item.target_type === 'review' && item.review) {
+    return (
+      <GlassCard testID="report-content">
+        <Text variant="label" tone="secondary">
+          {fr.moderation.reportedReview}
+          {item.user ? ` · ${fr.moderation.reviewBy(item.user.name)}` : ''}
+        </Text>
+        <View style={styles.gap}>
+          <Stars value={item.review.rating} />
+        </View>
+        <Text style={styles.gap}>{item.review.body ?? fr.reviews.noComment}</Text>
+        <Text variant="caption" tone="muted" style={styles.gap}>
+          {formatMoment(item.review.created_at)}
         </Text>
       </GlassCard>
     );

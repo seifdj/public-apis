@@ -8,6 +8,7 @@ import { formatCity } from '@/features/account/CityPicker';
 import { useCity, useMyProfile, useMyShop } from '@/features/account/hooks';
 import { ModeSwitchCard } from '@/features/account/ModeSwitchCard';
 import { useMyPosts, useShowcaseAllowance } from '@/features/posts/hooks';
+import { ReferralCard } from '@/features/referral/ReferralCard';
 import { coverUrl } from '@/features/posts/PostTile';
 import { fr } from '@/i18n/fr';
 import { colors, radius, sizes, spacing } from '@/theme/theme';
@@ -112,6 +113,9 @@ export default function ShopScreen() {
           testID="my-showcase-add"
         />
       </GlassCard>
+      <View style={styles.block}>
+        <ReferralCard />
+      </View>
       <View style={styles.block}>
         <ModeSwitchCard current="seller" />
       </View>

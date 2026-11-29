@@ -2,13 +2,14 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'expo-router';
 import { AtSign } from '@/ui/icons';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { AvatarPicker } from '@/features/account/AvatarPicker';
 import { type CityLite, completeProfile, isUsernameAvailable, uploadAvatar } from '@/features/account/api';
 import { CityPicker } from '@/features/account/CityPicker';
 import { useInvalidateAccount, useMyProfile } from '@/features/account/hooks';
 import { signOut } from '@/features/auth/api';
+import { applyReferral, cleanReferralCode } from '@/features/referral/api';
 import { useUserId } from '@/features/auth/AuthProvider';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
@@ -38,6 +39,7 @@ export default function ProfileSetupScreen() {
   const [city, setCity] = useState<CityLite | null>(null);
   const [avatarUri, setAvatarUri] = useState<string | null>(profile?.avatar_url ?? null);
   const [accepted, setAccepted] = useState(false);
+  const [referralCode, setReferralCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,6 +70,8 @@ export default function ProfileSetupScreen() {
       const isLocalFile = !!avatarUri && !/^https?:/.test(avatarUri);
       const avatarUrl = isLocalFile ? await uploadAvatar(userId, avatarUri) : null;
       await completeProfile({ username, displayName: displayName.trim(), cityId: city.id, avatarUrl });
+      // the account exists from here: a wrong referral code must not block the sign-up
+      if (referralCode) await applyReferral(referralCode).catch(() => Alert.alert(fr.referral.signupFailed));
       await invalidate(); // the root guard then leaves this screen
     } catch (e) {
       setError(toUserMessage(e));
@@ -132,6 +136,17 @@ export default function ProfileSetupScreen() {
           testID="username"
         />
         <CityPicker label={fr.profileSetup.city} value={city} onChange={setCity} />
+        <TextField
+          label={fr.referral.codeLabel}
+          optional={fr.common.optional}
+          value={referralCode}
+          onChangeText={(t) => setReferralCode(cleanReferralCode(t))}
+          placeholder={fr.referral.codePlaceholder}
+          hint={fr.referral.signupHint}
+          autoCapitalize="characters"
+          autoCorrect={false}
+          testID="referral-code-input"
+        />
         <Checkbox checked={accepted} onChange={setAccepted} label={`${fr.profileSetup.acceptPrefix}${fr.auth.terms}${fr.auth.legalAnd}${fr.auth.privacy}`}>
           <Text variant="caption" tone="secondary">
             {fr.profileSetup.acceptPrefix}

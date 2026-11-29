@@ -23,7 +23,7 @@ export interface ContentMenuProps {
 
 type Step = 'menu' | 'reasons' | 'sent' | 'block' | 'blocked';
 
-/** The "…" sheet on a post or a shop: report (with a reason) or block the seller. */
+/** The "…" sheet on a post, a shop, a message or a review: report (with a reason) or block its author. */
 export function ContentMenu({ visible, onClose, target, seller, onBlocked }: ContentMenuProps) {
   const [step, setStep] = useState<Step>('menu');
   const [reason, setReason] = useState<ReportReason | null>(null);
@@ -68,10 +68,15 @@ export function ContentMenu({ visible, onClose, target, seller, onBlocked }: Con
           <ListRow
             first
             icon={<Flag color={colors.primary} size={20} />}
-            label={target.type === 'post' ? fr.report.menuReportPost : target.type === 'message' ? fr.report.menuReportMessage : fr.report.menuReportShop}
+            label={target.type === 'post' ? fr.report.menuReportPost : target.type === 'message' ? fr.report.menuReportMessage : target.type === 'review' ? fr.report.menuReportReview : fr.report.menuReportShop}
             onPress={() => setStep('reasons')}
           />
-          <ListRow tone="danger" icon={<Ban color={colors.danger} size={20} />} label={target.type === 'message' ? fr.report.menuBlockAccount : fr.report.menuBlock} onPress={() => setStep('block')} />
+          <ListRow
+            tone="danger"
+            icon={<Ban color={colors.danger} size={20} />}
+            label={target.type === 'message' || target.type === 'review' ? fr.report.menuBlockAccount : fr.report.menuBlock}
+            onPress={() => setStep('block')}
+          />
         </View>
       ) : null}
 
@@ -108,7 +113,12 @@ export function ContentMenu({ visible, onClose, target, seller, onBlocked }: Con
       ) : null}
 
       {step === 'blocked' ? (
-        <EmptyState icon={<Ban color={colors.primary} size={28} />} title={target.type === 'message' ? fr.report.blockedAccount : fr.report.blocked} actionLabel={fr.common.close} onAction={close} />
+        <EmptyState
+          icon={<Ban color={colors.primary} size={28} />}
+          title={target.type === 'message' || target.type === 'review' ? fr.report.blockedAccount : fr.report.blocked}
+          actionLabel={fr.common.close}
+          onAction={close}
+        />
       ) : null}
     </Sheet>
   );

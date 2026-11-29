@@ -547,6 +547,7 @@ export type Database = {
           reports_closed: number
           reverted_at: string | null
           reverts_action_id: string | null
+          review_id: string | null
           shop_id: string | null
           suspended_until: string | null
           target_type: Database["public"]["Enums"]["report_target"]
@@ -571,6 +572,7 @@ export type Database = {
           reports_closed?: number
           reverted_at?: string | null
           reverts_action_id?: string | null
+          review_id?: string | null
           shop_id?: string | null
           suspended_until?: string | null
           target_type: Database["public"]["Enums"]["report_target"]
@@ -595,6 +597,7 @@ export type Database = {
           reports_closed?: number
           reverted_at?: string | null
           reverts_action_id?: string | null
+          review_id?: string | null
           shop_id?: string | null
           suspended_until?: string | null
           target_type?: Database["public"]["Enums"]["report_target"]
@@ -648,6 +651,13 @@ export type Database = {
             columns: ["reverts_action_id"]
             isOneToOne: false
             referencedRelation: "moderation_actions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "moderation_actions_review_id_fkey"
+            columns: ["review_id"]
+            isOneToOne: false
+            referencedRelation: "reviews"
             referencedColumns: ["id"]
           },
           {
@@ -1152,6 +1162,62 @@ export type Database = {
           },
         ]
       }
+      referrals: {
+        Row: {
+          code_used: string
+          created_at: string
+          id: string
+          referee_id: string
+          referrer_id: string
+          rewarded_at: string | null
+        }
+        Insert: {
+          code_used: string
+          created_at?: string
+          id?: string
+          referee_id: string
+          referrer_id: string
+          rewarded_at?: string | null
+        }
+        Update: {
+          code_used?: string
+          created_at?: string
+          id?: string
+          referee_id?: string
+          referrer_id?: string
+          rewarded_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referrals_referee_id_fkey"
+            columns: ["referee_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "referrals_referee_id_fkey"
+            columns: ["referee_id"]
+            isOneToOne: true
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "referrals_referrer_id_fkey"
+            columns: ["referrer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "referrals_referrer_id_fkey"
+            columns: ["referrer_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reports: {
         Row: {
           action_id: string | null
@@ -1258,7 +1324,79 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "reports_review_id_fkey"
+            columns: ["review_id"]
+            isOneToOne: false
+            referencedRelation: "reviews"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "reports_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reviews: {
+        Row: {
+          author_id: string
+          body: string | null
+          conversation_id: string | null
+          created_at: string
+          id: string
+          rating: number
+          shop_id: string
+          updated_at: string
+          visibility: Database["public"]["Enums"]["visibility"]
+        }
+        Insert: {
+          author_id: string
+          body?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          id?: string
+          rating: number
+          shop_id: string
+          updated_at?: string
+          visibility?: Database["public"]["Enums"]["visibility"]
+        }
+        Update: {
+          author_id?: string
+          body?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          id?: string
+          rating?: number
+          shop_id?: string
+          updated_at?: string
+          visibility?: Database["public"]["Enums"]["visibility"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_shop_id_fkey"
             columns: ["shop_id"]
             isOneToOne: false
             referencedRelation: "shops"
@@ -1638,6 +1776,7 @@ export type Database = {
         Args: { p_action_id: string; p_text: string }
         Returns: undefined
       }
+      apply_referral: { Args: { p_code: string }; Returns: undefined }
       auth_hook_add_claims: { Args: { event: Json }; Returns: Json }
       block_user: { Args: { p_user_id: string }; Returns: undefined }
       cancel_account_deletion: { Args: never; Returns: undefined }
@@ -1660,6 +1799,7 @@ export type Database = {
         Returns: undefined
       }
       delete_post: { Args: { p_post_id: string }; Returns: undefined }
+      delete_review: { Args: { p_review_id: string }; Returns: undefined }
       drops_today: {
         Args: never
         Returns: {
@@ -1835,6 +1975,7 @@ export type Database = {
           unread: number
         }[]
       }
+      my_referral: { Args: never; Returns: Json }
       open_shop: {
         Args: {
           p_bio?: string
@@ -1870,6 +2011,11 @@ export type Database = {
       review_post: {
         Args: { p_approve: boolean; p_post_id: string; p_reason?: string }
         Returns: undefined
+      }
+      review_status: { Args: { p_shop_id: string }; Returns: Json }
+      save_review: {
+        Args: { p_body?: string; p_rating: number; p_shop_id: string }
+        Returns: string
       }
       search_cities: {
         Args: { max_results?: number; q: string }
@@ -1967,6 +2113,19 @@ export type Database = {
         Args: { p_mode: Database["public"]["Enums"]["active_mode"] }
         Returns: undefined
       }
+      shop_reviews: {
+        Args: { p_limit?: number; p_offset?: number; p_shop_id: string }
+        Returns: {
+          author_avatar: string
+          author_id: string
+          author_name: string
+          body: string
+          created_at: string
+          id: string
+          mine: boolean
+          rating: number
+        }[]
+      }
       showcase_allowance: {
         Args: never
         Returns: {
@@ -2040,6 +2199,7 @@ export type Database = {
         | "unsuspend_shop"
         | "warn"
         | "delete_message"
+        | "hide_review"
       moderation_scope: "all" | "department" | "city"
       notification_kind:
         | "message"
@@ -2224,6 +2384,7 @@ export const Constants = {
         "unsuspend_shop",
         "warn",
         "delete_message",
+        "hide_review",
       ],
       moderation_scope: ["all", "department", "city"],
       notification_kind: [
