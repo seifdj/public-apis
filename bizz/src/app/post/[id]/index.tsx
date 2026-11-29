@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, CircleCheck, Ellipsis, Heart, MapPin, Pencil, Share2, Trash2 } from '@/ui/icons';
+import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, CircleCheck, Ellipsis, Heart, Pencil, Share2, Trash2 } from '@/ui/icons';
 import { useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActivityIndicator, Alert, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -10,7 +10,7 @@ import { formatCity } from '@/features/account/CityPicker';
 import { useCity } from '@/features/account/hooks';
 import { useUserId } from '@/features/auth/AuthProvider';
 import { effectiveStatus } from '@/features/posts/api';
-import { useDeletePost, usePost, useSetPostStatus } from '@/features/posts/hooks';
+import { useCategories, useDeletePost, usePost, useSetPostStatus } from '@/features/posts/hooks';
 import { useMyDecisions } from '@/features/moderation/hooks';
 import { ContentMenu } from '@/features/social/ContentMenu';
 import { usePostFlags, useSocialActions } from '@/features/social/hooks';
@@ -21,12 +21,16 @@ import type { PostStatus } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
 import { publicUrl } from '@/lib/media';
 import { colors, gradients, radius, spacing } from '@/theme/theme';
-import { Appear, Avatar, Chip, CutShape, EmptyState, formatPrice, GlassCard, IconButton, PillButton, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
+import { Appear, Avatar, Chip, EmptyState, formatPrice, GlassCard, IconButton, PillButton, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
 
 const SELLER_STATUSES: Exclude<PostStatus, 'expired'>[] = ['available', 'reserved', 'sold'];
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
 
-/** Post detail. The author gets the status switch, Modifier and Supprimer; others get "C'est dispo ?". */
+/**
+ * Post detail: the photos edge to edge, the title, the highlighted price, the description, a short table
+ * (type, category, place, date) and the shop. The author gets the status switch, Modifier and Supprimer;
+ * others get two buttons pinned at the bottom, "Écrire" and "C'est dispo ?".
+ */
 export default function PostScreen() {
   const { id, published } = useLocalSearchParams<{ id: string; published?: string }>();
   const router = useRouter();
@@ -34,6 +38,7 @@ export default function PostScreen() {
   const userId = useUserId();
   const { width } = useWindowDimensions();
   const query = usePost(id);
+  const categories = useCategories().data ?? [];
   const post = query.data;
   const stats = usePostStats(id, !!post && !!userId && post.author_id === userId).data;
   const city = useCity(post?.city_id).data;
@@ -67,6 +72,7 @@ export default function PostScreen() {
 
   const isOwner = post.author_id === userId;
   const status = effectiveStatus(post);
+  const category = categories.find((c) => c.id === post.category_id);
   // edge-to-edge square photo; capped so a tablet or a wide window does not get a giant image
   const imageWidth = Math.min(width, 520);
   const imageHeight = Math.round(imageWidth * 1.12);
@@ -85,17 +91,20 @@ export default function PostScreen() {
       style={styles.screen}
       footer={
         isOwner ? undefined : (
-          <PillButton
-            label={fr.post.askAvailable}
-            variant="accent"
-            size="lg"
-            fullWidth
-            loading={contact.busy}
-            disabled={status !== 'available' && status !== 'reserved'}
-            iconRight={<ArrowRight color={colors.textOnAccent} size={18} strokeWidth={2.6} />}
-            onPress={() => void contact.open({ shopId: post.shop_id, postId: post.id, ask: true })}
-            testID="post-ask"
-          />
+          <View style={styles.footer}>
+            <PillButton label={fr.post.write} variant="secondary" size="lg" disabled={contact.busy} onPress={() => void contact.open({ shopId: post.shop_id, postId: post.id })} style={styles.write} testID="post-write" />
+            <PillButton
+              label={fr.post.askAvailable}
+              variant="accent"
+              size="lg"
+              loading={contact.busy}
+              disabled={status !== 'available' && status !== 'reserved'}
+              iconRight={<ArrowRight color={colors.textOnAccent} size={18} />}
+              onPress={() => void contact.open({ shopId: post.shop_id, postId: post.id, ask: true })}
+              style={styles.ask}
+              testID="post-ask"
+            />
+          </View>
         )
       }
     >
@@ -191,21 +200,23 @@ export default function PostScreen() {
       ) : null}
 
       <Appear>
-        <View style={styles.city}>
-          <MapPin color={colors.textSecondary} size={13} />
-          <Text variant="caption" tone="secondary">
-            {fr.post.types[post.type]}
-            {city ? ` · ${formatCity(city)}` : ''}
-          </Text>
-        </View>
         <Text variant="title" style={styles.title}>
           {post.title}
         </Text>
-        <View style={styles.priceTag} testID="post-price">
-          <CutShape color={colors.accent} cut="md" />
-          <Text variant="h2" style={styles.priceText}>
-            {formatPrice(post.price_cents, post.price_mode)}
-          </Text>
+        <View style={styles.priceRow}>
+          <View style={styles.priceTag} testID="post-price">
+            <Text variant="h2" style={styles.priceText}>
+              {formatPrice(post.price_cents, post.price_mode)}
+            </Text>
+          </View>
+          {status === 'available' ? (
+            <View style={styles.available}>
+              <View style={styles.availableDot} />
+              <Text variant="label" tone="success">
+                {fr.status.available}
+              </Text>
+            </View>
+          ) : null}
         </View>
 
         {post.description ? <Text style={styles.block}>{post.description}</Text> : null}
@@ -216,13 +227,35 @@ export default function PostScreen() {
             ))}
           </View>
         ) : null}
+
+        <View style={styles.details} testID="post-details">
+          {(
+            [
+              [fr.post.detailType, fr.post.types[post.type]],
+              [fr.post.detailCategory, category?.label],
+              [fr.post.detailPlace, city ? formatCity(city) : undefined],
+              [fr.post.detailPublished, dateFormat.format(new Date(post.published_at))],
+            ] as const
+          ).map(([label, value]) =>
+            value ? (
+              <View key={label} style={styles.detail}>
+                <Text variant="caption" tone="secondary" style={styles.detailLabel}>
+                  {label}
+                </Text>
+                <Text variant="label" numberOfLines={1} style={styles.detailValue}>
+                  {value}
+                </Text>
+              </View>
+            ) : null,
+          )}
+        </View>
       </Appear>
 
       {post.shop ? (
         <Pressable accessibilityRole="button" accessibilityLabel={`${fr.post.seeShop} ${post.shop.name}`} onPress={() => router.push({ pathname: '/shop/[slug]', params: { slug: post.shop!.slug } })} style={styles.block}>
-          <GlassCard padding={spacing.md}>
+          <GlassCard padding={spacing.md} color={colors.soft}>
             <View style={styles.shop}>
-              <Avatar name={post.shop.name} uri={post.shop.avatar_url} size={40} />
+              <Avatar name={post.shop.name} uri={post.shop.avatar_url} size={46} />
               <View style={styles.flex}>
                 <Text variant="bodyStrong">{post.shop.name}</Text>
                 <Text variant="caption" tone="secondary">
@@ -264,7 +297,7 @@ export default function PostScreen() {
       {isOwner ? (
         <GlassCard style={styles.block}>
           <Text variant="label" tone="secondary">
-            {fr.post.changeStatus.toUpperCase()}
+            {fr.post.changeStatus}
           </Text>
           {status === 'expired' || status === 'hidden' || status === 'pending' || status === 'rejected' ? (
             <View style={styles.statusRow}>
@@ -328,13 +361,23 @@ const styles = StyleSheet.create({
   gallery: { alignSelf: 'center', marginHorizontal: -spacing.screen, overflow: 'hidden', backgroundColor: colors.tile },
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 72 },
   bar: { position: 'absolute', left: spacing.screen, right: spacing.screen, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  priceTag: { alignSelf: 'flex-start', paddingLeft: spacing.md, paddingRight: spacing.lg, paddingVertical: 5, marginTop: spacing.md },
-  priceText: { color: colors.textOnAccent },
-  counter: { position: 'absolute', right: spacing.md, bottom: spacing.md, backgroundColor: 'rgba(10, 10, 10, 0.6)', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
+  priceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, marginTop: spacing.md },
+  // the lime highlight of the price: the one touch of colour of the page, besides the main button
+  priceTag: { paddingHorizontal: spacing.md, paddingVertical: 2, borderRadius: 10, backgroundColor: colors.highlight },
+  priceText: { color: colors.text, fontSize: 24, lineHeight: 32 },
+  available: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  availableDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success },
+  details: { marginTop: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border },
+  detail: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.lg, minHeight: 46, borderBottomWidth: 1, borderBottomColor: colors.border },
+  detailLabel: { fontSize: 14, lineHeight: 19 },
+  detailValue: { flexShrink: 1, fontSize: 14, lineHeight: 19 },
+  footer: { flexDirection: 'row', gap: spacing.sm },
+  write: { flex: 1, alignSelf: 'auto' },
+  ask: { flex: 1.6, alignSelf: 'auto' },
+  counter: { position: 'absolute', right: spacing.md, bottom: spacing.md, backgroundColor: 'rgba(17, 17, 17, 0.7)', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
   badge: { position: 'absolute', left: spacing.screen, bottom: spacing.md, flexDirection: 'row', gap: spacing.xs },
-  title: { fontSize: 22, lineHeight: 27, marginTop: 4 },
+  title: { fontSize: 22, lineHeight: 28, letterSpacing: -0.4, marginTop: spacing.lg },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md },
-  city: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: spacing.lg },
   block: { marginTop: spacing.lg },
   shop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   statsRow: { flexDirection: 'row', marginTop: spacing.md },

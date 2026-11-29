@@ -2,18 +2,17 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { CategoryIcon } from '@/features/posts/CategoryPicker';
 import { useCategories } from '@/features/posts/hooks';
 import { useShops } from '@/features/search/hooks';
 import { PlaceChip } from '@/features/search/PlaceChip';
 import { ShopRow } from '@/features/search/ShopRow';
 import { fr } from '@/i18n/fr';
 import { useSearchStore } from '@/store/search';
-import { colors, radius, spacing, tintAt } from '@/theme/theme';
-import { Appear, Chip, CutShape, EmptyState, GlassCard, IconButton, PressableScale, Screen, Skeleton, Text, TextField } from '@/ui';
+import { colors, spacing } from '@/theme/theme';
+import { Appear, Chip, EmptyState, GlassCard, IconButton, Screen, Skeleton, Text, TextField } from '@/ui';
 import { ArrowRight, Search, Store } from '@/ui/icons';
 
-/** 5. Recherche et annuaire : grande barre de recherche, tendances, lieu et rayon, catégories en tuiles de couleur, vendeurs près de toi. */
+/** 5. Recherche et annuaire : barre de recherche, lieu et rayon, tendances, catégories en simples pastilles de texte, vendeurs près de toi. */
 export default function SearchScreen() {
   const router = useRouter();
   const start = useSearchStore((s) => s.start);
@@ -66,27 +65,11 @@ export default function SearchScreen() {
         <Text variant="h3" style={styles.section}>
           {fr.search.categories}
         </Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.catRow}>
-          {categories.map((category, index) => (
-            <PressableScale
-              key={category.id}
-              accessibilityRole="button"
-              accessibilityLabel={category.label}
-              onPress={() => go({ categoryId: category.id })}
-              pressedScale={0.94}
-              style={styles.cell}
-              testID={`search-category-${category.slug}`}
-            >
-              <CutShape color={tintAt(index)} cut="lg" radius={radius.md} />
-              <View style={styles.cellIcon}>
-                <CategoryIcon name={category.icon} size={22} />
-              </View>
-              <Text variant="label" numberOfLines={2} style={styles.cellLabel}>
-                {category.label}
-              </Text>
-            </PressableScale>
+        <View style={styles.cats}>
+          {categories.map((category) => (
+            <Chip key={category.id} label={category.label} onPress={() => go({ categoryId: category.id })} testID={`search-category-${category.slug}`} />
           ))}
-        </ScrollView>
+        </View>
       </Appear>
 
       <Appear index={2}>
@@ -125,10 +108,7 @@ const styles = StyleSheet.create({
   bleed: { marginHorizontal: -spacing.screen, flexGrow: 0 },
   trends: { paddingHorizontal: spacing.screen, gap: spacing.sm, paddingTop: spacing.md },
   section: { marginTop: spacing.xl, marginBottom: spacing.md },
-  catRow: { paddingHorizontal: spacing.screen, gap: spacing.sm },
-  cell: { width: 112, height: 116, padding: spacing.md, justifyContent: 'space-between' },
-  cellIcon: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: 'rgba(255, 255, 255, 0.72)', alignItems: 'center', justifyContent: 'center' },
-  cellLabel: { fontSize: 11, lineHeight: 14, letterSpacing: 0.4 },
+  cats: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   skeletons: { gap: spacing.lg, paddingVertical: spacing.sm },
   skeletonRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   skeletonText: { flex: 1, gap: spacing.sm },
