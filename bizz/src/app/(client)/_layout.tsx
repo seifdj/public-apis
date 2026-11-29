@@ -8,7 +8,7 @@ import { NavHome, NavMessages, NavProfile, NavSearch, NavTop } from '@/ui/icons'
 const icons = { feed: NavHome, top: NavTop, messages: NavMessages, profile: NavProfile };
 
 /**
- * Searcher navigation: Feed, Top, (Recherche), Messages, Profil. The raised button in the middle is
+ * Searcher navigation: Accueil, Top, (Recherche), Messages, Profil. The raised button in the middle is
  * the search, the first thing a searcher is here for; nothing in this bar is about selling.
  * `search` is a tab like the others, only drawn in the middle instead of in the row.
  */
@@ -17,7 +17,7 @@ export default function ClientLayout() {
   return (
     <Tabs
       screenOptions={{ headerShown: false }}
-      tabBar={(props) => <GlassTabBar {...props} icons={icons} darkRoutes={['feed']} badges={{ messages: unread?.client || undefined }} centerAction={{ label: fr.nav.search, icon: NavSearch, route: 'search' }} />}
+      tabBar={(props) => <GlassTabBar {...props} icons={icons} badges={{ messages: unread?.client || undefined }} centerAction={{ label: fr.nav.search, icon: NavSearch, route: 'search' }} />}
     >
       <Tabs.Screen name="feed" options={{ title: fr.nav.feed }} />
       <Tabs.Screen name="top" options={{ title: fr.nav.top }} />

@@ -1,0 +1,52 @@
+import { Image } from 'expo-image';
+import { StyleSheet, View } from 'react-native';
+
+import type { FeedItem } from '@/features/social/api';
+import { fr } from '@/i18n/fr';
+import { publicUrl } from '@/lib/media';
+import { colors, fonts, radius, spacing } from '@/theme/theme';
+import { Avatar, formatPrice, PressableScale, Text } from '@/ui';
+import { Heart } from '@/ui/icons';
+
+/** Home, grid view: the photo, then the shop in small, the title and the price. Two per row. */
+export function PostGridCard({ item, onOpen }: { item: FeedItem; onOpen: () => void }) {
+  const cover = item.media[0];
+  const price = formatPrice(item.price_cents, item.price_mode);
+  const where = item.distance_km !== null && item.distance_km > 0 ? fr.feed.kmShort(item.distance_km) : item.city_name;
+  return (
+    <PressableScale accessibilityRole="button" accessibilityLabel={`${item.title}, ${price}, ${item.shop_name}, ${where}`} onPress={onOpen} haptic="none" pressedScale={0.97} style={styles.root} testID="feed-card">
+      <View style={styles.photo}>
+        {cover ? <Image source={{ uri: publicUrl('post-media', cover.storage_path) }} style={styles.image} contentFit="cover" transition={150} /> : null}
+        {item.likes_count > 0 ? (
+          <View style={styles.likes}>
+            <Heart color={colors.text} size={14} fill={item.liked ? colors.text : 'transparent'} />
+            <Text variant="label" style={styles.likesText}>
+              {item.likes_count}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+      <View style={styles.shop}>
+        <Avatar name={item.shop_name} uri={item.shop_avatar_url} size={20} />
+        <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.shopText}>
+          {item.shop_name} · {where}
+        </Text>
+      </View>
+      <Text variant="body" numberOfLines={1} style={styles.title}>
+        {item.title}
+      </Text>
+      <Text variant="price">{price}</Text>
+    </PressableScale>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  photo: { aspectRatio: 0.8, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.tile },
+  image: { width: '100%', height: '100%' },
+  likes: { position: 'absolute', right: 8, bottom: 8, flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 4, paddingHorizontal: 9, borderRadius: radius.pill, backgroundColor: colors.surface },
+  likesText: { fontSize: 12, lineHeight: 16, fontFamily: fonts.bodySemibold },
+  shop: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.sm },
+  shopText: { flex: 1, fontSize: 12, lineHeight: 16 },
+  title: { fontSize: 14, lineHeight: 19, marginTop: 2 },
+});

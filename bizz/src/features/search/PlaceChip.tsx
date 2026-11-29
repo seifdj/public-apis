@@ -15,7 +15,7 @@ export function PlaceChip({ selected = false }: { selected?: boolean }) {
   const { label } = usePlaceLabel();
   return (
     <>
-      <Chip label={fr.place.chip(label, radiusKm)} selected={selected} icon={<MapPin color={selected ? colors.textOnPrimary : colors.primary} size={14} />} onPress={() => setOpen(true)} testID="place-chip" />
+      <Chip label={fr.place.chip(label, radiusKm)} selected={selected} icon={<MapPin color={colors.accentText} size={14} />} onPress={() => setOpen(true)} testID="place-chip" />
       <PlaceSheet visible={open} onClose={() => setOpen(false)} />
     </>
   );

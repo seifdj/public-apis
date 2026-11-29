@@ -18,7 +18,7 @@ export function DropsRow({ drops, onOpen, onPhoto = false }: { drops: Drop[]; on
         {drops.map((drop) => (
           <Pressable key={drop.shop_id} accessibilityRole="button" accessibilityLabel={`${drop.name}, ${fr.library.postsCount(drop.posts_today)}`} onPress={() => onOpen(drop)} style={styles.item}>
             <View style={styles.ring}>
-              <Avatar name={drop.name} uri={drop.avatar_url} size={48} />
+              <Avatar name={drop.name} uri={drop.avatar_url} size={54} />
             </View>
             <Text variant="label" numberOfLines={1} style={[styles.name, ink]}>
               {drop.slug}
@@ -31,10 +31,11 @@ export function DropsRow({ drops, onOpen, onPhoto = false }: { drops: Drop[]; on
 }
 
 const styles = StyleSheet.create({
-  root: { marginBottom: spacing.sm },
-  label: { paddingHorizontal: spacing.screen, marginBottom: 6 },
-  row: { paddingHorizontal: spacing.screen, gap: spacing.md },
-  item: { alignItems: 'center', width: 64, gap: 4 },
-  ring: { padding: 2, borderRadius: radius.md + 4, borderWidth: 2, borderColor: colors.accent },
-  name: { fontSize: 10, maxWidth: 64, letterSpacing: 0.3 },
+  root: { marginTop: spacing.xs, marginBottom: spacing.md },
+  label: { paddingHorizontal: spacing.screen, marginBottom: spacing.sm },
+  row: { paddingHorizontal: spacing.screen, gap: 14 },
+  item: { alignItems: 'center', width: 64, gap: 6 },
+  // the ring says the shop published today
+  ring: { padding: 3, borderRadius: radius.pill, borderWidth: 2, borderColor: colors.accent },
+  name: { fontSize: 12, lineHeight: 16, maxWidth: 64 },
 });

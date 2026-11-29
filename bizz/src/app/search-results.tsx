@@ -113,7 +113,7 @@ export default function SearchResultsScreen() {
           <Chip
             label={fr.search.filtersCount(activeCount)}
             selected={activeCount > 0}
-            icon={<SlidersHorizontal color={activeCount > 0 ? colors.textOnPrimary : colors.primary} size={14} />}
+            icon={<SlidersHorizontal color={colors.primary} size={14} />}
             onPress={() => setFiltersOpen(true)}
             testID="open-filters"
           />

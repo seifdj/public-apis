@@ -19,7 +19,7 @@ export const fr = {
     soon: 'Bientôt',
   },
   nav: {
-    feed: 'Feed',
+    feed: 'Accueil',
     search: 'Recherche',
     messages: 'Messages',
     favorites: 'Favoris',
@@ -629,6 +629,14 @@ export const fr = {
     kmAway: (km: number) => (km < 1 ? 'à moins de 1 km' : `à ${Math.round(km)} km`),
     shareText: (title: string, price: string, shop: string, app: string) => `${title} · ${price}\n@${shop} sur ${app}`,
     end: 'Tu as tout vu.',
+    viewLabel: 'Affichage',
+    viewGrid: 'Vue grille',
+    viewFeed: 'Vue fil',
+    kmShort: (km: number) => (km < 1 ? '< 1 km' : `${Math.round(km)} km`),
+    likes: (n: number) => `${n} j'aime`,
+    seeMine: 'Voir ma publication',
+    favorites: 'Favoris',
+    notifications: (n: number) => (n > 0 ? `Notifications, ${n} ${n > 1 ? 'nouvelles' : 'nouvelle'}` : 'Notifications'),
   },
   report: {
     menuReportPost: 'Signaler la publication',
