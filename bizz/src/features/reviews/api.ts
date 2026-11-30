@@ -31,3 +31,11 @@ export async function deleteReview(reviewId: string): Promise<void> {
   const { error } = await supabase.rpc('delete_review', { p_review_id: reviewId });
   if (error) throw error;
 }
+
+/** Average and number of reviews of several shops at once, for lists whose rows do not carry them. */
+export async function fetchShopRatings(shopIds: string[]): Promise<Record<string, { avg: number | null; count: number }>> {
+  if (shopIds.length === 0) return {};
+  const { data, error } = await supabase.from('shops').select('id, rating_avg, rating_count').in('id', shopIds);
+  if (error) throw error;
+  return Object.fromEntries((data ?? []).map((s) => [s.id, { avg: s.rating_avg, count: s.rating_count }]));
+}

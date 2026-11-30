@@ -388,6 +388,7 @@ export const fr = {
   reviews: {
     count: (n: number) => (n > 1 ? `${n} avis` : `${n} avis`),
     average: (avg: string) => `${avg} sur 5`,
+    notRatedYet: 'Pas encore de note',
     none: { title: 'Pas encore d’avis', body: 'Les avis viennent des personnes qui ont échangé avec la boutique.' },
     write: 'Laisser un avis',
     edit: 'Modifier mon avis',

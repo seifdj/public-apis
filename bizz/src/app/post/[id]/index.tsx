@@ -12,6 +12,7 @@ import { useUserId } from '@/features/auth/AuthProvider';
 import { effectiveStatus } from '@/features/posts/api';
 import { useCategories, useDeletePost, usePost, useSetPostStatus } from '@/features/posts/hooks';
 import { useMyDecisions } from '@/features/moderation/hooks';
+import { ShopRating } from '@/features/reviews/ShopRating';
 import { ContentMenu } from '@/features/social/ContentMenu';
 import { usePostFlags, useSocialActions } from '@/features/social/hooks';
 import { useContactSeller } from '@/features/messages/useContactSeller';
@@ -258,9 +259,12 @@ export default function PostScreen() {
               <Avatar name={post.shop.name} uri={post.shop.avatar_url} size={46} />
               <View style={styles.flex}>
                 <Text variant="bodyStrong">{post.shop.name}</Text>
-                <Text variant="caption" tone="secondary">
-                  @{post.shop.slug}
-                </Text>
+                <View style={styles.shopMeta}>
+                  <ShopRating rating={{ avg: post.shop.rating_avg, count: post.shop.rating_count }} showCount />
+                  <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.shopSlug}>
+                    · @{post.shop.slug}
+                  </Text>
+                </View>
               </View>
               {post.shop.is_founder ? <StatusBadge kind="founder" /> : null}
               <ChevronRight color={colors.muted} size={18} />
@@ -380,6 +384,8 @@ const styles = StyleSheet.create({
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md },
   block: { marginTop: spacing.lg },
   shop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  shopMeta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  shopSlug: { flexShrink: 1 },
   statsRow: { flexDirection: 'row', marginTop: spacing.md },
   statCell: { flex: 1, alignItems: 'center' },
   statLabel: { fontSize: 10.5, lineHeight: 13 },

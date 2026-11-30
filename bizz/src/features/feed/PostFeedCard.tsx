@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { Share, StyleSheet, View } from 'react-native';
 
 import { APP_NAME } from '@/config/brand';
+import { type Rating, ShopRating } from '@/features/reviews/ShopRating';
 import type { FeedItem } from '@/features/social/api';
 import { fr } from '@/i18n/fr';
 import { postLink } from '@/lib/links';
@@ -12,6 +13,8 @@ import { ArrowRight, Bookmark, Ellipsis, Heart, MessageCircle, Share2 } from '@/
 
 export interface PostFeedCardProps {
   item: FeedItem;
+  /** Star rating of the shop. */
+  rating?: Rating;
   /** The publication is mine: no follow button, and the main button opens it instead of writing to myself. */
   mine: boolean;
   onOpen: () => void;
@@ -27,7 +30,7 @@ export interface PostFeedCardProps {
  * Home, feed view: one publication after the other. The shop on top, the photo edge to edge, the
  * actions under it, then the title, the price and the question that starts a sale.
  */
-export function PostFeedCard({ item, mine, onOpen, onOpenShop, onLike, onSave, onFollow, onMore, onAsk }: PostFeedCardProps) {
+export function PostFeedCard({ item, rating, mine, onOpen, onOpenShop, onLike, onSave, onFollow, onMore, onAsk }: PostFeedCardProps) {
   const cover = item.media[0];
   const count = item.media.length;
   const price = formatPrice(item.price_cents, item.price_mode);
@@ -42,9 +45,12 @@ export function PostFeedCard({ item, mine, onOpen, onOpenShop, onLike, onSave, o
             <Text variant="bodyStrong" numberOfLines={1} style={styles.shopName}>
               {item.shop_slug}
             </Text>
-            <Text variant="caption" tone="secondary" numberOfLines={1}>
-              {where}
-            </Text>
+            <View style={styles.meta}>
+              <ShopRating rating={rating} />
+              <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.where}>
+                · {where}
+              </Text>
+            </View>
           </View>
         </PressableScale>
         {mine ? null : <PillButton label={item.following ? fr.feed.following : fr.feed.follow} variant="ghost" size="sm" onPress={onFollow} style={styles.follow} testID="feed-follow" />}
@@ -116,6 +122,8 @@ const styles = StyleSheet.create({
   shop: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   shopText: { flex: 1 },
   shopName: { fontSize: 14, lineHeight: 19 },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  where: { flexShrink: 1 },
   follow: { paddingHorizontal: 8 },
   photo: { aspectRatio: 1, backgroundColor: colors.tile },
   image: { width: '100%', height: '100%' },

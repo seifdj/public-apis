@@ -67,6 +67,8 @@ Tout retirer avant le lancement : `delete from auth.users where email like 'demo
 
 Créditer des publications à un compte, pour tester : `select private.grant_post_credits('<user id>', 3, 'admin', 'test');`
 
+Des avis de démo entre comptes de démo donnent une note en étoiles à chaque boutique de démo : `supabase/seed/demo-reviews.sql` (rejouable, supprimé avec les comptes de démo).
+
 ### Règles de sécurité des migrations
 
 Supabase donne par défaut tous les droits sur les nouveaux objets de `public` aux rôles `anon` et `authenticated`. La migration `0006` retire ces droits par défaut. Depuis :

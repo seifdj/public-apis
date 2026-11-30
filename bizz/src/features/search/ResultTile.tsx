@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
+import { type Rating, ShopRating } from '@/features/reviews/ShopRating';
 import type { FeedItem } from '@/features/social/api';
 import { fr } from '@/i18n/fr';
 import { publicUrl } from '@/lib/media';
@@ -8,7 +9,7 @@ import { colors, radius, spacing } from '@/theme/theme';
 import { formatPrice, PressableScale, Text } from '@/ui';
 
 /** Search result: cover photo, then shop and place, title and price. Two per row, like the tiles of the home. */
-export function ResultTile({ item, onPress }: { item: FeedItem; onPress: () => void }) {
+export function ResultTile({ item, rating, onPress }: { item: FeedItem; rating?: Rating; onPress: () => void }) {
   const cover = item.media[0];
   const price = formatPrice(item.price_cents, item.price_mode);
   const where = item.distance_km !== null && item.distance_km > 0 ? `${item.city_name} · ${fr.feed.kmAway(item.distance_km)}` : item.city_name;
@@ -21,7 +22,10 @@ export function ResultTile({ item, onPress }: { item: FeedItem; onPress: () => v
       <Text variant="body" numberOfLines={1} style={styles.title}>
         {item.title}
       </Text>
-      <Text variant="price">{price}</Text>
+      <View style={styles.bottom}>
+        <Text variant="price">{price}</Text>
+        <ShopRating rating={rating} />
+      </View>
     </PressableScale>
   );
 }
@@ -32,4 +36,5 @@ const styles = StyleSheet.create({
   image: { width: '100%', height: '100%' },
   shop: { marginTop: spacing.sm, fontSize: 12, lineHeight: 16 },
   title: { fontSize: 14, lineHeight: 19, marginTop: 2 },
+  bottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
 });

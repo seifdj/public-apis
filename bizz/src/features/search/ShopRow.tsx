@@ -1,12 +1,13 @@
 import { ChevronRight } from '@/ui/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { ShopRating } from '@/features/reviews/ShopRating';
 import type { DirectoryShop } from '@/features/search/api';
 import { fr } from '@/i18n/fr';
 import { colors, spacing } from '@/theme/theme';
 import { Avatar, StatusBadge, Text } from '@/ui';
 
-/** Directory row: avatar, name, place and distance, number of posts. */
+/** Directory row: avatar, name, star rating, place and distance, number of posts. */
 export function ShopRow({ shop, onPress, first = false }: { shop: DirectoryShop; onPress: () => void; first?: boolean }) {
   const where = shop.distance_km !== null && shop.distance_km > 0 ? `${shop.city_name} · ${fr.feed.kmAway(shop.distance_km)}` : shop.city_name;
   return (
@@ -19,10 +20,12 @@ export function ShopRow({ shop, onPress, first = false }: { shop: DirectoryShop;
           </Text>
           {shop.is_founder ? <StatusBadge kind="founder" /> : null}
         </View>
-        <Text variant="caption" tone="secondary" numberOfLines={1}>
-          {shop.rating_count > 0 && shop.rating_avg !== null ? `${fr.reviews.average(shop.rating_avg.toFixed(1).replace('.', ','))} · ` : ''}
-          {where} · {fr.library.postsCount(shop.posts_count)}
-        </Text>
+        <View style={styles.meta}>
+          <ShopRating rating={{ avg: shop.rating_avg, count: shop.rating_count }} showCount />
+          <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.name}>
+            · {where} · {fr.library.postsCount(shop.posts_count)}
+          </Text>
+        </View>
       </View>
       <ChevronRight color={colors.muted} size={18} />
     </Pressable>
@@ -36,4 +39,5 @@ const styles = StyleSheet.create({
   body: { flex: 1, gap: 2 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   name: { flexShrink: 1 },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
 });

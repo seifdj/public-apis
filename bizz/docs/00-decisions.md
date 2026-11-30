@@ -227,3 +227,10 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Passe 3 (faite) : la boutique est présentée comme un profil. Le pseudo en haut, l'avatar cerclé de la couleur choisie par le vendeur avec les chiffres à côté (articles, abonnés, note), le nom, la ville, la bio, « Suivre » et « Message », les liens, puis les trois onglets et une grille serrée de trois colonnes d'un bord à l'autre. La couverture, quand le vendeur en a mis une, reste affichée en bandeau arrondi avec l'accroche dessus ; sans couverture, l'accroche passe au-dessus de la bio. Recherche : les tuiles de catégories à icônes deviennent de simples pastilles de texte.
 - Passe 4 (faite) : fiche de publication. Prix surligné au citron, état « Dispo » à côté, tableau de détails (type, catégorie, lieu, date), carte de la boutique sur fond gris clair, et deux boutons fixés en bas : « Écrire » (message libre) et « C'est dispo ? ».
 
+### Note en étoiles sur chaque boutique (2026-11-30, demande du propriétaire)
+
+- Partout où une boutique apparaît, sa note s'affiche à côté de son nom : une étoile orange, la moyenne, et le nombre d'avis quand il y a la place. Accueil (grille et fil), résultats de recherche, annuaire, Top, fiche de publication, page boutique.
+- Une boutique sans avis affiche une étoile vide et « Nouveau » : l'emplacement ne bouge pas, et on ne laisse pas croire à une mauvaise note.
+- Le fil et la recherche ne renvoient pas la note : l'app la lit en une requête par liste (`useShopRatings`), plutôt que de modifier les grosses fonctions du serveur.
+- Les boutiques de démo reçoivent des avis de démo (`supabase/seed/demo-reviews.sql`), pour que les étoiles se voient avant d'avoir de vrais avis. Ils partent avec les comptes de démo.
+

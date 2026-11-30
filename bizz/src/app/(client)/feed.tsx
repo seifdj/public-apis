@@ -10,6 +10,7 @@ import { PostGridCard } from '@/features/feed/PostGridCard';
 import { ViewToggle } from '@/features/feed/ViewToggle';
 import { useContactSeller } from '@/features/messages/useContactSeller';
 import { useNotifications } from '@/features/notifications/hooks';
+import { useShopRatings } from '@/features/reviews/hooks';
 import { PlaceChip } from '@/features/search/PlaceChip';
 import { type FeedItem, type FeedTab, recordViews } from '@/features/social/api';
 import { ContentMenu } from '@/features/social/ContentMenu';
@@ -44,6 +45,7 @@ export default function HomeScreen() {
   const userId = useUserId();
   const contact = useContactSeller();
   const items = useMemo(() => feed.data?.pages.flatMap((p) => p.items) ?? [], [feed.data]);
+  const ratings = useShopRatings(items.map((i) => i.shop_id)).data ?? {};
   const listRef = useRef<FlatList<FeedItem>>(null);
 
   // Views: collected while scrolling, sent in small batches.
@@ -164,10 +166,11 @@ export default function HomeScreen() {
         viewabilityConfig={{ itemVisiblePercentThreshold: 60, minimumViewTime: 500 }}
         renderItem={({ item }) =>
           grid ? (
-            <PostGridCard item={item} onOpen={() => openPost(item.id)} />
+            <PostGridCard item={item} rating={ratings[item.shop_id]} onOpen={() => openPost(item.id)} />
           ) : (
             <PostFeedCard
               item={item}
+              rating={ratings[item.shop_id]}
               mine={item.author_id === userId}
               onOpen={() => openPost(item.id)}
               onOpenShop={() => openShop(item.shop_slug)}

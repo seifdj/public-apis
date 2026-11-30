@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
+import { type Rating, ShopRating } from '@/features/reviews/ShopRating';
 import type { FeedItem } from '@/features/social/api';
 import { fr } from '@/i18n/fr';
 import { publicUrl } from '@/lib/media';
@@ -9,7 +10,7 @@ import { Avatar, formatPrice, PressableScale, Text } from '@/ui';
 import { Heart } from '@/ui/icons';
 
 /** Home, grid view: the photo, then the shop in small, the title and the price. Two per row. */
-export function PostGridCard({ item, onOpen }: { item: FeedItem; onOpen: () => void }) {
+export function PostGridCard({ item, rating, onOpen }: { item: FeedItem; rating?: Rating; onOpen: () => void }) {
   const cover = item.media[0];
   const price = formatPrice(item.price_cents, item.price_mode);
   const where = item.distance_km !== null && item.distance_km > 0 ? fr.feed.kmShort(item.distance_km) : item.city_name;
@@ -35,7 +36,10 @@ export function PostGridCard({ item, onOpen }: { item: FeedItem; onOpen: () => v
       <Text variant="body" numberOfLines={1} style={styles.title}>
         {item.title}
       </Text>
-      <Text variant="price">{price}</Text>
+      <View style={styles.bottom}>
+        <Text variant="price">{price}</Text>
+        <ShopRating rating={rating} />
+      </View>
     </PressableScale>
   );
 }
@@ -49,4 +53,5 @@ const styles = StyleSheet.create({
   shop: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.sm },
   shopText: { flex: 1, fontSize: 12, lineHeight: 16 },
   title: { fontSize: 14, lineHeight: 19, marginTop: 2 },
+  bottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
 });

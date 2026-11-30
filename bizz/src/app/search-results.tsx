@@ -9,6 +9,7 @@ import { useMyProfile } from '@/features/account/hooks';
 import { useCategories } from '@/features/posts/hooks';
 import { FiltersSheet } from '@/features/search/FiltersSheet';
 import { useAlertActions, useSearchResults, useShops } from '@/features/search/hooks';
+import { useShopRatings } from '@/features/reviews/hooks';
 import { PlaceChip } from '@/features/search/PlaceChip';
 import { ResultTile } from '@/features/search/ResultTile';
 import type { FeedItem } from '@/features/social/api';
@@ -33,6 +34,7 @@ export default function SearchResultsScreen() {
   const { create } = useAlertActions();
 
   const items = useMemo(() => results.data?.pages.flat() ?? [], [results.data]);
+  const ratings = useShopRatings(items.map((i) => i.shop_id)).data ?? {};
   const category = categories.find((c) => c.id === filters.categoryId);
   const activeCount = countActiveFilters(filters);
   const matchingShops = filters.query.trim().length >= 2 ? (shops.data ?? []) : [];
@@ -110,13 +112,7 @@ export default function SearchResultsScreen() {
           </View>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.chipsBar}>
-          <Chip
-            label={fr.search.filtersCount(activeCount)}
-            selected={activeCount > 0}
-            icon={<SlidersHorizontal color={colors.primary} size={14} />}
-            onPress={() => setFiltersOpen(true)}
-            testID="open-filters"
-          />
+          <Chip label={fr.search.filtersCount(activeCount)} selected={activeCount > 0} icon={<SlidersHorizontal color={colors.primary} size={14} />} onPress={() => setFiltersOpen(true)} testID="open-filters" />
           <PlaceChip selected={filters.nearbyOnly} />
           {category ? <Chip label={category.label} selected onPress={() => setFilters({ categoryId: null })} /> : null}
           {filters.type ? <Chip label={fr.post.types[filters.type]} selected onPress={() => setFilters({ type: null })} /> : null}
@@ -144,7 +140,7 @@ export default function SearchResultsScreen() {
           ListFooterComponent={results.isFetchingNextPage ? <ActivityIndicator color={colors.primary} style={styles.loader} /> : undefined}
           renderItem={({ item, index }) => (
             <Animated.View entering={FadeInDown.delay(Math.min(index, 7) * 45).duration(260)} style={styles.cell}>
-              <ResultTile item={item} onPress={() => router.push({ pathname: '/post/[id]', params: { id: item.id } })} />
+              <ResultTile item={item} rating={ratings[item.shop_id]} onPress={() => router.push({ pathname: '/post/[id]', params: { id: item.id } })} />
             </Animated.View>
           )}
         />

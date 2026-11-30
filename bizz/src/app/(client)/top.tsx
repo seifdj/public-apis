@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/AuthProvider';
+import { ShopRating } from '@/features/reviews/ShopRating';
 import { PlaceChip } from '@/features/search/PlaceChip';
 import { useSocialActions } from '@/features/social/hooks';
 import type { TopScope, TopShop } from '@/features/top/api';
@@ -34,9 +35,12 @@ function Leader({ shop, mine, following, onOpen, onFollow }: { shop: TopShop; mi
           <Text variant="h2" numberOfLines={1} style={styles.ink}>
             {shop.name}
           </Text>
-          <Text variant="caption" numberOfLines={1} style={styles.ink}>
-            {where(shop)}
-          </Text>
+          <View style={styles.rated}>
+            <ShopRating rating={{ avg: shop.rating_avg, count: shop.rating_count }} showCount color={colors.text} mutedColor={colors.text} starColor={colors.text} />
+            <Text variant="caption" numberOfLines={1} style={[styles.ink, styles.flexShrink]}>
+              · {where(shop)}
+            </Text>
+          </View>
           <Text variant="caption" numberOfLines={1} style={styles.inkStrong}>
             {audience(shop)} · {fr.top.articles(shop.posts_count)}
           </Text>
@@ -71,6 +75,7 @@ function RunnerUp({ shop, onOpen }: { shop: TopShop; onOpen: () => void }) {
       <Text variant="bodyStrong" numberOfLines={1}>
         {shop.name}
       </Text>
+      <ShopRating rating={{ avg: shop.rating_avg, count: shop.rating_count }} showCount />
       <Text variant="caption" tone="secondary" numberOfLines={1}>
         {where(shop)}
       </Text>
@@ -106,9 +111,12 @@ function RankRow({ shop, first, onOpen }: { shop: TopShop; first: boolean; onOpe
         <Text variant="bodyStrong" numberOfLines={1}>
           {shop.name}
         </Text>
-        <Text variant="caption" tone="secondary" numberOfLines={1}>
-          {where(shop)} · {fr.top.followers(shop.followers_count)}
-        </Text>
+        <View style={styles.rated}>
+          <ShopRating rating={{ avg: shop.rating_avg, count: shop.rating_count }} showCount />
+          <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.flexShrink}>
+            · {where(shop)} · {fr.top.followers(shop.followers_count)}
+          </Text>
+        </View>
       </View>
       <ChevronRight color={colors.muted} size={18} />
     </PressableScale>
@@ -199,6 +207,8 @@ export default function TopScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
+  flexShrink: { flexShrink: 1 },
+  rated: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   subtitle: { marginTop: spacing.xs },
   scopes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginVertical: spacing.lg },
   loader: { marginTop: spacing.xxxl },
