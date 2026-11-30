@@ -116,7 +116,7 @@ do $$ declare leaked text; begin
        'public.admin_settings', 'public.admin_update_setting', 'public.admin_categories', 'public.admin_save_category',
        'public.admin_keywords', 'public.admin_add_keyword', 'public.admin_remove_keyword',
        'public.review_post', 'public.moderation_review_queue',
-       'public.review_status', 'public.save_review', 'public.delete_review', 'public.shop_reviews', 'public.apply_referral', 'public.my_referral',
+       'public.review_status', 'public.save_review', 'public.delete_review', 'public.shop_reviews', 'public.apply_referral', 'public.my_referral', 'public.video_settings',
        'public.start_conversation', 'public.send_message', 'public.mark_conversation_read', 'public.my_conversations',
        'public.unread_counts', 'public.register_device_token', 'private.is_conversation_participant',
        'private.is_admin', 'private.is_moderator', 'private.mod_covers', 'private.is_blocked_between',
@@ -1679,6 +1679,105 @@ do $$ begin
 end $$;
 reset role;
 update public.app_settings set value = 'false' where key = 'moderation.review_required';
+update public.profiles set is_moderator = false, moderation_scope = null, moderation_zone = null where id = '00000000-0000-0000-0000-000000000001';
+-- ---------------------------------------------------------------------------
+-- 0028. Video
+-- ---------------------------------------------------------------------------
+update public.app_settings set value = '10' where key = 'quota.free_daily';
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000005","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  assert (public.video_settings()->>'enabled')::boolean = false and (public.video_settings()->>'max_seconds')::int = 60, 'video is off by default';
+end $$;
+select public.test_expect_error($q$select public.video_event('up_1', null, null, 'ready')$q$, 'permission denied');
+select public.test_expect_error($q$insert into public.video_uploads (upload_id, user_id) values ('up_x', '00000000-0000-0000-0000-000000000005')$q$, 'permission denied');
+select public.test_expect_error($q$select public.create_post(public.test_post_payload('Tuto glaçage miroir en vidéo', array[]::text[], '{"media": [{"kind": "video", "mux_upload_id": "up_1"}]}'))$q$, 'VIDEO_DISABLED');
+reset role;
+update public.app_settings set value = 'true' where key = 'features.video';
+insert into public.video_uploads (upload_id, user_id) values ('up_1', '00000000-0000-0000-0000-000000000005'), ('up_2', '00000000-0000-0000-0000-000000000006'), ('up_3', '00000000-0000-0000-0000-000000000005');
+set role authenticated;
+do $$ begin
+  assert (public.video_settings()->>'enabled')::boolean, 'video is on';
+  assert (select count(*) from public.video_uploads) = 2, 'RLS: I only read my own uploads';
+end $$;
+-- a video must be my own upload; photos and a video do not mix
+select public.test_expect_error($q$select public.create_post(public.test_post_payload('Tuto glaçage miroir en vidéo', array[]::text[], '{"media": [{"kind": "video", "mux_upload_id": "up_2"}]}'))$q$, 'INVALID_MEDIA');
+select public.test_expect_error($q$select public.create_post(public.test_post_payload('Tuto glaçage miroir en vidéo', array[]::text[], '{"media": [{"kind": "video", "mux_upload_id": "nope"}]}'))$q$, 'INVALID_MEDIA');
+select public.test_expect_error($q$select public.create_post(public.test_post_payload('Tuto glaçage miroir en vidéo', array[]::text[], '{"media": [{"kind": "image", "storage_path": "00000000-0000-0000-0000-000000000005/a.jpg"}, {"kind": "video", "mux_upload_id": "up_1"}]}'))$q$, 'INVALID_MEDIA');
+insert into public.test_ids select 'vid_post', public.create_post(public.test_post_payload('Tuto glaçage miroir en vidéo', array[]::text[], '{"media": [{"kind": "video", "mux_upload_id": "up_1", "width": 1080, "height": 1920}]}'));
+select public.test_expect_error($q$select public.create_post(public.test_post_payload('La même vidéo une deuxième fois', array[]::text[], '{"media": [{"kind": "video", "mux_upload_id": "up_1"}]}'))$q$, 'INVALID_MEDIA');
+reset role;
+do $$ declare m public.post_media; begin
+  select * into m from public.post_media where post_id = (select v from public.test_ids where k = 'vid_post');
+  assert m.kind = 'video' and m.mux_upload_id = 'up_1' and m.video_state = 'uploading' and m.storage_path is null and m.width = 1080, 'video media stored: ' || row_to_json(m)::text;
+  -- validation is off here: the publication is online, but not shown while the video is not ready
+  assert (select visibility from public.posts where id = m.post_id) = 'visible';
+end $$;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  assert not exists (select 1 from public.feed('for_you', 30) f where f.id = (select v from public.test_ids where k = 'vid_post')), 'not in the feed while the video is not ready';
+  assert not exists (select 1 from public.search_posts('glaçage') f where f.id = (select v from public.test_ids where k = 'vid_post')), 'not in the search either';
+end $$;
+reset role;
+-- Mux reports: asset created, then ready. An unknown upload is ignored. States never go back.
+do $$ declare m public.post_media; begin
+  assert public.video_event('unknown', 'as_0', null, 'processing') = false, 'unknown upload ignored';
+  assert public.video_event('up_1', 'as_1', null, 'processing');
+  select * into m from public.post_media where mux_upload_id = 'up_1';
+  assert m.video_state = 'processing' and m.mux_asset_id = 'as_1', 'processing: ' || row_to_json(m)::text;
+  assert public.video_event('', 'as_1', 'pb_1', 'ready', 31.5), 'found by its asset';
+  select * into m from public.post_media where mux_upload_id = 'up_1';
+  assert m.video_state = 'ready' and m.mux_playback_id = 'pb_1' and m.duration_s = 31.5, 'ready: ' || row_to_json(m)::text;
+  perform public.video_event('up_1', 'as_1', null, 'processing');
+  assert (select video_state from public.post_media where mux_upload_id = 'up_1') = 'ready', 'a late event does not move the state back';
+  assert (select state from public.video_uploads where upload_id = 'up_1') = 'ready';
+end $$;
+set role authenticated;
+do $$ declare r record; begin
+  select * into r from public.feed('for_you', 30) f where f.id = (select v from public.test_ids where k = 'vid_post');
+  assert found, 'in the feed once ready';
+  assert r.media->0->>'kind' = 'video' and r.media->0->>'playback_id' = 'pb_1' and (r.media->0->>'duration_s')::numeric = 31.5 and r.media->0->>'storage_path' is null, 'feed media of a video: ' || r.media::text;
+  select * into r from public.feed('for_you', 30) f where f.media->0->>'kind' = 'image' limit 1;
+  assert found and r.media->0->>'storage_path' is not null and r.media->0->>'playback_id' is null, 'feed media of a photo unchanged';
+  assert exists (select 1 from public.search_posts('glaçage') s where s.id = (select v from public.test_ids where k = 'vid_post') and s.media->0->>'kind' = 'video'), 'in the search once ready';
+end $$;
+reset role;
+-- a video ready before the publication is written is used as it is
+do $$ begin
+  perform public.video_event('up_3', 'as_3', 'pb_3', 'ready', 12);
+end $$;
+update public.app_settings set value = 'true' where key = 'moderation.review_required';
+update public.profiles set is_moderator = true, moderation_scope = 'all' where id = '00000000-0000-0000-0000-000000000001';
+insert into public.video_uploads (upload_id, user_id) values ('up_4', '00000000-0000-0000-0000-000000000005');
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000005","role":"authenticated","app_metadata":{}}', false);
+insert into public.test_ids select 'vid_ready', public.create_post(public.test_post_payload('Montage du number cake en vidéo', array[]::text[], '{"media": [{"kind": "video", "mux_upload_id": "up_3"}]}'));
+insert into public.test_ids select 'vid_wait', public.create_post(public.test_post_payload('Décor en pâte à sucre en vidéo', array[]::text[], '{"media": [{"kind": "video", "mux_upload_id": "up_4"}]}'));
+reset role;
+do $$ begin
+  assert (select video_state = 'ready' and mux_playback_id = 'pb_3' from public.post_media where post_id = (select v from public.test_ids where k = 'vid_ready')), 'state copied from the upload';
+end $$;
+-- a moderator cannot put a publication online while its video is not ready
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+select public.review_post((select v from public.test_ids where k = 'vid_ready'), true);
+select public.test_expect_error($q$select public.review_post((select v from public.test_ids where k = 'vid_wait'), true)$q$, 'VIDEO_NOT_READY');
+reset role;
+-- a failed video: final, the author is told once, and it cannot be published again
+do $$ begin
+  perform public.video_event('up_4', 'as_4', null, 'errored', null, 'invalid input');
+  perform public.video_event('up_4', 'as_4', 'pb_4', 'ready', 10);
+  assert (select video_state from public.post_media where mux_upload_id = 'up_4') = 'errored', 'errored is final';
+  assert (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000005' and title = 'Vidéo refusée') = 1, 'author told once';
+  assert (select visibility from public.posts where id = (select v from public.test_ids where k = 'vid_wait')) = 'pending_review';
+end $$;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000005","role":"authenticated","app_metadata":{}}', false);
+select public.test_expect_error($q$select public.create_post(public.test_post_payload('Encore la vidéo ratée', array[]::text[], '{"media": [{"kind": "video", "mux_upload_id": "up_4"}]}'))$q$, 'VIDEO_FAILED');
+reset role;
+update public.app_settings set value = 'false' where key in ('moderation.review_required', 'features.video');
+update public.app_settings set value = '1' where key = 'quota.free_daily';
 update public.profiles set is_moderator = false, moderation_scope = null, moderation_zone = null where id = '00000000-0000-0000-0000-000000000001';
 SQL
 

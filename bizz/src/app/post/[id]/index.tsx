@@ -13,6 +13,7 @@ import { effectiveStatus } from '@/features/posts/api';
 import { useCategories, useDeletePost, usePost, useSetPostStatus } from '@/features/posts/hooks';
 import { useMyDecisions } from '@/features/moderation/hooks';
 import { ShopRating } from '@/features/reviews/ShopRating';
+import { VideoPlayer } from '@/features/video/VideoPlayer';
 import { ContentMenu } from '@/features/social/ContentMenu';
 import { usePostFlags, useSocialActions } from '@/features/social/hooks';
 import { useContactSeller } from '@/features/messages/useContactSeller';
@@ -78,6 +79,7 @@ export default function PostScreen() {
   const imageWidth = Math.min(width, 520);
   const imageHeight = Math.round(imageWidth * 1.12);
   const images = post.post_media.filter((m) => m.storage_path);
+  const video = post.post_media.find((m) => m.kind === 'video');
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPage(Math.round(e.nativeEvent.contentOffset.x / imageWidth));
 
@@ -110,12 +112,27 @@ export default function PostScreen() {
       }
     >
       <View style={[styles.gallery, { width: imageWidth, height: imageHeight }]}>
+        {video ? (
+          video.video_state === 'ready' && video.mux_playback_id ? (
+            <VideoPlayer playbackId={video.mux_playback_id} active controls style={{ width: imageWidth, height: imageHeight }} />
+          ) : (
+            <View style={[styles.videoWait, { width: imageWidth, height: imageHeight }]} testID={video.video_state === 'errored' ? 'post-video-failed' : 'post-video-processing'}>
+              {video.video_state === 'errored' ? null : <ActivityIndicator color={colors.textOnPrimary} />}
+              <Text variant="bodyStrong" tone="onPrimary" align="center">
+                {video.video_state === 'errored' ? fr.video.failed : fr.video.processing}
+              </Text>
+              <Text variant="caption" tone="onPrimary" align="center" style={styles.videoWaitBody}>
+                {video.video_state === 'errored' ? fr.video.failedBody : fr.video.processingBody}
+              </Text>
+            </View>
+          )
+        ) : null}
         <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={32}>
           {images.map((m) => (
             <Image key={m.id} source={{ uri: publicUrl('post-media', m.storage_path!) }} style={{ width: imageWidth, height: imageHeight }} contentFit="cover" transition={150} />
           ))}
         </ScrollView>
-        <LinearGradient pointerEvents="none" colors={gradients.photoFade} style={styles.fade} />
+        {video ? null : <LinearGradient pointerEvents="none" colors={gradients.photoFade} style={styles.fade} />}
         <View style={[styles.bar, { top: insets.top + spacing.sm }]}>
           <IconButton label={fr.common.back} icon={<ChevronLeft color={colors.text} size={22} strokeWidth={2.4} />} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
           {isOwner ? (
@@ -364,6 +381,8 @@ const styles = StyleSheet.create({
   screen: { paddingTop: 0 },
   gallery: { alignSelf: 'center', marginHorizontal: -spacing.screen, overflow: 'hidden', backgroundColor: colors.tile },
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 72 },
+  videoWait: { position: 'absolute', top: 0, left: 0, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, padding: spacing.xxl, backgroundColor: colors.primary },
+  videoWaitBody: { opacity: 0.8 },
   bar: { position: 'absolute', left: spacing.screen, right: spacing.screen, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, marginTop: spacing.md },
   // the lime highlight of the price: the one touch of colour of the page, besides the main button

@@ -3,13 +3,14 @@ import { Images } from '@/ui/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { effectiveStatus, type PostWithMedia } from '@/features/posts/api';
-import { publicUrl } from '@/lib/media';
+import { VideoBadge } from '@/features/video/VideoBadge';
+import { isVideo, mediaCover } from '@/lib/media';
 import { colors, fonts, radius } from '@/theme/theme';
 import { formatPrice, StatusBadge, Text } from '@/ui';
 
 export function coverUrl(post: PostWithMedia): string | null {
-  const first = post.post_media[0];
-  return first?.storage_path ? publicUrl('post-media', first.storage_path) : null;
+  // the photo, or the poster of the video once it is ready
+  return mediaCover(post.post_media[0]);
 }
 
 /** Grid tile of a shop, three per row with a thin gap: cover photo, the price on it, and the status when it is not simply "available". */
@@ -20,6 +21,7 @@ export function PostTile({ post, onPress }: { post: PostWithMedia; onPress: () =
     <Pressable accessibilityRole="button" accessibilityLabel={`${post.title}, ${formatPrice(post.price_cents, post.price_mode)}`} onPress={onPress} style={({ pressed }) => [styles.root, pressed && styles.pressed]}>
       {uri ? <Image source={{ uri }} style={styles.image} contentFit="cover" transition={150} /> : <View style={styles.image} />}
       {status !== 'available' ? <View style={styles.dim} /> : null}
+      {isVideo(post.post_media[0]) ? <VideoBadge durationS={post.post_media[0]?.duration_s} /> : null}
       {post.post_media.length > 1 ? (
         <View style={styles.multi}>
           <Images color={colors.textOnPrimary} size={14} />

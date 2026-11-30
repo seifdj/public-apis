@@ -22,6 +22,7 @@
   "exclude": [
     "node_modules",
     "scripts/**/*.ts",
+    "supabase/functions/**",
     "src/**/__tests__/**"
   ]
 }

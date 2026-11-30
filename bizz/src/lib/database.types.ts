@@ -1656,6 +1656,57 @@ export type Database = {
           },
         ]
       }
+      video_uploads: {
+        Row: {
+          asset_id: string | null
+          created_at: string
+          duration_s: number | null
+          error: string | null
+          playback_id: string | null
+          state: Database["public"]["Enums"]["video_state"]
+          updated_at: string
+          upload_id: string
+          user_id: string
+        }
+        Insert: {
+          asset_id?: string | null
+          created_at?: string
+          duration_s?: number | null
+          error?: string | null
+          playback_id?: string | null
+          state?: Database["public"]["Enums"]["video_state"]
+          updated_at?: string
+          upload_id: string
+          user_id: string
+        }
+        Update: {
+          asset_id?: string | null
+          created_at?: string
+          duration_s?: number | null
+          error?: string | null
+          playback_id?: string | null
+          state?: Database["public"]["Enums"]["video_state"]
+          updated_at?: string
+          upload_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_uploads_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "video_uploads_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       public_profiles: {
@@ -2181,6 +2232,18 @@ export type Database = {
         }[]
       }
       update_post: { Args: { p: Json; p_post_id: string }; Returns: undefined }
+      video_event: {
+        Args: {
+          p_asset_id: string
+          p_duration?: number
+          p_error?: string
+          p_playback_id: string
+          p_state: Database["public"]["Enums"]["video_state"]
+          p_upload_id: string
+        }
+        Returns: boolean
+      }
+      video_settings: { Args: never; Returns: Json }
     }
     Enums: {
       active_mode: "client" | "seller"

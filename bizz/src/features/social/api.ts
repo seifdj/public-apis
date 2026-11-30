@@ -6,9 +6,14 @@ import { type Place, placeParams } from '@/store/place';
 export type FeedTab = 'for_you' | 'following' | 'nearby';
 type FeedRow = Database['public']['Functions']['feed']['Returns'][number];
 export interface FeedMedia {
-  storage_path: string;
+  kind: 'image' | 'video';
+  /** Photos only. */
+  storage_path: string | null;
   width: number | null;
   height: number | null;
+  /** Videos only: the Mux playback id (the feed only returns videos that are ready). */
+  playback_id: string | null;
+  duration_s: number | null;
 }
 export type FeedItem = Omit<FeedRow, 'media'> & { media: FeedMedia[] };
 export interface FeedCursor {

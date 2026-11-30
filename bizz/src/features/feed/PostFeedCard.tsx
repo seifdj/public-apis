@@ -6,7 +6,9 @@ import { type Rating, ShopRating } from '@/features/reviews/ShopRating';
 import type { FeedItem } from '@/features/social/api';
 import { fr } from '@/i18n/fr';
 import { postLink } from '@/lib/links';
-import { publicUrl } from '@/lib/media';
+import { VideoBadge } from '@/features/video/VideoBadge';
+import { VideoPlayer } from '@/features/video/VideoPlayer';
+import { isVideo, mediaCover, playbackIdOf } from '@/lib/media';
 import { colors, radius, spacing } from '@/theme/theme';
 import { Avatar, formatPrice, IconButton, PillButton, PressableScale, Text } from '@/ui';
 import { ArrowRight, Bookmark, Ellipsis, Heart, MessageCircle, Share2 } from '@/ui/icons';
@@ -15,6 +17,8 @@ export interface PostFeedCardProps {
   item: FeedItem;
   /** Star rating of the shop. */
   rating?: Rating;
+  /** This card is the one on screen: its video plays (sound off) instead of showing its poster. */
+  active?: boolean;
   /** The publication is mine: no follow button, and the main button opens it instead of writing to myself. */
   mine: boolean;
   onOpen: () => void;
@@ -30,8 +34,10 @@ export interface PostFeedCardProps {
  * Home, feed view: one publication after the other. The shop on top, the photo edge to edge, the
  * actions under it, then the title, the price and the question that starts a sale.
  */
-export function PostFeedCard({ item, rating, mine, onOpen, onOpenShop, onLike, onSave, onFollow, onMore, onAsk }: PostFeedCardProps) {
+export function PostFeedCard({ item, rating, active = false, mine, onOpen, onOpenShop, onLike, onSave, onFollow, onMore, onAsk }: PostFeedCardProps) {
   const cover = item.media[0];
+  const uri = mediaCover(cover, 960);
+  const videoId = isVideo(cover) ? playbackIdOf(cover) : null;
   const count = item.media.length;
   const price = formatPrice(item.price_cents, item.price_mode);
   const where = item.distance_km !== null && item.distance_km > 0 ? `${item.city_name} · ${fr.feed.kmAway(item.distance_km)}` : item.city_name;
@@ -58,7 +64,8 @@ export function PostFeedCard({ item, rating, mine, onOpen, onOpenShop, onLike, o
       </View>
 
       <PressableScale accessibilityRole="button" accessibilityLabel={item.title} onPress={onOpen} haptic="none" pressedScale={0.99} style={styles.photo} testID="feed-photo">
-        {cover ? <Image source={{ uri: publicUrl('post-media', cover.storage_path) }} style={styles.image} contentFit="cover" transition={150} /> : null}
+        {videoId && active ? <VideoPlayer playbackId={videoId} active style={styles.image} /> : uri ? <Image source={{ uri }} style={styles.image} contentFit="cover" transition={150} /> : null}
+        {videoId && !active ? <VideoBadge durationS={cover?.duration_s} /> : null}
         {count > 1 ? (
           <View style={styles.count}>
             <Text variant="label" tone="onPrimary" style={styles.countText}>

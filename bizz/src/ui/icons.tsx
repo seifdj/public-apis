@@ -91,6 +91,11 @@ export const ICON_PATHS = {
   // reviews and referral
   Star: 'M12 3L14.7 9.1L21 9.8L16.3 14.2L17.6 21L12 17.5L6.4 21L7.7 14.2L3 9.8L9.3 9.1Z',
   Gift: 'M5 11h14v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z M3 7h18v4H3z M12 7v14 M12 7c-1-3-5-3-4 0 M12 7c1-3 5-3 4 0',
+  // video
+  Play: 'M8 5.5v13l11-6.5z',
+  Video: 'M4 7h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z M16 10.5l5-3v9l-5-3',
+  Volume: 'M4 10v4h3l5 4V6L7 10z M16 9a4.5 4.5 0 0 1 0 6',
+  VolumeOff: 'M4 10v4h3l5 4V6L7 10z M16 9.5l5 5 M21 9.5l-5 5',
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;
@@ -165,6 +170,10 @@ export const Dumbbell = make('Dumbbell');
 export const Package = make('Package');
 export const Star = make('Star');
 export const Gift = make('Gift');
+export const Play = make('Play');
+export const Video = make('Video');
+export const Volume = make('Volume');
+export const VolumeOff = make('VolumeOff');
 
 // --- Bottom bar -----------------------------------------------------------------------------
 

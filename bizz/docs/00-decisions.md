@@ -234,3 +234,13 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Le fil et la recherche ne renvoient pas la note : l'app la lit en une requête par liste (`useShopRatings`), plutôt que de modifier les grosses fonctions du serveur.
 - Les boutiques de démo reçoivent des avis de démo (`supabase/seed/demo-reviews.sql`), pour que les étoiles se voient avant d'avoir de vrais avis. Ils partent avec les comptes de démo.
 
+### Étape 13 : vidéo (2026-11-30)
+
+- Une publication, c'est 1 à 10 photos **ou** une vidéo de 60 secondes au plus. Pas de mélange.
+- La vidéo part directement du téléphone vers Mux ; les clés Mux restent sur le serveur. Qualité « basic » (encodage gratuit), lecture publique.
+- La limite de 60 s est vérifiée trois fois : à la sélection, par le sélecteur du téléphone, et à l'arrivée chez Mux (une vidéo trop longue est refusée et supprimée pour ne pas coûter de stockage).
+- Pendant le traitement, l'auteur voit « Vidéo en cours de traitement » ; la page se met à jour seule. Personne d'autre ne voit la publication : elle reste hors du fil et de la recherche, et un modérateur ne peut pas la valider avant que la vidéo soit prête.
+- Lecture : dans la vue fil de l'accueil, la vidéo de la publication à l'écran se lance seule, son coupé, avec un bouton pour le son. Dans les grilles, on voit l'image de la vidéo avec une petite marque « lecture » et sa durée. Sur la fiche, lecteur avec les commandes du téléphone.
+- Réglage `features.video`, coupé par défaut : il s'active dans Espace admin une fois le compte Mux branché (voir le README).
+- Limite connue : dans la file « À valider » du modérateur, une publication vidéo n'a pas de vignette ; il ouvre la publication pour la regarder.
+

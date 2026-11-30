@@ -4,18 +4,23 @@ import { StyleSheet, View } from 'react-native';
 import { type Rating, ShopRating } from '@/features/reviews/ShopRating';
 import type { FeedItem } from '@/features/social/api';
 import { fr } from '@/i18n/fr';
-import { publicUrl } from '@/lib/media';
+import { VideoBadge } from '@/features/video/VideoBadge';
+import { isVideo, mediaCover } from '@/lib/media';
 import { colors, radius, spacing } from '@/theme/theme';
 import { formatPrice, PressableScale, Text } from '@/ui';
 
 /** Search result: cover photo, then shop and place, title and price. Two per row, like the tiles of the home. */
 export function ResultTile({ item, rating, onPress }: { item: FeedItem; rating?: Rating; onPress: () => void }) {
   const cover = item.media[0];
+  const uri = mediaCover(cover);
   const price = formatPrice(item.price_cents, item.price_mode);
   const where = item.distance_km !== null && item.distance_km > 0 ? `${item.city_name} · ${fr.feed.kmAway(item.distance_km)}` : item.city_name;
   return (
     <PressableScale accessibilityRole="button" accessibilityLabel={`${item.title}, ${price}, ${item.shop_name}, ${where}`} onPress={onPress} haptic="none" pressedScale={0.97} style={styles.root} testID="result-tile">
-      <View style={styles.photo}>{cover ? <Image source={{ uri: publicUrl('post-media', cover.storage_path) }} style={styles.image} contentFit="cover" transition={150} /> : null}</View>
+      <View style={styles.photo}>
+        {uri ? <Image source={{ uri }} style={styles.image} contentFit="cover" transition={150} /> : null}
+        {isVideo(cover) ? <VideoBadge durationS={cover?.duration_s} /> : null}
+      </View>
       <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.shop}>
         {item.shop_name} · {where}
       </Text>

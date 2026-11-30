@@ -4,7 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import { type Rating, ShopRating } from '@/features/reviews/ShopRating';
 import type { FeedItem } from '@/features/social/api';
 import { fr } from '@/i18n/fr';
-import { publicUrl } from '@/lib/media';
+import { VideoBadge } from '@/features/video/VideoBadge';
+import { isVideo, mediaCover } from '@/lib/media';
 import { colors, fonts, radius, spacing } from '@/theme/theme';
 import { Avatar, formatPrice, PressableScale, Text } from '@/ui';
 import { Heart } from '@/ui/icons';
@@ -12,12 +13,14 @@ import { Heart } from '@/ui/icons';
 /** Home, grid view: the photo, then the shop in small, the title and the price. Two per row. */
 export function PostGridCard({ item, rating, onOpen }: { item: FeedItem; rating?: Rating; onOpen: () => void }) {
   const cover = item.media[0];
+  const uri = mediaCover(cover);
   const price = formatPrice(item.price_cents, item.price_mode);
   const where = item.distance_km !== null && item.distance_km > 0 ? fr.feed.kmShort(item.distance_km) : item.city_name;
   return (
     <PressableScale accessibilityRole="button" accessibilityLabel={`${item.title}, ${price}, ${item.shop_name}, ${where}`} onPress={onOpen} haptic="none" pressedScale={0.97} style={styles.root} testID="feed-card">
       <View style={styles.photo}>
-        {cover ? <Image source={{ uri: publicUrl('post-media', cover.storage_path) }} style={styles.image} contentFit="cover" transition={150} /> : null}
+        {uri ? <Image source={{ uri }} style={styles.image} contentFit="cover" transition={150} /> : null}
+        {isVideo(cover) ? <VideoBadge durationS={cover?.duration_s} /> : null}
         {item.likes_count > 0 ? (
           <View style={styles.likes}>
             <Heart color={colors.text} size={14} fill={item.liked ? colors.text : 'transparent'} />

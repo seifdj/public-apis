@@ -6,6 +6,8 @@ import { CityPicker } from '@/features/account/CityPicker';
 import type { DraftImage, PostInput } from '@/features/posts/api';
 import { CategoryPicker } from '@/features/posts/CategoryPicker';
 import { MediaPicker } from '@/features/posts/MediaPicker';
+import { type DraftVideo, uploadVideo } from '@/features/video/api';
+import { useVideoSettings } from '@/features/video/hooks';
 import { fr } from '@/i18n/fr';
 import type { PostType, PriceMode } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
@@ -18,6 +20,8 @@ const TYPES: PostType[] = ['object', 'service', 'creation', 'rental'];
 
 export interface PostFormValues {
   images: DraftImage[];
+  /** One video instead of the photos. */
+  video?: DraftVideo | null;
   type: PostType;
   title: string;
   priceMode: PriceMode;
@@ -37,11 +41,15 @@ export interface PostFormProps {
 type Errors = Partial<Record<'images' | 'title' | 'price' | 'category' | 'city', string>>;
 
 /**
- * One-screen form shared by "Publier" and "Modifier". Required: photos, title, price (or
- * "sur devis"), city, category. The server validates everything again.
+ * One-screen form shared by "Publier" and "Modifier". Required: photos or one video, title, price
+ * (or "sur devis"), city, category. A video is sent to Mux first, then the publication is written.
+ * The server validates everything again.
  */
 export function PostForm({ initial, submitLabel, onSubmit }: PostFormProps) {
   const [images, setImages] = useState(initial.images);
+  const [video, setVideo] = useState<DraftVideo | null>(initial.video ?? null);
+  const [progress, setProgress] = useState<string | null>(null);
+  const videoSettings = useVideoSettings().data;
   const [type, setType] = useState(initial.type);
   const [title, setTitle] = useState(initial.title);
   const [onQuote, setOnQuote] = useState(initial.priceMode === 'on_quote');
@@ -59,7 +67,7 @@ export function PostForm({ initial, submitLabel, onSubmit }: PostFormProps) {
   const submit = async () => {
     const priceCents = onQuote ? null : parsePriceInput(price);
     const next: Errors = {};
-    if (images.length === 0) next.images = fr.post.errPhotos;
+    if (images.length === 0 && !video) next.images = fr.post.errPhotos;
     if (title.trim().length < 3 || title.trim().length > 80) next.title = fr.post.errTitle;
     if (!onQuote && priceCents === null) next.price = fr.post.errPrice;
     if (!categoryId) next.category = fr.post.errCategory;
@@ -70,8 +78,17 @@ export function PostForm({ initial, submitLabel, onSubmit }: PostFormProps) {
     setSubmitting(true);
     setServerError(null);
     try {
+      // the video goes to Mux first; once sent it keeps its id, so a second try does not send it again
+      let sent = video;
+      if (video && !video.uploadId) {
+        const uploadId = await uploadVideo(video, (ratio) => setProgress(fr.video.sending(Math.round(ratio * 100))));
+        sent = { ...video, uploadId };
+        setVideo(sent);
+        setProgress(null);
+      }
       await onSubmit({
         images,
+        video: sent,
         type,
         title,
         description,
@@ -83,6 +100,7 @@ export function PostForm({ initial, submitLabel, onSubmit }: PostFormProps) {
       });
     } catch (e) {
       setServerError(toUserMessage(e));
+      setProgress(null);
       setSubmitting(false);
     }
   };
@@ -95,6 +113,14 @@ export function PostForm({ initial, submitLabel, onSubmit }: PostFormProps) {
           setImages(v);
           clear('images');
         }}
+        video={video}
+        onVideoChange={(v) => {
+          setVideo(v);
+          clear('images');
+        }}
+        // a video already attached stays editable even if video was switched off since
+        videoMaxSeconds={videoSettings?.enabled || video ? (videoSettings?.max_seconds ?? 60) : null}
+        progress={progress}
         error={errors.images}
       />
 

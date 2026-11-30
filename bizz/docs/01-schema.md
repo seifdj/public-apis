@@ -957,6 +957,17 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - `referrals` : (`referrer_id`, `referee_id` unique, `rewarded_at`). `apply_referral(code)` (erreurs `REFERRAL_ALREADY_SET`, `REFERRAL_TOO_LATE`, `REFERRAL_CODE_UNKNOWN`, `REFERRAL_OWN_CODE`). `my_referral()` renvoie le code, le bonus, les compteurs et le parrain.
 - Trigger `posts_reward_referral` : à la première publication (hors vitrine) qui passe à `visible`, `private.reward_referral` crédite `quota.referral_bonus` publications à chacun (`post_credits`, source `referral`) et notifie les deux.
 
+## 7.17 Vidéo (migration 0028)
+
+- `post_media` avait déjà les colonnes Mux depuis 0009 (`mux_upload_id`, `mux_asset_id`, `mux_playback_id`, `video_state`, `duration_s`).
+- `video_uploads` : (`upload_id`, `user_id`, `asset_id`, `playback_id`, `state`, `duration_s`, `error`). Lecture : les siens. Écriture : fonctions serveur uniquement (rôle service).
+- `private.set_post_media` : une vidéo doit être un envoi de l'auteur lui-même, non raté (`VIDEO_FAILED`), pas déjà utilisé par une autre publication ; son état est recopié depuis `video_uploads` (une vidéo prête avant la publication n'est pas perdue).
+- `video_event(upload, asset, playback, état, durée, erreur)` : appelée par le webhook (rôle service seulement). Les états n'avancent que dans un sens : `uploading`, `processing`, `ready` ; `errored` est définitif et prévient l'auteur une fois.
+- `video_settings()` : `{enabled, max_seconds}`, pour que l'app sache si elle propose la vidéo.
+- Trigger `posts_video_guard` : une publication ne passe pas en ligne tant que sa vidéo n'est pas prête (`VIDEO_NOT_READY`).
+- `feed` et `search_posts` : chaque média indique `kind`, `playback_id` et `duration_s` ; une publication dont la vidéo n'est pas prête est laissée de côté.
+- Fonctions Edge : `mux-upload` (utilisateur connecté, 10 envois par heure au plus) et `mux-webhook` (sans JWT, signature `mux-signature` vérifiée, vidéo de plus de 60 s refusée et supprimée chez Mux). Logique commune testée dans `src/lib/__tests__/mux.test.ts`.
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :

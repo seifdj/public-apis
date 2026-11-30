@@ -19,6 +19,7 @@ export default function EditPostScreen() {
   const city = useCity(post?.city_id);
   const update = useUpdatePost(id);
 
+  const video = post?.post_media.find((m) => m.kind === 'video');
   const ready = !query.isPending && (!post || !city.isPending);
   return (
     <Screen>
@@ -31,6 +32,7 @@ export default function EditPostScreen() {
         <PostForm
           initial={{
             images: post.post_media.filter((m) => m.storage_path).map((m) => ({ key: m.id, storagePath: m.storage_path!, width: m.width, height: m.height })),
+            video: video?.mux_upload_id ? { uploadId: video.mux_upload_id, durationS: video.duration_s, width: video.width, height: video.height } : null,
             type: post.type,
             title: post.title,
             priceMode: post.price_mode,

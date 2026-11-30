@@ -25,7 +25,13 @@ export function useMyPosts() {
 }
 
 export function usePost(postId: string | undefined) {
-  return useQuery({ queryKey: queryKeys.post(postId ?? 'none'), queryFn: () => fetchPost(postId!), enabled: !!postId });
+  return useQuery({
+    queryKey: queryKeys.post(postId ?? 'none'),
+    queryFn: () => fetchPost(postId!),
+    enabled: !!postId,
+    // while Mux is working on the video, look again every few seconds until it is ready or refused
+    refetchInterval: (query) => (query.state.data?.post_media.some((m) => m.kind === 'video' && (m.video_state === 'uploading' || m.video_state === 'processing')) ? 4000 : false),
+  });
 }
 
 export function useShopBySlug(slug: string | undefined) {

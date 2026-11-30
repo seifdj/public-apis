@@ -1,6 +1,7 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 import type { Category, Json, Post, PostMedia, PostStatus, PostType, PriceMode, Shop } from '@/lib/database.types';
+import type { DraftVideo } from '@/features/video/api';
 import { supabase } from '@/lib/supabase';
 
 export interface PostAllowance {
@@ -78,12 +79,15 @@ export interface PostInput {
   categoryId: number;
   cityId: number;
   images: DraftImage[];
+  /** One video already sent to Mux, instead of the photos. */
+  video?: DraftVideo | null;
   /** Add to the shop showcase instead of publishing in the feed (creation only). */
   showcase?: boolean;
 }
 
 async function toPayload(userId: string, input: PostInput): Promise<Json> {
-  const media = await Promise.all(input.images.map((image) => uploadPostImage(userId, image)));
+  const video = input.video?.uploadId ? input.video : null;
+  const media = video ? [] : await Promise.all(input.images.map((image) => uploadPostImage(userId, image)));
   return {
     type: input.type,
     title: input.title.trim(),
@@ -93,7 +97,7 @@ async function toPayload(userId: string, input: PostInput): Promise<Json> {
     price_cents: input.priceMode === 'fixed' ? input.priceCents : null,
     category_id: input.categoryId,
     city_id: input.cityId,
-    media: media.map((m) => ({ kind: 'image', ...m })),
+    media: video ? [{ kind: 'video', mux_upload_id: video.uploadId, width: video.width ?? null, height: video.height ?? null }] : media.map((m) => ({ kind: 'image', ...m })),
     showcase: input.showcase === true,
   };
 }

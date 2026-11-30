@@ -45,3 +45,12 @@ file_size_limit = "15MiB"
 
 [realtime]
 enabled = true
+
+# Edge functions (step 13, video). `mux-upload` is called by signed-in users. `mux-webhook` is called
+# by Mux: no JWT, the request is checked against the webhook signing secret instead.
+[functions.mux-upload]
+verify_jwt = true
+
+[functions.mux-webhook]
+verify_jwt = false
+

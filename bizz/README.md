@@ -106,6 +106,27 @@ npx eas-cli build --profile development --platform android
 
 Android : gratuit. iOS : compte Apple Developer payant (99 $ par an), nécessaire pour le build sur iPhone et pour la clé de push. L'app demande la permission après la connexion et enregistre le téléphone (`register_device_token`). L'envoi part de la base (`private.send_push`, via `pg_net`) vers le service de push d'Expo : pas de serveur à héberger.
 
+## Vidéo (Mux)
+
+Une publication contient 1 à 10 photos, ou une vidéo de 60 secondes au plus. Le fichier ne passe pas par Supabase : l'app demande un lien d'envoi à la fonction `mux-upload`, envoie la vidéo directement à Mux, et Mux prévient la fonction `mux-webhook` quand elle est prête.
+
+Mise en route (une fois) :
+
+1. Créer un compte sur mux.com (une carte bancaire est demandée ; l'encodage « basic » est gratuit, le stockage et la lecture sont facturés à l'usage, voir `docs/00-decisions.md`).
+2. Dans Mux, Settings > Access Tokens : créer un jeton avec les droits Mux Video en lecture et écriture. Noter le Token ID et le Token Secret.
+3. Dans Supabase, Edge Functions > Secrets : ajouter `MUX_TOKEN_ID` et `MUX_TOKEN_SECRET`.
+4. Dans Mux, Settings > Webhooks : créer un webhook vers `https://<ref-du-projet>.supabase.co/functions/v1/mux-webhook`. Copier son « signing secret » dans le secret Supabase `MUX_WEBHOOK_SECRET`.
+5. Dans l'app, Espace admin > Réglages > Fonctionnalités : activer « Publication de vidéos ».
+
+Tant que l'étape 5 n'est pas faite, le formulaire ne propose que des photos. Si elle est faite sans les clés, l'envoi répond « La vidéo n'est pas encore activée sur ce serveur ».
+
+Redéployer une fonction après modification :
+
+```bash
+supabase functions deploy mux-upload
+supabase functions deploy mux-webhook --no-verify-jwt
+```
+
 ## Nommer un admin ou un modérateur
 
 Un admin se nomme en base, dans Supabase, SQL Editor :
@@ -132,6 +153,7 @@ Les modérateurs se nomment ensuite depuis l'app : Espace admin, onglet Modérat
 | 6. Messagerie + notifications + tâches planifiées | Fait (migrations 0016-0017). Temps réel vérifié. Push sur écran verrouillé : demande un build installé, voir plus bas |
 | 7. Espace vendeur : statistiques et demandes à traiter | Fait (migration 0018) |
 | Nouvelle identité « épurée » (hors roadmap) | Fait : thème, police, formes, icônes et barre du bas ; accueil en grille avec option fil (choix gardé) ; boutique en profil ; recherche sans tuiles ; fiche de publication. Voir `docs/00-decisions.md` |
+| 13. Vidéo | Code fait (migration 0028, fonctions `mux-upload` et `mux-webhook` déployées). Reste à faire par le propriétaire : compte Mux et trois clés, voir « Vidéo (Mux) » plus bas. Coupée tant que ce n'est pas fait |
 | 12. Avis et parrainage | Fait (migrations 0026-0027). Avis après un échange où la boutique a répondu ; 3 publications offertes à chacun à la première publication en ligne du filleul |
 | Validation de chaque publication par un modérateur avant la mise en ligne (hors roadmap) | Fait (migrations 0024-0025). Se coupe dans Espace admin, Réglages |
 | 11. Admin : vue d'ensemble, équipe de modération, réglages, catégories, mots-clés | Fait (migrations 0022-0023) |

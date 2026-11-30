@@ -36,6 +36,8 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<FeedTab>('for_you');
   const [menu, setMenu] = useState<FeedItem | null>(null);
+  // the publication on screen in the feed view: its video plays
+  const [activeId, setActiveId] = useState<string | null>(null);
   const view = useUiStore((s) => s.homeView);
   const setView = useUiStore((s) => s.setHomeView);
   const feed = useFeed(tab);
@@ -64,6 +66,7 @@ export default function HomeScreen() {
     };
   }, [flush]);
   const onViewable = useCallback(({ viewableItems }: { viewableItems: { isViewable: boolean; item: FeedItem | null }[] }) => {
+    setActiveId(viewableItems.find((v) => v.isViewable && v.item)?.item?.id ?? null);
     for (const v of viewableItems) {
       if (v.isViewable && v.item && !seen.current.has(v.item.id)) {
         seen.current.add(v.item.id);
@@ -171,6 +174,7 @@ export default function HomeScreen() {
             <PostFeedCard
               item={item}
               rating={ratings[item.shop_id]}
+              active={activeId === item.id && menu === null}
               mine={item.author_id === userId}
               onOpen={() => openPost(item.id)}
               onOpenShop={() => openShop(item.shop_slug)}
