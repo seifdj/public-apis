@@ -307,6 +307,6 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 ### Vidéos supprimées chez Mux (2026-12-04, demande du propriétaire)
 
 - Une vidéo que plus personne ne peut voir est supprimée chez Mux pour ne plus payer son stockage : publication supprimée par le vendeur, vidéo envoyée mais jamais publiée au bout de 24 h, compte effacé.
-- Une publication refusée ou masquée par un modérateur garde sa vidéo : la décision peut être annulée après contestation. Une publication expirée la garde aussi (elle peut être remise en ligne).
+- Une publication refusée ou masquée par un modérateur garde sa vidéo : la décision peut être annulée après contestation. Une publication expirée garde aussi la sienne pour l'instant (à trancher : la supprimer au bout d'un certain temps).
 - La suppression passe toutes les 15 minutes ; un échec est retenté plus tard, 10 fois au plus.
 
