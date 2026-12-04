@@ -9,6 +9,7 @@ import { OfferTypesField } from '@/features/account/OfferTypesField';
 import { DeliveryFields } from '@/features/delivery/DeliveryFields';
 import { PaymentFields } from '@/features/delivery/PaymentFields';
 import { useCity, useGate, useInvalidateAccount } from '@/features/account/hooks';
+import { linkFieldError, ShopLinkField } from '@/features/links/ShopLinkField';
 import { fr } from '@/i18n/fr';
 import { defaultDeliveryDraft, hasHandover, type PaymentMethod, toDeliveryPatch } from '@/lib/delivery';
 import type { PostType } from '@/lib/database.types';
@@ -37,6 +38,7 @@ export default function OpenShopScreen() {
   const [snapchat, setSnapchat] = useState('');
   const [tiktok, setTiktok] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
+  const [site, setSite] = useState('');
   const [delivery, setDelivery] = useState(defaultDeliveryDraft);
   const [payments, setPayments] = useState<PaymentMethod[]>([]);
   const [offerTypes, setOfferTypes] = useState<PostType[]>([]);
@@ -44,7 +46,7 @@ export default function OpenShopScreen() {
   const [error, setError] = useState<string | null>(null);
 
   const fromSignUp = state === 'needsShop';
-  const canSubmit = name.trim().length >= 2 && !!city && offerTypes.length > 0 && hasHandover(delivery) && !submitting;
+  const canSubmit = name.trim().length >= 2 && !!city && offerTypes.length > 0 && hasHandover(delivery) && linkFieldError(site) === null && !submitting;
   const handle = (set: (v: string) => void) => (t: string) => set(t.replace(/\s/g, '').replace(/^@+/, '').slice(0, 30));
 
   const submit = async () => {
@@ -52,7 +54,7 @@ export default function OpenShopScreen() {
     setSubmitting(true);
     setError(null);
     try {
-      await openShop({ name: name.trim(), bio: bio.trim(), cityId: city.id, instagram, snapchat, tiktok, whatsapp, offerTypes, options: { ...toDeliveryPatch(delivery), payment_methods: payments } });
+      await openShop({ name: name.trim(), bio: bio.trim(), cityId: city.id, instagram, snapchat, tiktok, whatsapp, website: site, offerTypes, options: { ...toDeliveryPatch(delivery), payment_methods: payments } });
       dismissShopPrompt();
       await invalidate();
       router.replace('/(seller)/dashboard');
@@ -126,6 +128,7 @@ export default function OpenShopScreen() {
         <TextField label={fr.openShop.snapchat} optional={fr.common.optional} value={snapchat} onChangeText={handle(setSnapchat)} placeholder={fr.openShop.handlePlaceholder} autoCapitalize="none" autoCorrect={false} left={<AtSign color={colors.muted} size={18} />} />
         <TextField label={fr.openShop.tiktok} optional={fr.common.optional} value={tiktok} onChangeText={handle(setTiktok)} placeholder={fr.openShop.handlePlaceholder} autoCapitalize="none" autoCorrect={false} left={<AtSign color={colors.muted} size={18} />} />
         <TextField label={fr.openShop.whatsapp} optional={fr.common.optional} value={whatsapp} onChangeText={(t) => setWhatsapp(formatFrenchMobileInput(t))} placeholder={fr.openShop.whatsappPlaceholder} keyboardType="phone-pad" />
+        <ShopLinkField value={site} onChange={setSite} />
       </View>
     </Screen>
   );

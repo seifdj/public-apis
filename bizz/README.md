@@ -129,6 +129,26 @@ supabase functions deploy mux-upload
 supabase functions deploy mux-webhook --no-verify-jwt
 ```
 
+## Vérification des liens de boutique
+
+La fonction `link-check` ouvre les liens de boutique et note ce qu'elle trouve. pg_cron la réveille chaque minute quand un lien est à vérifier. Elle est déjà déployée et branchée sur le projet actuel. Pour un nouveau projet :
+
+1. Déployer la fonction :
+
+```bash
+supabase functions deploy link-check --no-verify-jwt
+```
+
+2. Choisir un secret au hasard (par exemple `openssl rand -hex 32`) et l'ajouter dans Supabase, Edge Functions > Secrets, sous le nom `LINK_CHECK_SECRET`.
+3. Dans SQL Editor, ranger l'adresse de la fonction et le même secret dans Vault :
+
+```sql
+select vault.create_secret('https://<ref-du-projet>.supabase.co/functions/v1/link-check', 'bizz_link_check_url');
+select vault.create_secret('<le secret>', 'bizz_link_check_secret');
+```
+
+Facultatif (payant au-delà de 100 000 vérifications par mois) : ajouter le secret `WEB_RISK_API_KEY` (Google Cloud, API Web Risk) pour que les sites connus pour du hameçonnage ou des virus soient bloqués tout de suite.
+
 ## Nommer un admin ou un modérateur
 
 Un admin se nomme en base, dans Supabase, SQL Editor :
@@ -159,6 +179,7 @@ Les modérateurs se nomment ensuite depuis l'app : Espace admin, onglet Modérat
 | Lieu fin et livraison | Fait (migration 0029) : arrondissements de Paris, Lyon et Marseille, modes de remise par boutique, étiquette « Livraison », filtre « Livré chez moi » |
 | Options pour faciliter (hors roadmap) | Fait (migration 0030) : ville par la position, frais et délai de livraison, moyens de paiement, questions toutes faites, livraison dans l'annuaire |
 | Activités de la boutique (hors roadmap) | Fait (migration 0031) : Objets, Services, Créations, Locations choisis à l'ouverture, formulaire de publication limité à ces activités, filtre dans l'annuaire |
+| Lien de boutique en ligne (hors roadmap) | Fait (migration 0032, fonction `link-check`) : lien vérifié avant affichage puis chaque jour, écran « Tu quittes Bizz », signalement, onglet « Liens » des modérateurs |
 | 12. Avis et parrainage | Fait (migrations 0026-0027). Avis après un échange où la boutique a répondu ; 3 publications offertes à chacun à la première publication en ligne du filleul |
 | Validation de chaque publication par un modérateur avant la mise en ligne (hors roadmap) | Fait (migrations 0024-0025). Se coupe dans Espace admin, Réglages |
 | 11. Admin : vue d'ensemble, équipe de modération, réglages, catégories, mots-clés | Fait (migrations 0022-0023) |

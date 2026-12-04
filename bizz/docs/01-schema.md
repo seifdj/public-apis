@@ -988,6 +988,14 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - `open_shop(..., p_offer_types)` : obligatoire, sinon `INVALID_OFFER_TYPES`.
 - `find_shops(..., p_type)` : filtre par activité et renvoie `offer_types`.
 
+## 7.21 Lien de boutique en ligne (migration 0032)
+
+- `shop_links` (une ligne par boutique) : `url`, `host`, `status` (`pending`, `ok`, `review`, `broken`, `blocked`), `reason`, `final_url`, `final_host`, `approved_site`, `page_title`, `http_status`, `domain_created`, `fails`, `clicks`, `checked_at`, `next_check_at`. Lecture : tout le monde quand `ok` et boutique active ; le propriétaire dans tous les états. Aucune écriture directe.
+- `link_domains` : règles par domaine (`blocked`, `shortener`, `platform`), lues et écrites par les fonctions seulement.
+- `shop_link_clicks` (une visite par personne et par jour), `shop_link_reports` (un signalement par personne et par adresse).
+- Fonctions : `set_shop_link(url)` (vide = retirer), `open_shop_link(shop_id)` (renvoie l'adresse et compte la visite), `report_shop_link(shop_id, details)`, `moderation_link_queue()`, `review_shop_link(shop_id, approve, reason)`. Réservées au rôle service : `link_checks_due(limit)`, `link_record_check(shop_id, url, result)`.
+- Planification : `bizz-link-check` chaque minute, qui réveille la fonction `link-check` seulement si un lien est à vérifier. Adresse et secret partagé dans Supabase Vault (`bizz_link_check_url`, `bizz_link_check_secret`).
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :

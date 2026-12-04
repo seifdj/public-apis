@@ -12,17 +12,21 @@ import { PaymentFields } from '@/features/delivery/PaymentFields';
 import { useCity, useInvalidateAccount, useMyShop } from '@/features/account/hooks';
 import { ShopStylePicker } from '@/features/account/ShopStylePicker';
 import { useUserId } from '@/features/auth/AuthProvider';
+import type { ShopLinkRow } from '@/features/links/api';
+import { useSetShopLink, useShopLink } from '@/features/links/hooks';
+import { linkFieldError, ShopLinkField } from '@/features/links/ShopLinkField';
 import { updateShop } from '@/features/posts/api';
 import { fr } from '@/i18n/fr';
 import type { Shop } from '@/lib/database.types';
 import { cleanPaymentMethods, draftFromShop, hasHandover, toDeliveryPatch } from '@/lib/delivery';
 import { toUserMessage } from '@/lib/errors';
 import { cleanOfferTypes } from '@/lib/offer';
+import { normalizeLink } from '@/lib/shopLink';
 import { formatFrenchMobileInput } from '@/lib/phone';
 import { colors, type ShopTheme, shopThemes, spacing } from '@/theme/theme';
 import { PillButton, Screen, ScreenHeader, Text, TextField } from '@/ui';
 
-function ShopEditForm({ shop, shopCity }: { shop: Shop; shopCity: CityLite | null }) {
+function ShopEditForm({ shop, shopCity, savedLink }: { shop: Shop; shopCity: CityLite | null; savedLink: ShopLinkRow | null }) {
   const router = useRouter();
   const userId = useUserId();
   const invalidate = useInvalidateAccount();
@@ -37,6 +41,8 @@ function ShopEditForm({ shop, shopCity }: { shop: Shop; shopCity: CityLite | nul
   const [snapchat, setSnapchat] = useState(shop.snapchat ?? '');
   const [tiktok, setTiktok] = useState(shop.tiktok ?? '');
   const [whatsapp, setWhatsapp] = useState(shop.whatsapp ? formatFrenchMobileInput(shop.whatsapp) : '');
+  const [site, setSite] = useState(savedLink?.url ?? '');
+  const setLink = useSetShopLink(shop.id);
   const [offerTypes, setOfferTypes] = useState(() => cleanOfferTypes(shop.offer_types));
   const [delivery, setDelivery] = useState(() => draftFromShop(shop));
   const [payments, setPayments] = useState(() => cleanPaymentMethods(shop.payment_methods));
@@ -44,7 +50,7 @@ function ShopEditForm({ shop, shopCity }: { shop: Shop; shopCity: CityLite | nul
   const [error, setError] = useState<string | null>(null);
 
   const handle = (set: (v: string) => void) => (t: string) => set(t.replace(/\s/g, '').replace(/^@+/, '').slice(0, 30));
-  const canSave = name.trim().length >= 2 && !!city && offerTypes.length > 0 && hasHandover(delivery) && !saving;
+  const canSave = name.trim().length >= 2 && !!city && offerTypes.length > 0 && hasHandover(delivery) && linkFieldError(site) === null && !saving;
 
   const save = async () => {
     if (!canSave || !city || !userId) return;
@@ -70,6 +76,10 @@ function ShopEditForm({ shop, shopCity }: { shop: Shop; shopCity: CityLite | nul
         payment_methods: payments,
         offer_types: offerTypes,
       });
+      // the link goes through the server, which checks it before showing it
+      const typed = normalizeLink(site);
+      const next = 'url' in typed ? typed.url : null;
+      if (next !== (savedLink?.url ?? null)) await setLink.mutateAsync(next);
       await invalidate();
       router.back();
     } catch (e) {
@@ -133,6 +143,7 @@ function ShopEditForm({ shop, shopCity }: { shop: Shop; shopCity: CityLite | nul
         placeholder={fr.openShop.whatsappPlaceholder}
         keyboardType="phone-pad"
       />
+      <ShopLinkField value={site} onChange={setSite} saved={savedLink} />
       {error ? (
         <Text variant="caption" tone="danger" align="center">
           {error}
@@ -147,11 +158,12 @@ function ShopEditForm({ shop, shopCity }: { shop: Shop; shopCity: CityLite | nul
 export default function ShopEditScreen() {
   const shop = useMyShop();
   const city = useCity(shop.data?.city_id);
-  const ready = !shop.isPending && (!shop.data || !city.isPending);
+  const link = useShopLink(shop.data?.id);
+  const ready = !shop.isPending && (!shop.data || (!city.isPending && !link.isPending));
   return (
     <Screen>
       <ScreenHeader title={fr.shop.editTitle} />
-      {ready && shop.data ? <ShopEditForm shop={shop.data} shopCity={city.data ?? null} /> : <ActivityIndicator color={colors.primary} style={styles.loader} />}
+      {ready && shop.data ? <ShopEditForm shop={shop.data} shopCity={city.data ?? null} savedLink={link.data ?? null} /> : <ActivityIndicator color={colors.primary} style={styles.loader} />}
     </Screen>
   );
 }

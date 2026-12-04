@@ -74,6 +74,7 @@ export interface OpenShopInput {
   tiktok?: string;
   whatsapp?: string;
   /** What the shop offers (at least one). */
+  website?: string;
   offerTypes: PostType[];
   /** Hand-over and payment options, written right after the shop is created. */
   options?: ShopDelivery & { payment_methods: string[] };
@@ -94,6 +95,8 @@ export async function openShop(input: OpenShopInput): Promise<string> {
   // The shop exists from here on. These options are a plain update of its own columns: if it fails the
   // shop keeps the default (collected on the spot) and the seller sets it again from "Modifier".
   if (input.options) await supabase.from('shops').update(input.options).eq('id', data);
+  // same for the website: refused or not, the seller can set it again from "Modifier"
+  if (input.website) await supabase.rpc('set_shop_link', { p_url: input.website });
   // role changed: get a JWT with the new claims
   await supabase.auth.refreshSession();
   return data;

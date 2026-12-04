@@ -15,6 +15,7 @@ import { useContactSeller } from '@/features/messages/useContactSeller';
 import { ContentMenu } from '@/features/social/ContentMenu';
 import { useIsFollowing, useSocialActions } from '@/features/social/hooks';
 import { DeliveryLines } from '@/features/delivery/DeliveryLines';
+import { ShopWebsite } from '@/features/links/ShopWebsite';
 import { fr } from '@/i18n/fr';
 import { cleanOfferTypes } from '@/lib/offer';
 import { colors, fonts, radius, shopThemeColor, spacing } from '@/theme/theme';
@@ -201,6 +202,7 @@ export default function ShopScreen() {
             ))}
           </View>
         ) : null}
+        <ShopWebsite shopId={shop.id} isOwner={isOwner} />
       </View>
 
       <View style={styles.tabs} accessibilityRole="tablist">

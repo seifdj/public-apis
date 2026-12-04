@@ -120,7 +120,8 @@ do $$ declare leaked text; begin
        'public.start_conversation', 'public.send_message', 'public.mark_conversation_read', 'public.my_conversations',
        'public.unread_counts', 'public.register_device_token', 'private.is_conversation_participant',
        'private.is_admin', 'private.is_moderator', 'private.mod_covers', 'private.is_blocked_between',
-       'private.paris_today', 'private.immutable_unaccent', 'private.post_search_vector', 'private.clean_offer_types');
+       'private.paris_today', 'private.immutable_unaccent', 'private.post_search_vector', 'private.clean_offer_types',
+       'public.set_shop_link', 'public.open_shop_link', 'public.report_shop_link', 'public.moderation_link_queue', 'public.review_shop_link');
   assert leaked is null, 'unexpected functions executable by authenticated: ' || leaked;
   select string_agg(n.nspname || '.' || p.proname, ', ') into leaked
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -1946,6 +1947,186 @@ reset role;
 do $$ begin
   assert not exists (select 1 from public.shops where cardinality(offer_types) = 0), 'every shop offers something';
 end $$;
+-- ---------------------------------------------------------------------------
+-- 0032. Shop website link, watched by the server
+-- ---------------------------------------------------------------------------
+insert into public.test_ids (k, v)
+select 'lnk_r' || row_number() over (order by p.id), p.id from public.profiles p
+ where p.id <> (select owner_id from public.shops where id = (select v from public.test_ids where k = 'dlv_shop'))
+   and p.id not in ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002')
+ order by p.id limit 1;
+do $$ begin
+  assert (select owner_id from public.shops where id = (select v from public.test_ids where k = 'dlv_shop'))
+         not in ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002'), 'test users are not the owner';
+  assert exists (select 1 from public.test_ids where k = 'lnk_r1'), 'a third person to report';
+end $$;
+select set_config('request.jwt.claims', (select format('{"sub":"%s","role":"authenticated","app_metadata":{}}', owner_id) from public.shops where id = (select v from public.test_ids where k = 'dlv_shop')), false);
+set role authenticated;
+select public.test_expect_error($q$select public.set_shop_link('javascript:alert(1)')$q$, 'INVALID_LINK');
+select public.test_expect_error($q$select public.set_shop_link('https://10.0.0.1/admin')$q$, 'INVALID_LINK');
+select public.test_expect_error($q$select public.set_shop_link('https://moi@banque.fr')$q$, 'INVALID_LINK');
+select public.test_expect_error($q$select public.set_shop_link('metadata.internal')$q$, 'INVALID_LINK');
+select public.test_expect_error($q$select public.set_shop_link('bit.ly/promo')$q$, 'LINK_SHORTENER');
+select public.test_expect_error($q$select public.set_shop_link('https://go.bit.ly/promo')$q$, 'LINK_SHORTENER');
+select public.test_expect_error($q$select public.link_checks_due(5)$q$, 'permission denied');
+select public.test_expect_error($q$select public.link_record_check(gen_random_uuid(), 'https://a.fr/', '{}')$q$, 'permission denied');
+select public.test_expect_error($q$insert into public.shop_links (shop_id, url, host, status) select id, 'https://x.fr/', 'x.fr', 'ok' from public.shops where owner_id = auth.uid()$q$, 'permission denied');
+select public.test_expect_error($q$update public.shop_links set status = 'ok'$q$, 'permission denied');
+select public.test_expect_error($q$select * from public.link_domains$q$, 'permission denied');
+do $$ begin
+  assert public.set_shop_link('  http://Www.Ma-Boutique.fr/produits#haut ')->>'url' = 'https://www.ma-boutique.fr/produits', 'cleaned and upgraded to https';
+  assert (select status from public.shop_links) = 'pending', 'the owner sees the link waiting for its check';
+  assert public.set_shop_link('www.ma-boutique.fr/produits')->>'status' = 'pending', 'the same address again changes nothing';
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  assert (select count(*) from public.shop_links) = 0, 'a link is hidden until checked';
+end $$;
+select public.test_expect_error($q$select public.open_shop_link((select v from public.test_ids where k = 'dlv_shop'))$q$, 'LINK_UNAVAILABLE');
+reset role;
+set role service_role;
+do $$ declare r record; v_shop uuid := (select v from public.test_ids where k = 'dlv_shop'); begin
+  select * into r from public.link_checks_due(10) d where d.shop_id = v_shop;
+  assert found and r.site = 'ma-boutique.fr' and r.needs_age, 'due, with the site whose age is looked up';
+  assert not exists (select 1 from public.link_checks_due(10) d where d.shop_id = v_shop), 'handed out once';
+  assert public.link_record_check(v_shop, 'https://old.example.fr/', '{"reached": true}') is null, 'a result for an old address is ignored';
+  assert public.link_record_check(v_shop, r.url, '{"reached": true, "http_status": 200, "final_url": "https://www.ma-boutique.fr/produits", "title": "Ma Boutique", "domain_created": "2015-02-01"}') = 'ok', 'checked: ok';
+end $$;
+reset role;
+do $$ begin
+  assert (select next_check_at between now() + interval '22 hours' and now() + interval '26 hours' and page_title = 'Ma Boutique' and fails = 0
+            from public.shop_links where shop_id = (select v from public.test_ids where k = 'dlv_shop')), 'next check tomorrow';
+  assert exists (select 1 from public.notifications n join public.shops s on s.owner_id = n.user_id
+                  where s.id = (select v from public.test_ids where k = 'dlv_shop') and n.title = 'Lien de ta boutique vérifié'), 'the seller is told';
+end $$;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ declare v_shop uuid := (select v from public.test_ids where k = 'dlv_shop'); begin
+  assert (select count(*) from public.shop_links where shop_id = v_shop) = 1, 'a checked link is public';
+  assert public.open_shop_link(v_shop) = 'https://www.ma-boutique.fr/produits', 'opened through the server';
+  perform public.open_shop_link(v_shop);
+end $$;
+reset role;
+do $$ begin
+  assert (select clicks from public.shop_links where shop_id = (select v from public.test_ids where k = 'dlv_shop')) = 1, 'one visit per person and per day';
+end $$;
+-- the site starts landing elsewhere: hidden, sent to the moderators
+set role service_role;
+do $$ begin
+  assert public.link_record_check((select v from public.test_ids where k = 'dlv_shop'), 'https://www.ma-boutique.fr/produits',
+    '{"reached": true, "http_status": 200, "final_url": "https://promo-autre-site.com/win"}') = 'review', 'redirect to another site';
+end $$;
+reset role;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  assert (select count(*) from public.shop_links) = 0, 'hidden while under review';
+end $$;
+select public.test_expect_error($q$select public.moderation_link_queue()$q$, 'NOT_ALLOWED');
+reset role;
+update public.profiles set is_moderator = true, moderation_scope = 'department', moderation_zone = '13' where id = '00000000-0000-0000-0000-000000000001';
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  assert not exists (select 1 from jsonb_array_elements(public.moderation_link_queue()) e where (e->>'shop_id')::uuid = (select v from public.test_ids where k = 'dlv_shop')), 'other zone';
+end $$;
+select public.test_expect_error($q$select public.review_shop_link((select v from public.test_ids where k = 'dlv_shop'), true)$q$, 'NOT_ALLOWED');
+reset role;
+update public.profiles set moderation_zone = '69' where id = '00000000-0000-0000-0000-000000000001';
+set role authenticated;
+do $$ declare e jsonb; v_shop uuid := (select v from public.test_ids where k = 'dlv_shop'); begin
+  select x into e from jsonb_array_elements(public.moderation_link_queue()) x where (x->>'shop_id')::uuid = v_shop;
+  assert e is not null and e->>'reason' = 'redirect:promo-autre-site.com' and e->>'final_host' = 'promo-autre-site.com', 'in the queue with the reason';
+  perform public.review_shop_link(v_shop, true);
+end $$;
+reset role;
+set role service_role;
+do $$ declare v_shop uuid := (select v from public.test_ids where k = 'dlv_shop'); u text := 'https://www.ma-boutique.fr/produits'; begin
+  assert public.link_record_check(v_shop, u, '{"reached": true, "final_url": "https://promo-autre-site.com/win"}') = 'ok', 'accepted landing site stays quiet';
+  assert public.link_record_check(v_shop, u, '{"reached": false, "error": "timeout"}') = 'ok', 'one failure is forgiven';
+  assert public.link_record_check(v_shop, u, '{"reached": false, "error": "timeout"}') = 'ok', 'two too';
+  assert public.link_record_check(v_shop, u, '{"reached": false, "error": "http_404"}') = 'broken', 'three in a row: hidden';
+  assert (select reason = 'http_404' and next_check_at between now() + interval '5 hours' and now() + interval '7 hours' from public.shop_links where shop_id = v_shop), 'retried in 6 hours';
+  assert public.link_record_check(v_shop, u, '{"reached": true, "final_url": "https://www.ma-boutique.fr/produits"}') = 'ok', 'back when it answers';
+end $$;
+reset role;
+-- reports: visible after one, in the queue, hidden from the third person
+select set_config('request.jwt.claims', (select format('{"sub":"%s","role":"authenticated","app_metadata":{}}', owner_id) from public.shops where id = (select v from public.test_ids where k = 'dlv_shop')), false);
+set role authenticated;
+select public.test_expect_error($q$select public.report_shop_link((select v from public.test_ids where k = 'dlv_shop'))$q$, 'CANNOT_REPORT_SELF');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+select public.report_shop_link((select v from public.test_ids where k = 'dlv_shop'), 'Demande de payer par coupon');
+select public.report_shop_link((select v from public.test_ids where k = 'dlv_shop'));
+do $$ begin
+  assert (select count(*) from public.shop_links) = 1, 'still visible after one report';
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+do $$ declare e jsonb; begin
+  select x into e from jsonb_array_elements(public.moderation_link_queue()) x where (x->>'shop_id')::uuid = (select v from public.test_ids where k = 'dlv_shop');
+  assert e is not null and (e->>'reports')::int = 1 and e->'report_details'->>0 = 'Demande de payer par coupon', 'a reported link reaches the moderators';
+end $$;
+select public.report_shop_link((select v from public.test_ids where k = 'dlv_shop'));
+select set_config('request.jwt.claims', (select format('{"sub":"%s","role":"authenticated","app_metadata":{}}', v) from public.test_ids where k = 'lnk_r1'), false);
+select public.report_shop_link((select v from public.test_ids where k = 'dlv_shop'));
+reset role;
+do $$ begin
+  assert (select status = 'review' and reason = 'reports' from public.shop_links where shop_id = (select v from public.test_ids where k = 'dlv_shop')), 'hidden from the third report';
+end $$;
+-- a new address: young domain goes to the moderators; refused, it is blocked for every shop
+select set_config('request.jwt.claims', (select format('{"sub":"%s","role":"authenticated","app_metadata":{}}', owner_id) from public.shops where id = (select v from public.test_ids where k = 'dlv_shop')), false);
+set role authenticated;
+do $$ begin
+  assert public.set_shop_link('shop.nouveau-site-promo.fr')->>'status' = 'pending', 'a new address starts again';
+  assert (select clicks = 0 and reason is null and approved_site is null from public.shop_links), 'with a clean slate';
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.shop_link_reports r where r.shop_id = (select v from public.test_ids where k = 'dlv_shop') and r.url = 'https://shop.nouveau-site-promo.fr/') = 0, 'reports belong to the old address';
+end $$;
+set role service_role;
+do $$ begin
+  assert public.link_record_check((select v from public.test_ids where k = 'dlv_shop'), 'https://shop.nouveau-site-promo.fr/',
+    format('{"reached": true, "final_url": "https://shop.nouveau-site-promo.fr/", "domain_created": "%s"}', current_date - 3)::jsonb) = 'review', 'a 3-day-old domain is reviewed';
+end $$;
+reset role;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+select public.test_expect_error($q$select public.review_shop_link((select v from public.test_ids where k = 'dlv_shop'), false, 'non')$q$, 'REASON_REQUIRED');
+select public.review_shop_link((select v from public.test_ids where k = 'dlv_shop'), false, 'Faux site qui demande des cartes cadeaux');
+select set_config('request.jwt.claims', (select format('{"sub":"%s","role":"authenticated","app_metadata":{}}', owner_id) from public.shops where id = (select v from public.test_ids where k = 'dlv_shop')), false);
+do $$ begin
+  assert (select status = 'blocked' and reason like 'moderator:Faux site%' from public.shop_links), 'the owner sees why';
+end $$;
+select public.test_expect_error($q$select public.set_shop_link('https://www.autre-boutique.fr')$q$, 'LINK_LOCKED');
+reset role;
+do $$ begin
+  assert exists (select 1 from public.link_domains where domain = 'shop.nouveau-site-promo.fr' and kind = 'blocked'), 'host blocked for everyone';
+  assert not exists (select 1 from public.link_checks_due(50) d where d.shop_id = (select v from public.test_ids where k = 'dlv_shop')), 'no more checks';
+end $$;
+update public.shop_links set decided_at = now() - interval '2 days' where shop_id = (select v from public.test_ids where k = 'dlv_shop');
+set role authenticated;
+select public.test_expect_error($q$select public.set_shop_link('https://www.shop.nouveau-site-promo.fr/x')$q$, 'LINK_BLOCKED');
+do $$ begin
+  assert public.set_shop_link('https://www.etsy.com/shop/test')->>'status' = 'pending', 'another address after a day';
+end $$;
+reset role;
+-- a dangerous page on a platform blocks the link, never the platform
+set role service_role;
+do $$ declare r record; begin
+  select * into r from public.link_checks_due(50) d where d.shop_id = (select v from public.test_ids where k = 'dlv_shop');
+  assert found and not r.needs_age and r.site = 'etsy.com', 'no age lookup on a platform';
+  assert public.link_record_check(r.shop_id, r.url, '{"reached": true, "final_url": "https://www.etsy.com/shop/test", "threat": "social_engineering"}') = 'blocked', 'Web Risk verdict';
+end $$;
+reset role;
+do $$ begin
+  assert not exists (select 1 from public.link_domains where domain like '%etsy.com' and kind = 'blocked'), 'the platform stays allowed';
+  assert private.kick_link_check() = false, 'no scheduler call without pg_net and the vault secrets';
+  assert private.link_site('a.b.example.co.uk') = 'example.co.uk' and private.link_site('lea.myshopify.com') = 'lea.myshopify.com'
+     and private.link_site('www.shop.boutique.fr') = 'boutique.fr', 'site of a host';
+end $$;
+delete from public.shop_links;
+delete from public.link_domains where domain = 'shop.nouveau-site-promo.fr';
+update public.profiles set is_moderator = false, moderation_scope = null, moderation_zone = null where id = '00000000-0000-0000-0000-000000000001';
 SQL
 
 $PSQL -c "drop database $DB" >/dev/null

@@ -24,6 +24,7 @@ export type NotificationTarget =
   | { pathname: '/decisions' }
   | { pathname: '/(moderation)/queue' }
   | { pathname: '/referral' }
+  | { pathname: '/shop-edit' }
   | { pathname: '/shop/[slug]'; params: { slug: string } }
   | null;
 
@@ -35,6 +36,7 @@ export function notificationTarget(data: unknown): NotificationTarget {
   if (d.review === true) return { pathname: '/(moderation)/queue' };
   if (d.referral === true) return { pathname: '/referral' };
   if (typeof d.action_id === 'string') return { pathname: '/decisions' }; // a moderation decision about me
+  if (typeof d.shop_link === 'string') return { pathname: '/shop-edit' }; // where the seller sees the state of their website link
   if (typeof d.post_id === 'string') return { pathname: '/post/[id]', params: { id: d.post_id } };
   return null;
 }

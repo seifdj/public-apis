@@ -483,6 +483,46 @@ export type Database = {
           },
         ]
       }
+      link_domains: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          domain: string
+          kind: string
+          note: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          domain: string
+          kind: string
+          note?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          domain?: string
+          kind?: string
+          note?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "link_domains_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "link_domains_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           body: string | null
@@ -1556,6 +1596,183 @@ export type Database = {
           },
         ]
       }
+      shop_link_clicks: {
+        Row: {
+          day: string
+          shop_id: string
+          viewer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          day?: string
+          shop_id: string
+          viewer_id: string
+        }
+        Update: {
+          day?: string
+          shop_id?: string
+          viewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_link_clicks_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_link_clicks_viewer_id_fkey"
+            columns: ["viewer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_link_clicks_viewer_id_fkey"
+            columns: ["viewer_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_link_reports: {
+        Row: {
+          created_at: string
+          details: string | null
+          reporter_id: string
+          shop_id: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          details?: string | null
+          reporter_id: string
+          shop_id: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          details?: string | null
+          reporter_id?: string
+          shop_id?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_link_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_link_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_link_reports_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_links: {
+        Row: {
+          approved_site: string | null
+          checked_at: string | null
+          clicks: number
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          domain_created: string | null
+          fails: number
+          final_host: string | null
+          final_url: string | null
+          host: string
+          http_status: number | null
+          next_check_at: string | null
+          page_title: string | null
+          reason: string | null
+          shop_id: string
+          status: Database["public"]["Enums"]["link_status"]
+          updated_at: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_site?: string | null
+          checked_at?: string | null
+          clicks?: number
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          domain_created?: string | null
+          fails?: number
+          final_host?: string | null
+          final_url?: string | null
+          host: string
+          http_status?: number | null
+          next_check_at?: string | null
+          page_title?: string | null
+          reason?: string | null
+          shop_id: string
+          status?: Database["public"]["Enums"]["link_status"]
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          approved_site?: string | null
+          checked_at?: string | null
+          clicks?: number
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          domain_created?: string | null
+          fails?: number
+          final_host?: string | null
+          final_url?: string | null
+          host?: string
+          http_status?: number | null
+          next_check_at?: string | null
+          page_title?: string | null
+          reason?: string | null
+          shop_id?: string
+          status?: Database["public"]["Enums"]["link_status"]
+          updated_at?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_links_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_links_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_links_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: true
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shop_stats_daily: {
         Row: {
           day: string
@@ -2054,6 +2271,20 @@ export type Database = {
         }[]
       }
       is_username_available: { Args: { p_username: string }; Returns: boolean }
+      link_checks_due: {
+        Args: { p_limit?: number }
+        Returns: {
+          host: string
+          needs_age: boolean
+          shop_id: string
+          site: string
+          url: string
+        }[]
+      }
+      link_record_check: {
+        Args: { p: Json; p_shop_id: string; p_url: string }
+        Returns: Database["public"]["Enums"]["link_status"]
+      }
       mark_conversation_read: {
         Args: { p_conversation_id: string }
         Returns: undefined
@@ -2068,6 +2299,7 @@ export type Database = {
         Returns: string
       }
       moderation_history: { Args: Record<PropertyKey, never>; Returns: Json }
+      moderation_link_queue: { Args: Record<PropertyKey, never>; Returns: Json }
       moderation_queue: { Args: Record<PropertyKey, never>; Returns: Json }
       moderation_review_queue: {
         Args: Record<PropertyKey, never>
@@ -2143,10 +2375,15 @@ export type Database = {
         }
         Returns: string
       }
+      open_shop_link: { Args: { p_shop_id: string }; Returns: string }
       post_stats: { Args: { p_post_id: string }; Returns: Json }
       record_views: { Args: { p_post_ids: string[] }; Returns: undefined }
       register_device_token: {
         Args: { p_platform: string; p_token: string }
+        Returns: undefined
+      }
+      report_shop_link: {
+        Args: { p_details?: string; p_shop_id: string }
         Returns: undefined
       }
       report_target: {
@@ -2168,6 +2405,10 @@ export type Database = {
       }
       review_post: {
         Args: { p_approve: boolean; p_post_id: string; p_reason?: string }
+        Returns: undefined
+      }
+      review_shop_link: {
+        Args: { p_approve: boolean; p_reason?: string; p_shop_id: string }
         Returns: undefined
       }
       review_status: { Args: { p_shop_id: string }; Returns: Json }
@@ -2276,6 +2517,7 @@ export type Database = {
         Args: { p_mode: Database["public"]["Enums"]["active_mode"] }
         Returns: undefined
       }
+      set_shop_link: { Args: { p_url: string }; Returns: Json }
       shop_reviews: {
         Args: { p_limit?: number; p_offset?: number; p_shop_id: string }
         Returns: {
@@ -2363,6 +2605,7 @@ export type Database = {
       boost_kind: "bump" | "featured_24h"
       boost_source: "paid" | "bizzplus_weekly"
       credit_source: "pack" | "referral" | "founder" | "admin" | "compensation"
+      link_status: "pending" | "ok" | "review" | "broken" | "blocked"
       media_kind: "image" | "video"
       message_kind: "text" | "image" | "availability_request" | "system"
       moderation_action_kind:
@@ -2548,6 +2791,7 @@ export const Constants = {
       boost_kind: ["bump", "featured_24h"],
       boost_source: ["paid", "bizzplus_weekly"],
       credit_source: ["pack", "referral", "founder", "admin", "compensation"],
+      link_status: ["pending", "ok", "review", "broken", "blocked"],
       media_kind: ["image", "video"],
       message_kind: ["text", "image", "availability_request", "system"],
       moderation_action_kind: [

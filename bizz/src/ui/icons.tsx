@@ -89,6 +89,8 @@ export const ICON_PATHS = {
   Dumbbell: 'M3 9v6 M6 7v10 M18 7v10 M21 9v6 M6 12h12',
   Package: 'M4 8l8-4 8 4v9l-8 4-8-4z M4 8l8 4 8-4 M12 12v9',
   Wallet: 'M4 7.5h14.5a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 18z M4 7.5V6a1.5 1.5 0 0 1 1.5-1.5H16 M16 13.5h.01',
+  Globe: `${CIRCLE} M3 12h18 M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z`,
+  ExternalLink: 'M14 4h6v6 M20 4l-9 9 M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4',
   Truck: 'M2.5 6.5h11v10h-11z M13.5 10h3.7l3.3 3.3v3.2h-7 M7 16.2a1.9 1.9 0 1 0 0 3.8a1.9 1.9 0 1 0 0-3.8 M17 16.2a1.9 1.9 0 1 0 0 3.8a1.9 1.9 0 1 0 0-3.8',
   // reviews and referral
   Star: 'M12 3L14.7 9.1L21 9.8L16.3 14.2L17.6 21L12 17.5L6.4 21L7.7 14.2L3 9.8L9.3 9.1Z',
@@ -137,6 +139,8 @@ export const Check = make('Check');
 export const CircleCheck = make('CircleCheck');
 export const BadgeCheck = make('BadgeCheck');
 export const ShieldCheck = make('ShieldCheck');
+export const Globe = make('Globe');
+export const ExternalLink = make('ExternalLink');
 export const Ban = make('Ban');
 export const Flag = make('Flag');
 export const Store = make('Store');
