@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { Share, StyleSheet, View } from 'react-native';
 
 import { APP_NAME } from '@/config/brand';
+import { DeliveryTag } from '@/features/delivery/DeliveryTag';
 import { type Rating, ShopRating } from '@/features/reviews/ShopRating';
 import type { FeedItem } from '@/features/social/api';
 import { fr } from '@/i18n/fr';
@@ -100,6 +101,7 @@ export function PostFeedCard({ item, rating, active = false, mine, onOpen, onOpe
 
       <View style={styles.body}>
         {item.likes_count > 0 ? <Text variant="bodyStrong">{fr.feed.likes(item.likes_count)}</Text> : null}
+        <DeliveryTag kind={item.delivery} />
         <PressableScale accessibilityRole="button" onPress={onOpen} haptic="none" pressedScale={0.99} testID="feed-open">
           <Text variant="h3" numberOfLines={2} style={styles.title}>
             {item.title}

@@ -6,12 +6,14 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { AvatarPicker } from '@/features/account/AvatarPicker';
 import { type CityLite, uploadAvatar, uploadShopCover } from '@/features/account/api';
 import { CityPicker } from '@/features/account/CityPicker';
+import { DeliveryFields } from '@/features/delivery/DeliveryFields';
 import { useCity, useInvalidateAccount, useMyShop } from '@/features/account/hooks';
 import { ShopStylePicker } from '@/features/account/ShopStylePicker';
 import { useUserId } from '@/features/auth/AuthProvider';
 import { updateShop } from '@/features/posts/api';
 import { fr } from '@/i18n/fr';
 import type { Shop } from '@/lib/database.types';
+import { draftFromShop, hasHandover, toDeliveryPatch } from '@/lib/delivery';
 import { toUserMessage } from '@/lib/errors';
 import { formatFrenchMobileInput } from '@/lib/phone';
 import { colors, type ShopTheme, shopThemes, spacing } from '@/theme/theme';
@@ -32,11 +34,12 @@ function ShopEditForm({ shop, shopCity }: { shop: Shop; shopCity: CityLite | nul
   const [snapchat, setSnapchat] = useState(shop.snapchat ?? '');
   const [tiktok, setTiktok] = useState(shop.tiktok ?? '');
   const [whatsapp, setWhatsapp] = useState(shop.whatsapp ? formatFrenchMobileInput(shop.whatsapp) : '');
+  const [delivery, setDelivery] = useState(() => draftFromShop(shop));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handle = (set: (v: string) => void) => (t: string) => set(t.replace(/\s/g, '').replace(/^@+/, '').slice(0, 30));
-  const canSave = name.trim().length >= 2 && !!city && !saving;
+  const canSave = name.trim().length >= 2 && !!city && hasHandover(delivery) && !saving;
 
   const save = async () => {
     if (!canSave || !city || !userId) return;
@@ -58,6 +61,7 @@ function ShopEditForm({ shop, shopCity }: { shop: Shop; shopCity: CityLite | nul
         snapchat: snapchat || null,
         tiktok: tiktok || null,
         whatsapp: whatsapp.replace(/[^\d+]/g, '') || null,
+        ...toDeliveryPatch(delivery),
       });
       await invalidate();
       router.back();
@@ -73,6 +77,7 @@ function ShopEditForm({ shop, shopCity }: { shop: Shop; shopCity: CityLite | nul
       <TextField label={fr.openShop.name} value={name} onChangeText={setName} maxLength={40} autoCapitalize="words" hint={fr.openShop.slug(shop.slug)} testID="shop-name" />
       <TextField label={fr.openShop.bio} optional={fr.common.optional} value={bio} onChangeText={setBio} placeholder={fr.openShop.bioPlaceholder} maxLength={300} multiline testID="shop-bio" />
       <CityPicker label={fr.openShop.city} value={city} onChange={setCity} />
+      <DeliveryFields value={delivery} onChange={setDelivery} />
       <Text variant="h3" style={styles.links}>
         {fr.shop.personalize}
       </Text>

@@ -38,6 +38,9 @@ export function CityPicker({ label, value, onChange, error }: CityPickerProps) {
   const term = useDebounced(query.trim(), 250);
   const enabled = open && term.length >= 2;
   const results = useQuery({ queryKey: queryKeys.citySearch(term), queryFn: () => searchCities(term), enabled, staleTime: 5 * 60_000 });
+  const rows = enabled ? (results.data ?? []) : [];
+  // Paris, Lyon, Marseille: the commune is followed by its arrondissements.
+  const withDistricts = new Set(rows.map((c) => c.parent_id).filter((id) => id !== null));
 
   return (
     <View style={styles.root}>
@@ -78,7 +81,7 @@ export function CityPicker({ label, value, onChange, error }: CityPickerProps) {
             testID="city-search"
           />
           <FlatList
-            data={enabled ? (results.data ?? []) : []}
+            data={rows}
             keyExtractor={(c) => String(c.id)}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xl, paddingTop: spacing.md }}
@@ -95,13 +98,18 @@ export function CityPicker({ label, value, onChange, error }: CityPickerProps) {
                   setOpen(false);
                   setQuery('');
                 }}
-                style={({ pressed }) => [styles.item, pressed && styles.itemPressed]}
+                style={({ pressed }) => [styles.item, item.parent_id !== null && styles.district, pressed && styles.itemPressed]}
+                testID={`city-result-${item.id}`}
               >
-                <MapPin color={colors.primary} size={18} />
+                <MapPin color={item.parent_id !== null ? colors.muted : colors.primary} size={18} />
                 <View style={styles.flex}>
                   <Text variant="bodyStrong">{item.name}</Text>
                   <Text variant="caption" tone="secondary">
-                    {item.postal_codes.slice(0, 3).join(', ') || item.department}
+                    {withDistricts.has(item.id)
+                      ? fr.cityPicker.wholeCity
+                      : item.parent_id !== null
+                        ? `${fr.cityPicker.district} · ${item.postal_codes.join(', ')}`
+                        : item.postal_codes.slice(0, 3).join(', ') || item.department}
                   </Text>
                 </View>
                 <Text variant="caption" tone="secondary">
@@ -136,5 +144,6 @@ const styles = StyleSheet.create({
   modalHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.lg },
   empty: { marginTop: spacing.xxl },
   item: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: sizes.touchMin + 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  district: { paddingLeft: spacing.lg },
   itemPressed: { opacity: 0.6 },
 });

@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
+import { DeliveryTag } from '@/features/delivery/DeliveryTag';
 import { type Rating, ShopRating } from '@/features/reviews/ShopRating';
 import type { FeedItem } from '@/features/social/api';
 import { fr } from '@/i18n/fr';
@@ -21,6 +22,7 @@ export function PostGridCard({ item, rating, onOpen }: { item: FeedItem; rating?
       <View style={styles.photo}>
         {uri ? <Image source={{ uri }} style={styles.image} contentFit="cover" transition={150} /> : null}
         {isVideo(cover) ? <VideoBadge durationS={cover?.duration_s} /> : null}
+        <DeliveryTag kind={item.delivery} onPhoto />
         {item.likes_count > 0 ? (
           <View style={styles.likes}>
             <Heart color={colors.text} size={14} fill={item.liked ? colors.text : 'transparent'} />

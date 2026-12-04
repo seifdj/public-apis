@@ -165,7 +165,8 @@ reset role;
 
 insert into public.cities (id, insee_code, name, slug, department, postal_codes, population, location)
 values (69123, '69123', 'Lyon', 'lyon', '69', '{69001,69002}', 516000, extensions.ST_SetSRID(extensions.ST_MakePoint(4.8357, 45.7640), 4326)::extensions.geography),
-       (75056, '75056', 'Paris', 'paris', '75', '{75001}', 2100000, extensions.ST_SetSRID(extensions.ST_MakePoint(2.3522, 48.8566), 4326)::extensions.geography);
+       (75056, '75056', 'Paris', 'paris', '75', '{75001}', 2100000, extensions.ST_SetSRID(extensions.ST_MakePoint(2.3522, 48.8566), 4326)::extensions.geography)
+on conflict (id) do update set postal_codes = excluded.postal_codes, population = excluded.population, location = excluded.location;
 
 -- 4. anon (publishable key, no session): nothing at all.
 set role anon;
@@ -189,7 +190,7 @@ do $$ begin
   assert (select count(*) from (select id, username, display_name from public.profiles) t) = 2, 'public columns of all profiles readable';
   assert (select phone_verified from public.get_my_profile()), 'get_my_profile returns own private columns';
   assert (select count(*) from public.get_my_profile()) = 1, 'get_my_profile returns exactly one row';
-  assert (select count(*) from public.cities) = 2, 'cities readable';
+  assert (select count(*) from public.cities) = 48, 'cities readable (3 communes + 45 arrondissements)';
   assert (select count(*) from public.categories) >= 10, 'categories readable';
   assert (select count(*) from public.app_settings where key like 'pricing.%') = 5, 'pricing settings readable';
   assert (select count(*) from public.app_settings where key like 'moderation.%') = 0, 'moderation settings hidden';
@@ -215,7 +216,7 @@ select public.test_expect_error($q$insert into public.app_settings (key, value) 
 update public.app_settings set value = '99' where key = 'quota.free_daily';
 select public.test_expect_error($q$select public.set_active_mode('seller')$q$, 'NOT_A_SELLER');
 do $$ begin
-  assert (select count(*) from public.search_cities('lyo')) = 1, 'search_cities(lyo)';
+  assert (select count(*) from public.search_cities('lyo')) = 10, 'search_cities(lyo): the commune and its 9 arrondissements';
   assert (select name from public.search_cities('75001') limit 1) = 'Paris', 'search_cities by postal code';
 end $$;
 select public.block_user('00000000-0000-0000-0000-000000000001');
@@ -1779,6 +1780,100 @@ reset role;
 update public.app_settings set value = 'false' where key in ('moderation.review_required', 'features.video');
 update public.app_settings set value = '1' where key = 'quota.free_daily';
 update public.profiles set is_moderator = false, moderation_scope = null, moderation_zone = null where id = '00000000-0000-0000-0000-000000000001';
+-- ---------------------------------------------------------------------------
+-- 0029. Arrondissements and delivery
+-- ---------------------------------------------------------------------------
+do $$ declare names text[]; begin
+  select array_agg(c.name) into names from public.search_cities('lyon', 30) c;
+  assert names[1] = 'Lyon' and names[2] = 'Lyon 1er' and names[10] = 'Lyon 9e' and array_length(names, 1) = 10, 'commune first, then its arrondissements in order: ' || names::text;
+  assert (select count(*) from public.search_cities('paris', 30)) = 21, 'Paris + 20 arrondissements';
+  assert (select count(*) from public.search_cities('marseille', 30)) = 17, 'Marseille + 16 arrondissements';
+  assert (select c.name from public.search_cities('lyon 3') c limit 1) = 'Lyon 3e', 'typed with a space';
+  assert (select c.name from public.search_cities(' Lyon   3e ') c limit 1) = 'Lyon 3e', 'spaces and case ignored';
+  assert exists (select 1 from public.search_cities('75116') c where c.name = 'Paris 16e'), 'second postal code of the 16e';
+  assert (select array_agg(c.name) from public.search_cities('69003') c) = array['Lyon 3e'], 'postal code of an arrondissement (the test commune only knows 69001 and 69002)';
+  assert (select count(*) from public.search_cities('')) = 0 and (select count(*) from public.search_cities('  ')) = 0, 'empty search finds nothing';
+  assert (select count(*) from public.cities where parent_id is not null) = 45;
+  assert (select round(extensions.ST_Distance(a.location, b.location)) between 1500 and 4000 from public.cities a, public.cities b where a.id = 69383 and b.id = 69123), 'Lyon 3e sits a few km from the centre';
+end $$;
+select public.test_expect_error($q$insert into public.cities (id, insee_code, name, slug, department, location, parent_id) select 99999, '99999', 'X', 'x', '69', location, 69123 from public.cities where id = 69123$q$, 'cities_district_parent');
+
+-- moderation zones: a commune covers its arrondissements, not the other way round
+update public.profiles set is_moderator = true, is_admin = false, moderation_scope = 'city', moderation_zone = '69123' where id = '00000000-0000-0000-0000-000000000001';
+do $$ begin
+  assert private.mod_scope_ok('00000000-0000-0000-0000-000000000001', '69', 69123), 'own commune';
+  assert private.mod_scope_ok('00000000-0000-0000-0000-000000000001', '69', 69383), 'arrondissement of the commune';
+  assert not private.mod_scope_ok('00000000-0000-0000-0000-000000000001', '75', 75101), 'not another commune';
+end $$;
+update public.profiles set moderation_zone = '69383' where id = '00000000-0000-0000-0000-000000000001';
+do $$ begin
+  assert private.mod_scope_ok('00000000-0000-0000-0000-000000000001', '69', 69383), 'own arrondissement';
+  assert not private.mod_scope_ok('00000000-0000-0000-0000-000000000001', '69', 69123), 'an arrondissement does not cover the whole commune';
+  assert not private.mod_scope_ok('00000000-0000-0000-0000-000000000001', '69', 69387), 'nor another arrondissement';
+end $$;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{"is_moderator":true,"is_admin":false,"mod_scope":"city","mod_zone":"69123"}}', false);
+do $$ begin
+  assert private.mod_covers('69', 69123) and private.mod_covers('69', 69383) and not private.mod_covers('75', 75101), 'same rule from the token';
+end $$;
+reset role;
+update public.profiles set is_moderator = false, moderation_scope = null, moderation_zone = null where id = '00000000-0000-0000-0000-000000000001';
+
+-- delivery: declared by the owner, checked by the table
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+insert into public.test_ids
+  select 'dlv_shop', f.shop_id from public.feed('for_you', 30) f join public.shops s on s.id = f.shop_id where s.city_id = 69123 limit 1;
+do $$ begin
+  assert (select count(*) from public.test_ids where k = 'dlv_shop') = 1, 'a Lyon shop is in the feed';
+  assert (select count(*) from public.feed('for_you', 30) f where f.delivery is not null) = 0, 'no delivery declared yet';
+  assert (select count(*) from public.feed('nearby', 30, null, null, 45.5242, 4.8780, 5)) = 0, 'nothing within 5 km of Vienne';
+end $$;
+update public.shops set delivery_km = 30 where id = (select v from public.test_ids where k = 'dlv_shop'); -- not the owner: touches no row
+reset role;
+do $$ begin
+  assert (select delivery_km is null and pickup and not ships from public.shops where id = (select v from public.test_ids where k = 'dlv_shop')), 'another person cannot change it; default = collected on the spot';
+end $$;
+select public.test_expect_error($q$update public.shops set pickup = false where id = (select v from public.test_ids where k = 'dlv_shop')$q$, 'shops_handover');
+select public.test_expect_error($q$update public.shops set delivery_km = 500 where id = (select v from public.test_ids where k = 'dlv_shop')$q$, 'shops_delivery_km_range');
+select public.test_expect_error($q$update public.shops set delivery_note = repeat('x', 81) where id = (select v from public.test_ids where k = 'dlv_shop')$q$, 'shops_delivery_note_len');
+select set_config('request.jwt.claims', (select format('{"sub":"%s","role":"authenticated","app_metadata":{}}', owner_id) from public.shops where id = (select v from public.test_ids where k = 'dlv_shop')), false);
+set role authenticated;
+update public.shops set pickup = false, delivery_km = 40, delivery_note = 'Gratuit dès 30 €' where owner_id = auth.uid();
+reset role;
+do $$ begin
+  assert (select delivery_km = 40 and not pickup from public.shops where id = (select v from public.test_ids where k = 'dlv_shop')), 'the owner sets it';
+end $$;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ declare n integer; begin
+  select count(*) into n from public.feed('nearby', 30, null, null, 45.5242, 4.8780, 5) f;
+  assert n > 0 and (select bool_and(f.delivery = 'local' and f.shop_id = (select v from public.test_ids where k = 'dlv_shop')) from public.feed('nearby', 30, null, null, 45.5242, 4.8780, 5) f), 'near me also shows what is delivered to me';
+  assert (select count(*) from public.search_posts(null, null, null, null, 45.5242, 4.8780, 5)) = 0, 'a plain radius search stays a radius search';
+  assert (select count(*) from public.search_posts(null, null, null, null, 45.5242, 4.8780, 5, null, null, null, 'relevance', 24, 0, true)) = n, 'delivery filter: what can reach me, whatever the radius';
+  assert (select count(*) from public.search_posts(null, null, null, null, 43.2965, 5.3698, null, null, null, null, 'relevance', 24, 0, true)) = 0, 'too far to be delivered in Marseille';
+  assert (select bool_and(f.delivery = 'local') from public.feed('for_you', 30) f where f.shop_id = (select v from public.test_ids where k = 'dlv_shop')), 'flag in the feed, seen from Lyon';
+end $$;
+reset role;
+update public.shops set delivery_km = 10, ships = true where id = (select v from public.test_ids where k = 'dlv_shop');
+set role authenticated;
+do $$ begin
+  assert (select count(*) from public.feed('nearby', 30, null, null, 45.5242, 4.8780, 5)) = 0, 'Vienne is out of a 10 km round';
+  assert (select count(*) > 0 and bool_and(s.delivery = 'ships') from public.search_posts(null, null, null, null, 43.2965, 5.3698, null, null, null, null, 'relevance', 24, 0, true) s), 'parcels reach Marseille';
+  assert (select bool_and(f.delivery = 'local') from public.feed('for_you', 30) f where f.shop_id = (select v from public.test_ids where k = 'dlv_shop')), 'local delivery wins over parcel when both apply';
+end $$;
+reset role;
+-- a shop placed in an arrondissement: distances start from there
+update public.shops set city_id = 69383, pickup = true, delivery_km = null, ships = false, delivery_note = null where id = (select v from public.test_ids where k = 'dlv_shop');
+update public.posts set city_id = 69383, location = (select location from public.cities where id = 69383) where shop_id = (select v from public.test_ids where k = 'dlv_shop');
+set role authenticated;
+do $$ declare r record; begin
+  select * into r from public.feed('for_you', 30) f where f.shop_id = (select v from public.test_ids where k = 'dlv_shop') limit 1;
+  assert r.city_name = 'Lyon 3e' and r.distance_km between 1.5 and 4 and r.delivery is null, 'arrondissement shown, distance from its centre: ' || r.city_name || ' ' || r.distance_km;
+end $$;
+reset role;
+update public.shops set city_id = 69123 where id = (select v from public.test_ids where k = 'dlv_shop');
+update public.posts set city_id = 69123, location = (select location from public.cities where id = 69123) where shop_id = (select v from public.test_ids where k = 'dlv_shop');
 SQL
 
 $PSQL -c "drop database $DB" >/dev/null

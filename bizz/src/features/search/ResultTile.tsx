@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
+import { DeliveryTag } from '@/features/delivery/DeliveryTag';
 import { type Rating, ShopRating } from '@/features/reviews/ShopRating';
 import type { FeedItem } from '@/features/social/api';
 import { fr } from '@/i18n/fr';
@@ -20,6 +21,7 @@ export function ResultTile({ item, rating, onPress }: { item: FeedItem; rating?:
       <View style={styles.photo}>
         {uri ? <Image source={{ uri }} style={styles.image} contentFit="cover" transition={150} /> : null}
         {isVideo(cover) ? <VideoBadge durationS={cover?.duration_s} /> : null}
+        <DeliveryTag kind={item.delivery} onPhoto />
       </View>
       <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.shop}>
         {item.shop_name} · {where}

@@ -14,6 +14,7 @@ import { ReviewsTab } from '@/features/reviews/ReviewsTab';
 import { useContactSeller } from '@/features/messages/useContactSeller';
 import { ContentMenu } from '@/features/social/ContentMenu';
 import { useIsFollowing, useSocialActions } from '@/features/social/hooks';
+import { DeliveryLines } from '@/features/delivery/DeliveryLines';
 import { fr } from '@/i18n/fr';
 import { colors, radius, shopThemeColor, spacing } from '@/theme/theme';
 import { Avatar, Chip, EmptyState, IconButton, PillButton, PressableScale, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
@@ -159,6 +160,7 @@ export default function ShopScreen() {
             </Text>
           </View>
         ) : null}
+        <DeliveryLines shop={shop} />
         {shop.tagline && !shop.cover_url ? (
           <Text variant="bodyStrong" style={styles.bio} testID="shop-tagline-text">
             {shop.tagline}

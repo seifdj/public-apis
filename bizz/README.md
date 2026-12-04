@@ -69,6 +69,8 @@ Créditer des publications à un compte, pour tester : `select private.grant_pos
 
 Des avis de démo entre comptes de démo donnent une note en étoiles à chaque boutique de démo : `supabase/seed/demo-reviews.sql` (rejouable, supprimé avec les comptes de démo).
 
+Les boutiques de démo de Paris, Lyon et Marseille sont placées dans un arrondissement, et toutes ont un mode de remise (retrait, livraison, colis) : `supabase/seed/demo-places-delivery.sql` (rejouable, ne touche que les comptes de démo).
+
 ### Règles de sécurité des migrations
 
 Supabase donne par défaut tous les droits sur les nouveaux objets de `public` aux rôles `anon` et `authenticated`. La migration `0006` retire ces droits par défaut. Depuis :
@@ -154,6 +156,7 @@ Les modérateurs se nomment ensuite depuis l'app : Espace admin, onglet Modérat
 | 7. Espace vendeur : statistiques et demandes à traiter | Fait (migration 0018) |
 | Nouvelle identité « épurée » (hors roadmap) | Fait : thème, police, formes, icônes et barre du bas ; accueil en grille avec option fil (choix gardé) ; boutique en profil ; recherche sans tuiles ; fiche de publication. Voir `docs/00-decisions.md` |
 | 13. Vidéo | Code fait (migration 0028, fonctions `mux-upload` et `mux-webhook` déployées). Reste à faire par le propriétaire : compte Mux et trois clés, voir « Vidéo (Mux) » plus bas. Coupée tant que ce n'est pas fait |
+| Lieu fin et livraison | Fait (migration 0029) : arrondissements de Paris, Lyon et Marseille, modes de remise par boutique, étiquette « Livraison », filtre « Livré chez moi » |
 | 12. Avis et parrainage | Fait (migrations 0026-0027). Avis après un échange où la boutique a répondu ; 3 publications offertes à chacun à la première publication en ligne du filleul |
 | Validation de chaque publication par un modérateur avant la mise en ligne (hors roadmap) | Fait (migrations 0024-0025). Se coupe dans Espace admin, Réglages |
 | 11. Admin : vue d'ensemble, équipe de modération, réglages, catégories, mots-clés | Fait (migrations 0022-0023) |

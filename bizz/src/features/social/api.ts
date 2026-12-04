@@ -1,5 +1,6 @@
 import type { PostWithMedia } from '@/features/posts/api';
 import type { Database, Shop } from '@/lib/database.types';
+import type { DeliveryReach } from '@/lib/delivery';
 import { supabase } from '@/lib/supabase';
 import { type Place, placeParams } from '@/store/place';
 
@@ -15,12 +16,17 @@ export interface FeedMedia {
   playback_id: string | null;
   duration_s: number | null;
 }
-export type FeedItem = Omit<FeedRow, 'media'> & { media: FeedMedia[] };
+/** `delivery`: 'local' when the shop delivers where I am, 'ships' when it can send a parcel, else null. */
+export type FeedItem = Omit<FeedRow, 'media' | 'delivery'> & { media: FeedMedia[]; delivery: DeliveryReach | null };
 export interface FeedCursor {
   ts: string;
   id: string;
 }
 export const FEED_PAGE_SIZE = 8;
+
+export function toFeedItem(row: FeedRow): FeedItem {
+  return { ...row, media: (row.media as unknown as FeedMedia[]) ?? [], delivery: row.delivery === 'local' || row.delivery === 'ships' ? row.delivery : null };
+}
 
 export async function fetchFeedPage(tab: FeedTab, cursor: FeedCursor | null, place: Place, radiusKm: number): Promise<{ items: FeedItem[]; next: FeedCursor | null }> {
   const { data, error } = await supabase.rpc('feed', {
@@ -31,7 +37,7 @@ export async function fetchFeedPage(tab: FeedTab, cursor: FeedCursor | null, pla
     p_radius_km: radiusKm,
   });
   if (error) throw error;
-  const items = (data ?? []).map((row) => ({ ...row, media: (row.media as unknown as FeedMedia[]) ?? [] }));
+  const items = (data ?? []).map(toFeedItem);
   const last = items[items.length - 1];
   return { items, next: items.length === FEED_PAGE_SIZE && last ? { ts: last.rank_ts, id: last.id } : null };
 }

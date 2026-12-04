@@ -968,6 +968,14 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - `feed` et `search_posts` : chaque média indique `kind`, `playback_id` et `duration_s` ; une publication dont la vidéo n'est pas prête est laissée de côté.
 - Fonctions Edge : `mux-upload` (utilisateur connecté, 10 envois par heure au plus) et `mux-webhook` (sans JWT, signature `mux-signature` vérifiée, vidéo de plus de 60 s refusée et supprimée chez Mux). Logique commune testée dans `src/lib/__tests__/mux.test.ts`.
 
+## 7.18 Arrondissements et livraison (migration 0029)
+
+- `cities.parent_id` (vers `cities`) et `cities.district` (numéro) : remplis ensemble ou pas du tout. Les 45 arrondissements de Paris, Lyon et Marseille sont insérés par la migration (identifiant = code INSEE, comme les communes ; source geo.api.gouv.fr). Le chargeur des communes (`scripts/load-cities.ts`) ne les touche pas.
+- `search_cities(q, max_results)` : une commune est suivie de ses arrondissements dans l'ordre ; la saisie est ramenée à la forme du slug (« lyon 3 » trouve `lyon-3e`) ; un code postal trouve la commune et l'arrondissement.
+- `private.mod_scope_ok` et `private.mod_covers` : un modérateur de zone « ville » couvre la commune et ses arrondissements.
+- `shops.pickup` (vrai par défaut), `shops.delivery_km` (1 à 200, nul = ne livre pas), `shops.ships`, `shops.delivery_note` (80 caractères). Contrainte `shops_handover` : au moins un des trois. Le propriétaire les modifie lui-même (droit de mise à jour sur ces quatre colonnes, RLS inchangée).
+- `feed` et `search_posts` renvoient `delivery` : `local` (la boutique livre jusqu'au lieu du client), `ships` (colis) ou nul. L'onglet `nearby` du fil accepte aussi les boutiques qui livrent jusqu'au client. `search_posts` prend `p_delivery` : seulement ce qui peut arriver chez le client, sans tenir compte du rayon.
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :

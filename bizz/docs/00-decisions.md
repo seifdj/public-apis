@@ -244,3 +244,15 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Réglage `features.video`, coupé par défaut : il s'active dans Espace admin une fois le compte Mux branché (voir le README).
 - Limite connue : dans la file « À valider » du modérateur, une publication vidéo n'a pas de vignette ; il ouvre la publication pour la regarder.
 
+### Lieu plus fin et livraison (2026-12-04, demande du propriétaire)
+
+- Une boutique se place sur une commune, jamais sur une adresse. Beaucoup de vendeurs travaillent de chez eux : l'app ne demande ni rue ni position exacte, et n'en montre pas.
+- Paris, Lyon et Marseille sont trop grandes pour qu'une seule commune veuille dire quelque chose : leurs 45 arrondissements deviennent des lieux à part entière. En tapant « Lyon », on voit « Lyon · Toute la ville », puis « Lyon 1er » à « Lyon 9e ». « lyon 3 » ou « 69003 » trouvent directement l'arrondissement. Le vendeur comme le client peuvent choisir l'un ou l'autre.
+- Les distances partent du centre du lieu choisi (l'arrondissement quand il y en a un). Ailleurs en France, la commune reste l'unité : l'État ne publie pas de découpage en quartiers pour les autres villes.
+- Les arrondissements sont des lignes de `cities`, rattachées à leur commune (`parent_id`). Rien d'autre ne change dans le schéma. Un modérateur d'une commune couvre aussi ses arrondissements ; un modérateur d'un arrondissement ne couvre que le sien.
+- Livraison, déclarée par la boutique et non par publication : retrait sur place, livraison ou déplacement jusqu'à 5, 10, 20, 30 ou 50 km, envoi par colis partout en France. Au moins un choix. Une précision libre de 80 caractères (« gratuit dès 30 € »). Bizz ne s'occupe ni du transport ni du paiement : c'est une information, la vente reste entre le vendeur et le client.
+- Ce que le client voit : une étiquette « Livraison » sur les publications des boutiques qui livrent jusqu'à chez lui, « Envoi » quand elles peuvent seulement expédier ; le détail sur la page boutique et la ligne « Remise » de la fiche.
+- « Près de moi » montre aussi ce qui peut être livré chez moi depuis plus loin. La recherche a un filtre « Livré chez moi » : uniquement ce qui peut m'arriver, quel que soit le rayon.
+- Le calcul « livre chez moi » est fait par le serveur, avec le lieu du client (sa ville, la ville choisie ou sa position).
+- Les boutiques déjà ouvertes gardent « Retrait sur place » tant que le vendeur ne change rien.
+- Limite connue : l'annuaire des boutiques (« Vendeurs près de toi ») n'affiche pas encore l'étiquette de livraison.

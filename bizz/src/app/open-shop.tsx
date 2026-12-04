@@ -5,8 +5,10 @@ import { StyleSheet, View } from 'react-native';
 
 import { type CityLite, openShop } from '@/features/account/api';
 import { CityPicker } from '@/features/account/CityPicker';
+import { DeliveryFields } from '@/features/delivery/DeliveryFields';
 import { useCity, useGate, useInvalidateAccount } from '@/features/account/hooks';
 import { fr } from '@/i18n/fr';
+import { defaultDeliveryDraft, hasHandover, toDeliveryPatch } from '@/lib/delivery';
 import { toUserMessage } from '@/lib/errors';
 import { formatFrenchMobileInput } from '@/lib/phone';
 import { useOnboardingStore } from '@/store/onboarding';
@@ -32,11 +34,12 @@ export default function OpenShopScreen() {
   const [snapchat, setSnapchat] = useState('');
   const [tiktok, setTiktok] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
+  const [delivery, setDelivery] = useState(defaultDeliveryDraft);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fromSignUp = state === 'needsShop';
-  const canSubmit = name.trim().length >= 2 && !!city && !submitting;
+  const canSubmit = name.trim().length >= 2 && !!city && hasHandover(delivery) && !submitting;
   const handle = (set: (v: string) => void) => (t: string) => set(t.replace(/\s/g, '').replace(/^@+/, '').slice(0, 30));
 
   const submit = async () => {
@@ -44,7 +47,7 @@ export default function OpenShopScreen() {
     setSubmitting(true);
     setError(null);
     try {
-      await openShop({ name: name.trim(), bio: bio.trim(), cityId: city.id, instagram, snapchat, tiktok, whatsapp });
+      await openShop({ name: name.trim(), bio: bio.trim(), cityId: city.id, instagram, snapchat, tiktok, whatsapp, delivery: toDeliveryPatch(delivery) });
       dismissShopPrompt();
       await invalidate();
       router.replace('/(seller)/dashboard');
@@ -100,6 +103,7 @@ export default function OpenShopScreen() {
         />
         <TextField label={fr.openShop.bio} optional={fr.common.optional} value={bio} onChangeText={setBio} placeholder={fr.openShop.bioPlaceholder} maxLength={300} multiline testID="shop-bio" />
         <CityPicker label={fr.openShop.city} value={city} onChange={setCity} />
+        <DeliveryFields value={delivery} onChange={setDelivery} />
 
         <View style={styles.links}>
           <Text variant="h3">{fr.openShop.links}</Text>

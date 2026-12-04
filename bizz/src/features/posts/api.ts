@@ -125,7 +125,7 @@ export async function deletePost(postId: string): Promise<void> {
 }
 
 export type PostWithMedia = Post & { post_media: PostMedia[] };
-export type ShopLite = Pick<Shop, 'id' | 'slug' | 'name' | 'avatar_url' | 'is_founder' | 'city_id' | 'owner_id' | 'rating_avg' | 'rating_count'>;
+export type ShopLite = Pick<Shop, 'id' | 'slug' | 'name' | 'avatar_url' | 'is_founder' | 'city_id' | 'owner_id' | 'rating_avg' | 'rating_count' | 'pickup' | 'delivery_km' | 'ships' | 'delivery_note'>;
 export type PostDetail = PostWithMedia & { shop: ShopLite | null };
 
 const sortMedia = <T extends { post_media: PostMedia[] }>(post: T): T => ({ ...post, post_media: [...post.post_media].sort((a, b) => a.position - b.position) });
@@ -137,7 +137,11 @@ export async function fetchMyPosts(userId: string): Promise<PostWithMedia[]> {
 }
 
 export async function fetchPost(postId: string): Promise<PostDetail | null> {
-  const { data, error } = await supabase.from('posts').select('*, post_media(*), shop:shops(id, slug, name, avatar_url, is_founder, city_id, owner_id, rating_avg, rating_count)').eq('id', postId).maybeSingle();
+  const { data, error } = await supabase
+    .from('posts')
+    .select('*, post_media(*), shop:shops(id, slug, name, avatar_url, is_founder, city_id, owner_id, rating_avg, rating_count, pickup, delivery_km, ships, delivery_note)')
+    .eq('id', postId)
+    .maybeSingle();
   if (error) throw error;
   return data ? sortMedia(data) : null;
 }

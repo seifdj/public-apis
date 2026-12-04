@@ -20,21 +20,22 @@ export type Database = {
           key: string
           updated_at: string
           updated_by: string | null
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           key: string
           updated_at?: string
           updated_by?: string | null
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           description?: string | null
           key?: string
           updated_at?: string
           updated_by?: string | null
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -61,6 +62,7 @@ export type Database = {
           severity: string
           term: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -98,6 +100,7 @@ export type Database = {
           blocker_id: string
           created_at: string
         }
+        ComputedFields: never
         Insert: {
           blocked_id: string
           blocker_id: string
@@ -149,6 +152,7 @@ export type Database = {
           slug: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           icon: string
           id?: number
@@ -180,21 +184,26 @@ export type Database = {
       cities: {
         Row: {
           department: string
+          district: number | null
           id: number
           insee_code: string
           location: unknown
           name: string
+          parent_id: number | null
           population: number | null
           postal_codes: string[]
           region: string | null
           slug: string
         }
+        ComputedFields: never
         Insert: {
           department: string
+          district?: number | null
           id: number
           insee_code: string
           location: unknown
           name: string
+          parent_id?: number | null
           population?: number | null
           postal_codes?: string[]
           region?: string | null
@@ -202,16 +211,26 @@ export type Database = {
         }
         Update: {
           department?: string
+          district?: number | null
           id?: number
           insee_code?: string
           location?: unknown
           name?: string
+          parent_id?: number | null
           population?: number | null
           postal_codes?: string[]
           region?: string | null
           slug?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "cities_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       conversations: {
         Row: {
@@ -229,6 +248,7 @@ export type Database = {
           seller_unread: number
           shop_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           client_unread?: number
@@ -310,6 +330,7 @@ export type Database = {
           day: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           day: string
@@ -346,6 +367,7 @@ export type Database = {
           platform: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expo_token: string
@@ -385,6 +407,7 @@ export type Database = {
           follower_id: string
           shop_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           follower_id: string
@@ -425,6 +448,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           post_id: string
@@ -472,6 +496,7 @@ export type Database = {
           sender_id: string
           visibility: Database["public"]["Enums"]["visibility"]
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           conversation_id: string
@@ -553,6 +578,7 @@ export type Database = {
           target_type: Database["public"]["Enums"]["report_target"]
           target_user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: Database["public"]["Enums"]["moderation_action_kind"]
           appeal_decided_at?: string | null
@@ -687,7 +713,7 @@ export type Database = {
         Row: {
           body: string | null
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           kind: Database["public"]["Enums"]["notification_kind"]
           pushed_at: string | null
@@ -695,10 +721,11 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           kind: Database["public"]["Enums"]["notification_kind"]
           pushed_at?: string | null
@@ -709,7 +736,7 @@ export type Database = {
         Update: {
           body?: string | null
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           kind?: Database["public"]["Enums"]["notification_kind"]
           pushed_at?: string | null
@@ -746,6 +773,7 @@ export type Database = {
           source: Database["public"]["Enums"]["credit_source"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -802,6 +830,7 @@ export type Database = {
           video_state: Database["public"]["Enums"]["video_state"] | null
           width: number | null
         }
+        ComputedFields: never
         Insert: {
           blurhash?: string | null
           created_at?: string
@@ -850,6 +879,7 @@ export type Database = {
           post_id: string
           views: number
         }
+        ComputedFields: never
         Insert: {
           day: string
           post_id: string
@@ -876,6 +906,7 @@ export type Database = {
           viewed_hour: string
           viewer_id: string
         }
+        ComputedFields: never
         Insert: {
           post_id: string
           viewed_hour: string
@@ -945,6 +976,7 @@ export type Database = {
           views_count: number
           visibility: Database["public"]["Enums"]["visibility"]
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           author_id: string
@@ -969,7 +1001,7 @@ export type Database = {
           reviewed_at?: string | null
           reviewed_by?: string | null
           saves_count?: number
-          search_vector?: unknown
+          search_vector?: never
           shop_id: string
           status?: Database["public"]["Enums"]["post_status"]
           submitted_at?: string
@@ -1003,7 +1035,7 @@ export type Database = {
           reviewed_at?: string | null
           reviewed_by?: string | null
           saves_count?: number
-          search_vector?: unknown
+          search_vector?: never
           shop_id?: string
           status?: Database["public"]["Enums"]["post_status"]
           submitted_at?: string
@@ -1090,6 +1122,7 @@ export type Database = {
           updated_at: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           active_mode?: Database["public"]["Enums"]["active_mode"]
           avatar_url?: string | null
@@ -1171,6 +1204,7 @@ export type Database = {
           referrer_id: string
           rewarded_at: string | null
         }
+        ComputedFields: never
         Insert: {
           code_used: string
           created_at?: string
@@ -1237,6 +1271,7 @@ export type Database = {
           status: Database["public"]["Enums"]["report_status"]
           target_type: Database["public"]["Enums"]["report_target"]
         }
+        ComputedFields: never
         Insert: {
           action_id?: string | null
           city_id: number
@@ -1351,6 +1386,7 @@ export type Database = {
           updated_at: string
           visibility: Database["public"]["Enums"]["visibility"]
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body?: string | null
@@ -1410,6 +1446,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           post_id: string
@@ -1459,6 +1496,7 @@ export type Database = {
           type: Database["public"]["Enums"]["post_type"] | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category_id?: number | null
           city_id?: number | null
@@ -1526,6 +1564,7 @@ export type Database = {
           shop_id: string
           views: number
         }
+        ComputedFields: never
         Insert: {
           day: string
           messages?: number
@@ -1558,6 +1597,8 @@ export type Database = {
           cover_url: string | null
           created_at: string
           deleted_at: string | null
+          delivery_km: number | null
+          delivery_note: string | null
           followers_count: number
           founder_rank: number | null
           id: string
@@ -1566,9 +1607,11 @@ export type Database = {
           location: unknown
           name: string
           owner_id: string
+          pickup: boolean
           posts_count: number
           rating_avg: number | null
           rating_count: number
+          ships: boolean
           slug: string
           snapchat: string | null
           status: Database["public"]["Enums"]["shop_status"]
@@ -1578,6 +1621,7 @@ export type Database = {
           updated_at: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string | null
@@ -1585,6 +1629,8 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           deleted_at?: string | null
+          delivery_km?: number | null
+          delivery_note?: string | null
           followers_count?: number
           founder_rank?: number | null
           id?: string
@@ -1593,9 +1639,11 @@ export type Database = {
           location: unknown
           name: string
           owner_id: string
+          pickup?: boolean
           posts_count?: number
           rating_avg?: number | null
           rating_count?: number
+          ships?: boolean
           slug: string
           snapchat?: string | null
           status?: Database["public"]["Enums"]["shop_status"]
@@ -1612,6 +1660,8 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           deleted_at?: string | null
+          delivery_km?: number | null
+          delivery_note?: string | null
           followers_count?: number
           founder_rank?: number | null
           id?: string
@@ -1620,9 +1670,11 @@ export type Database = {
           location?: unknown
           name?: string
           owner_id?: string
+          pickup?: boolean
           posts_count?: number
           rating_avg?: number | null
           rating_count?: number
+          ships?: boolean
           slug?: string
           snapchat?: string | null
           status?: Database["public"]["Enums"]["shop_status"]
@@ -1668,6 +1720,7 @@ export type Database = {
           upload_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           asset_id?: string | null
           created_at?: string
@@ -1719,6 +1772,7 @@ export type Database = {
           role: Database["public"]["Enums"]["user_role"] | null
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           city_id?: number | null
@@ -1754,7 +1808,7 @@ export type Database = {
         Returns: number
       }
       admin_categories: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           icon: string
           id: number
@@ -1778,7 +1832,7 @@ export type Database = {
         }[]
       }
       admin_keywords: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           id: number
@@ -1786,7 +1840,7 @@ export type Database = {
           term: string
         }[]
       }
-      admin_overview: { Args: never; Returns: Json }
+      admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_remove_keyword: { Args: { p_id: number }; Returns: undefined }
       admin_remove_moderator: {
         Args: { p_user_id: string }
@@ -1810,7 +1864,7 @@ export type Database = {
         Returns: undefined
       }
       admin_settings: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           description: string
           key: string
@@ -1818,7 +1872,7 @@ export type Database = {
           value: Json
         }[]
       }
-      admin_team: { Args: never; Returns: Json }
+      admin_team: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_update_setting: {
         Args: { p_key: string; p_value: Json }
         Returns: undefined
@@ -1830,7 +1884,10 @@ export type Database = {
       apply_referral: { Args: { p_code: string }; Returns: undefined }
       auth_hook_add_claims: { Args: { event: Json }; Returns: Json }
       block_user: { Args: { p_user_id: string }; Returns: undefined }
-      cancel_account_deletion: { Args: never; Returns: undefined }
+      cancel_account_deletion: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       complete_profile: {
         Args: {
           p_avatar_url?: string
@@ -1852,7 +1909,7 @@ export type Database = {
       delete_post: { Args: { p_post_id: string }; Returns: undefined }
       delete_review: { Args: { p_review_id: string }; Returns: undefined }
       drops_today: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avatar_url: string
           latest_post_id: string
@@ -1878,6 +1935,7 @@ export type Database = {
           category_id: number
           city_id: number
           city_name: string
+          delivery: string
           department: string
           description: string
           distance_km: number
@@ -1932,7 +1990,7 @@ export type Database = {
         }[]
       }
       get_my_profile: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           active_mode: Database["public"]["Enums"]["active_mode"]
           avatar_url: string | null
@@ -1965,7 +2023,7 @@ export type Database = {
         }
       }
       get_post_allowance: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           can_post: boolean
           credits: number
@@ -1989,11 +2047,14 @@ export type Database = {
         }
         Returns: string
       }
-      moderation_history: { Args: never; Returns: Json }
-      moderation_queue: { Args: never; Returns: Json }
-      moderation_review_queue: { Args: never; Returns: Json }
+      moderation_history: { Args: Record<PropertyKey, never>; Returns: Json }
+      moderation_queue: { Args: Record<PropertyKey, never>; Returns: Json }
+      moderation_review_queue: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       my_blocked_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avatar_url: string
           blocked_at: string
@@ -2026,7 +2087,7 @@ export type Database = {
           unread: number
         }[]
       }
-      my_referral: { Args: never; Returns: Json }
+      my_referral: { Args: Record<PropertyKey, never>; Returns: Json }
       open_shop: {
         Args: {
           p_bio?: string
@@ -2054,7 +2115,10 @@ export type Database = {
         }
         Returns: string
       }
-      request_account_deletion: { Args: never; Returns: undefined }
+      request_account_deletion: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       revert_moderation: {
         Args: { p_action_id: string; p_reason: string }
         Returns: string
@@ -2072,10 +2136,12 @@ export type Database = {
         Args: { max_results?: number; q: string }
         Returns: {
           department: string
+          district: number | null
           id: number
           insee_code: string
           location: unknown
           name: string
+          parent_id: number | null
           population: number | null
           postal_codes: string[]
           region: string | null
@@ -2092,6 +2158,7 @@ export type Database = {
         Args: {
           p_category_id?: number
           p_city_id?: number
+          p_delivery?: boolean
           p_lat?: number
           p_limit?: number
           p_lng?: number
@@ -2109,6 +2176,7 @@ export type Database = {
           category_id: number
           city_id: number
           city_name: string
+          delivery: string
           department: string
           description: string
           distance_km: number
@@ -2134,7 +2202,7 @@ export type Database = {
           type: Database["public"]["Enums"]["post_type"]
         }[]
       }
-      seller_dashboard: { Args: never; Returns: Json }
+      seller_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
       send_message: {
         Args: {
           p_body?: string
@@ -2178,7 +2246,7 @@ export type Database = {
         }[]
       }
       showcase_allowance: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           max_items: number
           used: number
@@ -2225,7 +2293,7 @@ export type Database = {
       }
       unblock_user: { Args: { p_user_id: string }; Returns: undefined }
       unread_counts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           as_client: number
           as_seller: number
@@ -2243,7 +2311,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      video_settings: { Args: never; Returns: Json }
+      video_settings: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
       active_mode: "client" | "seller"

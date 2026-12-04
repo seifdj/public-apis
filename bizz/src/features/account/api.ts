@@ -1,6 +1,7 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 import type { ActiveMode, City, Profile, Shop } from '@/lib/database.types';
+import type { ShopDelivery } from '@/lib/delivery';
 import { supabase } from '@/lib/supabase';
 
 export async function fetchMyProfile(): Promise<Profile | null> {
@@ -17,10 +18,14 @@ export async function fetchMyShop(userId: string): Promise<Shop | null> {
 
 export type CityLite = Pick<City, 'id' | 'name' | 'department' | 'postal_codes'>;
 
-export async function searchCities(q: string): Promise<CityLite[]> {
-  const { data, error } = await supabase.rpc('search_cities', { q, max_results: 12 });
+/** A search result also says which commune an arrondissement belongs to (Paris, Lyon, Marseille). */
+export type CityResult = CityLite & { parent_id: number | null };
+
+/** A commune is directly followed by its arrondissements, so the limit leaves room for Paris and its 20. */
+export async function searchCities(q: string): Promise<CityResult[]> {
+  const { data, error } = await supabase.rpc('search_cities', { q, max_results: 30 });
   if (error) throw error;
-  return (data ?? []).map(({ id, name, department, postal_codes }) => ({ id, name, department, postal_codes }));
+  return (data ?? []).map(({ id, name, department, postal_codes, parent_id }) => ({ id, name, department, postal_codes, parent_id }));
 }
 
 export async function fetchCity(cityId: number): Promise<CityLite | null> {
@@ -60,6 +65,7 @@ export interface OpenShopInput {
   snapchat?: string;
   tiktok?: string;
   whatsapp?: string;
+  delivery?: ShopDelivery;
 }
 
 export async function openShop(input: OpenShopInput): Promise<string> {
@@ -73,6 +79,9 @@ export async function openShop(input: OpenShopInput): Promise<string> {
     ...(input.whatsapp ? { p_whatsapp: input.whatsapp } : {}),
   });
   if (error) throw error;
+  // The shop exists from here on. Delivery is a plain update of its own columns: if it fails the
+  // shop keeps the default (collected on the spot) and the seller sets it again from "Modifier".
+  if (input.delivery) await supabase.from('shops').update(input.delivery).eq('id', data);
   // role changed: get a JWT with the new claims
   await supabase.auth.refreshSession();
   return data;

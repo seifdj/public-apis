@@ -1,4 +1,4 @@
-import type { FeedItem, FeedMedia } from '@/features/social/api';
+import { type FeedItem, toFeedItem } from '@/features/social/api';
 import type { Database, SearchAlert } from '@/lib/database.types';
 import { supabase } from '@/lib/supabase';
 import { type Place, placeParams } from '@/store/place';
@@ -15,13 +15,14 @@ export async function searchPosts(filters: SearchFilters, place: Place, radiusKm
     ...(filters.priceMaxCents !== null ? { p_price_max: filters.priceMaxCents } : {}),
     ...(filters.minRating !== null ? { p_min_rating: filters.minRating } : {}),
     ...(filters.nearbyOnly ? { p_radius_km: radiusKm } : {}),
+    ...(filters.deliveryOnly ? { p_delivery: true } : {}),
     ...placeParams(place),
     p_sort: filters.sort,
     p_limit: SEARCH_PAGE_SIZE,
     p_offset: offset,
   });
   if (error) throw error;
-  return (data ?? []).map((row) => ({ ...row, media: (row.media as unknown as FeedMedia[]) ?? [] }));
+  return (data ?? []).map(toFeedItem);
 }
 
 export type DirectoryShop = Database['public']['Functions']['find_shops']['Returns'][number];

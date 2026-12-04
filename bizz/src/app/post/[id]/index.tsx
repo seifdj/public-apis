@@ -18,6 +18,7 @@ import { ContentMenu } from '@/features/social/ContentMenu';
 import { usePostFlags, useSocialActions } from '@/features/social/hooks';
 import { useContactSeller } from '@/features/messages/useContactSeller';
 import { usePostStats } from '@/features/seller/hooks';
+import { deliveryLabels } from '@/features/delivery/DeliveryLines';
 import { fr } from '@/i18n/fr';
 import type { PostStatus } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
@@ -44,6 +45,7 @@ export default function PostScreen() {
   const post = query.data;
   const stats = usePostStats(id, !!post && !!userId && post.author_id === userId).data;
   const city = useCity(post?.city_id).data;
+  const handover = post?.shop ? [...deliveryLabels(post.shop), post.shop.delivery_note].filter(Boolean).join('\n') : '';
   const setStatus = useSetPostStatus(id);
   const remove = useDeletePost(id);
   const [page, setPage] = useState(0);
@@ -252,6 +254,7 @@ export default function PostScreen() {
               [fr.post.detailType, fr.post.types[post.type]],
               [fr.post.detailCategory, category?.label],
               [fr.post.detailPlace, city ? formatCity(city) : undefined],
+              [fr.delivery.detail, handover || undefined],
               [fr.post.detailPublished, dateFormat.format(new Date(post.published_at))],
             ] as const
           ).map(([label, value]) =>
@@ -260,7 +263,7 @@ export default function PostScreen() {
                 <Text variant="caption" tone="secondary" style={styles.detailLabel}>
                   {label}
                 </Text>
-                <Text variant="label" numberOfLines={1} style={styles.detailValue}>
+                <Text variant="label" numberOfLines={label === fr.delivery.detail ? 5 : 1} style={styles.detailValue}>
                   {value}
                 </Text>
               </View>
@@ -391,9 +394,9 @@ const styles = StyleSheet.create({
   available: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   availableDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success },
   details: { marginTop: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border },
-  detail: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.lg, minHeight: 46, borderBottomWidth: 1, borderBottomColor: colors.border },
+  detail: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.lg, minHeight: 46, paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
   detailLabel: { fontSize: 14, lineHeight: 19 },
-  detailValue: { flexShrink: 1, fontSize: 14, lineHeight: 19 },
+  detailValue: { flexShrink: 1, fontSize: 14, lineHeight: 19, textAlign: 'right' },
   footer: { flexDirection: 'row', gap: spacing.sm },
   write: { flex: 1, alignSelf: 'auto' },
   ask: { flex: 1.6, alignSelf: 'auto' },

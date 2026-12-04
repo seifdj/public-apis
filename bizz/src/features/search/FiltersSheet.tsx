@@ -75,6 +75,15 @@ function FiltersForm({ filters, onApply }: Pick<FiltersSheetProps, 'filters' | '
             testID="filter-nearby"
           />
         </View>
+        <View style={[styles.nearby, styles.second]}>
+          <View style={styles.flex}>
+            <Text variant="bodyStrong">{fr.delivery.filter}</Text>
+            <Text variant="caption" tone="secondary">
+              {fr.delivery.filterHint(label)}
+            </Text>
+          </View>
+          <Toggle accessibilityLabel={fr.delivery.filter} value={draft.deliveryOnly} onValueChange={(v) => patch({ deliveryOnly: v })} testID="filter-delivery" />
+        </View>
 
         <Section title={fr.search.type}>
           <View style={styles.chips}>
@@ -154,5 +163,6 @@ const styles = StyleSheet.create({
   chipsRow: { gap: spacing.sm },
   prices: { flexDirection: 'row', gap: spacing.md },
   nearby: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  second: { marginTop: spacing.lg },
   footer: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
 });
