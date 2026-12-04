@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { MapPin, Search, X } from '@/ui/icons';
+import { LocateFixed, MapPin, Search, X } from '@/ui/icons';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { type CityLite, searchCities } from '@/features/account/api';
+import { type CityLite, nearestCity, searchCities } from '@/features/account/api';
 import { fr } from '@/i18n/fr';
+import { requestPosition } from '@/lib/geo';
 import { queryKeys } from '@/lib/queryClient';
 import { colors, radius, sizes, spacing } from '@/theme/theme';
 import { Halos, IconButton, Text, TextField } from '@/ui';
@@ -41,6 +42,31 @@ export function CityPicker({ label, value, onChange, error }: CityPickerProps) {
   const rows = enabled ? (results.data ?? []) : [];
   // Paris, Lyon, Marseille: the commune is followed by its arrondissements.
   const withDistricts = new Set(rows.map((c) => c.parent_id).filter((id) => id !== null));
+  const [locating, setLocating] = useState(false);
+  const [positionError, setPositionError] = useState<string | null>(null);
+
+  const pick = (city: CityLite) => {
+    onChange(city);
+    setOpen(false);
+    setQuery('');
+    setPositionError(null);
+  };
+  // One tap instead of typing: the phone gives the position, the server the nearest place.
+  const locateMe = async () => {
+    if (locating) return;
+    setLocating(true);
+    setPositionError(null);
+    try {
+      const coords = await requestPosition({ fresh: true });
+      const city = coords ? await nearestCity(coords) : null;
+      if (city) pick(city);
+      else setPositionError(coords ? fr.cityPicker.positionNotFound : fr.cityPicker.positionDenied);
+    } catch {
+      setPositionError(fr.errors.network);
+    } finally {
+      setLocating(false);
+    }
+  };
 
   return (
     <View style={styles.root}>
@@ -80,6 +106,22 @@ export function CityPicker({ label, value, onChange, error }: CityPickerProps) {
             right={results.isFetching ? <ActivityIndicator color={colors.primary} /> : null}
             testID="city-search"
           />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={fr.cityPicker.useMyPosition}
+            onPress={() => void locateMe()}
+            style={({ pressed }) => [styles.position, pressed && styles.itemPressed]}
+            testID="city-use-position"
+          >
+            <LocateFixed color={colors.primary} size={18} />
+            <View style={styles.flex}>
+              <Text variant="bodyStrong">{fr.cityPicker.useMyPosition}</Text>
+              <Text variant="caption" tone={positionError ? 'danger' : 'secondary'} accessibilityLiveRegion="polite" testID="city-position-hint">
+                {positionError ?? fr.cityPicker.positionHint}
+              </Text>
+            </View>
+            {locating ? <ActivityIndicator color={colors.primary} /> : null}
+          </Pressable>
           <FlatList
             data={rows}
             keyExtractor={(c) => String(c.id)}
@@ -93,11 +135,7 @@ export function CityPicker({ label, value, onChange, error }: CityPickerProps) {
             renderItem={({ item }) => (
               <Pressable
                 accessibilityRole="button"
-                onPress={() => {
-                  onChange(item);
-                  setOpen(false);
-                  setQuery('');
-                }}
+                onPress={() => pick(item)}
                 style={({ pressed }) => [styles.item, item.parent_id !== null && styles.district, pressed && styles.itemPressed]}
                 testID={`city-result-${item.id}`}
               >
@@ -145,5 +183,6 @@ const styles = StyleSheet.create({
   empty: { marginTop: spacing.xxl },
   item: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: sizes.touchMin + 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   district: { paddingLeft: spacing.lg },
+  position: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: sizes.touchMin + 12, marginTop: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.md, backgroundColor: colors.soft },
   itemPressed: { opacity: 0.6 },
 });

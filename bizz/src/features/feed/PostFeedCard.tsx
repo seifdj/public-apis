@@ -101,7 +101,7 @@ export function PostFeedCard({ item, rating, active = false, mine, onOpen, onOpe
 
       <View style={styles.body}>
         {item.likes_count > 0 ? <Text variant="bodyStrong">{fr.feed.likes(item.likes_count)}</Text> : null}
-        <DeliveryTag kind={item.delivery} />
+        <DeliveryTag kind={item.delivery} free={item.delivery_free} />
         <PressableScale accessibilityRole="button" onPress={onOpen} haptic="none" pressedScale={0.99} testID="feed-open">
           <Text variant="h3" numberOfLines={2} style={styles.title}>
             {item.title}

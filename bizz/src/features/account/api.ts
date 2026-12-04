@@ -21,6 +21,14 @@ export type CityLite = Pick<City, 'id' | 'name' | 'department' | 'postal_codes'>
 /** A search result also says which commune an arrondissement belongs to (Paris, Lyon, Marseille). */
 export type CityResult = CityLite & { parent_id: number | null };
 
+/** The place nearest to a position: an arrondissement in Paris, Lyon and Marseille. Null when nothing is within 50 km. */
+export async function nearestCity(coords: { lat: number; lng: number }): Promise<CityLite | null> {
+  const { data, error } = await supabase.rpc('nearest_city', { p_lat: coords.lat, p_lng: coords.lng });
+  if (error) throw error;
+  const city = data?.[0];
+  return city ? { id: city.id, name: city.name, department: city.department, postal_codes: city.postal_codes } : null;
+}
+
 /** A commune is directly followed by its arrondissements, so the limit leaves room for Paris and its 20. */
 export async function searchCities(q: string): Promise<CityResult[]> {
   const { data, error } = await supabase.rpc('search_cities', { q, max_results: 30 });
@@ -65,7 +73,8 @@ export interface OpenShopInput {
   snapchat?: string;
   tiktok?: string;
   whatsapp?: string;
-  delivery?: ShopDelivery;
+  /** Hand-over and payment options, written right after the shop is created. */
+  options?: ShopDelivery & { payment_methods: string[] };
 }
 
 export async function openShop(input: OpenShopInput): Promise<string> {
@@ -79,9 +88,9 @@ export async function openShop(input: OpenShopInput): Promise<string> {
     ...(input.whatsapp ? { p_whatsapp: input.whatsapp } : {}),
   });
   if (error) throw error;
-  // The shop exists from here on. Delivery is a plain update of its own columns: if it fails the
+  // The shop exists from here on. These options are a plain update of its own columns: if it fails the
   // shop keeps the default (collected on the spot) and the seller sets it again from "Modifier".
-  if (input.delivery) await supabase.from('shops').update(input.delivery).eq('id', data);
+  if (input.options) await supabase.from('shops').update(input.options).eq('id', data);
   // role changed: get a JWT with the new claims
   await supabase.auth.refreshSession();
   return data;

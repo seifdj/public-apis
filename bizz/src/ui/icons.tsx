@@ -88,6 +88,7 @@ export const ICON_PATHS = {
   KeyRound: 'M7 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6 M10 12h11 M17 12v4 M20 12v3',
   Dumbbell: 'M3 9v6 M6 7v10 M18 7v10 M21 9v6 M6 12h12',
   Package: 'M4 8l8-4 8 4v9l-8 4-8-4z M4 8l8 4 8-4 M12 12v9',
+  Wallet: 'M4 7.5h14.5a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 18z M4 7.5V6a1.5 1.5 0 0 1 1.5-1.5H16 M16 13.5h.01',
   Truck: 'M2.5 6.5h11v10h-11z M13.5 10h3.7l3.3 3.3v3.2h-7 M7 16.2a1.9 1.9 0 1 0 0 3.8a1.9 1.9 0 1 0 0-3.8 M17 16.2a1.9 1.9 0 1 0 0 3.8a1.9 1.9 0 1 0 0-3.8',
   // reviews and referral
   Star: 'M12 3L14.7 9.1L21 9.8L16.3 14.2L17.6 21L12 17.5L6.4 21L7.7 14.2L3 9.8L9.3 9.1Z',
@@ -170,6 +171,7 @@ export const KeyRound = make('KeyRound');
 export const Dumbbell = make('Dumbbell');
 export const Package = make('Package');
 export const Truck = make('Truck');
+export const Wallet = make('Wallet');
 export const Star = make('Star');
 export const Gift = make('Gift');
 export const Play = make('Play');

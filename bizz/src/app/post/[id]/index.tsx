@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActivityIndicator, Alert, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { formatCity } from '@/features/account/CityPicker';
-import { useCity } from '@/features/account/hooks';
+import { useCity, useGate } from '@/features/account/hooks';
 import { useUserId } from '@/features/auth/AuthProvider';
 import { effectiveStatus } from '@/features/posts/api';
 import { useCategories, useDeletePost, usePost, useSetPostStatus } from '@/features/posts/hooks';
@@ -18,7 +18,7 @@ import { ContentMenu } from '@/features/social/ContentMenu';
 import { usePostFlags, useSocialActions } from '@/features/social/hooks';
 import { useContactSeller } from '@/features/messages/useContactSeller';
 import { usePostStats } from '@/features/seller/hooks';
-import { deliveryLabels } from '@/features/delivery/DeliveryLines';
+import { deliveryLabels, deliveryTerms, paymentLabel } from '@/features/delivery/DeliveryLines';
 import { fr } from '@/i18n/fr';
 import type { PostStatus } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
@@ -45,7 +45,17 @@ export default function PostScreen() {
   const post = query.data;
   const stats = usePostStats(id, !!post && !!userId && post.author_id === userId).data;
   const city = useCity(post?.city_id).data;
-  const handover = post?.shop ? [...deliveryLabels(post.shop), post.shop.delivery_note].filter(Boolean).join('\n') : '';
+  const handover = post?.shop ? [...deliveryLabels(post.shop), deliveryTerms(post.shop).join(' · '), post.shop.delivery_note].filter(Boolean).join('\n') : '';
+  const payment = paymentLabel(post?.shop?.payment_methods);
+  const myCity = useCity(useGate().profile?.city_id).data;
+  // Ready-made questions, only for what the shop has not already answered on its page.
+  const quickAsks = post?.shop
+    ? [
+        post.shop.delivery_km === null && !post.shop.ships ? { key: 'delivery', label: fr.quickAsk.delivery, message: myCity ? fr.quickAsk.deliveryMessage(myCity.name) : fr.quickAsk.delivery } : null,
+        post.shop.delivery_delay === null ? { key: 'delay', label: fr.quickAsk.delay, message: fr.quickAsk.delayMessage } : null,
+        payment === '' ? { key: 'payment', label: fr.quickAsk.payment, message: fr.quickAsk.paymentMessage } : null,
+      ].filter((q) => q !== null)
+    : [];
   const setStatus = useSetPostStatus(id);
   const remove = useDeletePost(id);
   const [page, setPage] = useState(0);
@@ -255,6 +265,7 @@ export default function PostScreen() {
               [fr.post.detailCategory, category?.label],
               [fr.post.detailPlace, city ? formatCity(city) : undefined],
               [fr.delivery.detail, handover || undefined],
+              [fr.payment.detail, payment || undefined],
               [fr.post.detailPublished, dateFormat.format(new Date(post.published_at))],
             ] as const
           ).map(([label, value]) =>
@@ -263,13 +274,25 @@ export default function PostScreen() {
                 <Text variant="caption" tone="secondary" style={styles.detailLabel}>
                   {label}
                 </Text>
-                <Text variant="label" numberOfLines={label === fr.delivery.detail ? 5 : 1} style={styles.detailValue}>
+                <Text variant="label" numberOfLines={label === fr.delivery.detail ? 6 : label === fr.payment.detail ? 2 : 1} style={styles.detailValue}>
                   {value}
                 </Text>
               </View>
             ) : null,
           )}
         </View>
+        {!isOwner && quickAsks.length > 0 ? (
+          <View style={styles.quick} testID="quick-asks">
+            <Text variant="label" tone="secondary">
+              {fr.quickAsk.title}
+            </Text>
+            <View style={styles.tags}>
+              {quickAsks.map((q) => (
+                <Chip key={q.key} label={q.label} onPress={() => void contact.open({ shopId: post.shop_id, postId: post.id, message: q.message })} testID={`quick-ask-${q.key}`} />
+              ))}
+            </View>
+          </View>
+        ) : null}
       </Appear>
 
       {post.shop ? (
@@ -394,6 +417,7 @@ const styles = StyleSheet.create({
   available: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   availableDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success },
   details: { marginTop: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border },
+  quick: { marginTop: spacing.lg },
   detail: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.lg, minHeight: 46, paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
   detailLabel: { fontSize: 14, lineHeight: 19 },
   detailValue: { flexShrink: 1, fontSize: 14, lineHeight: 19, textAlign: 'right' },

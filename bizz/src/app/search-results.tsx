@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { BellPlus, ChevronLeft, Search, SearchX, SlidersHorizontal } from '@/ui/icons';
+import { BellPlus, ChevronLeft, Search, SearchX, SlidersHorizontal, Truck } from '@/ui/icons';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -116,7 +116,13 @@ export default function SearchResultsScreen() {
           <PlaceChip selected={filters.nearbyOnly} />
           {category ? <Chip label={category.label} selected onPress={() => setFilters({ categoryId: null })} /> : null}
           {filters.type ? <Chip label={fr.post.types[filters.type]} selected onPress={() => setFilters({ type: null })} /> : null}
-          {filters.deliveryOnly ? <Chip label={fr.delivery.filter} selected onPress={() => setFilters({ deliveryOnly: false })} testID="chip-delivery" /> : null}
+          <Chip
+            label={fr.delivery.quickFilter}
+            selected={filters.deliveryOnly}
+            icon={<Truck color={colors.primary} size={14} />}
+            onPress={() => setFilters({ deliveryOnly: !filters.deliveryOnly })}
+            testID="chip-delivery"
+          />
           {filters.sort !== 'relevance' ? <Chip label={fr.search.sorts[filters.sort]} onPress={() => setFiltersOpen(true)} /> : null}
         </ScrollView>
       </View>

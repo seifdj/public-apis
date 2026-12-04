@@ -1,6 +1,7 @@
 import { ChevronRight } from '@/ui/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { DeliveryTag, toReach } from '@/features/delivery/DeliveryTag';
 import { ShopRating } from '@/features/reviews/ShopRating';
 import type { DirectoryShop } from '@/features/search/api';
 import { fr } from '@/i18n/fr';
@@ -26,6 +27,7 @@ export function ShopRow({ shop, onPress, first = false }: { shop: DirectoryShop;
             · {where} · {fr.library.postsCount(shop.posts_count)}
           </Text>
         </View>
+        <DeliveryTag kind={toReach(shop.delivery)} free={shop.delivery_free} />
       </View>
       <ChevronRight color={colors.muted} size={18} />
     </Pressable>

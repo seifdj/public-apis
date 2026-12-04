@@ -22,7 +22,7 @@ export function PostGridCard({ item, rating, onOpen }: { item: FeedItem; rating?
       <View style={styles.photo}>
         {uri ? <Image source={{ uri }} style={styles.image} contentFit="cover" transition={150} /> : null}
         {isVideo(cover) ? <VideoBadge durationS={cover?.duration_s} /> : null}
-        <DeliveryTag kind={item.delivery} onPhoto />
+        <DeliveryTag kind={item.delivery} free={item.delivery_free} onPhoto />
         {item.likes_count > 0 ? (
           <View style={styles.likes}>
             <Heart color={colors.text} size={14} fill={item.liked ? colors.text : 'transparent'} />

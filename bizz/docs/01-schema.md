@@ -976,6 +976,12 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - `shops.pickup` (vrai par défaut), `shops.delivery_km` (1 à 200, nul = ne livre pas), `shops.ships`, `shops.delivery_note` (80 caractères). Contrainte `shops_handover` : au moins un des trois. Le propriétaire les modifie lui-même (droit de mise à jour sur ces quatre colonnes, RLS inchangée).
 - `feed` et `search_posts` renvoient `delivery` : `local` (la boutique livre jusqu'au lieu du client), `ships` (colis) ou nul. L'onglet `nearby` du fil accepte aussi les boutiques qui livrent jusqu'au client. `search_posts` prend `p_delivery` : seulement ce qui peut arriver chez le client, sans tenir compte du rayon.
 
+## 7.19 Options de remise et de paiement (migration 0030)
+
+- `shops.delivery_fee_cents` (0 = gratuite, nul = non précisé), `delivery_free_from_cents`, `delivery_delay` (`same_day`, `24h`, `48h`, `week`, `appointment`), `payment_methods` (`cash`, `card`, `transfer`, `paypal`, `wero`, `lydia`). Contraintes de valeurs ; le propriétaire les modifie lui-même.
+- `nearest_city(lat, lng)` : le lieu le plus proche à 50 km au plus ; jamais une commune qui a des arrondissements, toujours l'arrondissement.
+- `find_shops` : inclut les boutiques qui livrent jusqu'au client, renvoie `delivery` et `delivery_free`. `feed` et `search_posts` renvoient aussi `delivery_free`.
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :

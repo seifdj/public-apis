@@ -21,7 +21,7 @@ import { Avatar, CutShape, EmptyState, formatPrice, IconButton, PressableScale, 
 import { ArrowRight, Camera, ChevronLeft, Ellipsis } from '@/ui/icons';
 
 /** The post a message is about: small card, tap to open it. */
-function PostCard({ postId, mine }: { postId: string; mine: boolean }) {
+function PostCard({ postId, mine, request }: { postId: string; mine: boolean; request: boolean }) {
   const router = useRouter();
   const post = usePost(postId).data;
   if (!post) return null;
@@ -36,7 +36,7 @@ function PostCard({ postId, mine }: { postId: string; mine: boolean }) {
       {uri ? <Image source={{ uri }} style={styles.postImage} contentFit="cover" /> : <View style={styles.postImage} />}
       <View style={styles.flex}>
         <Text variant="label" style={{ color: mine ? colors.accent : colors.textSecondary }}>
-          {fr.messages.request}
+          {request ? fr.messages.request : fr.messages.about}
         </Text>
         <Text variant="bodyStrong" numberOfLines={1} style={mine ? styles.onInk : null}>
           {post.title}
@@ -69,7 +69,7 @@ function Bubble({ message, mine, showMeta, onLongPress }: { message: Message; mi
     <View style={[styles.bubbleRow, mine ? styles.right : styles.left]} testID={mine ? 'message-mine' : 'message-theirs'}>
       <Pressable onLongPress={onLongPress} delayLongPress={350} accessibilityHint={onLongPress ? fr.messages.reportMessage : undefined} style={styles.bubble}>
         <CutShape color={mine ? colors.primary : colors.surface} cut="sm" radius={radius.md} />
-        {message.post_id ? <PostCard postId={message.post_id} mine={mine} /> : null}
+        {message.post_id ? <PostCard postId={message.post_id} mine={mine} request={message.kind === 'availability_request'} /> : null}
         {message.media_path ? <Photo path={message.media_path} /> : null}
         {message.body ? (
           <Text style={[styles.body, mine && styles.onInk]} selectable>

@@ -21,7 +21,7 @@ export function ResultTile({ item, rating, onPress }: { item: FeedItem; rating?:
       <View style={styles.photo}>
         {uri ? <Image source={{ uri }} style={styles.image} contentFit="cover" transition={150} /> : null}
         {isVideo(cover) ? <VideoBadge durationS={cover?.duration_s} /> : null}
-        <DeliveryTag kind={item.delivery} onPhoto />
+        <DeliveryTag kind={item.delivery} free={item.delivery_free} onPhoto />
       </View>
       <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.shop}>
         {item.shop_name} · {where}

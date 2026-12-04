@@ -116,7 +116,7 @@ do $$ declare leaked text; begin
        'public.admin_settings', 'public.admin_update_setting', 'public.admin_categories', 'public.admin_save_category',
        'public.admin_keywords', 'public.admin_add_keyword', 'public.admin_remove_keyword',
        'public.review_post', 'public.moderation_review_queue',
-       'public.review_status', 'public.save_review', 'public.delete_review', 'public.shop_reviews', 'public.apply_referral', 'public.my_referral', 'public.video_settings',
+       'public.review_status', 'public.save_review', 'public.delete_review', 'public.shop_reviews', 'public.apply_referral', 'public.my_referral', 'public.video_settings', 'public.nearest_city',
        'public.start_conversation', 'public.send_message', 'public.mark_conversation_read', 'public.my_conversations',
        'public.unread_counts', 'public.register_device_token', 'private.is_conversation_participant',
        'private.is_admin', 'private.is_moderator', 'private.mod_covers', 'private.is_blocked_between',
@@ -1874,6 +1874,51 @@ end $$;
 reset role;
 update public.shops set city_id = 69123 where id = (select v from public.test_ids where k = 'dlv_shop');
 update public.posts set city_id = 69123, location = (select location from public.cities where id = 69123) where shop_id = (select v from public.test_ids where k = 'dlv_shop');
+-- ---------------------------------------------------------------------------
+-- 0030. Hand-over options, nearest place, directory
+-- ---------------------------------------------------------------------------
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  assert (select name from public.nearest_city(45.7600, 4.8600)) = 'Lyon 3e', 'a point in Lyon answers with its arrondissement, got ' || coalesce((select name from public.nearest_city(45.7600, 4.8600)), 'nothing');
+  assert (select name from public.nearest_city(48.8530, 2.3499)) like 'Paris %', 'never the whole commune';
+  assert (select count(*) from public.nearest_city(51.5074, -0.1278)) = 0, 'nothing in London';
+  assert (select count(*) from public.nearest_city(999, 4.86)) = 0, 'a wrong position finds nothing';
+  assert (select count(*) from public.feed('for_you', 30) f where f.delivery_free) = 0, 'nothing free yet';
+end $$;
+reset role;
+select public.test_expect_error($q$update public.shops set payment_methods = array['bitcoin'] where id = (select v from public.test_ids where k = 'dlv_shop')$q$, 'shops_payment_methods_known');
+select public.test_expect_error($q$update public.shops set delivery_delay = 'someday' where id = (select v from public.test_ids where k = 'dlv_shop')$q$, 'shops_delivery_delay_known');
+select public.test_expect_error($q$update public.shops set delivery_fee_cents = -1 where id = (select v from public.test_ids where k = 'dlv_shop')$q$, 'shops_delivery_fee_range');
+select public.test_expect_error($q$update public.shops set delivery_free_from_cents = 0 where id = (select v from public.test_ids where k = 'dlv_shop')$q$, 'shops_delivery_free_from_range');
+select set_config('request.jwt.claims', (select format('{"sub":"%s","role":"authenticated","app_metadata":{}}', owner_id) from public.shops where id = (select v from public.test_ids where k = 'dlv_shop')), false);
+set role authenticated;
+update public.shops set delivery_km = 40, delivery_fee_cents = 0, delivery_free_from_cents = null, delivery_delay = '48h', payment_methods = array['cash', 'wero'] where owner_id = auth.uid();
+reset role;
+do $$ begin
+  assert (select delivery_fee_cents = 0 and delivery_delay = '48h' and payment_methods = array['cash', 'wero'] from public.shops where id = (select v from public.test_ids where k = 'dlv_shop')), 'the owner sets the options';
+end $$;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ declare r record; begin
+  assert (select bool_and(f.delivery = 'local' and f.delivery_free) from public.feed('for_you', 30) f where f.shop_id = (select v from public.test_ids where k = 'dlv_shop')), 'free delivery flagged in the feed';
+  assert (select bool_and(not f.delivery_free) from public.feed('for_you', 30) f where f.shop_id <> (select v from public.test_ids where k = 'dlv_shop')), 'and only there';
+  assert (select count(*) > 0 and bool_and(s.delivery_free) from public.search_posts(null, null, null, null, 45.5242, 4.8780, 5, null, null, null, 'relevance', 24, 0, true) s), 'same flag in the search';
+  -- directory: Vienne is 27 km away, out of a 5 km radius, but inside the 40 km round of the shop
+  select * into r from public.find_shops(null, null, 45.5242, 4.8780, 5) s where s.id = (select v from public.test_ids where k = 'dlv_shop');
+  assert found and r.delivery = 'local' and r.delivery_free and r.distance_km > 5, 'directory lists the shop that delivers to me';
+  assert (select count(*) from public.find_shops(null, null, 43.2965, 5.3698, 5) s where s.id = (select v from public.test_ids where k = 'dlv_shop')) = 0, 'not in Marseille';
+  select * into r from public.find_shops((select name from public.shops where id = (select v from public.test_ids where k = 'dlv_shop')), null, 43.2965, 5.3698) s limit 1;
+  assert found and r.delivery is null, 'found by name from Marseille, without a delivery flag';
+end $$;
+reset role;
+update public.shops set delivery_fee_cents = 300 where id = (select v from public.test_ids where k = 'dlv_shop');
+set role authenticated;
+do $$ begin
+  assert (select bool_and(f.delivery = 'local' and not f.delivery_free) from public.feed('for_you', 30) f where f.shop_id = (select v from public.test_ids where k = 'dlv_shop')), 'a paid delivery is not flagged free';
+end $$;
+reset role;
+update public.shops set delivery_km = null, delivery_fee_cents = null, delivery_delay = null, payment_methods = '{}' where id = (select v from public.test_ids where k = 'dlv_shop');
 SQL
 
 $PSQL -c "drop database $DB" >/dev/null

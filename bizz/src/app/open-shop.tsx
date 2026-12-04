@@ -6,9 +6,10 @@ import { StyleSheet, View } from 'react-native';
 import { type CityLite, openShop } from '@/features/account/api';
 import { CityPicker } from '@/features/account/CityPicker';
 import { DeliveryFields } from '@/features/delivery/DeliveryFields';
+import { PaymentFields } from '@/features/delivery/PaymentFields';
 import { useCity, useGate, useInvalidateAccount } from '@/features/account/hooks';
 import { fr } from '@/i18n/fr';
-import { defaultDeliveryDraft, hasHandover, toDeliveryPatch } from '@/lib/delivery';
+import { defaultDeliveryDraft, hasHandover, type PaymentMethod, toDeliveryPatch } from '@/lib/delivery';
 import { toUserMessage } from '@/lib/errors';
 import { formatFrenchMobileInput } from '@/lib/phone';
 import { useOnboardingStore } from '@/store/onboarding';
@@ -35,6 +36,7 @@ export default function OpenShopScreen() {
   const [tiktok, setTiktok] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [delivery, setDelivery] = useState(defaultDeliveryDraft);
+  const [payments, setPayments] = useState<PaymentMethod[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,7 +49,7 @@ export default function OpenShopScreen() {
     setSubmitting(true);
     setError(null);
     try {
-      await openShop({ name: name.trim(), bio: bio.trim(), cityId: city.id, instagram, snapchat, tiktok, whatsapp, delivery: toDeliveryPatch(delivery) });
+      await openShop({ name: name.trim(), bio: bio.trim(), cityId: city.id, instagram, snapchat, tiktok, whatsapp, options: { ...toDeliveryPatch(delivery), payment_methods: payments } });
       dismissShopPrompt();
       await invalidate();
       router.replace('/(seller)/dashboard');
@@ -104,6 +106,7 @@ export default function OpenShopScreen() {
         <TextField label={fr.openShop.bio} optional={fr.common.optional} value={bio} onChangeText={setBio} placeholder={fr.openShop.bioPlaceholder} maxLength={300} multiline testID="shop-bio" />
         <CityPicker label={fr.openShop.city} value={city} onChange={setCity} />
         <DeliveryFields value={delivery} onChange={setDelivery} />
+        <PaymentFields value={payments} onChange={setPayments} />
 
         <View style={styles.links}>
           <Text variant="h3">{fr.openShop.links}</Text>

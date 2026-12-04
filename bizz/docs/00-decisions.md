@@ -255,4 +255,13 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - « Près de moi » montre aussi ce qui peut être livré chez moi depuis plus loin. La recherche a un filtre « Livré chez moi » : uniquement ce qui peut m'arriver, quel que soit le rayon.
 - Le calcul « livre chez moi » est fait par le serveur, avec le lieu du client (sa ville, la ville choisie ou sa position).
 - Les boutiques déjà ouvertes gardent « Retrait sur place » tant que le vendeur ne change rien.
-- Limite connue : l'annuaire des boutiques (« Vendeurs près de toi ») n'affiche pas encore l'étiquette de livraison.
+
+### Options pour faciliter la vie des gens (2026-12-04, demande du propriétaire)
+
+- « Utiliser ma position » en tête du choix de ville : un appui, et l'app trouve la ville, ou l'arrondissement à Paris, Lyon et Marseille. Rien au-delà de 50 km (à l'étranger, l'app demande de taper la ville). La position sert à trouver le lieu, elle n'est pas enregistrée.
+- Le vendeur peut dire ce que coûte la livraison (non précisé, gratuite, payante avec un prix et un seuil « gratuite dès »), son délai habituel (le jour même, sous 24 h, sous 48 h, dans la semaine, sur rendez-vous) et les moyens de paiement qu'il accepte (espèces, carte, virement, Wero, PayPal, Lydia). Tout est facultatif et se choisit en pastilles, sans rien taper sauf les montants.
+- Le paiement reste hors de l'app : c'est une information entre le vendeur et le client.
+- L'étiquette devient « Livraison gratuite » (surlignée au citron) quand la boutique livre gratuitement jusqu'au client.
+- L'annuaire « Vendeurs près de toi » montre aussi les boutiques qui livrent jusqu'au client, avec la même étiquette.
+- Résultats de recherche : « Livré chez moi » est une pastille directement dans la barre, un appui pour l'activer ou l'enlever.
+- Questions toutes faites sur la fiche (« Tu livres chez moi ? », « C'est prêt quand ? », « Je paie comment ? ») : un appui envoie le message au vendeur et ouvre la conversation. Seules les questions auxquelles la boutique n'a pas déjà répondu sont proposées. Dans la conversation, elles sont marquées « Question sur », pas « Demande de dispo ».

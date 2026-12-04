@@ -1597,6 +1597,9 @@ export type Database = {
           cover_url: string | null
           created_at: string
           deleted_at: string | null
+          delivery_delay: string | null
+          delivery_fee_cents: number | null
+          delivery_free_from_cents: number | null
           delivery_km: number | null
           delivery_note: string | null
           followers_count: number
@@ -1607,6 +1610,7 @@ export type Database = {
           location: unknown
           name: string
           owner_id: string
+          payment_methods: string[]
           pickup: boolean
           posts_count: number
           rating_avg: number | null
@@ -1629,6 +1633,9 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           deleted_at?: string | null
+          delivery_delay?: string | null
+          delivery_fee_cents?: number | null
+          delivery_free_from_cents?: number | null
           delivery_km?: number | null
           delivery_note?: string | null
           followers_count?: number
@@ -1639,6 +1646,7 @@ export type Database = {
           location: unknown
           name: string
           owner_id: string
+          payment_methods?: string[]
           pickup?: boolean
           posts_count?: number
           rating_avg?: number | null
@@ -1660,6 +1668,9 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           deleted_at?: string | null
+          delivery_delay?: string | null
+          delivery_fee_cents?: number | null
+          delivery_free_from_cents?: number | null
           delivery_km?: number | null
           delivery_note?: string | null
           followers_count?: number
@@ -1670,6 +1681,7 @@ export type Database = {
           location?: unknown
           name?: string
           owner_id?: string
+          payment_methods?: string[]
           pickup?: boolean
           posts_count?: number
           rating_avg?: number | null
@@ -1936,6 +1948,7 @@ export type Database = {
           city_id: number
           city_name: string
           delivery: string
+          delivery_free: boolean
           department: string
           description: string
           distance_km: number
@@ -1975,6 +1988,8 @@ export type Database = {
           avatar_url: string
           bio: string
           city_name: string
+          delivery: string
+          delivery_free: boolean
           department: string
           distance_km: number
           followers_count: number
@@ -2088,6 +2103,28 @@ export type Database = {
         }[]
       }
       my_referral: { Args: Record<PropertyKey, never>; Returns: Json }
+      nearest_city: {
+        Args: { p_lat: number; p_lng: number }
+        Returns: {
+          department: string
+          district: number | null
+          id: number
+          insee_code: string
+          location: unknown
+          name: string
+          parent_id: number | null
+          population: number | null
+          postal_codes: string[]
+          region: string | null
+          slug: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "cities"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       open_shop: {
         Args: {
           p_bio?: string
@@ -2177,6 +2214,7 @@ export type Database = {
           city_id: number
           city_name: string
           delivery: string
+          delivery_free: boolean
           department: string
           description: string
           distance_km: number

@@ -7,13 +7,14 @@ import { AvatarPicker } from '@/features/account/AvatarPicker';
 import { type CityLite, uploadAvatar, uploadShopCover } from '@/features/account/api';
 import { CityPicker } from '@/features/account/CityPicker';
 import { DeliveryFields } from '@/features/delivery/DeliveryFields';
+import { PaymentFields } from '@/features/delivery/PaymentFields';
 import { useCity, useInvalidateAccount, useMyShop } from '@/features/account/hooks';
 import { ShopStylePicker } from '@/features/account/ShopStylePicker';
 import { useUserId } from '@/features/auth/AuthProvider';
 import { updateShop } from '@/features/posts/api';
 import { fr } from '@/i18n/fr';
 import type { Shop } from '@/lib/database.types';
-import { draftFromShop, hasHandover, toDeliveryPatch } from '@/lib/delivery';
+import { cleanPaymentMethods, draftFromShop, hasHandover, toDeliveryPatch } from '@/lib/delivery';
 import { toUserMessage } from '@/lib/errors';
 import { formatFrenchMobileInput } from '@/lib/phone';
 import { colors, type ShopTheme, shopThemes, spacing } from '@/theme/theme';
@@ -35,6 +36,7 @@ function ShopEditForm({ shop, shopCity }: { shop: Shop; shopCity: CityLite | nul
   const [tiktok, setTiktok] = useState(shop.tiktok ?? '');
   const [whatsapp, setWhatsapp] = useState(shop.whatsapp ? formatFrenchMobileInput(shop.whatsapp) : '');
   const [delivery, setDelivery] = useState(() => draftFromShop(shop));
+  const [payments, setPayments] = useState(() => cleanPaymentMethods(shop.payment_methods));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -62,6 +64,7 @@ function ShopEditForm({ shop, shopCity }: { shop: Shop; shopCity: CityLite | nul
         tiktok: tiktok || null,
         whatsapp: whatsapp.replace(/[^\d+]/g, '') || null,
         ...toDeliveryPatch(delivery),
+        payment_methods: payments,
       });
       await invalidate();
       router.back();
@@ -78,6 +81,7 @@ function ShopEditForm({ shop, shopCity }: { shop: Shop; shopCity: CityLite | nul
       <TextField label={fr.openShop.bio} optional={fr.common.optional} value={bio} onChangeText={setBio} placeholder={fr.openShop.bioPlaceholder} maxLength={300} multiline testID="shop-bio" />
       <CityPicker label={fr.openShop.city} value={city} onChange={setCity} />
       <DeliveryFields value={delivery} onChange={setDelivery} />
+      <PaymentFields value={payments} onChange={setPayments} />
       <Text variant="h3" style={styles.links}>
         {fr.shop.personalize}
       </Text>
