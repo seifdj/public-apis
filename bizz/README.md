@@ -129,6 +129,17 @@ supabase functions deploy mux-upload
 supabase functions deploy mux-webhook --no-verify-jwt
 ```
 
+Vidéos supprimées chez Mux : quand le vendeur supprime une publication, quand une vidéo envoyée n'a servi à aucune publication au bout de 24 h, ou quand un compte est effacé, la vidéo part dans `video_trash`. Toutes les 15 minutes, pg_cron réveille la fonction `mux-cleanup`, qui supprime ces fichiers chez Mux (le stockage n'est plus payé). Une publication refusée ou masquée par la modération garde sa vidéo, car la décision peut être annulée. Déjà branché sur le projet actuel. Pour un nouveau projet :
+
+1. `supabase functions deploy mux-cleanup --no-verify-jwt`
+2. Choisir un secret au hasard (`openssl rand -hex 32`), l'ajouter dans Edge Functions > Secrets sous le nom `MUX_CLEANUP_SECRET`.
+3. Dans SQL Editor :
+
+```sql
+select vault.create_secret('https://<ref-du-projet>.supabase.co/functions/v1/mux-cleanup', 'bizz_mux_cleanup_url');
+select vault.create_secret('<le secret>', 'bizz_mux_cleanup_secret');
+```
+
 ## Vérification des liens de boutique
 
 La fonction `link-check` ouvre les liens de boutique et note ce qu'elle trouve. pg_cron la réveille chaque minute quand un lien est à vérifier. Elle est déjà déployée et branchée sur le projet actuel. Pour un nouveau projet :
@@ -175,7 +186,7 @@ Les modérateurs se nomment ensuite depuis l'app : Espace admin, onglet Modérat
 | 6. Messagerie + notifications + tâches planifiées | Fait (migrations 0016-0017). Temps réel vérifié. Push sur écran verrouillé : demande un build installé, voir plus bas |
 | 7. Espace vendeur : statistiques et demandes à traiter | Fait (migration 0018) |
 | Nouvelle identité « épurée » (hors roadmap) | Fait : thème, police, formes, icônes et barre du bas ; accueil en grille avec option fil (choix gardé) ; boutique en profil ; recherche sans tuiles ; fiche de publication. Voir `docs/00-decisions.md` |
-| 13. Vidéo | Fait et branché (migration 0028, fonctions `mux-upload` et `mux-webhook`, compte Mux et trois clés en place le 2026-12-04). Chaîne réelle vérifiée : envoi depuis l'app, encodage, webhook, lecture ; vidéo de 65 s refusée et supprimée chez Mux |
+| 13. Vidéo | Fait et branché (migration 0028, fonctions `mux-upload` et `mux-webhook`, compte Mux et trois clés en place le 2026-12-04). Chaîne réelle vérifiée : envoi depuis l'app, encodage, webhook, lecture ; vidéo de 65 s refusée et supprimée chez Mux ; vidéos des publications supprimées effacées chez Mux (migration 0036, fonction `mux-cleanup`) |
 | Lieu fin et livraison | Fait (migration 0029) : arrondissements de Paris, Lyon et Marseille, modes de remise par boutique, étiquette « Livraison », filtre « Livré chez moi » |
 | Options pour faciliter (hors roadmap) | Fait (migration 0030) : ville par la position, frais et délai de livraison, moyens de paiement, questions toutes faites, livraison dans l'annuaire |
 | Activités de la boutique (hors roadmap) | Fait (migration 0031) : Objets, Services, Créations, Locations choisis à l'ouverture, formulaire de publication limité à ces activités, filtre dans l'annuaire |

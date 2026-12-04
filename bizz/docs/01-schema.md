@@ -1012,6 +1012,14 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - `announcements` (`audience` all, sellers, clients, plus, department, city ; `zone` ; `title`, `body`, `open`, `banner_until`, `recipients`, `sent_by`) et `announcement_dismissals` : fermées en lecture directe. `admin_audience_count(audience, zone)`, `admin_announce(...)` (une notification par destinataire, renvoie leur nombre ; `INVALID_AUDIENCE`, `TOO_MANY_ANNOUNCEMENTS` au-delà de 10 par 24 h), `admin_announcements()`, `admin_end_banner(id)`.
 - Tout le monde : `current_announcement()` (la bannière en cours qui me concerne, pas encore fermée) et `dismiss_announcement(id)`.
 
+## 7.24 Vidéos supprimées chez Mux (migration 0036)
+
+- `video_trash` (`asset_id`, `reason` post_deleted | unused | account_erased, `attempts`, `next_try_at`, `done_at`, `last_error`) : les fichiers Mux à supprimer. RLS sans politique, lecture service_role seulement.
+- Entrent dans la corbeille : la vidéo d'une publication supprimée par son auteur ; une vidéo envoyée il y a plus de 24 h qu'aucune publication n'utilise ; les vidéos d'un compte effacé (trigger sur la suppression de `video_uploads`). Une publication refusée ou masquée par la modération (`deleted_at` vide) garde la sienne.
+- `private.sweep_video_trash()` remplit la corbeille ; `private.kick_video_trash()` (pg_cron `bizz-video-trash`, toutes les 15 min) la remplit puis réveille la fonction `mux-cleanup` (adresse et secret dans Vault : `bizz_mux_cleanup_url`, `bizz_mux_cleanup_secret`).
+- Pour la fonction (service_role) : `video_trash_claim(limit)` (prend les fichiers dus, nouvel essai 15 min × essais plus tard, 10 essais au plus) et `video_trash_done(asset_id, ok, error)`. Une réponse 404 de Mux compte comme supprimée.
+- `set_post_media` refuse une vidéo de la corbeille (`VIDEO_FAILED`).
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :

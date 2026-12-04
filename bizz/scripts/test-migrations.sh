@@ -2342,6 +2342,68 @@ do $$ begin
 end $$;
 delete from public.announcements;
 update public.profiles set is_admin = false where id = '00000000-0000-0000-0000-000000000001';
+-- ---------------------------------------------------------------------------
+-- 0036. Videos nobody can watch any more go to the bin, then are deleted at Mux
+-- ---------------------------------------------------------------------------
+update public.app_settings set value = 'true' where key = 'features.video';
+update public.app_settings set value = '10' where key = 'quota.free_daily';
+insert into public.video_uploads (upload_id, user_id, created_at) values
+  ('tr_1', '00000000-0000-0000-0000-000000000005', now()),                       -- its publication will be deleted
+  ('tr_2', '00000000-0000-0000-0000-000000000005', now() - interval '2 days'),   -- never used, old
+  ('tr_3', '00000000-0000-0000-0000-000000000005', now()),                       -- never used, fresh: publication in progress
+  ('tr_4', '00000000-0000-0000-0000-000000000005', now() - interval '2 days'),   -- used by a live publication
+  ('tr_5', '00000000-0000-0000-0000-000000000005', now() - interval '2 days');   -- publication refused by moderation
+do $$ declare i int; begin
+  for i in 1..5 loop perform public.video_event('tr_' || i, 'tras_' || i, 'trpb_' || i, 'ready', 10); end loop;
+end $$;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000005","role":"authenticated","app_metadata":{}}', false);
+insert into public.test_ids select 'tr_post1', public.create_post(public.test_post_payload('Vidéo bientôt supprimée', array[]::text[], '{"media": [{"kind": "video", "mux_upload_id": "tr_1"}]}'));
+insert into public.test_ids select 'tr_post4', public.create_post(public.test_post_payload('Vidéo qui reste en ligne', array[]::text[], '{"media": [{"kind": "video", "mux_upload_id": "tr_4"}]}'));
+insert into public.test_ids select 'tr_post5', public.create_post(public.test_post_payload('Vidéo refusée en modération', array[]::text[], '{"media": [{"kind": "video", "mux_upload_id": "tr_5"}]}'));
+select public.delete_post((select v from public.test_ids where k = 'tr_post1'));
+select public.test_expect_error($q$select public.video_trash_claim(5)$q$, 'permission denied');
+select public.test_expect_error($q$select count(*) from public.video_trash$q$, 'permission denied');
+reset role;
+update public.posts set visibility = 'rejected' where id = (select v from public.test_ids where k = 'tr_post5');
+do $$ begin
+  perform private.sweep_video_trash();
+  assert (select reason from public.video_trash where asset_id = 'tras_1') = 'post_deleted', 'deleted publication: its video goes';
+  assert (select reason from public.video_trash where asset_id = 'tras_2') = 'unused', 'old unused upload goes';
+  assert not exists (select 1 from public.video_trash where asset_id in ('tras_3', 'tras_4', 'tras_5')), 'fresh upload, live and refused publications keep theirs';
+  assert not exists (select 1 from public.video_trash where asset_id in ('as_1', 'as_3', 'as_4')), 'earlier videos untouched';
+  assert private.sweep_video_trash() = 0, 'nothing added twice';
+  assert private.kick_video_trash() = false, 'no Vault here: nothing sent';
+end $$;
+-- a video in the bin cannot be attached any more
+set role authenticated;
+select public.test_expect_error($q$select public.create_post(public.test_post_payload('Reprendre la vieille vidéo', array[]::text[], '{"media": [{"kind": "video", "mux_upload_id": "tr_2"}]}'))$q$, 'VIDEO_FAILED');
+reset role;
+-- the edge function claims what is due, then reports; a failure is tried again later, 10 times at most
+set role service_role;
+do $$ declare got text[]; begin
+  select array_agg(a order by a) into got from public.video_trash_claim(10) a;
+  assert got = array['tras_1', 'tras_2'], 'claimed: ' || got::text;
+  assert not exists (select 1 from public.video_trash_claim(10)), 'not claimed twice in a row';
+  perform public.video_trash_done('tras_1', true);
+  perform public.video_trash_done('tras_2', false, 'mux 500: oops');
+end $$;
+reset role;
+do $$ begin
+  assert (select done_at is not null and last_error is null from public.video_trash where asset_id = 'tras_1'), 'done';
+  assert (select done_at is null and last_error = 'mux 500: oops' and attempts = 1 and next_try_at > now() from public.video_trash where asset_id = 'tras_2'), 'retried later';
+  update public.video_trash set next_try_at = now(), attempts = 10 where asset_id = 'tras_2';
+end $$;
+set role service_role;
+do $$ begin assert not exists (select 1 from public.video_trash_claim(10)), 'gives up after 10 tries'; end $$;
+reset role;
+-- account erased for good: its videos go too
+delete from public.video_uploads where upload_id = 'tr_3';
+do $$ begin
+  assert (select reason from public.video_trash where asset_id = 'tras_3') = 'account_erased', 'erased account: its video goes';
+end $$;
+update public.app_settings set value = 'false' where key = 'features.video';
+update public.app_settings set value = '1' where key = 'quota.free_daily';
 SQL
 
 $PSQL -c "drop database $DB" >/dev/null

@@ -304,3 +304,9 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Annonces : à tout le monde, aux vendeurs, aux clients, aux membres Bizz+, à un département ou à une ville. L'écran affiche le nombre de destinataires et un aperçu avant l'envoi, puis demande confirmation. Chaque destinataire reçoit une notification et un push. En option, une bannière en haut du fil et de l'espace vendeur pendant 3, 7 ou 14 jours, que chacun peut fermer ; un admin peut l'arrêter avant.
 - Limite : 10 annonces par jour, pour éviter les envois en rafale par erreur. Les push passent par Expo, gratuit à ce volume.
 
+### Vidéos supprimées chez Mux (2026-12-04, demande du propriétaire)
+
+- Une vidéo que plus personne ne peut voir est supprimée chez Mux pour ne plus payer son stockage : publication supprimée par le vendeur, vidéo envoyée mais jamais publiée au bout de 24 h, compte effacé.
+- Une publication refusée ou masquée par un modérateur garde sa vidéo : la décision peut être annulée après contestation. Une publication expirée la garde aussi (elle peut être remise en ligne).
+- La suppression passe toutes les 15 minutes ; un échec est retenté plus tard, 10 fois au plus.
+
