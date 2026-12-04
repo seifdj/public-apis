@@ -2,12 +2,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   addKeyword,
+  endPlus,
   fetchAdminCategories,
   fetchAdminOverview,
   fetchKeywords,
   fetchSettings,
   fetchTeam,
   findUsers,
+  grantPlus,
+  lookupPlus,
   removeKeyword,
   removeModerator,
   saveCategory,
@@ -34,6 +37,11 @@ export function useFoundUsers(query: string) {
   return useQuery({ queryKey: ['admin', 'users', term], queryFn: () => findUsers(term), enabled: term.length >= 2, staleTime: 30_000 });
 }
 
+export function usePlusLookup(query: string) {
+  const term = query.trim();
+  return useQuery({ queryKey: ['admin', 'plus', term], queryFn: () => lookupPlus(term), enabled: term.length >= 2 });
+}
+
 export function useSettings() {
   const userId = useUserId();
   return useQuery({ queryKey: ['admin', 'settings'], queryFn: fetchSettings, enabled: !!userId, staleTime: 30_000 });
@@ -56,6 +64,9 @@ export function useAdminActions() {
   return {
     setModerator: useMutation({ mutationFn: (v: { userId: string; zone: Zone }) => setModerator(v.userId, v.zone), onSuccess: refresh }),
     removeModerator: useMutation({ mutationFn: (userId: string) => removeModerator(userId), onSuccess: refresh }),
+    // shop pages show the Bizz+ look as soon as it changes
+    grantPlus: useMutation({ mutationFn: (v: { userId: string; days: number }) => grantPlus(v.userId, v.days), onSuccess: () => Promise.all([refresh(), client.invalidateQueries({ queryKey: ['shop'] })]) }),
+    endPlus: useMutation({ mutationFn: (userId: string) => endPlus(userId), onSuccess: () => Promise.all([refresh(), client.invalidateQueries({ queryKey: ['shop'] })]) }),
     updateSetting: useMutation({
       mutationFn: (v: { key: string; value: number | boolean | string }) => updateSetting(v.key, v.value),
       // quotas and the showcase size are shown on the publish screen

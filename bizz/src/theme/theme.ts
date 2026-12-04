@@ -57,6 +57,19 @@ export const shopThemes = {
   rose: '#FF8FC7',
   menthe: '#7CF5D0',
   lilas: '#B9A6FF',
+  // Bizz+ colours: all light enough for dark text on top
+  corail: '#FF6B6B',
+  mangue: '#FFB020',
+  soleil: '#FFE14D',
+  peche: '#FFB38A',
+  pomme: '#9BE15D',
+  emeraude: '#3DDC97',
+  lagon: '#2EE6D6',
+  azur: '#6EA8FF',
+  lavande: '#D4C6FF',
+  fuchsia: '#FF5FD2',
+  sable: '#E8D5B0',
+  argent: '#D9DDE3',
 } as const;
 export type ShopTheme = keyof typeof shopThemes;
 export const shopThemeColor = (key: string | null | undefined): string => shopThemes[(key ?? 'orange') as ShopTheme] ?? shopThemes.orange;

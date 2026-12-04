@@ -1,16 +1,15 @@
 import { useRouter } from 'expo-router';
-import { AtSign } from '@/ui/icons';
+import { AtSign, Sparkles } from '@/ui/icons';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { AvatarPicker } from '@/features/account/AvatarPicker';
-import { type CityLite, uploadAvatar, uploadShopCover } from '@/features/account/api';
+import { type CityLite, uploadAvatar } from '@/features/account/api';
 import { CityPicker } from '@/features/account/CityPicker';
 import { OfferTypesField } from '@/features/account/OfferTypesField';
 import { DeliveryFields } from '@/features/delivery/DeliveryFields';
 import { PaymentFields } from '@/features/delivery/PaymentFields';
 import { useCity, useInvalidateAccount, useMyShop } from '@/features/account/hooks';
-import { ShopStylePicker } from '@/features/account/ShopStylePicker';
 import { useUserId } from '@/features/auth/AuthProvider';
 import type { ShopLinkRow } from '@/features/links/api';
 import { useSetShopLink, useShopLink } from '@/features/links/hooks';
@@ -23,8 +22,8 @@ import { toUserMessage } from '@/lib/errors';
 import { cleanOfferTypes } from '@/lib/offer';
 import { normalizeLink } from '@/lib/shopLink';
 import { formatFrenchMobileInput } from '@/lib/phone';
-import { colors, type ShopTheme, shopThemes, spacing } from '@/theme/theme';
-import { PillButton, Screen, ScreenHeader, Text, TextField } from '@/ui';
+import { colors, spacing } from '@/theme/theme';
+import { GlassCard, ListRow, PillButton, Screen, ScreenHeader, Text, TextField } from '@/ui';
 
 function ShopEditForm({ shop, shopCity, savedLink }: { shop: Shop; shopCity: CityLite | null; savedLink: ShopLinkRow | null }) {
   const router = useRouter();
@@ -34,9 +33,6 @@ function ShopEditForm({ shop, shopCity, savedLink }: { shop: Shop; shopCity: Cit
   const [bio, setBio] = useState(shop.bio ?? '');
   const [city, setCity] = useState<CityLite | null>(shopCity);
   const [avatarUri, setAvatarUri] = useState<string | null>(shop.avatar_url);
-  const [coverUri, setCoverUri] = useState<string | null>(shop.cover_url);
-  const [theme, setTheme] = useState<ShopTheme>(shop.theme in shopThemes ? (shop.theme as ShopTheme) : 'orange');
-  const [tagline, setTagline] = useState(shop.tagline ?? '');
   const [instagram, setInstagram] = useState(shop.instagram ?? '');
   const [snapchat, setSnapchat] = useState(shop.snapchat ?? '');
   const [tiktok, setTiktok] = useState(shop.tiktok ?? '');
@@ -59,15 +55,11 @@ function ShopEditForm({ shop, shopCity, savedLink }: { shop: Shop; shopCity: Cit
     try {
       const isLocalFile = !!avatarUri && !/^https?:/.test(avatarUri);
       const avatarUrl = isLocalFile ? await uploadAvatar(userId, avatarUri) : undefined;
-      const coverUrl = coverUri && !/^https?:/.test(coverUri) ? await uploadShopCover(userId, coverUri) : undefined;
       await updateShop(shop.id, {
         name: name.trim(),
         bio: bio.trim() || null,
         city_id: city.id,
         ...(avatarUrl ? { avatar_url: avatarUrl } : {}),
-        ...(coverUrl ? { cover_url: coverUrl } : {}),
-        theme,
-        tagline: tagline.trim() || null,
         instagram: instagram || null,
         snapchat: snapchat || null,
         tiktok: tiktok || null,
@@ -100,8 +92,9 @@ function ShopEditForm({ shop, shopCity, savedLink }: { shop: Shop; shopCity: Cit
       <Text variant="h3" style={styles.links}>
         {fr.shop.personalize}
       </Text>
-      <ShopStylePicker coverUri={coverUri} onCoverPicked={setCoverUri} theme={theme} onTheme={setTheme} />
-      <TextField label={fr.shop.tagline} optional={fr.common.optional} value={tagline} onChangeText={setTagline} placeholder={fr.shop.taglinePlaceholder} maxLength={60} testID="shop-tagline" />
+      <GlassCard padding={spacing.md}>
+        <ListRow first icon={<Sparkles color={colors.primary} size={20} />} label={fr.studio.entry} hint={fr.studio.entryHint} onPress={() => router.push('/shop-studio')} testID="shop-studio-entry" />
+      </GlassCard>
       <Text variant="h3" style={styles.links}>
         {fr.openShop.links}
       </Text>
@@ -154,7 +147,7 @@ function ShopEditForm({ shop, shopCity, savedLink }: { shop: Shop; shopCity: Cit
   );
 }
 
-/** Modifier la boutique : nom, bio, photo, ville, couverture, couleur, accroche, réseaux. */
+/** Modifier la boutique : nom, bio, photo, ville, livraison, réseaux. La page elle-même se personnalise dans le studio. */
 export default function ShopEditScreen() {
   const shop = useMyShop();
   const city = useCity(shop.data?.city_id);

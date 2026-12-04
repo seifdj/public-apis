@@ -1,5 +1,3 @@
-import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from 'react-native';
@@ -16,11 +14,14 @@ import { ContentMenu } from '@/features/social/ContentMenu';
 import { useIsFollowing, useSocialActions } from '@/features/social/hooks';
 import { DeliveryLines } from '@/features/delivery/DeliveryLines';
 import { ShopWebsite } from '@/features/links/ShopWebsite';
+import { PinnedRow } from '@/features/studio/PinnedRow';
+import { ShopHero } from '@/features/studio/ShopHero';
 import { fr } from '@/i18n/fr';
 import { cleanOfferTypes } from '@/lib/offer';
-import { colors, fonts, radius, shopThemeColor, spacing } from '@/theme/theme';
-import { Avatar, Chip, EmptyState, IconButton, PillButton, PressableScale, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
-import { ArrowRight, ChevronLeft, Ellipsis, MapPin, Pencil, Plus, Star } from '@/ui/icons';
+import { effectiveLook } from '@/lib/shopStyle';
+import { colors, fonts, radius, shopThemes, spacing } from '@/theme/theme';
+import { Chip, EmptyState, IconButton, PillButton, PressableScale, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
+import { ArrowRight, ChevronLeft, Ellipsis, MapPin, Pencil, Plus, Sparkles, Star } from '@/ui/icons';
 
 type Tab = 'showcase' | 'posts' | 'reviews';
 const tabLabels: Record<Tab, string> = { showcase: fr.shop.tabShowcase, posts: fr.shop.tabPosts, reviews: fr.shop.tabReviews };
@@ -54,8 +55,8 @@ function AddTile({ onPress }: { onPress: () => void }) {
 }
 
 /**
- * 6. Profil boutique, présenté comme un profil : le pseudo en haut, l'avatar cerclé de la couleur
- * choisie par le vendeur avec les chiffres à côté, le nom, la ville, la bio, les deux actions, les liens,
+ * 6. Profil boutique, présenté comme un profil, dans le look choisi au studio (fond, bandeau, cadre, police,
+ * étiquettes, À la une ; la version gratuite sans Bizz+) : le pseudo en haut, l'avatar avec les chiffres à côté, le nom, la ville, la bio, les deux actions, les liens,
  * puis trois onglets : Vitrine (articles ajoutés directement à la boutique), Publications (passées par
  * le fil), Avis. Les photos sont en grille serrée de trois colonnes, d'un bord à l'autre.
  */
@@ -108,55 +109,54 @@ export default function ShopScreen() {
   const tab: Tab = chosenTab && tabs.includes(chosenTab) ? chosenTab : showcase.length > 0 ? 'showcase' : 'posts';
   const list = tab === 'showcase' ? showcase : all.filter((p) => !p.is_showcase);
   const addToShowcase = () => router.push({ pathname: '/publish', params: { to: 'showcase' } });
+  const look = effectiveLook(shop.theme, shop.style, shop.plus_until);
+  const color = shopThemes[look.color];
+  const color2 = look.style.color2 ? shopThemes[look.style.color2] : null;
+  const columns = look.style.grid;
   const cells: ((typeof all)[number] | 'add')[] = tab === 'showcase' && isOwner ? ['add', ...list] : list;
   const rows: (typeof cells)[] = [];
-  for (let i = 0; i < cells.length; i += 3) rows.push(cells.slice(i, i + 3));
-
-  const themeColor = shopThemeColor(shop.theme);
+  for (let i = 0; i < cells.length; i += columns) rows.push(cells.slice(i, i + columns));
+  // in the order the seller chose; a post that went away simply disappears
+  const pinned = look.style.pinned.flatMap((id) => all.filter((p) => p.id === id));
+  const openPost = (id: string) => router.push({ pathname: '/post/[id]', params: { id } });
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   const rated = shop.rating_count > 0 && shop.rating_avg !== null;
   return (
     <Screen style={styles.screen}>
-      <View style={[styles.bar, { marginTop: insets.top }]}>
-        <IconButton variant="plain" size={44} label={fr.common.back} icon={<ChevronLeft color={colors.text} size={24} />} onPress={goBack} />
-        <View style={styles.barTitle}>
-          <Text variant="h3" numberOfLines={1}>
-            {shop.slug}
-          </Text>
-          {shop.is_founder ? <StatusBadge kind="founder" /> : null}
-        </View>
-        {isOwner ? <View style={styles.barSpace} /> : <IconButton variant="plain" size={44} label={fr.feed.more} icon={<Ellipsis color={colors.text} size={22} />} onPress={() => setMenuOpen(true)} testID="shop-more" />}
-      </View>
-
-      <View style={styles.body}>
-        {shop.cover_url ? (
-          <View style={styles.cover}>
-            <Image source={{ uri: shop.cover_url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} accessibilityLabel={shop.name} />
-            {shop.tagline ? <LinearGradient pointerEvents="none" colors={['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.62)']} style={StyleSheet.absoluteFill} /> : null}
-            {shop.tagline ? (
-              <Text variant="h2" numberOfLines={2} style={styles.coverTagline} testID="shop-tagline-text">
-                {shop.tagline}
+      <ShopHero
+        name={shop.name}
+        avatarUrl={shop.avatar_url}
+        coverUrl={shop.cover_url}
+        tagline={shop.tagline}
+        color={color}
+        color2={color2}
+        style={look.style}
+        top={
+          <View style={[styles.bar, { marginTop: insets.top }]}>
+            <IconButton variant="plain" size={44} label={fr.common.back} icon={<ChevronLeft color={colors.text} size={24} />} onPress={goBack} />
+            <View style={styles.barTitle}>
+              <Text variant="h3" numberOfLines={1}>
+                {shop.slug}
               </Text>
-            ) : null}
+              {shop.is_founder ? <StatusBadge kind="founder" /> : null}
+              {look.plus ? <StatusBadge kind="plus" /> : null}
+            </View>
+            {isOwner ? (
+              <View style={styles.barSpace} />
+            ) : (
+              <IconButton variant="plain" size={44} label={fr.feed.more} icon={<Ellipsis color={colors.text} size={22} />} onPress={() => setMenuOpen(true)} testID="shop-more" />
+            )}
           </View>
-        ) : null}
-
-        <View style={styles.identity}>
-          {/* the ring is the colour the seller chose for the shop */}
-          <View style={[styles.ring, { borderColor: themeColor }]}>
-            <Avatar name={shop.name} uri={shop.avatar_url} size={78} />
-          </View>
+        }
+        aside={
           <View style={styles.counters}>
             <Counter value={String(shop.posts_count)} label={fr.shop.posts} />
             <Counter value={String(shop.followers_count)} label={fr.shop.followers} />
             <Counter value={rated ? shop.rating_avg!.toFixed(1).replace('.', ',') : fr.shop.noRating} label={rated ? fr.reviews.count(shop.rating_count) : fr.shop.rating} star={rated} />
           </View>
-        </View>
-
-        <Text variant="title" style={styles.name}>
-          {shop.name}
-        </Text>
+        }
+      >
         {offers ? (
           <Text variant="caption" style={styles.offers} testID="shop-offers">
             {offers}
@@ -171,16 +171,14 @@ export default function ShopScreen() {
           </View>
         ) : null}
         <DeliveryLines shop={shop} />
-        {shop.tagline && !shop.cover_url ? (
-          <Text variant="bodyStrong" style={styles.bio} testID="shop-tagline-text">
-            {shop.tagline}
-          </Text>
-        ) : null}
         {shop.bio ? <Text style={styles.bio}>{shop.bio}</Text> : null}
 
         <View style={styles.actions}>
           {isOwner ? (
-            <PillButton label={fr.shop.edit} variant="secondary" icon={<Pencil color={colors.primary} size={16} />} onPress={() => router.push('/shop-edit')} style={styles.flex} testID="shop-edit" />
+            <>
+              <PillButton label={fr.shop.edit} variant="secondary" icon={<Pencil color={colors.primary} size={16} />} onPress={() => router.push('/shop-edit')} style={styles.flex} testID="shop-edit" />
+              <PillButton label={fr.studio.customize} variant="secondary" icon={<Sparkles color={colors.primary} size={16} />} onPress={() => router.push('/shop-studio')} style={styles.flex} testID="shop-customize" />
+            </>
           ) : (
             <>
               <PillButton
@@ -203,7 +201,9 @@ export default function ShopScreen() {
           </View>
         ) : null}
         <ShopWebsite shopId={shop.id} isOwner={isOwner} />
-      </View>
+      </ShopHero>
+
+      <PinnedRow posts={pinned} color={color} onOpen={openPost} />
 
       <View style={styles.tabs} accessibilityRole="tablist">
         {tabs.map((t) => (
@@ -213,7 +213,7 @@ export default function ShopScreen() {
             accessibilityState={{ selected: tab === t }}
             aria-selected={tab === t}
             onPress={() => setChosenTab(t)}
-            style={[styles.tab, tab === t && styles.tabOn]}
+            style={[styles.tab, tab === t && styles.tabOn, tab === t && look.plus ? { borderTopColor: color2 ?? color } : null]}
             testID={`shop-tab-${t}`}
           >
             <Text variant={tab === t ? 'bodyStrong' : 'body'} tone={tab === t ? 'default' : 'secondary'} style={styles.tabLabel}>
@@ -241,10 +241,8 @@ export default function ShopScreen() {
         <View style={styles.grid} testID={tab === 'showcase' ? 'shop-showcase' : 'shop-grid'}>
           {rows.map((row, i) => (
             <View key={i} style={styles.gridRow}>
-              {row.map((cell) =>
-                cell === 'add' ? <AddTile key="add" onPress={addToShowcase} /> : <PostTile key={cell.id} post={cell} onPress={() => router.push({ pathname: '/post/[id]', params: { id: cell.id } })} />,
-              )}
-              {Array.from({ length: 3 - row.length }, (_, k) => (
+              {row.map((cell) => (cell === 'add' ? <AddTile key="add" onPress={addToShowcase} /> : <PostTile key={cell.id} post={cell} onPress={() => openPost(cell.id)} />))}
+              {Array.from({ length: columns - row.length }, (_, k) => (
                 <View key={`pad-${k}`} style={styles.flex} />
               ))}
             </View>
@@ -272,22 +270,16 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', height: 52, paddingHorizontal: 6 },
   barTitle: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   barSpace: { width: 44 },
-  body: { paddingHorizontal: spacing.screen },
   padded: { paddingHorizontal: spacing.screen, paddingTop: spacing.lg },
-  cover: { height: 132, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: colors.tile, justifyContent: 'flex-end', marginBottom: spacing.lg },
-  coverTagline: { color: '#FFFFFF', padding: spacing.lg },
-  identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.xl, marginTop: spacing.xs },
-  ring: { padding: 3, borderRadius: radius.pill, borderWidth: 2 },
   counters: { flex: 1, flexDirection: 'row' },
   counter: { flex: 1, alignItems: 'center', gap: 1 },
   counterValue: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  name: { marginTop: spacing.md },
   offers: { fontFamily: fonts.bodySemibold, marginTop: 1 },
   city: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
   bio: { marginTop: spacing.xs },
   actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md },
-  tabs: { flexDirection: 'row', marginTop: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border },
+  tabs: { flexDirection: 'row', marginTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
   tab: { flex: 1, height: 46, alignItems: 'center', justifyContent: 'center', borderTopWidth: 2, borderTopColor: 'transparent', marginTop: -1 },
   tabOn: { borderTopColor: colors.text },
   tabLabel: { fontSize: 14, lineHeight: 19 },

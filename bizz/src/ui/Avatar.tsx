@@ -8,6 +8,8 @@ export interface AvatarProps {
   uri?: string | null;
   name: string;
   size?: number;
+  /** Round by default; the shop studio also offers rounded squares and a leaf (three round corners). */
+  shape?: 'round' | 'squircle' | 'leaf';
 }
 
 function initials(name: string): string {
@@ -27,11 +29,12 @@ function tintFor(name: string): string {
 }
 
 /** Square avatar with soft corners. Without a photo: initials on one of the theme tints. */
-export function Avatar({ uri, name, size = sizes.avatarMd }: AvatarProps) {
-  const r = size / 2; // round, like every profile picture of the app
-  if (uri) return <Image source={{ uri }} style={{ width: size, height: size, borderRadius: r }} accessibilityLabel={name} contentFit="cover" transition={150} />;
+export function Avatar({ uri, name, size = sizes.avatarMd, shape = 'round' }: AvatarProps) {
+  const r = shape === 'squircle' ? size * 0.3 : size / 2; // round, like every profile picture of the app
+  const corners = shape === 'leaf' ? { borderRadius: r, borderBottomLeftRadius: size * 0.08 } : { borderRadius: r };
+  if (uri) return <Image source={{ uri }} style={{ width: size, height: size, ...corners }} accessibilityLabel={name} contentFit="cover" transition={150} />;
   return (
-    <View style={[styles.fallback, { width: size, height: size, borderRadius: r, backgroundColor: tintFor(name) }]} accessibilityLabel={name}>
+    <View style={[styles.fallback, { width: size, height: size, backgroundColor: tintFor(name) }, corners]} accessibilityLabel={name}>
       <Text variant={size >= sizes.avatarLg ? 'h2' : 'bodyStrong'} style={[styles.initials, size < 40 && styles.small, size < 28 && styles.tiny]}>
         {initials(name)}
       </Text>

@@ -883,7 +883,7 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 
 ## 7.8 Personnalisation de la boutique (migration 0015)
 
-- `shops.theme` : clé de couleur (`orange`, `citron`, `ciel`, `rose`, `menthe`, `lilas`), contrôlée par une contrainte. L'app la traduit en couleur (`shopThemes` dans `src/theme/theme.ts`).
+- `shops.theme` : clé de couleur (`orange`, `citron`, `ciel`, `rose`, `menthe`, `lilas` ; 12 couleurs Bizz+ en plus depuis 0033, voir 7.22), contrôlée par une contrainte. L'app la traduit en couleur (`shopThemes` dans `src/theme/theme.ts`).
 - `shops.tagline` : accroche de 1 à 60 caractères, facultative.
 - `shops.cover_url` existait déjà. La photo est stockée dans le bucket `avatars`, dossier du vendeur.
 - Seul le propriétaire modifie ces champs : droit de mise à jour par colonne, plus la RLS existante.
@@ -995,6 +995,14 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - `shop_link_clicks` (une visite par personne et par jour), `shop_link_reports` (un signalement par personne et par adresse).
 - Fonctions : `set_shop_link(url)` (vide = retirer), `open_shop_link(shop_id)` (renvoie l'adresse et compte la visite), `report_shop_link(shop_id, details)`, `moderation_link_queue()`, `review_shop_link(shop_id, approve, reason)`. Réservées au rôle service : `link_checks_due(limit)`, `link_record_check(shop_id, url, result)`.
 - Planification : `bizz-link-check` chaque minute, qui réveille la fonction `link-check` seulement si un lien est à vérifier. Adresse et secret partagé dans Supabase Vault (`bizz_link_check_url`, `bizz_link_check_secret`).
+
+## 7.22 Studio boutique et Bizz+ (migration 0033)
+
+- `subscriptions` réelle (remplace le modèle prévu plus haut, sans `status` ni `current_period_end`) : une ligne par personne avec Bizz+, `source` (`store` pour les achats de l'étape 9, `gift` quand un admin l'offre), `product`, `expires_at`, `granted_by`, `note`. Lecture : soi seulement. Aucune écriture directe.
+- `shops.plus_until` (public) : recopié depuis `subscriptions` par un trigger, pour que la page sache sans requête de plus si la boutique a Bizz+. `shops.style` (jsonb) : `color2`, `backdrop`, `frame`, `font`, `grid`, `pinned` (jusqu'à 3 publications de la boutique), `tags` (jusqu'à 3), `banner` (80 caractères, mots-clés interdits vérifiés), `cover_zoom`.
+- `shops.theme` passe à 18 couleurs (6 gratuites, 12 Bizz+). La colonne n'est plus modifiable directement : tout passe par `save_shop_style(theme, style)`, qui valide le style (`INVALID_STYLE`, `PINNED_NOT_FOUND`, `FORBIDDEN_CONTENT`) et refuse les options Bizz+ sans Bizz+ (`PLUS_REQUIRED`).
+- Quand Bizz+ s'arrête, rien n'est effacé : l'app affiche la version gratuite du style (`effectiveLook` dans `src/lib/shopStyle.ts`). Une publication supprimée sort d'« À la une » (trigger).
+- Admin : `admin_plus_lookup(query)`, `admin_grant_plus(user_id, days, note)` (1 à 366 jours, ajoutés à la date de fin en cours, notification « Bizz+ offert »), `admin_end_plus(user_id)`. Un Bizz+ payé dans le store ne se modifie pas ici (`PLUS_FROM_STORE`).
 
 ## 8. Données de démo (seed)
 

@@ -14,15 +14,29 @@ export interface ListRowProps {
   /** Replaces the chevron (badge, switch...). */
   right?: ReactNode;
   first?: boolean;
+  /** Second line under the label. */
+  hint?: string;
+  testID?: string;
 }
 
-export function ListRow({ icon, label, value, onPress, tone = 'default', right, first = false }: ListRowProps) {
+export function ListRow({ icon, label, value, onPress, tone = 'default', right, first = false, hint, testID }: ListRowProps) {
   const content = (
     <>
       {icon ? <View style={styles.icon}>{icon}</View> : null}
-      <Text variant="bodyStrong" tone={tone === 'danger' ? 'danger' : 'default'} style={styles.label}>
-        {label}
-      </Text>
+      {hint ? (
+        <View style={styles.label}>
+          <Text variant="bodyStrong" tone={tone === 'danger' ? 'danger' : 'default'}>
+            {label}
+          </Text>
+          <Text variant="caption" tone="secondary">
+            {hint}
+          </Text>
+        </View>
+      ) : (
+        <Text variant="bodyStrong" tone={tone === 'danger' ? 'danger' : 'default'} style={styles.label}>
+          {label}
+        </Text>
+      )}
       {value ? (
         <Text variant="caption" tone="secondary">
           {value}
@@ -32,9 +46,14 @@ export function ListRow({ icon, label, value, onPress, tone = 'default', right, 
     </>
   );
   // A row without action is a plain view, so a button placed in `right` stays tappable.
-  if (!onPress) return <View style={[styles.row, !first && styles.divider]}>{content}</View>;
+  if (!onPress)
+    return (
+      <View style={[styles.row, !first && styles.divider]} testID={testID}>
+        {content}
+      </View>
+    );
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.row, !first && styles.divider, pressed && styles.pressed]}>
+    <Pressable accessibilityRole="button" onPress={onPress} testID={testID} style={({ pressed }) => [styles.row, !first && styles.divider, pressed && styles.pressed]}>
       {content}
     </Pressable>
   );

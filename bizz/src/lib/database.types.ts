@@ -1830,6 +1830,7 @@ export type Database = {
           owner_id: string
           payment_methods: string[]
           pickup: boolean
+          plus_until: string | null
           posts_count: number
           rating_avg: number | null
           rating_count: number
@@ -1837,6 +1838,7 @@ export type Database = {
           slug: string
           snapchat: string | null
           status: Database["public"]["Enums"]["shop_status"]
+          style: NonNullable<Json>
           tagline: string | null
           theme: string
           tiktok: string | null
@@ -1867,6 +1869,7 @@ export type Database = {
           owner_id: string
           payment_methods?: string[]
           pickup?: boolean
+          plus_until?: string | null
           posts_count?: number
           rating_avg?: number | null
           rating_count?: number
@@ -1874,6 +1877,7 @@ export type Database = {
           slug: string
           snapchat?: string | null
           status?: Database["public"]["Enums"]["shop_status"]
+          style?: NonNullable<Json>
           tagline?: string | null
           theme?: string
           tiktok?: string | null
@@ -1903,6 +1907,7 @@ export type Database = {
           owner_id?: string
           payment_methods?: string[]
           pickup?: boolean
+          plus_until?: string | null
           posts_count?: number
           rating_avg?: number | null
           rating_count?: number
@@ -1910,6 +1915,7 @@ export type Database = {
           slug?: string
           snapchat?: string | null
           status?: Database["public"]["Enums"]["shop_status"]
+          style?: NonNullable<Json>
           tagline?: string | null
           theme?: string
           tiktok?: string | null
@@ -1934,6 +1940,69 @@ export type Database = {
           {
             foreignKeyName: "shops_owner_id_fkey"
             columns: ["owner_id"]
+            isOneToOne: true
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subscriptions: {
+        Row: {
+          created_at: string
+          expires_at: string
+          granted_by: string | null
+          note: string | null
+          product: string | null
+          source: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          granted_by?: string | null
+          note?: string | null
+          product?: string | null
+          source: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          granted_by?: string | null
+          note?: string | null
+          product?: string | null
+          source?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_granted_by_fkey"
+            columns: ["granted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscriptions_granted_by_fkey"
+            columns: ["granted_by"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscriptions_user_id_fkey"
+            columns: ["user_id"]
             isOneToOne: true
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
@@ -2051,6 +2120,7 @@ export type Database = {
           sort_order: number
         }[]
       }
+      admin_end_plus: { Args: { p_user_id: string }; Returns: undefined }
       admin_find_users: {
         Args: { p_query: string }
         Returns: {
@@ -2063,6 +2133,10 @@ export type Database = {
           username: string
         }[]
       }
+      admin_grant_plus: {
+        Args: { p_days: number; p_note?: string; p_user_id: string }
+        Returns: string
+      }
       admin_keywords: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2073,6 +2147,18 @@ export type Database = {
         }[]
       }
       admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_plus_lookup: {
+        Args: { p_query: string }
+        Returns: {
+          avatar_url: string
+          display_name: string
+          id: string
+          plus_source: string
+          plus_until: string
+          shop_name: string
+          username: string
+        }[]
+      }
       admin_remove_keyword: { Args: { p_id: number }; Returns: undefined }
       admin_remove_moderator: {
         Args: { p_user_id: string }
@@ -2415,6 +2501,10 @@ export type Database = {
       save_review: {
         Args: { p_body?: string; p_rating: number; p_shop_id: string }
         Returns: string
+      }
+      save_shop_style: {
+        Args: { p_style: Json; p_theme: string }
+        Returns: Json
       }
       search_cities: {
         Args: { max_results?: number; q: string }

@@ -127,3 +127,22 @@ export async function removeKeyword(id: number): Promise<void> {
 export function priceDisplay(value: Json): string | null {
   return value && typeof value === 'object' && !Array.isArray(value) && typeof value.display === 'string' ? value.display : null;
 }
+
+export type PlusMember = Database['public']['Functions']['admin_plus_lookup']['Returns'][number];
+
+/** People (and their shop) with their Bizz+ state, for offering Bizz+ until store purchases exist. */
+export async function lookupPlus(query: string): Promise<PlusMember[]> {
+  const { data, error } = await supabase.rpc('admin_plus_lookup', { p_query: query });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function grantPlus(userId: string, days: number): Promise<void> {
+  const { error } = await supabase.rpc('admin_grant_plus', { p_user_id: userId, p_days: days });
+  if (error) throw error;
+}
+
+export async function endPlus(userId: string): Promise<void> {
+  const { error } = await supabase.rpc('admin_end_plus', { p_user_id: userId });
+  if (error) throw error;
+}

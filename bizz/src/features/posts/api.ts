@@ -198,7 +198,6 @@ export interface ShopUpdate {
   tiktok: string | null;
   whatsapp: string | null;
   cover_url?: string | null;
-  theme?: string;
   tagline?: string | null;
   pickup?: boolean;
   delivery_km?: number | null;
@@ -211,7 +210,7 @@ export interface ShopUpdate {
   offer_types?: PostType[];
 }
 
-export async function updateShop(shopId: string, patch: ShopUpdate): Promise<void> {
+export async function updateShop(shopId: string, patch: Partial<ShopUpdate>): Promise<void> {
   const { error } = await supabase.from('shops').update(patch).eq('id', shopId);
   if (error) throw error;
 }

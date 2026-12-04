@@ -60,6 +60,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="post/[id]/edit" />
         <Stack.Screen name="shop/[slug]" />
         <Stack.Screen name="shop-edit" />
+        <Stack.Screen name="shop-studio" />
         <Stack.Screen name="blocked" />
         <Stack.Screen name="search-results" />
         <Stack.Screen name="alerts" />
@@ -81,6 +82,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="admin-moderator" />
         <Stack.Screen name="admin-categories" />
         <Stack.Screen name="admin-keywords" />
+        <Stack.Screen name="admin-plus" />
       </Stack.Protected>
       <Stack.Screen name="legal/[doc]" options={{ presentation: 'modal' }} />
       <Stack.Screen name="(gallery)" />

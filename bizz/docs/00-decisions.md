@@ -285,3 +285,11 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Option payante, non activée : Google Web Risk, qui dit si une adresse est connue pour du hameçonnage ou des virus. Gratuit jusqu'à 100 000 vérifications par mois, puis payant ; il faut un compte Google Cloud avec carte bancaire. Il s'active en ajoutant la clé `WEB_RISK_API_KEY` dans les secrets Supabase, sans changer le code. Sans elle, les autres contrôles s'appliquent.
 - App Store et Play Store : un lien vers un site où l'on achète des objets ou des services réels est permis. Les règles d'achat intégré ne visent que ce que Bizz vend lui-même (packs, boosts).
 
+### Studio boutique : la moitié en gratuit, tout avec Bizz+ (2026-12-04, demande du propriétaire)
+
+- « Ceux qui paient le plus » = Bizz+, le seul abonnement prévu par la spec (4,99 €/mois). Les packs et boosts ne changent rien au look.
+- Un écran « Personnaliser la page » (depuis la page boutique ou « Modifier la boutique ») avec un aperçu en direct. Gratuit : photo de couverture et accroche, 6 couleurs, fond uni ou teinté, cadre rond, 1 article « À la une », 1 étiquette. Bizz+ : 12 couleurs de plus, deuxième couleur en dégradé, fonds à motifs (pois, rayures, vagues, confettis), cadres (arrondi, feuille, fleur, sticker), 4 polices pour le nom, grande grille de 2 photos, 3 articles à la une, 3 étiquettes, bandeau défilant, zoom lent sur la couverture. Badge « Bizz+ » sur la page.
+- Un vendeur gratuit peut essayer les options Bizz+ dans l'aperçu (marquées d'une étoile). À l'enregistrement, l'app lui propose « Découvrir Bizz+ » ou « Enregistrer la version gratuite ». Le serveur refuse de toute façon une option Bizz+ sans Bizz+.
+- Quand Bizz+ s'arrête, la page repasse en version gratuite mais les choix restent enregistrés : ils reviennent si Bizz+ revient.
+- Les achats intégrés ne sont pas encore là (étape 9). En attendant, un admin peut offrir Bizz+ (30 jours ou 1 an) depuis Équipe, « Offrir Bizz+ ». Rien n'est facturé.
+- Polices : Bricolage Grotesque, DM Serif Display, Pacifico, Space Mono (Google Fonts, licence OFL, gratuites, embarquées dans l'app et chargées seulement quand une page les utilise).
