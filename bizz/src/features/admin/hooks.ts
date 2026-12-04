@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   addKeyword,
@@ -10,7 +10,6 @@ import {
   fetchTeam,
   findUsers,
   grantPlus,
-  lookupPlus,
   removeKeyword,
   removeModerator,
   saveCategory,
@@ -18,6 +17,22 @@ import {
   type Severity,
   updateSetting,
   type Zone,
+  addNote,
+  announce,
+  type AnnounceInput,
+  type Audience,
+  audienceCount,
+  endBanner,
+  fetchAnnouncements,
+  fetchUserCounts,
+  fetchUserDetail,
+  fetchUsers,
+  giveCredits,
+  messageUser,
+  type OpenTarget,
+  sanction,
+  unsuspend,
+  type UserFilter,
 } from '@/features/admin/api';
 import { useUserId } from '@/features/auth/AuthProvider';
 import { queryKeys } from '@/lib/queryClient';
@@ -35,11 +50,6 @@ export function useTeam() {
 export function useFoundUsers(query: string) {
   const term = query.trim();
   return useQuery({ queryKey: ['admin', 'users', term], queryFn: () => findUsers(term), enabled: term.length >= 2, staleTime: 30_000 });
-}
-
-export function usePlusLookup(query: string) {
-  const term = query.trim();
-  return useQuery({ queryKey: ['admin', 'plus', term], queryFn: () => lookupPlus(term), enabled: term.length >= 2 });
 }
 
 export function useSettings() {
@@ -64,9 +74,6 @@ export function useAdminActions() {
   return {
     setModerator: useMutation({ mutationFn: (v: { userId: string; zone: Zone }) => setModerator(v.userId, v.zone), onSuccess: refresh }),
     removeModerator: useMutation({ mutationFn: (userId: string) => removeModerator(userId), onSuccess: refresh }),
-    // shop pages show the Bizz+ look as soon as it changes
-    grantPlus: useMutation({ mutationFn: (v: { userId: string; days: number }) => grantPlus(v.userId, v.days), onSuccess: () => Promise.all([refresh(), client.invalidateQueries({ queryKey: ['shop'] })]) }),
-    endPlus: useMutation({ mutationFn: (userId: string) => endPlus(userId), onSuccess: () => Promise.all([refresh(), client.invalidateQueries({ queryKey: ['shop'] })]) }),
     updateSetting: useMutation({
       mutationFn: (v: { key: string; value: number | boolean | string }) => updateSetting(v.key, v.value),
       // quotas and the showcase size are shown on the publish screen
@@ -78,5 +85,58 @@ export function useAdminActions() {
     }),
     addKeyword: useMutation({ mutationFn: (v: { term: string; severity: Severity }) => addKeyword(v.term, v.severity), onSuccess: refresh }),
     removeKeyword: useMutation({ mutationFn: (id: number) => removeKeyword(id), onSuccess: refresh }),
+  };
+}
+
+const PAGE = 30;
+
+/** Accounts, 30 at a time. */
+export function useAdminUsers(query: string, filter: UserFilter) {
+  const term = query.trim();
+  return useInfiniteQuery({
+    queryKey: ['admin', 'users-list', term, filter],
+    queryFn: ({ pageParam }) => fetchUsers(term, filter, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (last, pages) => (last.length === PAGE ? pages.length * PAGE : undefined),
+  });
+}
+
+export function useUserCounts() {
+  return useQuery({ queryKey: ['admin', 'user-counts'], queryFn: fetchUserCounts, staleTime: 30_000 });
+}
+
+export function useUserDetail(userId: string | undefined) {
+  return useQuery({ queryKey: ['admin', 'user', userId], queryFn: () => fetchUserDetail(userId!), enabled: !!userId });
+}
+
+/** Everything an admin does to one account; the account page and the lists refresh after each. */
+export function useAccountActions(userId: string) {
+  const client = useQueryClient();
+  const refresh = () => Promise.all([client.invalidateQueries({ queryKey: ['admin'] }), client.invalidateQueries({ queryKey: ['shop'] })]);
+  return {
+    grantPlus: useMutation({ mutationFn: (days: number) => grantPlus(userId, days), onSuccess: refresh }),
+    endPlus: useMutation({ mutationFn: () => endPlus(userId), onSuccess: refresh }),
+    giveCredits: useMutation({ mutationFn: (amount: number) => giveCredits(userId, amount), onSuccess: refresh }),
+    message: useMutation({ mutationFn: (v: { title: string; body: string; open: OpenTarget | null }) => messageUser(userId, v.title, v.body, v.open), onSuccess: refresh }),
+    sanction: useMutation({ mutationFn: (v: { action: 'warn' | 'suspend'; reason: string; days?: number }) => sanction(userId, v.action, v.reason, v.days), onSuccess: refresh }),
+    unsuspend: useMutation({ mutationFn: (reason: string) => unsuspend(userId, reason), onSuccess: refresh }),
+    addNote: useMutation({ mutationFn: (text: string) => addNote(userId, text), onSuccess: refresh }),
+  };
+}
+
+export function useAudienceCount(audience: Audience, zone: string | null, enabled: boolean) {
+  return useQuery({ queryKey: ['admin', 'audience', audience, zone], queryFn: () => audienceCount(audience, zone), enabled, staleTime: 30_000 });
+}
+
+export function useAnnouncements() {
+  return useQuery({ queryKey: ['admin', 'announcements'], queryFn: fetchAnnouncements });
+}
+
+export function useAnnounceActions() {
+  const client = useQueryClient();
+  const refresh = () => client.invalidateQueries({ queryKey: ['admin', 'announcements'] });
+  return {
+    send: useMutation({ mutationFn: (v: AnnounceInput) => announce(v), onSuccess: refresh }),
+    endBanner: useMutation({ mutationFn: (id: string) => endBanner(id), onSuccess: refresh }),
   };
 }

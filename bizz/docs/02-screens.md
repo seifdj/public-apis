@@ -93,9 +93,12 @@ app/
 │       ├── index.tsx                   Boutiques suspendues / masquées dans ma zone
 │       └── [shopId].tsx                Fiche boutique côté modération
 │
+├── admin-user/[id].tsx              Fiche d'un compte (admin) : chiffres, Bizz+, publications offertes, message, sanctions, note, historique
 ├── (admin)/
-│   ├── _layout.tsx                  Tabs : [Vue d'ensemble] [Modération] [Réglages] [Retour à l'app]
+│   ├── _layout.tsx                  Tabs : [Vue d'ensemble] [Comptes] [Annonces] [Modération] [Réglages] [Retour à l'app]
 │   ├── index.tsx                   12. Chiffres : utilisateurs, prestataires actifs, publications du jour, revenus du mois
+│   ├── users.tsx                       Comptes : recherche, filtres avec leur nombre, liste → admin-user/[id]
+│   ├── announce.tsx                    Annonces : groupe ou zone, aperçu, envoi, bannière, historique
 │   ├── team/
 │   │   ├── index.tsx                   Équipe de modération (nommer, changer la zone, retirer)
 │   │   └── add.tsx                     Rechercher un utilisateur, choisir scope + zone
@@ -124,7 +127,7 @@ app/
 | **Client** | Feed (maison) | Recherche (loupe) | **+** → `open-shop` si client, sinon bascule prestataire et ouvre `publish` | Messages (bulle, badge non lus) | Profil (avatar) |
 | **Prestataire** | Espace (tableau de bord) | Publications (grille) | **+** → `publish` | Messages (badge) | Boutique (avatar) |
 | **Modérateur** | File (badge « à traiter ») | Historique | — | Comptes | Retour à l'app |
-| **Admin** | Vue d'ensemble | Modération (équipe + décisions) | — | Réglages | Retour à l'app |
+| **Admin** | Vue d'ensemble | Comptes | Annonces | Modération (équipe + décisions) | Réglages · Retour à l'app |
 
 Le composant `GlassTabBar` est unique et prend une liste d'onglets ; le bouton central est optionnel.
 

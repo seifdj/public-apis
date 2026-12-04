@@ -14,6 +14,159 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_audit: {
+        Row: {
+          action: string
+          admin_id: string | null
+          created_at: string
+          details: NonNullable<Json>
+          id: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          admin_id?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          admin_id?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_audit_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_audit_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_audit_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_audit_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      announcement_dismissals: {
+        Row: {
+          announcement_id: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          announcement_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          announcement_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcement_dismissals_announcement_id_fkey"
+            columns: ["announcement_id"]
+            isOneToOne: false
+            referencedRelation: "announcements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcement_dismissals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcement_dismissals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      announcements: {
+        Row: {
+          audience: string
+          banner_until: string | null
+          body: string
+          created_at: string
+          id: string
+          open: string | null
+          recipients: number
+          sent_by: string | null
+          title: string
+          zone: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          audience: string
+          banner_until?: string | null
+          body: string
+          created_at?: string
+          id?: string
+          open?: string | null
+          recipients?: number
+          sent_by?: string | null
+          title: string
+          zone?: string | null
+        }
+        Update: {
+          audience?: string
+          banner_until?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          open?: string | null
+          recipients?: number
+          sent_by?: string | null
+          title?: string
+          zone?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcements_sent_by_fkey"
+            columns: ["sent_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcements_sent_by_fkey"
+            columns: ["sent_by"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_settings: {
         Row: {
           description: string | null
@@ -2108,6 +2261,42 @@ export type Database = {
         Args: { p_severity: string; p_term: string }
         Returns: number
       }
+      admin_add_note: {
+        Args: { p_text: string; p_user_id: string }
+        Returns: undefined
+      }
+      admin_announce: {
+        Args: {
+          p_audience: string
+          p_banner_days?: number
+          p_body: string
+          p_open?: string
+          p_title: string
+          p_zone: string
+        }
+        Returns: number
+      }
+      admin_announcements: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          audience: string
+          banner_until: string
+          body: string
+          created_at: string
+          dismissed: number
+          id: string
+          open: string
+          recipients: number
+          sent_by_name: string
+          title: string
+          zone: string
+          zone_label: string
+        }[]
+      }
+      admin_audience_count: {
+        Args: { p_audience: string; p_zone?: string }
+        Returns: number
+      }
       admin_categories: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2120,6 +2309,7 @@ export type Database = {
           sort_order: number
         }[]
       }
+      admin_end_banner: { Args: { p_id: string }; Returns: undefined }
       admin_end_plus: { Args: { p_user_id: string }; Returns: undefined }
       admin_find_users: {
         Args: { p_query: string }
@@ -2132,6 +2322,10 @@ export type Database = {
           is_moderator: boolean
           username: string
         }[]
+      }
+      admin_give_credits: {
+        Args: { p_amount: number; p_note?: string; p_user_id: string }
+        Returns: undefined
       }
       admin_grant_plus: {
         Args: { p_days: number; p_note?: string; p_user_id: string }
@@ -2146,22 +2340,28 @@ export type Database = {
           term: string
         }[]
       }
-      admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
-      admin_plus_lookup: {
-        Args: { p_query: string }
-        Returns: {
-          avatar_url: string
-          display_name: string
-          id: string
-          plus_source: string
-          plus_until: string
-          shop_name: string
-          username: string
-        }[]
+      admin_message_user: {
+        Args: {
+          p_body: string
+          p_open?: string
+          p_title: string
+          p_user_id: string
+        }
+        Returns: undefined
       }
+      admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_remove_keyword: { Args: { p_id: number }; Returns: undefined }
       admin_remove_moderator: {
         Args: { p_user_id: string }
+        Returns: undefined
+      }
+      admin_sanction: {
+        Args: {
+          p_action: string
+          p_days?: number
+          p_reason: string
+          p_user_id: string
+        }
         Returns: undefined
       }
       admin_save_category: {
@@ -2191,9 +2391,34 @@ export type Database = {
         }[]
       }
       admin_team: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_unsuspend: {
+        Args: { p_reason?: string; p_user_id: string }
+        Returns: undefined
+      }
       admin_update_setting: {
         Args: { p_key: string; p_value: Json }
         Returns: undefined
+      }
+      admin_user_counts: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_user_detail: { Args: { p_user_id: string }; Returns: Json }
+      admin_users: {
+        Args: { p_filter?: string; p_offset?: number; p_query?: string }
+        Returns: {
+          avatar_url: string
+          city_name: string
+          created_at: string
+          display_name: string
+          id: string
+          is_admin: boolean
+          is_moderator: boolean
+          phone_verified: boolean
+          plus_until: string
+          shop_name: string
+          shop_slug: string
+          shop_status: string
+          suspended_until: string
+          username: string
+        }[]
       }
       appeal_action: {
         Args: { p_action_id: string; p_text: string }
@@ -2216,6 +2441,15 @@ export type Database = {
         Returns: undefined
       }
       create_post: { Args: { p: Json }; Returns: string }
+      current_announcement: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          body: string
+          id: string
+          open: string
+          title: string
+        }[]
+      }
       decide_appeal: {
         Args: {
           p_action_id: string
@@ -2226,6 +2460,7 @@ export type Database = {
       }
       delete_post: { Args: { p_post_id: string }; Returns: undefined }
       delete_review: { Args: { p_review_id: string }; Returns: undefined }
+      dismiss_announcement: { Args: { p_id: string }; Returns: undefined }
       drops_today: {
         Args: Record<PropertyKey, never>
         Returns: {

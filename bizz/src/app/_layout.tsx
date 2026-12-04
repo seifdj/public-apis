@@ -82,7 +82,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="admin-moderator" />
         <Stack.Screen name="admin-categories" />
         <Stack.Screen name="admin-keywords" />
-        <Stack.Screen name="admin-plus" />
+        <Stack.Screen name="admin-user/[id]" />
       </Stack.Protected>
       <Stack.Screen name="legal/[doc]" options={{ presentation: 'modal' }} />
       <Stack.Screen name="(gallery)" />

@@ -69,6 +69,8 @@ export const ICON_PATHS = {
   LayoutGrid:
     'M6 4h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M15 4h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M6 13h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z M15 13h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z',
   LayoutDashboard: `${LEAF} M8 15l3-3.2 2.2 2 2.6-3.6`,
+  Users: 'M9.5 5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7 M3 20c.8-3.2 3.3-5 6.5-5s5.7 1.8 6.5 5 M15.5 5.4a3.2 3.2 0 0 1 0 6.2 M17.5 15.2c1.8.6 3 2.2 3.5 4.8',
+  Megaphone: 'M4 10v4a1 1 0 0 0 1 1h3l7 4V5L8 9H5a1 1 0 0 0-1 1z M8 15l1.2 4.5 M18.5 9.5a3.5 3.5 0 0 1 0 5',
   Ellipsis: 'M5 11.5v1 M12 11.5v1 M19 11.5v1',
   AtSign: 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M16 8v5a2.5 2.5 0 0 0 5 0v-1a9 9 0 1 0-3.5 7.1',
   WifiOff: 'M3 9.5a13 13 0 0 1 18 0 M6.5 13a8 8 0 0 1 11 0 M12 17.5v1 M4 4l16 16',
@@ -156,6 +158,8 @@ export const LogOut = make('LogOut');
 export const Inbox = make('Inbox');
 export const LayoutGrid = make('LayoutGrid');
 export const LayoutDashboard = make('LayoutDashboard');
+export const Users = make('Users');
+export const Megaphone = make('Megaphone');
 export const Ellipsis = make('Ellipsis');
 export const AtSign = make('AtSign');
 export const WifiOff = make('WifiOff');

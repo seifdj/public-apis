@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
+import { AnnouncementBanner } from '@/features/announcements/AnnouncementBanner';
 import { useMyShop, useSwitchMode } from '@/features/account/hooks';
 import { effectiveStatus } from '@/features/posts/api';
 import { SuspensionBanner } from '@/features/moderation/SuspensionBanner';
@@ -92,6 +93,7 @@ export default function DashboardScreen() {
 
       <View style={styles.block}>
         <SuspensionBanner style={styles.banner} />
+        <AnnouncementBanner style={styles.banner} />
         <QuotaCard allowance={allowance} onPublish={() => router.push('/publish')} onPublishMore={() => router.push('/publish-more')} />
       </View>
 

@@ -122,7 +122,10 @@ do $$ declare leaked text; begin
        'private.is_admin', 'private.is_moderator', 'private.mod_covers', 'private.is_blocked_between',
        'private.paris_today', 'private.immutable_unaccent', 'private.post_search_vector', 'private.clean_offer_types',
        'public.set_shop_link', 'public.open_shop_link', 'public.report_shop_link', 'public.moderation_link_queue', 'public.review_shop_link',
-       'public.save_shop_style', 'public.admin_plus_lookup', 'public.admin_grant_plus', 'public.admin_end_plus');
+       'public.save_shop_style', 'public.admin_grant_plus', 'public.admin_end_plus',
+       'public.admin_users', 'public.admin_user_counts', 'public.admin_user_detail', 'public.admin_give_credits', 'public.admin_message_user',
+       'public.admin_sanction', 'public.admin_unsuspend', 'public.admin_add_note', 'public.admin_audience_count', 'public.admin_announce',
+       'public.admin_announcements', 'public.admin_end_banner', 'public.current_announcement', 'public.dismiss_announcement');
   assert leaked is null, 'unexpected functions executable by authenticated: ' || leaked;
   select string_agg(n.nspname || '.' || p.proname, ', ') into leaked
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -2178,7 +2181,7 @@ update public.profiles set is_admin = true where id = '00000000-0000-0000-0000-0
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
 do $$ declare v_owner uuid := (select owner_id from public.shops where id = (select v from public.test_ids where k = 'studio_shop')); v_end timestamptz; begin
-  assert exists (select 1 from public.admin_plus_lookup((select name from public.shops where owner_id = v_owner)) l where l.id = v_owner and l.plus_until is null), 'found by shop name';
+  assert exists (select 1 from public.admin_users((select name from public.shops where owner_id = v_owner), 'all') l where l.id = v_owner and l.plus_until is null), 'found by shop name';
   v_end := public.admin_grant_plus(v_owner, 30, 'Partenaire');
   assert v_end between now() + interval '29 days' and now() + interval '31 days', 'thirty days';
   assert public.admin_grant_plus(v_owner, 30) > v_end + interval '29 days', 'added to the current end';
@@ -2234,6 +2237,110 @@ select public.test_expect_error($q$select public.admin_end_plus((select owner_id
 reset role;
 delete from public.subscriptions;
 update public.shops set theme = 'orange', style = '{}' where id = (select v from public.test_ids where k = 'studio_shop');
+update public.profiles set is_admin = false where id = '00000000-0000-0000-0000-000000000001';
+
+-- ===========================================================================
+-- 0034. Account management and announcements
+-- ===========================================================================
+update public.profiles set is_admin = true where id = '00000000-0000-0000-0000-000000000001';
+insert into public.test_ids (k, v) select 'acct', owner_id from public.shops where id = (select v from public.test_ids where k = 'studio_shop');
+insert into public.test_ids (k, v) select 'client', p.id from public.profiles p
+  where p.deleted_at is null and p.username is not null and not p.is_admin and p.city_id is not null
+    and not exists (select 1 from public.shops s where s.owner_id = p.id) limit 1;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+select public.test_expect_error($q$select * from public.admin_users('', 'all')$q$, 'NOT_ALLOWED');
+select public.test_expect_error($q$select public.admin_user_detail(auth.uid())$q$, 'NOT_ALLOWED');
+select public.test_expect_error($q$select public.admin_announce('all', null, 'Coucou', 'Message pour tous')$q$, 'NOT_ALLOWED');
+select public.test_expect_error($q$select public.admin_give_credits(auth.uid(), 5)$q$, 'NOT_ALLOWED');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+do $$ declare
+  v_acct uuid := (select v from public.test_ids where k = 'acct');
+  c jsonb; d jsonb;
+begin
+  c := public.admin_user_counts();
+  assert (c->>'all')::int >= (c->>'sellers')::int + (c->>'clients')::int and (c->>'sellers')::int > 0 and (c->>'staff')::int >= 1, 'counts: ' || c::text;
+  assert (select count(*) from public.admin_users('', 'sellers')) between 1 and 30, 'first page of sellers';
+  assert not exists (select 1 from public.admin_users('', 'clients') u where u.shop_name is not null), 'clients have no shop';
+  assert exists (select 1 from public.admin_users('', 'staff') u where u.id = auth.uid()), 'staff filter';
+  perform public.admin_give_credits(v_acct, 3, 'Geste commercial');
+  perform public.admin_message_user(v_acct, 'Bonjour', 'Ta boutique est mise en avant cette semaine.', 'studio');
+  perform public.admin_add_note(v_acct, 'Vendeur sérieux, à suivre');
+  perform public.admin_sanction(v_acct, 'warn', 'Merci de répondre à tes clients.');
+  d := public.admin_user_detail(v_acct);
+  assert (d->'stats'->>'credits')::int >= 3, 'credits: ' || (d->'stats')::text;
+  assert d->'shop'->>'slug' is not null and d->>'username' is not null, 'identity and shop';
+  assert exists (select 1 from jsonb_array_elements(d->'history') h where h->>'kind' = 'note' and h->'details'->>'text' = 'Vendeur sérieux, à suivre'), 'note in the journal';
+  assert exists (select 1 from jsonb_array_elements(d->'history') h where h->>'kind' = 'grant_plus'), 'Bizz+ gifts are journaled';
+  assert exists (select 1 from jsonb_array_elements(d->'history') h where h->>'origin' = 'moderation' and h->>'kind' = 'warn'), 'the warning is a moderation decision';
+end $$;
+select public.test_expect_error($q$select public.admin_give_credits((select v from public.test_ids where k = 'acct'), 0)$q$, 'INVALID_AMOUNT');
+select public.test_expect_error($q$select public.admin_message_user((select v from public.test_ids where k = 'acct'), 'Bonjour', 'Texte', 'https://evil.example')$q$, 'INVALID_MESSAGE');
+select public.test_expect_error($q$select public.admin_message_user((select v from public.test_ids where k = 'acct'), 'B', 'Texte')$q$, 'INVALID_MESSAGE');
+select public.test_expect_error($q$select public.admin_sanction(auth.uid(), 'warn', 'Pas sur moi-même')$q$, 'CANNOT_TARGET_ADMIN');
+select public.test_expect_error($q$select public.admin_sanction((select v from public.test_ids where k = 'acct'), 'suspend', 'Raison valable', 0)$q$, 'INVALID_DURATION');
+select public.test_expect_error($q$select public.admin_sanction((select v from public.test_ids where k = 'acct'), 'warn', 'non')$q$, 'REASON_REQUIRED');
+select public.test_expect_error($q$select public.admin_unsuspend((select v from public.test_ids where k = 'acct'))$q$, 'NOT_SUSPENDED');
+select public.admin_sanction((select v from public.test_ids where k = 'acct'), 'suspend', 'Annonces trompeuses répétées.', 7);
+do $$ declare v_acct uuid := (select v from public.test_ids where k = 'acct'); begin
+  assert exists (select 1 from public.admin_users('', 'suspended') u where u.id = v_acct and u.suspended_until > now() + interval '6 days'), 'suspended for a week';
+  assert (select shop_status from public.admin_users('', 'suspended') u where u.id = v_acct) = 'suspended', 'shop hidden';
+end $$;
+select public.admin_unsuspend((select v from public.test_ids where k = 'acct'), null);
+reset role;
+do $$ declare v_acct uuid := (select v from public.test_ids where k = 'acct'); begin
+  assert (select suspended_until is null from public.profiles where id = v_acct), 'suspension lifted';
+  assert (select status = 'active' from public.shops where owner_id = v_acct), 'shop back';
+  assert exists (select 1 from public.notifications where user_id = v_acct and title = 'Suspension levée'), 'told';
+  assert exists (select 1 from public.notifications where user_id = v_acct and title = 'Bonjour' and data->>'open' = 'studio' and data->>'admin' = 'true'), 'message delivered';
+  assert exists (select 1 from public.notifications where user_id = v_acct and title = 'Publications offertes'), 'credits told';
+  assert (select count(*) from public.admin_audit where user_id = v_acct and action in ('credits', 'message', 'note', 'warn', 'suspend', 'unsuspend')) = 6, 'journal';
+end $$;
+-- announcements
+set role authenticated;
+-- 0035: one history line per decision (warn, suspend, lift come from moderation_actions only)
+do $$ declare h jsonb := public.admin_user_detail((select v from public.test_ids where k = 'acct'))->'history'; begin
+  assert (select count(*) from jsonb_array_elements(h) x where x->>'kind' in ('warn', 'suspend', 'unsuspend', 'suspend_shop', 'unsuspend_shop')) = 3, 'no duplicates: ' || h::text;
+  assert not exists (select 1 from jsonb_array_elements(h) x where x->>'origin' = 'admin' and x->>'kind' in ('warn', 'suspend', 'unsuspend')), 'sanctions come from moderation';
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+select public.test_expect_error($q$select public.admin_audience_count('department')$q$, 'INVALID_AUDIENCE');
+select public.test_expect_error($q$select public.admin_audience_count('martians')$q$, 'INVALID_AUDIENCE');
+select public.test_expect_error($q$select public.admin_announce('city', 'abc', 'Lyon', 'Message pour Lyon')$q$, 'INVALID_AUDIENCE');
+select public.test_expect_error($q$select public.admin_announce('all', null, 'Coucou', 'Message', null, 31)$q$, 'INVALID_DAYS');
+do $$ declare v_n integer; v_count integer := public.admin_audience_count('sellers'); begin
+  assert v_count > 0, 'some sellers';
+  v_n := public.admin_announce('sellers', 'ignored', 'Nouveau : le studio', 'Personnalise ta page boutique.', 'studio', 3);
+  assert v_n = v_count, format('sent to every seller: %s / %s', v_n, v_count);
+  assert (select recipients = v_n and zone is null and banner_until > now() + interval '2 days' from public.admin_announcements() where title = 'Nouveau : le studio'), 'stored';
+  assert (select count(*) from public.admin_announcements()) = 1, 'history';
+  assert public.admin_audience_count('department', (select c.department from public.cities c join public.profiles p on p.city_id = c.id where p.id = (select v from public.test_ids where k = 'client'))) >= 1, 'by department';
+end $$;
+select set_config('request.jwt.claims', format('{"sub":"%s","role":"authenticated","app_metadata":{}}', (select v from public.test_ids where k = 'acct')), false);
+do $$ declare v_id uuid; begin
+  select id into v_id from public.current_announcement();
+  assert v_id is not null, 'a seller sees the banner';
+  perform public.dismiss_announcement(v_id);
+  assert not exists (select 1 from public.current_announcement()), 'closed for good';
+end $$;
+select public.test_expect_error($q$select count(*) from public.announcements$q$, 'permission denied');
+select public.test_expect_error($q$select count(*) from public.admin_audit$q$, 'permission denied');
+select set_config('request.jwt.claims', format('{"sub":"%s","role":"authenticated","app_metadata":{}}', (select v from public.test_ids where k = 'client')), false);
+do $$ begin
+  assert not exists (select 1 from public.current_announcement()), 'a client is not in the sellers group';
+  assert exists (select 1 from public.notifications where title = 'Nouveau : le studio') is false, 'and got no notification';
+end $$;
+reset role;
+insert into public.announcements (audience, title, body, sent_by) select 'all', 'Test ' || g, 'Corps du message', '00000000-0000-0000-0000-000000000001' from generate_series(1, 9) g;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+select public.test_expect_error($q$select public.admin_announce('plus', null, 'Encore', 'Un de trop')$q$, 'TOO_MANY_ANNOUNCEMENTS');
+select public.admin_end_banner((select id from public.admin_announcements() where title = 'Nouveau : le studio'));
+reset role;
+do $$ begin
+  assert (select banner_until <= now() from public.announcements where title = 'Nouveau : le studio'), 'banner ended';
+end $$;
+delete from public.announcements;
 update public.profiles set is_admin = false where id = '00000000-0000-0000-0000-000000000001';
 SQL
 

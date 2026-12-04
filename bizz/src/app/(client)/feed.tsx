@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AnnouncementBanner } from '@/features/announcements/AnnouncementBanner';
 import { useUserId } from '@/features/auth/AuthProvider';
 import { DropsRow } from '@/features/feed/DropsRow';
 import { PostFeedCard } from '@/features/feed/PostFeedCard';
@@ -103,6 +104,8 @@ export default function HomeScreen() {
         </View>
       </View>
 
+      <AnnouncementBanner style={styles.announcement} />
+
       <DropsRow drops={drops} onOpen={(drop) => (drop.latest_post_id ? openPost(drop.latest_post_id) : openShop(drop.slug))} />
 
       <View style={styles.tabs} accessibilityRole="tablist">
@@ -195,6 +198,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   content: { paddingBottom: spacing.xxl },
+  announcement: { marginHorizontal: spacing.screen, marginBottom: spacing.md },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: spacing.screen, paddingRight: 6, height: 52 },
   topActions: { flexDirection: 'row', alignItems: 'center' },
   unread: { position: 'absolute', top: 9, right: 10, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.background },

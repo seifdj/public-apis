@@ -8,7 +8,7 @@ import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme/theme';
 import { Avatar, EmptyState, GlassCard, ListRow, PillButton, Screen, StatusBadge, Text } from '@/ui';
-import { Clock, Plus, Sparkles } from '@/ui/icons';
+import { Clock, Plus } from '@/ui/icons';
 
 function MemberCard({ member, onZone, onRemove }: { member: TeamMember; onZone: () => void; onRemove: () => void }) {
   const zone = member.is_moderator ? fr.admin.zoneLabel(member.moderation_scope, member.moderation_zone, member.zone_city) : fr.admin.adminZone;
@@ -59,7 +59,6 @@ export default function TeamScreen() {
       <PillButton label={fr.admin.name} variant="accent" fullWidth icon={<Plus color={colors.textOnAccent} size={16} strokeWidth={2.8} />} onPress={() => router.push('/admin-moderator')} testID="team-add" />
       <GlassCard style={styles.block} padding={spacing.md}>
         <ListRow first icon={<Clock color={colors.primary} size={20} />} label={fr.admin.journal} value={fr.admin.journalHint(overview?.pending_appeals ?? 0)} onPress={() => router.push('/(moderation)/history')} />
-        <ListRow icon={<Sparkles color={colors.primary} size={20} />} label={fr.admin.plusEntry} hint={fr.admin.plusEntryHint} onPress={() => router.push('/admin-plus')} testID="team-plus" />
       </GlassCard>
       <View style={styles.block}>
         {query.isPending ? (

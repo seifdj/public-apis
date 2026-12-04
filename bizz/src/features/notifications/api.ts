@@ -26,8 +26,29 @@ export type NotificationTarget =
   | { pathname: '/referral' }
   | { pathname: '/shop-edit' }
   | { pathname: '/shop-studio' }
+  | { pathname: '/publish' }
+  | { pathname: '/publish-more' }
+  | { pathname: '/(client)/search' }
   | { pathname: '/shop/[slug]'; params: { slug: string } }
   | null;
+
+/** Screen a message from the team opens (`open` chosen by the admin, see private.admin_open_ok). */
+export function openRoute(open: string | null | undefined): Exclude<NotificationTarget, null> | null {
+  switch (open) {
+    case 'studio':
+      return { pathname: '/shop-studio' };
+    case 'publish':
+      return { pathname: '/publish' };
+    case 'publish_more':
+      return { pathname: '/publish-more' };
+    case 'referral':
+      return { pathname: '/referral' };
+    case 'search':
+      return { pathname: '/(client)/search' };
+    default:
+      return null;
+  }
+}
 
 export function notificationTarget(data: unknown): NotificationTarget {
   const d = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
@@ -37,6 +58,7 @@ export function notificationTarget(data: unknown): NotificationTarget {
   if (d.review === true) return { pathname: '/(moderation)/queue' };
   if (d.referral === true) return { pathname: '/referral' };
   if (typeof d.action_id === 'string') return { pathname: '/decisions' }; // a moderation decision about me
+  if (d.admin === true) return openRoute(typeof d.open === 'string' ? d.open : null); // a message from the team
   if (d.plus === true) return { pathname: '/shop-studio' }; // Bizz+ offered: everything in the studio is unlocked
   if (typeof d.shop_link === 'string') return { pathname: '/shop-edit' }; // where the seller sees the state of their website link
   if (typeof d.post_id === 'string') return { pathname: '/post/[id]', params: { id: d.post_id } };

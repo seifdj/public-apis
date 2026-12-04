@@ -291,5 +291,16 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Un écran « Personnaliser la page » (depuis la page boutique ou « Modifier la boutique ») avec un aperçu en direct. Gratuit : photo de couverture et accroche, 6 couleurs, fond uni ou teinté, cadre rond, 1 article « À la une », 1 étiquette. Bizz+ : 12 couleurs de plus, deuxième couleur en dégradé, fonds à motifs (pois, rayures, vagues, confettis), cadres (arrondi, feuille, fleur, sticker), 4 polices pour le nom, grande grille de 2 photos, 3 articles à la une, 3 étiquettes, bandeau défilant, zoom lent sur la couverture. Badge « Bizz+ » sur la page.
 - Un vendeur gratuit peut essayer les options Bizz+ dans l'aperçu (marquées d'une étoile). À l'enregistrement, l'app lui propose « Découvrir Bizz+ » ou « Enregistrer la version gratuite ». Le serveur refuse de toute façon une option Bizz+ sans Bizz+.
 - Quand Bizz+ s'arrête, la page repasse en version gratuite mais les choix restent enregistrés : ils reviennent si Bizz+ revient.
-- Les achats intégrés ne sont pas encore là (étape 9). En attendant, un admin peut offrir Bizz+ (30 jours ou 1 an) depuis Équipe, « Offrir Bizz+ ». Rien n'est facturé.
+- Les achats intégrés ne sont pas encore là (étape 9). En attendant, un admin peut offrir Bizz+ (30 jours ou 1 an) depuis la fiche de la personne dans l'onglet admin « Comptes » (7 jours, 30 jours ou 1 an). Rien n'est facturé.
 - Polices : Bricolage Grotesque, DM Serif Display, Pacifico, Space Mono (Google Fonts, licence OFL, gratuites, embarquées dans l'app et chargées seulement quand une page les utilise).
+
+### Gestion admin des comptes et annonces (2026-12-04, demande du propriétaire)
+
+- L'espace admin a cinq onglets : Vue d'ensemble, Comptes, Annonces, Équipe, Réglages. « Offrir Bizz+ » quitte Équipe et rejoint la fiche de chaque compte.
+- Comptes : recherche par pseudo, nom ou boutique ; filtres avec leur nombre (Tous, Vendeurs, Clients, Bizz+, Suspendus, Nouveaux sur 7 jours, Équipe). La fiche d'une personne montre son identité, sa boutique, ses chiffres (publications, crédits, messages sur 30 jours, signalements, sanctions), son Bizz+ et son historique.
+- Actions depuis la fiche : offrir ou retirer Bizz+ ; offrir 1, 5 ou 10 publications ; envoyer un message (notification et push, signés « l'équipe Bizz », avec un bouton facultatif vers Personnaliser la page, Publier, Publier plus, Parrainage ou Recherche) ; avertir ; suspendre 1, 7 ou 30 jours et lever la suspension ; note interne visible des admins seulement. La personne est prévenue de tout sauf de la note.
+- Avertir et suspendre passent par le journal de modération, donc la personne peut contester comme pour une décision de modérateur. Un admin ne peut pas sanctionner un autre admin. Les actions qui retirent quelque chose demandent une confirmation.
+- Chaque action admin est écrite dans un journal (qui, quoi, quand), visible dans l'historique de la fiche. Une sanction n'y apparaît qu'une fois.
+- Annonces : à tout le monde, aux vendeurs, aux clients, aux membres Bizz+, à un département ou à une ville. L'écran affiche le nombre de destinataires et un aperçu avant l'envoi, puis demande confirmation. Chaque destinataire reçoit une notification et un push. En option, une bannière en haut du fil et de l'espace vendeur pendant 3, 7 ou 14 jours, que chacun peut fermer ; un admin peut l'arrêter avant.
+- Limite : 10 annonces par jour, pour éviter les envois en rafale par erreur. Les push passent par Expo, gratuit à ce volume.
+

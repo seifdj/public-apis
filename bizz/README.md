@@ -181,6 +181,7 @@ Les modérateurs se nomment ensuite depuis l'app : Espace admin, onglet Modérat
 | Activités de la boutique (hors roadmap) | Fait (migration 0031) : Objets, Services, Créations, Locations choisis à l'ouverture, formulaire de publication limité à ces activités, filtre dans l'annuaire |
 | Lien de boutique en ligne (hors roadmap) | Fait (migration 0032, fonction `link-check`) : lien vérifié avant affichage puis chaque jour, écran « Tu quittes Bizz », signalement, onglet « Liens » des modérateurs |
 | Studio boutique (hors roadmap) | Fait (migration 0033) : la moitié des options en gratuit, toutes avec Bizz+ ; Bizz+ offert par un admin en attendant les achats (étape 9) |
+| Gestion admin (hors roadmap) | Fait (migrations 0034-0035) : onglet Comptes (recherche, filtres, fiche, Bizz+, publications offertes, messages, avertissement, suspension, notes, historique) et onglet Annonces (par groupe, ville ou département, avec bannière) |
 | 12. Avis et parrainage | Fait (migrations 0026-0027). Avis après un échange où la boutique a répondu ; 3 publications offertes à chacun à la première publication en ligne du filleul |
 | Validation de chaque publication par un modérateur avant la mise en ligne (hors roadmap) | Fait (migrations 0024-0025). Se coupe dans Espace admin, Réglages |
 | 11. Admin : vue d'ensemble, équipe de modération, réglages, catégories, mots-clés | Fait (migrations 0022-0023) |

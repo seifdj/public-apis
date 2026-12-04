@@ -38,7 +38,7 @@ import {
   type ShopStyle,
 } from '@/lib/shopStyle';
 import { colors, radius, shopThemes, spacing } from '@/theme/theme';
-import { Chip, GlassCard, PillButton, Screen, ScreenHeader, Sheet, Text, TextField, Toggle } from '@/ui';
+import { Chip, EmptyState, GlassCard, PillButton, Screen, ScreenHeader, Sheet, Text, TextField, Toggle } from '@/ui';
 import { Camera, Check, Sparkles, Star } from '@/ui/icons';
 
 const isFreeColor = (c: string) => (FREE_COLORS as readonly string[]).includes(c);
@@ -352,11 +352,18 @@ function StudioForm({ shop }: { shop: Shop }) {
 
 /** Studio boutique : tout ce qui rend la page belle. La moitié des options en gratuit, toutes avec Bizz+. */
 export default function ShopStudioScreen() {
+  const router = useRouter();
   const shop = useMyShop();
   return (
     <Screen>
       <ScreenHeader title={fr.studio.title} />
-      {shop.data ? <StudioForm shop={shop.data} /> : <ActivityIndicator color={colors.primary} style={styles.loader} />}
+      {shop.data ? (
+        <StudioForm shop={shop.data} />
+      ) : shop.isPending ? (
+        <ActivityIndicator color={colors.primary} style={styles.loader} />
+      ) : (
+        <EmptyState title={fr.nav.openShop} actionLabel={fr.nav.openShop} onAction={() => router.replace('/open-shop')} />
+      )}
     </Screen>
   );
 }
