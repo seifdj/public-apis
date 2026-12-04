@@ -175,7 +175,7 @@ Les modérateurs se nomment ensuite depuis l'app : Espace admin, onglet Modérat
 | 6. Messagerie + notifications + tâches planifiées | Fait (migrations 0016-0017). Temps réel vérifié. Push sur écran verrouillé : demande un build installé, voir plus bas |
 | 7. Espace vendeur : statistiques et demandes à traiter | Fait (migration 0018) |
 | Nouvelle identité « épurée » (hors roadmap) | Fait : thème, police, formes, icônes et barre du bas ; accueil en grille avec option fil (choix gardé) ; boutique en profil ; recherche sans tuiles ; fiche de publication. Voir `docs/00-decisions.md` |
-| 13. Vidéo | Code fait (migration 0028, fonctions `mux-upload` et `mux-webhook` déployées). Reste à faire par le propriétaire : compte Mux et trois clés, voir « Vidéo (Mux) » plus bas. Coupée tant que ce n'est pas fait |
+| 13. Vidéo | Fait et branché (migration 0028, fonctions `mux-upload` et `mux-webhook`, compte Mux et trois clés en place le 2026-12-04). Chaîne réelle vérifiée : envoi depuis l'app, encodage, webhook, lecture ; vidéo de 65 s refusée et supprimée chez Mux |
 | Lieu fin et livraison | Fait (migration 0029) : arrondissements de Paris, Lyon et Marseille, modes de remise par boutique, étiquette « Livraison », filtre « Livré chez moi » |
 | Options pour faciliter (hors roadmap) | Fait (migration 0030) : ville par la position, frais et délai de livraison, moyens de paiement, questions toutes faites, livraison dans l'annuaire |
 | Activités de la boutique (hors roadmap) | Fait (migration 0031) : Objets, Services, Créations, Locations choisis à l'ouverture, formulaire de publication limité à ces activités, filtre dans l'annuaire |

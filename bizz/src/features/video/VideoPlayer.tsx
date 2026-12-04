@@ -44,7 +44,7 @@ export function VideoPlayer({ playbackId, active, controls = false, style }: Vid
   return (
     <View style={[styles.root, style]} testID="video-player">
       <Image source={{ uri: muxPoster(playbackId) }} style={StyleSheet.absoluteFill} contentFit="cover" />
-      <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={controls} playsInline allowsPictureInPicture={false} />
+      <VideoView player={player} style={styles.fill} contentFit="cover" nativeControls={controls} playsInline allowsPictureInPicture={false} />
       {controls ? null : (
         <IconButton
           variant="glass"
@@ -62,5 +62,7 @@ export function VideoPlayer({ playbackId, active, controls = false, style }: Vid
 
 const styles = StyleSheet.create({
   root: { overflow: 'hidden', backgroundColor: colors.primary },
+  // explicit size: on the web the <video> element otherwise keeps its default 300 x 150
+  fill: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   sound: { position: 'absolute', right: 10, bottom: 10 },
 });
