@@ -9,6 +9,7 @@ import { PostForm } from '@/features/posts/PostForm';
 import { type PublishMode, PublishModeSwitch } from '@/features/posts/PublishModeSwitch';
 import { quotaHeadline, resetCountdown } from '@/features/posts/QuotaCard';
 import { fr } from '@/i18n/fr';
+import { formTypes } from '@/lib/offer';
 import { colors, radius, spacing } from '@/theme/theme';
 import { EmptyState, GlassCard, PillButton, Screen, ScreenHeader, Text } from '@/ui';
 import { Clock, Smartphone, Store } from '@/ui/icons';
@@ -85,7 +86,8 @@ export default function PublishScreen() {
           </View>
         ) : null}
         <PostForm
-          initial={{ images: [], type: 'object', title: '', priceMode: 'fixed', priceCents: null, city: shopCity ?? null, categoryId: null, description: '', hashtags: [] }}
+          types={formTypes(shop.offer_types)}
+          initial={{ images: [], type: formTypes(shop.offer_types)[0] ?? 'object', title: '', priceMode: 'fixed', priceCents: null, city: shopCity ?? null, categoryId: null, description: '', hashtags: [] }}
           submitLabel={toShowcase ? fr.showcase.add : fr.post.publish}
           onSubmit={async (input) => {
             const id = await create.mutateAsync({ ...input, showcase: toShowcase });

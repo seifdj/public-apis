@@ -10,13 +10,12 @@ import { type DraftVideo, uploadVideo } from '@/features/video/api';
 import { useVideoSettings } from '@/features/video/hooks';
 import { fr } from '@/i18n/fr';
 import type { PostType, PriceMode } from '@/lib/database.types';
+import { OFFER_TYPES } from '@/lib/offer';
 import { toUserMessage } from '@/lib/errors';
 import { hashtagsToInput, parseHashtags } from '@/lib/hashtags';
 import { centsToInput, parsePriceInput, sanitizePriceInput } from '@/lib/price';
 import { spacing } from '@/theme/theme';
 import { Chip, PillButton, Text, TextField, Toggle } from '@/ui';
-
-const TYPES: PostType[] = ['object', 'service', 'creation', 'rental'];
 
 export interface PostFormValues {
   images: DraftImage[];
@@ -34,6 +33,8 @@ export interface PostFormValues {
 
 export interface PostFormProps {
   initial: PostFormValues;
+  /** Types the shop offers (see `formTypes`). One type: the selector is not shown. */
+  types?: PostType[];
   submitLabel: string;
   onSubmit: (input: PostInput) => Promise<void>;
 }
@@ -45,7 +46,7 @@ type Errors = Partial<Record<'images' | 'title' | 'price' | 'category' | 'city',
  * (or "sur devis"), city, category. A video is sent to Mux first, then the publication is written.
  * The server validates everything again.
  */
-export function PostForm({ initial, submitLabel, onSubmit }: PostFormProps) {
+export function PostForm({ initial, types = [...OFFER_TYPES], submitLabel, onSubmit }: PostFormProps) {
   const [images, setImages] = useState(initial.images);
   const [video, setVideo] = useState<DraftVideo | null>(initial.video ?? null);
   const [progress, setProgress] = useState<string | null>(null);
@@ -124,16 +125,18 @@ export function PostForm({ initial, submitLabel, onSubmit }: PostFormProps) {
         error={errors.images}
       />
 
-      <View style={styles.group}>
-        <Text variant="label" tone="secondary" style={styles.label}>
-          {fr.post.type}
-        </Text>
-        <View style={styles.chips}>
-          {TYPES.map((t) => (
-            <Chip key={t} label={fr.post.types[t]} selected={type === t} onPress={() => setType(t)} />
-          ))}
+      {types.length > 1 ? (
+        <View style={styles.group}>
+          <Text variant="label" tone="secondary" style={styles.label}>
+            {fr.post.type}
+          </Text>
+          <View style={styles.chips}>
+            {types.map((t) => (
+              <Chip key={t} label={fr.post.types[t]} selected={type === t} onPress={() => setType(t)} testID={`post-type-${t}`} />
+            ))}
+          </View>
         </View>
-      </View>
+      ) : null}
 
       <TextField
         label={fr.post.title}

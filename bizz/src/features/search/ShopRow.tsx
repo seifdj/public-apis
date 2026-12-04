@@ -5,11 +5,15 @@ import { DeliveryTag, toReach } from '@/features/delivery/DeliveryTag';
 import { ShopRating } from '@/features/reviews/ShopRating';
 import type { DirectoryShop } from '@/features/search/api';
 import { fr } from '@/i18n/fr';
+import { cleanOfferTypes } from '@/lib/offer';
 import { colors, spacing } from '@/theme/theme';
 import { Avatar, StatusBadge, Text } from '@/ui';
 
 /** Directory row: avatar, name, star rating, place and distance, number of posts. */
 export function ShopRow({ shop, onPress, first = false }: { shop: DirectoryShop; onPress: () => void; first?: boolean }) {
+  const offers = cleanOfferTypes(shop.offer_types)
+    .map((t) => fr.offer.types[t])
+    .join(', ');
   const where = shop.distance_km !== null && shop.distance_km > 0 ? `${shop.city_name} · ${fr.feed.kmAway(shop.distance_km)}` : shop.city_name;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${shop.name}, ${where}`} onPress={onPress} style={({ pressed }) => [styles.root, !first && styles.divider, pressed && styles.pressed]} testID="shop-row">
@@ -24,7 +28,7 @@ export function ShopRow({ shop, onPress, first = false }: { shop: DirectoryShop;
         <View style={styles.meta}>
           <ShopRating rating={{ avg: shop.rating_avg, count: shop.rating_count }} showCount />
           <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.name}>
-            · {where} · {fr.library.postsCount(shop.posts_count)}
+            · {where} · {offers || fr.library.postsCount(shop.posts_count)}
           </Text>
         </View>
         <DeliveryTag kind={toReach(shop.delivery)} free={shop.delivery_free} />

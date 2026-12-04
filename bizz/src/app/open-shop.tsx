@@ -5,11 +5,13 @@ import { StyleSheet, View } from 'react-native';
 
 import { type CityLite, openShop } from '@/features/account/api';
 import { CityPicker } from '@/features/account/CityPicker';
+import { OfferTypesField } from '@/features/account/OfferTypesField';
 import { DeliveryFields } from '@/features/delivery/DeliveryFields';
 import { PaymentFields } from '@/features/delivery/PaymentFields';
 import { useCity, useGate, useInvalidateAccount } from '@/features/account/hooks';
 import { fr } from '@/i18n/fr';
 import { defaultDeliveryDraft, hasHandover, type PaymentMethod, toDeliveryPatch } from '@/lib/delivery';
+import type { PostType } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
 import { formatFrenchMobileInput } from '@/lib/phone';
 import { useOnboardingStore } from '@/store/onboarding';
@@ -37,11 +39,12 @@ export default function OpenShopScreen() {
   const [whatsapp, setWhatsapp] = useState('');
   const [delivery, setDelivery] = useState(defaultDeliveryDraft);
   const [payments, setPayments] = useState<PaymentMethod[]>([]);
+  const [offerTypes, setOfferTypes] = useState<PostType[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fromSignUp = state === 'needsShop';
-  const canSubmit = name.trim().length >= 2 && !!city && hasHandover(delivery) && !submitting;
+  const canSubmit = name.trim().length >= 2 && !!city && offerTypes.length > 0 && hasHandover(delivery) && !submitting;
   const handle = (set: (v: string) => void) => (t: string) => set(t.replace(/\s/g, '').replace(/^@+/, '').slice(0, 30));
 
   const submit = async () => {
@@ -49,7 +52,7 @@ export default function OpenShopScreen() {
     setSubmitting(true);
     setError(null);
     try {
-      await openShop({ name: name.trim(), bio: bio.trim(), cityId: city.id, instagram, snapchat, tiktok, whatsapp, options: { ...toDeliveryPatch(delivery), payment_methods: payments } });
+      await openShop({ name: name.trim(), bio: bio.trim(), cityId: city.id, instagram, snapchat, tiktok, whatsapp, offerTypes, options: { ...toDeliveryPatch(delivery), payment_methods: payments } });
       dismissShopPrompt();
       await invalidate();
       router.replace('/(seller)/dashboard');
@@ -71,6 +74,10 @@ export default function OpenShopScreen() {
           {error ? (
             <Text variant="caption" tone="danger" align="center" accessibilityLiveRegion="polite">
               {error}
+            </Text>
+          ) : offerTypes.length === 0 ? (
+            <Text variant="caption" tone="secondary" align="center" testID="offer-missing">
+              {fr.offer.needOne}
             </Text>
           ) : null}
           <PillButton label={fr.openShop.submit} size="lg" fullWidth loading={submitting} disabled={!canSubmit} onPress={submit} testID="shop-submit" />
@@ -103,6 +110,7 @@ export default function OpenShopScreen() {
           hint={profile ? fr.openShop.slug(profile.username) : undefined}
           testID="shop-name"
         />
+        <OfferTypesField value={offerTypes} onChange={setOfferTypes} />
         <TextField label={fr.openShop.bio} optional={fr.common.optional} value={bio} onChangeText={setBio} placeholder={fr.openShop.bioPlaceholder} maxLength={300} multiline testID="shop-bio" />
         <CityPicker label={fr.openShop.city} value={city} onChange={setCity} />
         <DeliveryFields value={delivery} onChange={setDelivery} />

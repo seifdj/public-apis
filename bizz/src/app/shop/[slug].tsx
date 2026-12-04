@@ -16,7 +16,8 @@ import { ContentMenu } from '@/features/social/ContentMenu';
 import { useIsFollowing, useSocialActions } from '@/features/social/hooks';
 import { DeliveryLines } from '@/features/delivery/DeliveryLines';
 import { fr } from '@/i18n/fr';
-import { colors, radius, shopThemeColor, spacing } from '@/theme/theme';
+import { cleanOfferTypes } from '@/lib/offer';
+import { colors, fonts, radius, shopThemeColor, spacing } from '@/theme/theme';
 import { Avatar, Chip, EmptyState, IconButton, PillButton, PressableScale, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
 import { ArrowRight, ChevronLeft, Ellipsis, MapPin, Pencil, Plus, Star } from '@/ui/icons';
 
@@ -64,6 +65,9 @@ export default function ShopScreen() {
   const shopQuery = useShopBySlug(slug);
   const shop = shopQuery.data;
   const city = useCity(shop?.city_id).data;
+  const offers = cleanOfferTypes(shop?.offer_types)
+    .map((t) => fr.offer.types[t])
+    .join(' · ');
   const posts = useShopPosts(shop?.id);
   const [chosenTab, setChosenTab] = useState<Tab | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -152,6 +156,11 @@ export default function ShopScreen() {
         <Text variant="title" style={styles.name}>
           {shop.name}
         </Text>
+        {offers ? (
+          <Text variant="caption" style={styles.offers} testID="shop-offers">
+            {offers}
+          </Text>
+        ) : null}
         {city ? (
           <View style={styles.city}>
             <MapPin color={colors.textSecondary} size={13} />
@@ -271,6 +280,7 @@ const styles = StyleSheet.create({
   counter: { flex: 1, alignItems: 'center', gap: 1 },
   counterValue: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   name: { marginTop: spacing.md },
+  offers: { fontFamily: fonts.bodySemibold, marginTop: 1 },
   city: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
   bio: { marginTop: spacing.xs },
   actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg },

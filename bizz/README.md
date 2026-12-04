@@ -158,6 +158,7 @@ Les modérateurs se nomment ensuite depuis l'app : Espace admin, onglet Modérat
 | 13. Vidéo | Code fait (migration 0028, fonctions `mux-upload` et `mux-webhook` déployées). Reste à faire par le propriétaire : compte Mux et trois clés, voir « Vidéo (Mux) » plus bas. Coupée tant que ce n'est pas fait |
 | Lieu fin et livraison | Fait (migration 0029) : arrondissements de Paris, Lyon et Marseille, modes de remise par boutique, étiquette « Livraison », filtre « Livré chez moi » |
 | Options pour faciliter (hors roadmap) | Fait (migration 0030) : ville par la position, frais et délai de livraison, moyens de paiement, questions toutes faites, livraison dans l'annuaire |
+| Activités de la boutique (hors roadmap) | Fait (migration 0031) : Objets, Services, Créations, Locations choisis à l'ouverture, formulaire de publication limité à ces activités, filtre dans l'annuaire |
 | 12. Avis et parrainage | Fait (migrations 0026-0027). Avis après un échange où la boutique a répondu ; 3 publications offertes à chacun à la première publication en ligne du filleul |
 | Validation de chaque publication par un modérateur avant la mise en ligne (hors roadmap) | Fait (migrations 0024-0025). Se coupe dans Espace admin, Réglages |
 | 11. Admin : vue d'ensemble, équipe de modération, réglages, catégories, mots-clés | Fait (migrations 0022-0023) |

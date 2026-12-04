@@ -1,5 +1,5 @@
 import { type FeedItem, toFeedItem } from '@/features/social/api';
-import type { Database, SearchAlert } from '@/lib/database.types';
+import type { Database, PostType, SearchAlert } from '@/lib/database.types';
 import { supabase } from '@/lib/supabase';
 import { type Place, placeParams } from '@/store/place';
 import type { SearchFilters } from '@/store/search';
@@ -28,12 +28,13 @@ export async function searchPosts(filters: SearchFilters, place: Place, radiusKm
 export type DirectoryShop = Database['public']['Functions']['find_shops']['Returns'][number];
 
 /** Without a query: shops around the place. With a query: shops matching the name, anywhere. */
-export async function findShops(options: { query?: string; place: Place; radiusKm: number; categoryId?: number | null; limit?: number }): Promise<DirectoryShop[]> {
+export async function findShops(options: { query?: string; place: Place; radiusKm: number; categoryId?: number | null; type?: PostType | null; limit?: number }): Promise<DirectoryShop[]> {
   const { data, error } = await supabase.rpc('find_shops', {
     ...(options.query?.trim() ? { p_query: options.query.trim() } : {}),
     ...placeParams(options.place),
     p_radius_km: options.radiusKm,
     ...(options.categoryId ? { p_category_id: options.categoryId } : {}),
+    ...(options.type ? { p_type: options.type } : {}),
     p_limit: options.limit ?? 20,
   });
   if (error) throw error;

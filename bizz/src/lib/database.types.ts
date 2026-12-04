@@ -1609,6 +1609,7 @@ export type Database = {
           is_founder: boolean
           location: unknown
           name: string
+          offer_types: Database["public"]["Enums"]["post_type"][]
           owner_id: string
           payment_methods: string[]
           pickup: boolean
@@ -1645,6 +1646,7 @@ export type Database = {
           is_founder?: boolean
           location: unknown
           name: string
+          offer_types?: Database["public"]["Enums"]["post_type"][]
           owner_id: string
           payment_methods?: string[]
           pickup?: boolean
@@ -1680,6 +1682,7 @@ export type Database = {
           is_founder?: boolean
           location?: unknown
           name?: string
+          offer_types?: Database["public"]["Enums"]["post_type"][]
           owner_id?: string
           payment_methods?: string[]
           pickup?: boolean
@@ -1983,6 +1986,7 @@ export type Database = {
           p_lng?: number
           p_query?: string
           p_radius_km?: number
+          p_type?: Database["public"]["Enums"]["post_type"]
         }
         Returns: {
           avatar_url: string
@@ -1997,6 +2001,7 @@ export type Database = {
           id: string
           is_founder: boolean
           name: string
+          offer_types: Database["public"]["Enums"]["post_type"][]
           owner_id: string
           posts_count: number
           rating_avg: number
@@ -2131,6 +2136,7 @@ export type Database = {
           p_city_id?: number
           p_instagram?: string
           p_name: string
+          p_offer_types?: Database["public"]["Enums"]["post_type"][]
           p_snapchat?: string
           p_tiktok?: string
           p_whatsapp?: string

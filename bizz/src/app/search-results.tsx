@@ -30,7 +30,7 @@ export default function SearchResultsScreen() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error: boolean } | null>(null);
   const results = useSearchResults(filters);
-  const shops = useShops({ query: filters.query, limit: 8, enabled: filters.query.trim().length >= 2 });
+  const shops = useShops({ query: filters.query, type: filters.type, limit: 8, enabled: filters.query.trim().length >= 2 });
   const { create } = useAlertActions();
 
   const items = useMemo(() => results.data?.pages.flat() ?? [], [results.data]);

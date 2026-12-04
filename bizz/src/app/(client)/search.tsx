@@ -7,6 +7,8 @@ import { useShops } from '@/features/search/hooks';
 import { PlaceChip } from '@/features/search/PlaceChip';
 import { ShopRow } from '@/features/search/ShopRow';
 import { fr } from '@/i18n/fr';
+import type { PostType } from '@/lib/database.types';
+import { OFFER_TYPES } from '@/lib/offer';
 import { useSearchStore } from '@/store/search';
 import { colors, spacing } from '@/theme/theme';
 import { Appear, Chip, EmptyState, GlassCard, IconButton, Screen, Skeleton, Text, TextField } from '@/ui';
@@ -17,7 +19,8 @@ export default function SearchScreen() {
   const router = useRouter();
   const start = useSearchStore((s) => s.start);
   const categories = useCategories().data ?? [];
-  const shops = useShops({ limit: 12 });
+  const [shopType, setShopType] = useState<PostType | null>(null);
+  const shops = useShops({ type: shopType, limit: 12 });
   const [query, setQuery] = useState('');
 
   const go = (patch: Parameters<typeof start>[0]) => {
@@ -76,6 +79,12 @@ export default function SearchScreen() {
         <Text variant="h3" style={styles.section}>
           {fr.search.nearbyShops}
         </Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.typeChips}>
+          <Chip label={fr.offer.all} selected={shopType === null} onPress={() => setShopType(null)} testID="shops-type-all" />
+          {OFFER_TYPES.map((t) => (
+            <Chip key={t} label={fr.offer.types[t]} selected={shopType === t} onPress={() => setShopType(t)} testID={`shops-type-${t}`} />
+          ))}
+        </ScrollView>
         <GlassCard testID="nearby-shops">
           {shops.isPending ? (
             <View style={styles.skeletons}>
@@ -108,6 +117,7 @@ const styles = StyleSheet.create({
   bleed: { marginHorizontal: -spacing.screen, flexGrow: 0 },
   trends: { paddingHorizontal: spacing.screen, gap: spacing.sm, paddingTop: spacing.md },
   section: { marginTop: spacing.xl, marginBottom: spacing.md },
+  typeChips: { paddingHorizontal: spacing.screen, gap: spacing.sm, paddingBottom: spacing.md },
   cats: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   skeletons: { gap: spacing.lg, paddingVertical: spacing.sm },
   skeletonRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

@@ -6,6 +6,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { AvatarPicker } from '@/features/account/AvatarPicker';
 import { type CityLite, uploadAvatar, uploadShopCover } from '@/features/account/api';
 import { CityPicker } from '@/features/account/CityPicker';
+import { OfferTypesField } from '@/features/account/OfferTypesField';
 import { DeliveryFields } from '@/features/delivery/DeliveryFields';
 import { PaymentFields } from '@/features/delivery/PaymentFields';
 import { useCity, useInvalidateAccount, useMyShop } from '@/features/account/hooks';
@@ -16,6 +17,7 @@ import { fr } from '@/i18n/fr';
 import type { Shop } from '@/lib/database.types';
 import { cleanPaymentMethods, draftFromShop, hasHandover, toDeliveryPatch } from '@/lib/delivery';
 import { toUserMessage } from '@/lib/errors';
+import { cleanOfferTypes } from '@/lib/offer';
 import { formatFrenchMobileInput } from '@/lib/phone';
 import { colors, type ShopTheme, shopThemes, spacing } from '@/theme/theme';
 import { PillButton, Screen, ScreenHeader, Text, TextField } from '@/ui';
@@ -35,13 +37,14 @@ function ShopEditForm({ shop, shopCity }: { shop: Shop; shopCity: CityLite | nul
   const [snapchat, setSnapchat] = useState(shop.snapchat ?? '');
   const [tiktok, setTiktok] = useState(shop.tiktok ?? '');
   const [whatsapp, setWhatsapp] = useState(shop.whatsapp ? formatFrenchMobileInput(shop.whatsapp) : '');
+  const [offerTypes, setOfferTypes] = useState(() => cleanOfferTypes(shop.offer_types));
   const [delivery, setDelivery] = useState(() => draftFromShop(shop));
   const [payments, setPayments] = useState(() => cleanPaymentMethods(shop.payment_methods));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handle = (set: (v: string) => void) => (t: string) => set(t.replace(/\s/g, '').replace(/^@+/, '').slice(0, 30));
-  const canSave = name.trim().length >= 2 && !!city && hasHandover(delivery) && !saving;
+  const canSave = name.trim().length >= 2 && !!city && offerTypes.length > 0 && hasHandover(delivery) && !saving;
 
   const save = async () => {
     if (!canSave || !city || !userId) return;
@@ -65,6 +68,7 @@ function ShopEditForm({ shop, shopCity }: { shop: Shop; shopCity: CityLite | nul
         whatsapp: whatsapp.replace(/[^\d+]/g, '') || null,
         ...toDeliveryPatch(delivery),
         payment_methods: payments,
+        offer_types: offerTypes,
       });
       await invalidate();
       router.back();
@@ -79,6 +83,7 @@ function ShopEditForm({ shop, shopCity }: { shop: Shop; shopCity: CityLite | nul
       <AvatarPicker name={name} uri={avatarUri} onPicked={setAvatarUri} />
       <TextField label={fr.openShop.name} value={name} onChangeText={setName} maxLength={40} autoCapitalize="words" hint={fr.openShop.slug(shop.slug)} testID="shop-name" />
       <TextField label={fr.openShop.bio} optional={fr.common.optional} value={bio} onChangeText={setBio} placeholder={fr.openShop.bioPlaceholder} maxLength={300} multiline testID="shop-bio" />
+      <OfferTypesField value={offerTypes} onChange={setOfferTypes} error />
       <CityPicker label={fr.openShop.city} value={city} onChange={setCity} />
       <DeliveryFields value={delivery} onChange={setDelivery} />
       <PaymentFields value={payments} onChange={setPayments} />

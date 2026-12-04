@@ -161,6 +161,19 @@ export const fr = {
     filter: 'Livré chez moi',
     filterHint: (place: string) => `Boutiques qui livrent jusqu’à ${place}, ou qui envoient par colis.`,
   },
+  offer: {
+    title: 'Ce que tu proposes',
+    hint: 'Choisis tout ce qui correspond, tu pourras changer plus tard.',
+    types: { object: 'Objets', service: 'Services', creation: 'Créations', rental: 'Locations' },
+    examples: {
+      object: 'Vêtements, déco, high-tech, neuf ou occasion',
+      service: 'Coiffure, ongles, ménage, cours, réparation',
+      creation: 'Fait main, gâteaux, bijoux, sur commande',
+      rental: 'Matériel, tenues, voiture, salle',
+    },
+    needOne: 'Choisis au moins une activité.',
+    all: 'Tout',
+  },
   payment: {
     title: 'Moyens de paiement acceptés',
     hint: 'Le paiement se fait entre toi et ton client, pas dans l’app. Indique ce que tu acceptes.',
@@ -964,6 +977,7 @@ export const fr = {
     INVALID_DISPLAY_NAME: 'Indique un nom entre 1 et 40 caractères.',
     INVALID_SHOP_NAME: 'Le nom de la boutique doit faire entre 2 et 40 caractères.',
     INVALID_SHOP_BIO: 'La bio ne doit pas dépasser 300 caractères.',
+    INVALID_OFFER_TYPES: 'Choisis au moins une activité : objets, services, créations ou locations.',
     SHOP_EXISTS: 'Tu as déjà une boutique.',
     PROFILE_INCOMPLETE: 'Termine ton profil avant d’ouvrir ta boutique.',
     ACCOUNT_SUSPENDED: 'Ton compte est suspendu.',

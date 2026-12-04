@@ -208,6 +208,7 @@ export interface ShopUpdate {
   delivery_free_from_cents?: number | null;
   delivery_delay?: string | null;
   payment_methods?: string[];
+  offer_types?: PostType[];
 }
 
 export async function updateShop(shopId: string, patch: ShopUpdate): Promise<void> {

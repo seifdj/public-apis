@@ -265,3 +265,11 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - L'annuaire « Vendeurs près de toi » montre aussi les boutiques qui livrent jusqu'au client, avec la même étiquette.
 - Résultats de recherche : « Livré chez moi » est une pastille directement dans la barre, un appui pour l'activer ou l'enlever.
 - Questions toutes faites sur la fiche (« Tu livres chez moi ? », « C'est prêt quand ? », « Je paie comment ? ») : un appui envoie le message au vendeur et ouvre la conversation. Seules les questions auxquelles la boutique n'a pas déjà répondu sont proposées. Dans la conversation, elles sont marquées « Question sur », pas « Demande de dispo ».
+
+### Activités de la boutique (2026-12-04, demande du propriétaire)
+
+- À l'ouverture, le vendeur choisit ce que propose sa boutique : Objets, Services, Créations, Locations. Plusieurs choix possibles, au moins un. Le serveur refuse une ouverture sans activité (`INVALID_OFFER_TYPES`).
+- Les boutiques déjà ouvertes reçoivent les activités de leurs publications, ou « Objets » si elles n'en ont aucune. Le vendeur change ses activités dans « Modifier la boutique ».
+- Publier : le formulaire ne propose que les activités de la boutique, la première est choisie d'avance ; avec une seule activité, le choix du type disparaît. Pour publier autre chose, le vendeur ajoute l'activité à sa boutique.
+- La page boutique affiche ses activités (« Services · Créations »). L'annuaire « Vendeurs près de toi » et ses résultats se filtrent par activité (Tout, Objets, Services, Créations, Locations).
+

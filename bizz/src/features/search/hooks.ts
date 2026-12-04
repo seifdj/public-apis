@@ -3,6 +3,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { useUserId } from '@/features/auth/AuthProvider';
 import { createAlert, deleteAlert, fetchAlerts, findShops, SEARCH_PAGE_SIZE, searchPosts, setAlertActive } from '@/features/search/api';
 import { placeKey, usePlaceStore } from '@/store/place';
+import type { PostType } from '@/lib/database.types';
 import type { SearchFilters } from '@/store/search';
 
 export function useSearchResults(filters: SearchFilters, enabled = true) {
@@ -20,12 +21,12 @@ export function useSearchResults(filters: SearchFilters, enabled = true) {
 }
 
 /** "Vendeurs près de toi" (no query) or shops matching a name (query). */
-export function useShops(options: { query?: string; categoryId?: number | null; limit?: number; enabled?: boolean }) {
+export function useShops(options: { query?: string; categoryId?: number | null; type?: PostType | null; limit?: number; enabled?: boolean }) {
   const userId = useUserId();
   const place = usePlaceStore((s) => s.place);
   const radiusKm = usePlaceStore((s) => s.radiusKm);
   return useQuery({
-    queryKey: ['shops-directory', options.query ?? '', options.categoryId ?? 0, placeKey(place), radiusKm, options.limit ?? 20],
+    queryKey: ['shops-directory', options.query ?? '', options.categoryId ?? 0, options.type ?? '', placeKey(place), radiusKm, options.limit ?? 20],
     queryFn: () => findShops({ ...options, place, radiusKm }),
     enabled: !!userId && (options.enabled ?? true),
     staleTime: 60_000,

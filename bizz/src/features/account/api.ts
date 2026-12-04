@@ -1,6 +1,6 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
-import type { ActiveMode, City, Profile, Shop } from '@/lib/database.types';
+import type { ActiveMode, City, PostType, Profile, Shop } from '@/lib/database.types';
 import type { ShopDelivery } from '@/lib/delivery';
 import { supabase } from '@/lib/supabase';
 
@@ -73,6 +73,8 @@ export interface OpenShopInput {
   snapchat?: string;
   tiktok?: string;
   whatsapp?: string;
+  /** What the shop offers (at least one). */
+  offerTypes: PostType[];
   /** Hand-over and payment options, written right after the shop is created. */
   options?: ShopDelivery & { payment_methods: string[] };
 }
@@ -86,6 +88,7 @@ export async function openShop(input: OpenShopInput): Promise<string> {
     ...(input.snapchat ? { p_snapchat: input.snapchat } : {}),
     ...(input.tiktok ? { p_tiktok: input.tiktok } : {}),
     ...(input.whatsapp ? { p_whatsapp: input.whatsapp } : {}),
+    p_offer_types: input.offerTypes,
   });
   if (error) throw error;
   // The shop exists from here on. These options are a plain update of its own columns: if it fails the

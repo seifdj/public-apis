@@ -120,7 +120,7 @@ do $$ declare leaked text; begin
        'public.start_conversation', 'public.send_message', 'public.mark_conversation_read', 'public.my_conversations',
        'public.unread_counts', 'public.register_device_token', 'private.is_conversation_participant',
        'private.is_admin', 'private.is_moderator', 'private.mod_covers', 'private.is_blocked_between',
-       'private.paris_today', 'private.immutable_unaccent', 'private.post_search_vector');
+       'private.paris_today', 'private.immutable_unaccent', 'private.post_search_vector', 'private.clean_offer_types');
   assert leaked is null, 'unexpected functions executable by authenticated: ' || leaked;
   select string_agg(n.nspname || '.' || p.proname, ', ') into leaked
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -309,7 +309,12 @@ do $$ declare p public.profiles; begin
   assert public.is_username_available('sweetcakes'), 'own username stays available to its owner';
 end $$;
 select public.test_expect_error($q$select public.open_shop('S')$q$, 'INVALID_SHOP_NAME');
-select public.open_shop('Sweet Cakes Lyon', 'Layer cakes sur commande', null, '@sweetcakes', null, ' sweet.cakes ', '06 12 34 56 78');
+select public.test_expect_error($q$select public.open_shop('Sweet Cakes Lyon')$q$, 'INVALID_OFFER_TYPES');
+select public.test_expect_error($q$select public.open_shop('Sweet Cakes Lyon', p_offer_types => '{}')$q$, 'INVALID_OFFER_TYPES');
+select public.open_shop('Sweet Cakes Lyon', 'Layer cakes sur commande', null, '@sweetcakes', null, ' sweet.cakes ', '06 12 34 56 78', array['creation', 'service', 'creation']::public.post_type[]);
+do $$ begin
+  assert (select offer_types from public.shops where owner_id = auth.uid()) = array['service', 'creation']::public.post_type[], 'types cleaned: once each, in a fixed order';
+end $$;
 select public.test_expect_error($q$select public.open_shop('Encore')$q$, 'SHOP_EXISTS');
 do $$ declare p public.profiles; s public.shops; begin
   select * into p from public.get_my_profile();
@@ -339,7 +344,7 @@ end $$;
 select public.test_expect_error($q$select public.complete_profile('sweetcakes', 'Karim', 75056)$q$, 'USERNAME_TAKEN');
 select public.complete_profile('drip_vintage', 'Karim', 75056);
 update public.shops set name = 'Pwned';
-select public.open_shop('Drip Vintage');
+select public.open_shop('Drip Vintage', p_offer_types => array['object']::public.post_type[]);
 do $$ begin
   assert (select not is_founder and founder_rank is null from public.shops where owner_id = auth.uid()), 'founder limit reached';
   assert (select name from public.shops where slug = 'sweetcakes') = 'Sweet Cakes Lyon', 'cannot edit another shop';
@@ -1606,7 +1611,7 @@ delete from public.notifications; delete from public.post_credits;
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000005","role":"authenticated","app_metadata":{}}', false);
 select public.complete_profile('filleul_cinq', 'Lina', 69123);
-select public.open_shop('Les douceurs de Lina');
+select public.open_shop('Les douceurs de Lina', p_offer_types => array['creation']::public.post_type[]);
 select public.test_expect_error($q$select public.apply_referral('ZZZZZZZZ')$q$, 'REFERRAL_CODE_UNKNOWN');
 select public.test_expect_error($q$select public.apply_referral('')$q$, 'REFERRAL_CODE_UNKNOWN');
 select public.test_expect_error($q$select public.apply_referral((select referral_code from public.get_my_profile()))$q$, 'REFERRAL_OWN_CODE');
@@ -1655,7 +1660,7 @@ update public.app_settings set value = 'true' where key = 'moderation.review_req
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000006","role":"authenticated","app_metadata":{}}', false);
 select public.complete_profile('filleul_six', 'Noé', 69123);
-select public.open_shop('Chez Noé');
+select public.open_shop('Chez Noé', p_offer_types => array['object']::public.post_type[]);
 select public.apply_referral(current_setting('test.code'));
 insert into public.test_ids select 'ref_sc', public.create_post(public.test_post_payload('Granola maison en vitrine', array['00000000-0000-0000-0000-000000000006/a.jpg'], '{"showcase": true}'));
 insert into public.test_ids select 'ref_post6', public.create_post(public.test_post_payload('Granola maison au miel', array['00000000-0000-0000-0000-000000000006/a.jpg']));
@@ -1919,6 +1924,28 @@ do $$ begin
 end $$;
 reset role;
 update public.shops set delivery_km = null, delivery_fee_cents = null, delivery_delay = null, payment_methods = '{}' where id = (select v from public.test_ids where k = 'dlv_shop');
+-- ---------------------------------------------------------------------------
+-- 0031. What a shop offers
+-- ---------------------------------------------------------------------------
+select set_config('request.jwt.claims', (select format('{"sub":"%s","role":"authenticated","app_metadata":{}}', owner_id) from public.shops where id = (select v from public.test_ids where k = 'dlv_shop')), false);
+set role authenticated;
+select public.test_expect_error($q$update public.shops set offer_types = '{}' where owner_id = auth.uid()$q$, 'shops_offer_types_valid');
+select public.test_expect_error($q$update public.shops set offer_types = array['rental', 'object']::public.post_type[] where owner_id = auth.uid()$q$, 'shops_offer_types_valid');
+update public.shops set offer_types = array['service', 'rental']::public.post_type[] where owner_id = auth.uid();
+reset role;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ declare r record; begin
+  select * into r from public.find_shops(null, null, null, null, 500) s where s.id = (select v from public.test_ids where k = 'dlv_shop');
+  assert found and r.offer_types = array['service', 'rental']::public.post_type[], 'directory says what the shop offers';
+  assert exists (select 1 from public.find_shops(null, null, null, null, 500, null, 20, 'service') s where s.id = (select v from public.test_ids where k = 'dlv_shop')), 'found among services';
+  assert not exists (select 1 from public.find_shops(null, null, null, null, 500, null, 20, 'object') s where s.id = (select v from public.test_ids where k = 'dlv_shop')), 'not among objects';
+  assert (select bool_and('object' = any (s.offer_types)) from public.find_shops(null, null, null, null, 500, null, 20, 'object') s), 'type filter';
+end $$;
+reset role;
+do $$ begin
+  assert not exists (select 1 from public.shops where cardinality(offer_types) = 0), 'every shop offers something';
+end $$;
 SQL
 
 $PSQL -c "drop database $DB" >/dev/null

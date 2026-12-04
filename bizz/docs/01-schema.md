@@ -982,6 +982,12 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - `nearest_city(lat, lng)` : le lieu le plus proche à 50 km au plus ; jamais une commune qui a des arrondissements, toujours l'arrondissement.
 - `find_shops` : inclut les boutiques qui livrent jusqu'au client, renvoie `delivery` et `delivery_free`. `feed` et `search_posts` renvoient aussi `delivery_free`.
 
+## 7.20 Activités de la boutique (migration 0031)
+
+- `shops.offer_types` (`post_type[]`, 1 à 4 valeurs, triées et sans doublon via `private.clean_offer_types`), index GIN. Remplie pour les boutiques existantes à partir de leurs publications, sinon `{object}`. Le propriétaire la modifie lui-même.
+- `open_shop(..., p_offer_types)` : obligatoire, sinon `INVALID_OFFER_TYPES`.
+- `find_shops(..., p_type)` : filtre par activité et renvoie `offer_types`.
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :
