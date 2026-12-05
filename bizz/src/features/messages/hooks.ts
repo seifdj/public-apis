@@ -11,6 +11,20 @@ export function useConversations(side: Side) {
   return useQuery({ queryKey: queryKeys.conversations(side), queryFn: () => fetchConversations(side), enabled: !!userId, staleTime: 10_000 });
 }
 
+/** How fast a shop usually answers (`shops.reply_minutes`), for the client's side of a conversation. */
+export function useShopReplyMinutes(shopId: string | null | undefined) {
+  return useQuery({
+    queryKey: queryKeys.shopReply(shopId ?? ''),
+    queryFn: async () => {
+      const { data, error } = await supabase.from('shops').select('reply_minutes').eq('id', shopId!).maybeSingle();
+      if (error) throw error;
+      return data?.reply_minutes ?? null;
+    },
+    enabled: !!shopId,
+    staleTime: 10 * 60_000,
+  });
+}
+
 export function useConversation(side: Side, id: string | undefined) {
   return useQuery({ queryKey: [...queryKeys.conversation(id ?? ''), side], queryFn: () => fetchConversation(side, id!), enabled: !!id });
 }

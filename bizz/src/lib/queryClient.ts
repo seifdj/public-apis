@@ -23,6 +23,7 @@ export const queryKeys = {
   post: (postId: string) => ['post', postId] as const,
   shop: (slug: string) => ['shop', slug] as const,
   shopPosts: (shopId: string) => ['shop-posts', shopId] as const,
+  shopReply: (shopId: string) => ['shop-reply', shopId] as const,
   conversations: (as: string) => ['conversations', as] as const,
   conversation: (id: string) => ['conversation', id] as const,
   messages: (conversationId: string) => ['messages', conversationId] as const,

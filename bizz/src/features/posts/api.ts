@@ -136,6 +136,7 @@ export type ShopLite = Pick<
   | 'owner_id'
   | 'rating_avg'
   | 'rating_count'
+  | 'reply_minutes'
   | 'pickup'
   | 'delivery_km'
   | 'ships'
@@ -159,7 +160,7 @@ export async function fetchPost(postId: string): Promise<PostDetail | null> {
   const { data, error } = await supabase
     .from('posts')
     .select(
-      '*, post_media(*), shop:shops(id, slug, name, avatar_url, is_founder, city_id, owner_id, rating_avg, rating_count, pickup, delivery_km, ships, delivery_note, delivery_fee_cents, delivery_free_from_cents, delivery_delay, payment_methods)',
+      '*, post_media(*), shop:shops(id, slug, name, avatar_url, is_founder, city_id, owner_id, rating_avg, rating_count, reply_minutes, pickup, delivery_km, ships, delivery_note, delivery_fee_cents, delivery_free_from_cents, delivery_delay, payment_methods)',
     )
     .eq('id', postId)
     .maybeSingle();

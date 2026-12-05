@@ -16,6 +16,7 @@ import { ShopRating } from '@/features/reviews/ShopRating';
 import { VideoPlayer } from '@/features/video/VideoPlayer';
 import { ContentMenu } from '@/features/social/ContentMenu';
 import { usePostFlags, useSocialActions } from '@/features/social/hooks';
+import { ReplySpeedLine } from '@/features/messages/ReplySpeedLine';
 import { useContactSeller } from '@/features/messages/useContactSeller';
 import { usePostStats } from '@/features/seller/hooks';
 import { deliveryLabels, deliveryTerms, paymentLabel } from '@/features/delivery/DeliveryLines';
@@ -313,6 +314,7 @@ export default function PostScreen() {
                     · @{post.shop.slug}
                   </Text>
                 </View>
+                <ReplySpeedLine minutes={post.shop.reply_minutes} style={styles.shopReply} testID="post-shop-reply" />
               </View>
               {post.shop.is_founder ? <StatusBadge kind="founder" /> : null}
               <ChevronRight color={colors.muted} size={18} />
@@ -439,6 +441,7 @@ const styles = StyleSheet.create({
   shop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   shopMeta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   shopSlug: { flexShrink: 1 },
+  shopReply: { marginTop: 2 },
   statsRow: { flexDirection: 'row', marginTop: spacing.md },
   statCell: { flex: 1, alignItems: 'center' },
   statLabel: { fontSize: 10.5, lineHeight: 13 },

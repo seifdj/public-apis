@@ -8,7 +8,8 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, TextInput, View } f
 import { useUserId } from '@/features/auth/AuthProvider';
 import { markConversationRead, sendMessage, type Side, uploadMessagePhoto } from '@/features/messages/api';
 import { shortWhen } from '@/features/messages/ConversationList';
-import { useConversation, useMessages, useSignedPhoto } from '@/features/messages/hooks';
+import { useConversation, useMessages, useShopReplyMinutes, useSignedPhoto } from '@/features/messages/hooks';
+import { ReplySpeedLine } from '@/features/messages/ReplySpeedLine';
 import { usePost } from '@/features/posts/hooks';
 import { coverUrl } from '@/features/posts/PostTile';
 import { ContentMenu } from '@/features/social/ContentMenu';
@@ -102,6 +103,7 @@ export default function ConversationScreen() {
   const [menu, setMenu] = useState<string | null>(null);
 
   const c = conversation.data;
+  const replyMinutes = useShopReplyMinutes(side === 'client' ? c?.shop_id : null).data;
   const list = messages.data ?? [];
   const newestId = list[0]?.id;
   const newestIsTheirs = !!list[0] && list[0].sender_id !== userId;
@@ -224,6 +226,7 @@ export default function ConversationScreen() {
             <Text variant="title" numberOfLines={1}>
               {otherName}
             </Text>
+            {side === 'client' ? <ReplySpeedLine minutes={replyMinutes} testID="conversation-reply" /> : null}
             {c.last_post_title ? (
               <Text variant="caption" tone="secondary" numberOfLines={1}>
                 {fr.messages.aboutPost} {c.last_post_title}
