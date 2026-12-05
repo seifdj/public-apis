@@ -150,7 +150,7 @@ create table app_settings (
 );
 -- Valeurs initiales (seed) :
 --  quota.free_daily = 1, quota.bizzplus_daily = 5, quota.credit_validity_days = 30
---  quota.post_expiry_days = 60, quota.founder_limit = 500, quota.referral_bonus = 3
+--  quota.post_expiry_days = 7 (60 avant 0039), quota.founder_limit = 500, quota.referral_bonus = 3
 --  pricing.pack_3 = {"credits":3,"display":"0,99 €","rc_product":"bizz_pack_3"}
 --  pricing.pack_10, pricing.bizzplus_monthly, pricing.boost_bump, pricing.boost_featured
 --  features.comments = false, features.moderation_zones = true, features.video = false
@@ -1026,6 +1026,11 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - `conversations.review_prompted_at` : date du rappel envoyé au client (une fois par conversation). Les conversations existantes avec une réponse de la boutique sont marquées à la migration, pour ne pas recevoir de rappel tardif.
 - Réglage `reviews.prompt_delay_minutes` (60 par défaut, borné de 0 à 10 080).
 - `private.send_review_prompts()` (pg_cron `bizz-review-prompts`, toutes les 10 min, 500 au plus par passage) : conversation dont la première réponse de la boutique (hors messages système) date de plus que le délai et de moins de 7 jours, où le client a écrit, sans avis du client sur cette boutique, boutique active, pas de blocage. Elle marque la conversation et insère une notification `system` avec `data = {conversation_id, as: 'client', rate: true}` (la notification part en push comme les autres). Fonction non exposée à l'API.
+
+## 7.26 Une semaine au plus (migration 0039)
+
+- `quota.post_expiry_days` passe à 7 ; le contrôle des réglages (`private.app_settings_validate`) le borne de 1 à 7 jours (7 à 365 avant).
+- À la migration, les publications en ligne (hors vitrine) qui expiraient plus tard reçoivent `expires_at = now() + 7 jours`.
 
 ## 8. Données de démo (seed)
 

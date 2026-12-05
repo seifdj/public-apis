@@ -81,7 +81,7 @@ Contraintes :
 
 ## 5. Fonctionnalités V1
 
-- **Publications** : 1 à 10 photos ou 1 vidéo de 60 s max, titre, description, prix ou « sur devis », catégorie, type, ville, statut. Modifier ou changer le statut ne consomme pas de quota. Expiration après 60 jours.
+- **Publications** : 1 à 10 photos ou 1 vidéo de 60 s max, titre, description, prix ou « sur devis », catégorie, type, ville, statut. Modifier ou changer le statut ne consomme pas de quota. Expiration après 7 jours (60 jours à l'origine, ramené à une semaine au plus le 2026-12-05).
 - **Feed** : tri par récence, proximité et catégories suivies. Les mises en avant payantes portent la mention « Sponsorisé ».
 - **Abonnements, likes, favoris.**
 - **Recherche** : plein texte + filtres, géolocalisation avec PostGIS, alertes de recherche avec notification.

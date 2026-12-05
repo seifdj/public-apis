@@ -426,7 +426,7 @@ do $$ declare p public.posts; a record; begin
   select * into p from public.posts where id = (select v from public.test_ids where k = 'p1');
   assert p.status = 'available' and p.visibility = 'visible' and p.price_cents = 3500, 'post created';
   assert p.hashtags = array['layercake', 'anniv'], 'hashtags sanitized and deduplicated: ' || p.hashtags::text;
-  assert p.expires_at between now() + interval '59 days' and now() + interval '61 days', 'expires in 60 days';
+  assert p.expires_at between now() + interval '6 days 23 hours' and now() + interval '7 days 1 hour', 'expires in 7 days';
   assert extensions.ST_Distance(p.location, (select location from public.cities where id = 69123)) = 0, 'post location = city';
   assert p.search_vector @@ to_tsquery('french', 'parmesan'), 'search vector filled';
   assert (select count(*) from public.post_media where post_id = p.id) = 3, 'three photos';
@@ -1315,7 +1315,8 @@ end $$;
 select public.test_expect_error($q$select public.admin_update_setting('quota.free_daily', '"deux"')$q$, 'INVALID_SETTING');
 select public.test_expect_error($q$select public.admin_update_setting('quota.free_daily', '2.5')$q$, 'INVALID_SETTING_VALUE');
 select public.test_expect_error($q$select public.admin_update_setting('quota.free_daily', '999')$q$, 'INVALID_SETTING_VALUE');
-select public.test_expect_error($q$select public.admin_update_setting('quota.post_expiry_days', '1')$q$, 'INVALID_SETTING_VALUE');
+select public.test_expect_error($q$select public.admin_update_setting('quota.post_expiry_days', '8')$q$, 'INVALID_SETTING_VALUE');
+select public.test_expect_error($q$select public.admin_update_setting('quota.post_expiry_days', '0')$q$, 'INVALID_SETTING_VALUE');
 select public.test_expect_error($q$select public.admin_update_setting('features.video', '1')$q$, 'INVALID_SETTING');
 select public.test_expect_error($q$select public.admin_update_setting('quota.nope', '1')$q$, 'SETTING_NOT_FOUND');
 select public.test_expect_error($q$select public.admin_update_setting('pricing.pack_3', '{"credits": 99, "display": "0,99 €", "rc_product": "bizz_pack_3"}')$q$, 'INVALID_SETTING');
@@ -1446,7 +1447,7 @@ begin
   select * into p from public.posts where id = (select v from public.test_ids where k = 'rv1');
   select * into s from public.posts where id = (select v from public.test_ids where k = 'rv_sc');
   assert p.visibility = 'visible' and p.review_reason is null and p.approved_at is not null and p.published_at >= now() - interval '5 seconds' and p.bumped_at = p.published_at, 'validated: online, dated from the validation';
-  assert p.expires_at between now() + interval '59 days' and now() + interval '61 days', 'its 60 days start at the validation';
+  assert p.expires_at between now() + interval '6 days 23 hours' and now() + interval '7 days 1 hour', 'its 7 days start at the validation';
   assert s.visibility = 'visible' and s.expires_at > now() + interval '50 years', 'a validated showcase article keeps no expiry';
   assert (select count(*) from private.job_queue where kind = 'search_alert_match' and payload->>'post_id' = p.id::text) = 2, 'search alerts are queued again at the validation';
   assert (select count(*) from private.job_queue where kind = 'search_alert_match' and payload->>'post_id' = s.id::text) = 0, 'never for a showcase article';

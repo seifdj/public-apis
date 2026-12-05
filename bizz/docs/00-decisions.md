@@ -168,7 +168,7 @@ Le vendeur peut ajouter des articles directement dans la vitrine de sa boutique,
 
 - Une nouvelle publication, ou un nouvel article de vitrine, n'est plus en ligne tout de suite : elle attend la validation d'un modérateur de sa zone. Seuls son auteur et les modérateurs la voient.
 - Le modérateur valide, ou refuse avec un motif obligatoire. Le vendeur est prévenu dans les deux cas. Un refus est inscrit au journal et se conteste comme les autres décisions ; une contestation acceptée met la publication en ligne.
-- Les 60 jours d'une publication, sa place dans le fil et les alertes de recherche partent de la validation, pas de l'envoi.
+- La durée de vie d'une publication (7 jours depuis le 2026-12-05, 60 avant), sa place dans le fil et les alertes de recherche partent de la validation, pas de l'envoi.
 - La publication est comptée dans le quota à l'envoi. Un refus ne la rend pas, mais le vendeur peut corriger et renvoyer la même publication sans rien dépenser.
 - Modifier une publication en ligne : changer le prix, la ville ou le statut ne demande rien ; changer le titre, la description, les hashtags, le type, la catégorie ou les photos la renvoie en validation (elle n'est plus visible entre-temps). Sans cela, il suffirait de publier un contenu correct puis de le remplacer.
 - Les publications d'un admin passent directement : un admin seul ne pourrait pas valider les siennes. Un modérateur ne valide pas ses propres publications.
@@ -334,6 +334,12 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - C'est la même règle que le serveur vérifie déjà pour accepter un avis (`save_review`) : rien ne change côté base. Un avis par boutique, modifiable 7 jours.
 - La carte disparaît une fois l'avis publié (« Merci, ta note est publiée »), ou pour de bon avec « Plus tard » ou la croix (mémorisé sur le téléphone). Le vendeur ne la voit jamais. L'onglet Avis de la boutique reste l'autre chemin.
 - Rappel (demandé le 2026-12-05) : 1 h après la première réponse de la boutique, le client reçoit une notification « Note [boutique] ». Une seule fois par conversation, jamais si le client a déjà noté la boutique, si l'un a bloqué l'autre, si la boutique n'est plus active ou si la réponse date de plus de 7 jours. Un toucher ouvre la conversation avec la carte, même après « Plus tard ». Le délai se règle dans Admin → Réglages (0 à 7 jours, 60 min par défaut). Les conversations qui existaient déjà ne reçoivent pas de rappel (migration 0038).
+
+### Une publication reste 7 jours au plus (2026-12-05, demande du propriétaire)
+
+- Une publication validée reste en ligne 7 jours, puis expire (elle était en ligne 60 jours). Le réglage admin « Durée de vie d'une publication » accepte de 1 à 7 jours : la base refuse plus long, quel que soit l'écran.
+- Les publications déjà en ligne gardent au plus 7 jours à partir du 2026-12-05 : aucune n'a disparu d'un coup. Les articles de vitrine n'expirent toujours pas.
+- Une publication expirée garde sa vidéo 30 jours, comme avant.
 
 ### Design, deuxième passe (2026-12-05)
 
