@@ -2175,7 +2175,12 @@ select public.test_expect_error($q$select public.save_shop_style('rose', '{"font
 select public.test_expect_error($q$select public.save_shop_style('rose', '{"backdrop":"confetti"}')$q$, 'PLUS_REQUIRED');
 select public.test_expect_error($q$select public.save_shop_style('rose', '{"tags":["local","eco"]}')$q$, 'PLUS_REQUIRED');
 select public.test_expect_error($q$select public.save_shop_style('rose', '{"banner":"Soldes"}')$q$, 'PLUS_REQUIRED');
-select public.test_expect_error($q$select public.save_shop_style('rose', '{"grid":2}')$q$, 'PLUS_REQUIRED');
+-- 0042: the two big cards are free, and the default of a look that does not say otherwise
+do $$ begin
+  assert (public.save_shop_style('rose', '{"grid":3}'))->>'grid' = '3', 'three columns, free';
+  assert (public.save_shop_style('rose', '{"grid":2}'))->>'grid' = '2', 'two big cards, free';
+  assert (public.save_shop_style('rose', '{}'))->>'grid' = '2', 'two big cards by default';
+end $$;
 select public.test_expect_error($q$select public.admin_grant_plus(auth.uid(), 30)$q$, 'NOT_ALLOWED');
 reset role;
 -- an admin offers Bizz+

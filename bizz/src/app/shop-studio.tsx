@@ -252,10 +252,10 @@ function StudioForm({ shop }: { shop: Shop }) {
         </View>
       </Section>
 
-      <Section title={fr.studio.sections.grid} plus={locked}>
+      <Section title={fr.studio.sections.grid}>
         <View style={styles.wrap}>
-          <Chip label={fr.studio.grid3} selected={style.grid === 3} onPress={() => set('grid', 3)} testID="studio-grid-3" />
           <Chip label={fr.studio.grid2} selected={style.grid === 2} onPress={() => set('grid', 2)} testID="studio-grid-2" />
+          <Chip label={fr.studio.grid3} selected={style.grid === 3} onPress={() => set('grid', 3)} testID="studio-grid-3" />
         </View>
       </Section>
 

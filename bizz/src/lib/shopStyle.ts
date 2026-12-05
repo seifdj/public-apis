@@ -33,7 +33,7 @@ export interface ShopStyle {
   backdrop: Backdrop;
   frame: Frame;
   font: NameFont;
-  /** Photo grid: 3 columns, or 2 large ones (Bizz+). */
+  /** Photo grid: 2 big cards with the title and the price (default), or 3 columns. Free either way. */
   grid: 2 | 3;
   /** Articles shown in "À la une" above the tabs. */
   pinned: string[];
@@ -44,7 +44,7 @@ export interface ShopStyle {
   coverZoom: boolean;
 }
 
-export const DEFAULT_STYLE: ShopStyle = { color2: null, backdrop: 'plain', frame: 'circle', font: 'default', grid: 3, pinned: [], tags: [], banner: null, coverZoom: false };
+export const DEFAULT_STYLE: ShopStyle = { color2: null, backdrop: 'plain', frame: 'circle', font: 'default', grid: 2, pinned: [], tags: [], banner: null, coverZoom: false };
 
 const isIn = <T extends string>(list: readonly T[], v: unknown): v is T => typeof v === 'string' && (list as readonly string[]).includes(v);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -60,7 +60,7 @@ export function parseStyle(raw: unknown): ShopStyle {
     backdrop: isIn(BACKDROPS, o.backdrop) ? o.backdrop : 'plain',
     frame: isIn(FRAMES, o.frame) ? o.frame : 'circle',
     font: isIn(NAME_FONTS, o.font) ? o.font : 'default',
-    grid: o.grid === 2 ? 2 : 3,
+    grid: o.grid === 3 ? 3 : 2,
     pinned,
     tags,
     banner: banner || null,
@@ -73,7 +73,7 @@ export function toStyleJson(s: ShopStyle): Record<string, unknown> {
   return { color2: s.color2, backdrop: s.backdrop, frame: s.frame, font: s.font, grid: s.grid, pinned: s.pinned, tags: s.tags, banner: s.banner, cover_zoom: s.coverZoom };
 }
 
-export type PlusFeature = 'color' | 'color2' | 'backdrop' | 'frame' | 'font' | 'grid' | 'pinned' | 'tags' | 'banner' | 'coverZoom';
+export type PlusFeature = 'color' | 'color2' | 'backdrop' | 'frame' | 'font' | 'pinned' | 'tags' | 'banner' | 'coverZoom';
 
 /** The Bizz+ options a look uses, in display order. Empty: everything is free. */
 export function plusFeatures(color: string, s: ShopStyle): PlusFeature[] {
@@ -83,7 +83,6 @@ export function plusFeatures(color: string, s: ShopStyle): PlusFeature[] {
   if (!FREE_BACKDROPS.includes(s.backdrop)) used.push('backdrop');
   if (!FREE_FRAMES.includes(s.frame)) used.push('frame');
   if (!FREE_FONTS.includes(s.font)) used.push('font');
-  if (s.grid !== 3) used.push('grid');
   if (s.pinned.length > LIMITS.free.pinned) used.push('pinned');
   if (s.tags.length > LIMITS.free.tags) used.push('tags');
   if (s.banner) used.push('banner');
@@ -100,7 +99,7 @@ export function freeVersion(color: string, s: ShopStyle): { color: ShopColor; st
       backdrop: FREE_BACKDROPS.includes(s.backdrop) ? s.backdrop : 'tint',
       frame: 'circle',
       font: 'default',
-      grid: 3,
+      grid: s.grid,
       pinned: s.pinned.slice(0, LIMITS.free.pinned),
       tags: s.tags.slice(0, LIMITS.free.tags),
       banner: null,

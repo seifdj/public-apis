@@ -960,7 +960,6 @@ export const fr = {
       backdrop: 'le fond',
       frame: 'le cadre',
       font: 'la police',
-      grid: 'la grande grille',
       pinned: 'plus d’un article à la une',
       tags: 'plus d’une étiquette',
       banner: 'le bandeau',

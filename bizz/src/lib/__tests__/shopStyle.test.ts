@@ -22,7 +22,10 @@ test('parseStyle: defaults, unknown values ignored, limits kept', () => {
 test('plusFeatures: free looks use nothing paid', () => {
   assert.deepEqual(plusFeatures('rose', { ...DEFAULT_STYLE, backdrop: 'tint', pinned: [A], tags: ['local'] }), []);
   const all = plusFeatures('fuchsia', { color2: 'soleil', backdrop: 'confetti', frame: 'flower', font: 'script', grid: 2, pinned: [A, B], tags: ['local', 'eco'], banner: 'Promo', coverZoom: true });
-  assert.deepEqual(all, ['color', 'color2', 'backdrop', 'frame', 'font', 'grid', 'pinned', 'tags', 'banner', 'coverZoom']);
+  assert.deepEqual(all, ['color', 'color2', 'backdrop', 'frame', 'font', 'pinned', 'tags', 'banner', 'coverZoom']);
+  // the grid is free both ways (0042), two big cards by default
+  assert.equal(DEFAULT_STYLE.grid, 2);
+  assert.deepEqual(plusFeatures('rose', { ...DEFAULT_STYLE, grid: 3 }), []);
 });
 
 test('freeVersion and effectiveLook: Bizz+ shows everything, otherwise the free half', () => {
@@ -42,6 +45,8 @@ test('freeVersion and effectiveLook: Bizz+ shows everything, otherwise the free 
   assert.deepEqual(plusFeatures(free.color, free.style), []);
   assert.deepEqual(free.style.pinned, [A]);
   assert.equal(free.style.backdrop, 'tint');
+  assert.equal(free.style.grid, 2);
+  assert.equal(freeVersion('rose', { ...style, grid: 3 }).style.grid, 3);
   const future = new Date(Date.now() + 86400000).toISOString();
   const past = new Date(Date.now() - 1000).toISOString();
   assert.equal(effectiveLook('fuchsia', toStyleJson(style), future).style.font, 'poster');
