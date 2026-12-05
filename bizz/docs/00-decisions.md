@@ -340,6 +340,7 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Une publication validée reste en ligne 7 jours, puis expire (elle était en ligne 60 jours). Le réglage admin « Durée de vie d'une publication » accepte de 1 à 7 jours : la base refuse plus long, quel que soit l'écran.
 - Les publications déjà en ligne gardent au plus 7 jours à partir du 2026-12-05 : aucune n'a disparu d'un coup. Les articles de vitrine n'expirent toujours pas.
 - Une publication expirée garde sa vidéo 30 jours, comme avant.
+- Les 150 publications de démo sont renouvelées pour 7 jours chaque nuit (pg_cron `bizz-renew-demo-posts`, 3 h 17 UTC, migration 0040), pour que le fil reste rempli pendant les tests. Seuls les comptes de démo (`demo…@bizz.test`) sont concernés ; une fois supprimés avant le lancement, la tâche ne fait plus rien.
 
 ### Design, deuxième passe (2026-12-05)
 

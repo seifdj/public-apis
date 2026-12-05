@@ -1032,6 +1032,10 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - `quota.post_expiry_days` passe à 7 ; le contrôle des réglages (`private.app_settings_validate`) le borne de 1 à 7 jours (7 à 365 avant).
 - À la migration, les publications en ligne (hors vitrine) qui expiraient plus tard reçoivent `expires_at = now() + 7 jours`.
 
+## 7.27 Démo toujours en ligne (migration 0040)
+
+- `private.renew_demo_posts()` (pg_cron `bizz-renew-demo-posts`, chaque jour à 3 h 17 UTC) : les publications en ligne des comptes de démo (`demo…@bizz.test`, hors vitrine) qui expirent dans moins de 6 jours repartent pour 7 jours. Ne touche aucun autre compte. Fonction non exposée à l'API.
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :

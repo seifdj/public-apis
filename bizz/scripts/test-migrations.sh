@@ -29,6 +29,7 @@ create schema if not exists auth;
 create table if not exists auth.users (
   id uuid primary key,
   phone text,
+  email text,
   phone_confirmed_at timestamptz,
   raw_user_meta_data jsonb default '{}'
 );
@@ -2477,6 +2478,27 @@ do $$ begin assert private.send_review_prompts() = 1, 'back to 1 hour: sent'; en
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000007","role":"authenticated","app_metadata":{}}', false);
 select public.test_expect_error($q$select private.send_review_prompts()$q$, 'permission denied');
+reset role;
+
+-- 0040: the demo publications get 7 days again, the others never
+update auth.users set email = 'demo99@bizz.test' where id = (select owner_id from public.shops where slug = 'sweetcakes');
+update public.posts set deleted_at = null, status = 'available', visibility = 'visible', expires_at = now() + interval '1 day' where not is_showcase and author_id in (select owner_id from public.shops where slug = 'sweetcakes');
+update public.posts set expires_at = now() + interval '1 day' where not is_showcase and deleted_at is null and status <> 'expired' and author_id not in (select owner_id from public.shops where slug = 'sweetcakes');
+do $$ declare n integer;
+begin
+  assert exists (select 1 from public.posts p join public.shops s on s.owner_id = p.author_id where s.slug = 'sweetcakes' and not p.is_showcase), 'the test needs a demo publication';
+  n := private.renew_demo_posts();
+  assert n > 0, 'demo publications renewed';
+  assert not exists (select 1 from public.posts p join auth.users u on u.id = p.author_id
+                      where u.email like 'demo%@bizz.test' and not p.is_showcase and p.deleted_at is null and p.status <> 'expired'
+                        and p.expires_at < now() + interval '6 days 23 hours'), 'every demo publication has 7 days';
+  assert not exists (select 1 from public.posts p join auth.users u on u.id = p.author_id
+                      where u.email is distinct from 'demo99@bizz.test' and not p.is_showcase and p.deleted_at is null and p.status <> 'expired'
+                        and p.expires_at > now() + interval '2 days'), 'other publications untouched';
+  assert private.renew_demo_posts() = 0, 'nothing to do the same day';
+end $$;
+set role authenticated;
+select public.test_expect_error($q$select private.renew_demo_posts()$q$, 'permission denied');
 reset role;
 SQL
 
