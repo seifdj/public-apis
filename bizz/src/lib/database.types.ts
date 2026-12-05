@@ -397,6 +397,7 @@ export type Database = {
           last_message_preview: string | null
           last_post_id: string | null
           last_sender_id: string | null
+          review_prompted_at: string | null
           seller_id: string
           seller_unread: number
           shop_id: string
@@ -413,6 +414,7 @@ export type Database = {
           last_message_preview?: string | null
           last_post_id?: string | null
           last_sender_id?: string | null
+          review_prompted_at?: string | null
           seller_id: string
           seller_unread?: number
           shop_id: string
@@ -428,6 +430,7 @@ export type Database = {
           last_message_preview?: string | null
           last_post_id?: string | null
           last_sender_id?: string | null
+          review_prompted_at?: string | null
           seller_id?: string
           seller_unread?: number
           shop_id?: string

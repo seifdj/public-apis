@@ -2422,6 +2422,61 @@ do $$ begin
 end $$;
 update public.app_settings set value = 'false' where key = 'features.video';
 update public.app_settings set value = '1' where key = 'quota.free_daily';
+
+-- 0038: "rate the shop" reminder, once, a while after the shop's first reply, only without a review
+reset role;
+insert into auth.users (id, phone, phone_confirmed_at) values ('00000000-0000-0000-0000-000000000007', '+33600000007', now());
+update public.profiles set username = 'rp_client', display_name = 'Rp' where id = '00000000-0000-0000-0000-000000000007';
+update public.shops set status = 'active', deleted_at = null where slug = 'sweetcakes';
+with c as (
+  insert into public.conversations (shop_id, client_id, seller_id)
+  select s.id, '00000000-0000-0000-0000-000000000007', s.owner_id from public.shops s where s.slug = 'sweetcakes'
+  returning id)
+insert into public.test_ids select 'rp_conv', c.id from c;
+insert into public.messages (conversation_id, sender_id, kind, body)
+  select c.id, c.client_id, 'text', 'Bonjour, dispo samedi ?' from public.conversations c where c.id = (select v from public.test_ids where k = 'rp_conv');
+do $$ begin
+  assert private.send_review_prompts() = 0, 'the shop has not answered: nothing';
+end $$;
+insert into public.messages (conversation_id, sender_id, kind, body)
+  select c.id, c.seller_id, 'text', 'Oui, à 14 h.' from public.conversations c where c.id = (select v from public.test_ids where k = 'rp_conv');
+do $$ begin
+  assert private.send_review_prompts() = 0, 'answered a moment ago: too early';
+  assert (select review_prompted_at is null from public.conversations where id = (select v from public.test_ids where k = 'rp_conv')), 'not marked yet';
+end $$;
+update public.messages set created_at = now() - interval '2 hours' where conversation_id = (select v from public.test_ids where k = 'rp_conv');
+do $$ declare n public.notifications;
+begin
+  assert private.send_review_prompts() = 1, 'answered 2 hours ago: one reminder';
+  select * into n from public.notifications where user_id = '00000000-0000-0000-0000-000000000007' and data->>'rate' = 'true';
+  assert n.kind = 'system' and n.data->>'conversation_id' = (select v from public.test_ids where k = 'rp_conv')::text and n.data->>'as' = 'client', 'it opens the conversation on the client side: ' || n.data::text;
+  assert n.title like 'Note %', 'title names the shop: ' || n.title;
+  assert private.send_review_prompts() = 0, 'only once';
+  assert (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-000000000007' and data->>'rate' = 'true') = 1, 'no second reminder';
+end $$;
+-- already reviewed: no reminder
+update public.conversations set review_prompted_at = null where id = (select v from public.test_ids where k = 'rp_conv');
+insert into public.reviews (shop_id, author_id, rating, conversation_id)
+  select c.shop_id, c.client_id, 5, c.id from public.conversations c where c.id = (select v from public.test_ids where k = 'rp_conv');
+do $$ begin assert private.send_review_prompts() = 0, 'already reviewed: nothing'; end $$;
+-- an exchange more than 7 days old: no reminder
+delete from public.reviews where author_id = '00000000-0000-0000-0000-000000000007';
+update public.messages set created_at = now() - interval '8 days' where conversation_id = (select v from public.test_ids where k = 'rp_conv');
+do $$ begin assert private.send_review_prompts() = 0, 'too old: nothing'; end $$;
+-- blocked: no reminder
+update public.messages set created_at = now() - interval '2 hours' where conversation_id = (select v from public.test_ids where k = 'rp_conv');
+insert into public.blocks (blocker_id, blocked_id) values ('00000000-0000-0000-0000-000000000007', (select owner_id from public.shops where slug = 'sweetcakes'));
+do $$ begin assert private.send_review_prompts() = 0, 'blocked: nothing'; end $$;
+delete from public.blocks where blocker_id = '00000000-0000-0000-0000-000000000007';
+-- the delay comes from the admin setting
+update public.app_settings set value = '180' where key = 'reviews.prompt_delay_minutes';
+do $$ begin assert private.send_review_prompts() = 0, '3 hours asked, 2 hours passed: wait'; end $$;
+update public.app_settings set value = '60' where key = 'reviews.prompt_delay_minutes';
+do $$ begin assert private.send_review_prompts() = 1, 'back to 1 hour: sent'; end $$;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000007","role":"authenticated","app_metadata":{}}', false);
+select public.test_expect_error($q$select private.send_review_prompts()$q$, 'permission denied');
+reset role;
 SQL
 
 $PSQL -c "drop database $DB" >/dev/null

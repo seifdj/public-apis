@@ -15,6 +15,8 @@ export interface RateInConversationProps {
   shopName: string;
   /** The client wrote and the shop answered: from the second message of the exchange. */
   exchanged: boolean;
+  /** Opened from the reminder notification: the card shows even if it was put off with "Plus tard". */
+  fromReminder?: boolean;
 }
 
 /**
@@ -23,7 +25,7 @@ export interface RateInConversationProps {
  * that note. The card leaves once the review is written, or for good with "Plus tard". The server
  * checks the same rule again when the review is saved (`save_review`).
  */
-export function RateInConversation({ shopId, shopName, exchanged }: RateInConversationProps) {
+export function RateInConversation({ shopId, shopName, exchanged, fromReminder = false }: RateInConversationProps) {
   // asked only once the exchange exists, so the status is fetched right after the shop's reply
   const status = useReviewStatus(exchanged ? shopId : undefined).data;
   const dismissed = useUiStore((s) => s.reviewPromptsDismissed.includes(shopId));
@@ -49,7 +51,7 @@ export function RateInConversation({ shopId, shopName, exchanged }: RateInConver
       </GlassCard>
     );
   }
-  if (!exchanged || dismissed || !status?.can_review || status.review) return null;
+  if (!exchanged || (dismissed && !fromReminder) || !status?.can_review || status.review) return null;
 
   return (
     <GlassCard padding={spacing.lg} style={styles.card} testID="rate-prompt">

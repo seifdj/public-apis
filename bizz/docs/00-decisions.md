@@ -333,6 +333,7 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Dès le 2e message de l'échange (le client a écrit et la boutique a répondu), une carte apparaît dans la conversation, côté client, sous le dernier message : « Ton échange avec …, ça s'est passé comment ? » et cinq étoiles. Une étoile ouvre la feuille d'avis avec cette note, commentaire facultatif.
 - C'est la même règle que le serveur vérifie déjà pour accepter un avis (`save_review`) : rien ne change côté base. Un avis par boutique, modifiable 7 jours.
 - La carte disparaît une fois l'avis publié (« Merci, ta note est publiée »), ou pour de bon avec « Plus tard » ou la croix (mémorisé sur le téléphone). Le vendeur ne la voit jamais. L'onglet Avis de la boutique reste l'autre chemin.
+- Rappel (demandé le 2026-12-05) : 1 h après la première réponse de la boutique, le client reçoit une notification « Note [boutique] ». Une seule fois par conversation, jamais si le client a déjà noté la boutique, si l'un a bloqué l'autre, si la boutique n'est plus active ou si la réponse date de plus de 7 jours. Un toucher ouvre la conversation avec la carte, même après « Plus tard ». Le délai se règle dans Admin → Réglages (0 à 7 jours, 60 min par défaut). Les conversations qui existaient déjà ne reçoivent pas de rappel (migration 0038).
 
 ### Design, deuxième passe (2026-12-05)
 

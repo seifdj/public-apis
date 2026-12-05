@@ -11,10 +11,10 @@ import type { AppNotification } from '@/lib/database.types';
 import { queryKeys } from '@/lib/queryClient';
 import { colors, spacing, tints } from '@/theme/theme';
 import { CutShape, EmptyState, GlassCard, PillButton, PressableScale, Screen, ScreenHeader, Text } from '@/ui';
-import { Bell, MessageCircle, Search } from '@/ui/icons';
+import { Bell, MessageCircle, Search, Star } from '@/ui/icons';
 
-function KindIcon({ kind }: { kind: AppNotification['kind'] }) {
-  const Icon = kind === 'search_alert' ? Search : kind === 'message' || kind === 'availability_request' ? MessageCircle : Bell;
+function KindIcon({ kind, rate }: { kind: AppNotification['kind']; rate: boolean }) {
+  const Icon = rate ? Star : kind === 'search_alert' ? Search : kind === 'message' || kind === 'availability_request' ? MessageCircle : Bell;
   return (
     <View style={styles.icon}>
       <CutShape color={kind === 'search_alert' ? tints[2] : tints[0]} cut="sm" />
@@ -62,7 +62,7 @@ export default function NotificationsScreen() {
                 style={[styles.row, i > 0 && styles.divider]}
                 testID="notification-row"
               >
-                <KindIcon kind={n.kind} />
+                <KindIcon kind={n.kind} rate={(n.data as { rate?: unknown } | null)?.rate === true} />
                 <View style={styles.flex}>
                   <View style={styles.line}>
                     <Text variant={n.read_at ? 'body' : 'bodyStrong'} numberOfLines={1} style={styles.flex}>

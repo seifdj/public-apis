@@ -73,7 +73,7 @@ export default function SettingsScreen() {
           {section(fr.admin.quotas, numbers(group('quota.')))}
           {section(fr.admin.prices, group('pricing.'), fr.admin.pricesNote)}
           {section(fr.admin.features, group('features.'))}
-          {section(fr.admin.rules, [...group('moderation.'), ...numbers(group('showcase.'))])}
+          {section(fr.admin.rules, [...group('moderation.'), ...numbers(group('showcase.')), ...numbers(group('reviews.'))])}
           <GlassCard style={styles.block} padding={spacing.md}>
             <Text variant="label" tone="secondary">
               {fr.admin.content}

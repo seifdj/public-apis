@@ -19,7 +19,7 @@ export async function markAllNotificationsRead(): Promise<void> {
 
 /** What a notification (in the list or tapped on the lock screen) points to. */
 export type NotificationTarget =
-  | { pathname: '/conversation/[id]'; params: { id: string; as: 'client' | 'seller' } }
+  | { pathname: '/conversation/[id]'; params: { id: string; as: 'client' | 'seller'; rate?: '1' } }
   | { pathname: '/post/[id]'; params: { id: string } }
   | { pathname: '/decisions' }
   | { pathname: '/(moderation)/queue' }
@@ -52,7 +52,8 @@ export function openRoute(open: string | null | undefined): Exclude<Notification
 
 export function notificationTarget(data: unknown): NotificationTarget {
   const d = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
-  if (typeof d.conversation_id === 'string') return { pathname: '/conversation/[id]', params: { id: d.conversation_id, as: d.as === 'seller' ? 'seller' : 'client' } };
+  // `rate`: the reminder to rate the shop; the conversation then shows its card even if it was put off with "Plus tard"
+  if (typeof d.conversation_id === 'string') return { pathname: '/conversation/[id]', params: { id: d.conversation_id, as: d.as === 'seller' ? 'seller' : 'client', ...(d.rate === true ? { rate: '1' as const } : {}) } };
   // `review` is used twice: with a shop it is a new review of my shop, alone it means posts wait for my validation
   if (d.review === true && typeof d.shop_slug === 'string') return { pathname: '/shop/[slug]', params: { slug: d.shop_slug } };
   if (d.review === true) return { pathname: '/(moderation)/queue' };

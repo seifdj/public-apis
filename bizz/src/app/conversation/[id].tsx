@@ -89,7 +89,7 @@ function Bubble({ message, mine, showMeta, onLongPress }: { message: Message; mi
 
 /** 8. Conversation : fil de messages en temps réel, demande de dispo avec la publication, photos, signalement et blocage. */
 export default function ConversationScreen() {
-  const params = useLocalSearchParams<{ id: string; as?: string }>();
+  const params = useLocalSearchParams<{ id: string; as?: string; rate?: string }>();
   const side: Side = params.as === 'seller' ? 'seller' : 'client';
   const router = useRouter();
   const userId = useUserId();
@@ -244,7 +244,7 @@ export default function ConversationScreen() {
         keyboardShouldPersistTaps="handled"
         ListEmptyComponent={messages.isPending ? <ActivityIndicator color={colors.primary} /> : undefined}
         // inverted list: the header sits at the bottom, under the newest message
-        ListHeaderComponent={side === 'client' && c.shop_name ? <RateInConversation shopId={c.shop_id} shopName={c.shop_name} exchanged={exchanged} /> : undefined}
+        ListHeaderComponent={side === 'client' && c.shop_name ? <RateInConversation shopId={c.shop_id} shopName={c.shop_name} exchanged={exchanged} fromReminder={params.rate === '1'} /> : undefined}
         renderItem={({ item, index }) => {
           const mine = item.sender_id === userId;
           const newer = list[index - 1];

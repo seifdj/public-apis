@@ -1021,6 +1021,12 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - `set_post_media` refuse une vidéo de la corbeille (`VIDEO_FAILED`).
 - 0037 : la vidéo d'une publication expirée depuis plus de 30 jours part aussi (`reason` post_expired). Une fois le fichier supprimé chez Mux, `video_trash_done` passe ses médias en `errored` sans `mux_playback_id` (l'app affiche « Vidéo supprimée » pour une publication expirée).
 
+## 7.25 Rappel « Note la boutique » (migration 0038)
+
+- `conversations.review_prompted_at` : date du rappel envoyé au client (une fois par conversation). Les conversations existantes avec une réponse de la boutique sont marquées à la migration, pour ne pas recevoir de rappel tardif.
+- Réglage `reviews.prompt_delay_minutes` (60 par défaut, borné de 0 à 10 080).
+- `private.send_review_prompts()` (pg_cron `bizz-review-prompts`, toutes les 10 min, 500 au plus par passage) : conversation dont la première réponse de la boutique (hors messages système) date de plus que le délai et de moins de 7 jours, où le client a écrit, sans avis du client sur cette boutique, boutique active, pas de blocage. Elle marque la conversation et insère une notification `system` avec `data = {conversation_id, as: 'client', rate: true}` (la notification part en push comme les autres). Fonction non exposée à l'API.
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :
