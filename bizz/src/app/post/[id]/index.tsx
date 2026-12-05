@@ -23,7 +23,7 @@ import { fr } from '@/i18n/fr';
 import type { PostStatus } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
 import { publicUrl } from '@/lib/media';
-import { colors, gradients, media, radius, spacing } from '@/theme/theme';
+import { colors, gradients, media, radius, shadows, spacing } from '@/theme/theme';
 import { Appear, Avatar, Chip, EmptyState, formatPrice, GlassCard, IconButton, PillButton, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
 
 const SELLER_STATUSES: Exclude<PostStatus, 'expired'>[] = ['available', 'reserved', 'sold'];
@@ -180,6 +180,12 @@ export default function PostScreen() {
             </Text>
           </View>
         ) : null}
+        {/* the price on the photo, right side: the photo fills most of the screen in the story format */}
+        <View style={[styles.priceOnPhoto, video && styles.priceOverVideo]} testID="post-price-photo">
+          <Text variant="h2" style={styles.priceText}>
+            {formatPrice(post.price_cents, post.price_mode)}
+          </Text>
+        </View>
         {status !== 'available' || (isOwner && post.is_showcase) ? (
           <View style={styles.badge}>
             {isOwner && post.is_showcase ? <StatusBadge kind="showcase" /> : null}
@@ -428,6 +434,9 @@ const styles = StyleSheet.create({
   ask: { flex: 1.6, alignSelf: 'auto' },
   counter: { position: 'absolute', right: spacing.md, bottom: spacing.md, backgroundColor: 'rgba(17, 17, 17, 0.7)', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
   badge: { position: 'absolute', left: spacing.screen, bottom: spacing.md, flexDirection: 'row', gap: spacing.xs },
+  priceOnPhoto: { position: 'absolute', right: spacing.screen, bottom: spacing.md, paddingHorizontal: spacing.md, paddingVertical: 2, borderRadius: 10, backgroundColor: colors.highlight, ...shadows.button },
+  // above the player controls
+  priceOverVideo: { bottom: 64 },
   title: { fontSize: 22, lineHeight: 28, letterSpacing: -0.4, marginTop: spacing.lg },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md },
   block: { marginTop: spacing.lg },
