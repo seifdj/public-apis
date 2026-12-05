@@ -366,4 +366,9 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Onglets soulignés : Vitrine, Publications, « Avis · n ». Le trait est encre, ou couleur de la boutique avec Bizz+. Des filtres par catégorie (« Tout · n » et les catégories) apparaissent quand l'onglet contient au moins deux catégories.
 - Grille : deux grandes cartes avec titre et prix sous la photo, pour toutes les boutiques et par défaut (gratuit depuis la migration 0042). « 3 colonnes » reste au choix dans « Personnaliser », photos aux coins arrondis avec un espace. Une boutique qui avait déjà enregistré son look garde sa grille.
 - Le visiteur garde en bas de l'écran « Une question sur un article ? » et le bouton « Écrire ».
-- Pas fait : « Répond en 1 h » (aucune donnée de temps de réponse pour l'instant).
+
+### « Répond en … » sur la page boutique (2026-12-05, demande du propriétaire)
+
+- Sous la note, la ville et les abonnés : « Répond en moins d’1 h », « Répond en quelques heures » (3 h au plus) ou « Répond en 1 jour », avec une petite horloge verte. Plus lent, ou pas encore connu : rien n'est affiché.
+- Le calcul : sur les 30 derniers jours, chaque demande d'un client (son premier message, ou le premier après une réponse de la boutique) compte jusqu'à la réponse suivante de la boutique. On garde la valeur du milieu (médiane), pour qu'une réponse très lente ne fausse pas tout. Une demande restée sans réponse plus de 24 h compte comme 48 h. Il faut au moins 3 demandes pour afficher quelque chose.
+- Recalculé chaque heure par la base (pg_cron `bizz-reply-times`, migration 0043) ; le vendeur ne peut pas le modifier.

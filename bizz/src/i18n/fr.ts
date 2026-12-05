@@ -879,6 +879,7 @@ export const fr = {
     askTitle: 'Une question sur un article ?',
     askHint: 'Écris directement à la boutique',
     write: 'Écrire',
+    replies: { hour: 'Répond en moins d’1 h', hours: 'Répond en quelques heures', day: 'Répond en 1 jour' },
     info: { delivery: 'Remise', terms: 'Frais et délai', payment: 'Paiement' },
   },
   studio: {

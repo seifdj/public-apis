@@ -2530,6 +2530,43 @@ select public.test_expect_error($q$select public.video_orphans_mark('{}'::jsonb)
 set role authenticated;
 select public.test_expect_error($q$select public.video_orphans_mark('[]'::jsonb)$q$, 'permission denied');
 reset role;
+
+-- 0043: the usual time a shop takes to answer, median over 30 days, from 3 requests
+do $$ declare v_shop uuid; v_seller uuid; v_client uuid; v_conv uuid; v_other uuid; begin
+  select s.id, s.owner_id into v_shop, v_seller from public.shops s
+   where s.deleted_at is null and not exists (select 1 from public.conversations c where c.shop_id = s.id) order by s.created_at limit 1;
+  assert v_shop is not null, 'the test needs a shop without conversation';
+  select p.id into v_client from public.profiles p
+   where p.id <> v_seller and not exists (select 1 from public.conversations c where c.shop_id = v_shop and c.client_id = p.id) limit 1;
+  insert into public.conversations (shop_id, client_id, seller_id) values (v_shop, v_client, v_seller) returning id into v_conv;
+  insert into public.messages (conversation_id, sender_id, body, created_at) values
+    (v_conv, v_client, 'r1', now() - interval '40 days'),                          -- out of the window
+    (v_conv, v_client, 'a', now() - interval '3 days'),
+    (v_conv, v_seller, 'b', now() - interval '3 days' + interval '20 minutes'),     -- 20 min
+    (v_conv, v_client, 'c', now() - interval '2 days'),
+    (v_conv, v_client, 'c2', now() - interval '2 days' + interval '5 minutes'),     -- same request
+    (v_conv, v_seller, 'd', now() - interval '2 days' + interval '40 minutes'),     -- 40 min
+    (v_conv, v_seller, 'd2', now() - interval '2 days' + interval '50 minutes');
+  perform private.refresh_reply_times();
+  assert (select reply_minutes from public.shops where id = v_shop) is null, 'two requests: nothing yet';
+  insert into public.messages (conversation_id, sender_id, body, created_at) values
+    (v_conv, v_client, 'e', now() - interval '30 hours'),
+    (v_conv, v_seller, 'f', now() - interval '28 hours'),                            -- 120 min
+    (v_conv, v_client, 'h', now() - interval '27 hours'),                            -- never answered: 48 h
+    (v_conv, v_client, 'g', now() - interval '2 hours');                             -- same turn as h
+  assert private.refresh_reply_times() >= 1, 'a shop changed';
+  assert (select reply_minutes from public.shops where id = v_shop) = 80, 'median of 20, 40, 120, 2880: ' || (select reply_minutes from public.shops where id = v_shop);
+  assert private.refresh_reply_times() = 0, 'nothing rewritten when nothing changed';
+  select id into v_other from public.shops where id <> v_shop and not exists (select 1 from public.conversations c where c.shop_id = shops.id) limit 1;
+  assert v_other is null or (select reply_minutes from public.shops where id = v_other) is null, 'no conversation: nothing';
+  delete from public.conversations where id = v_conv;
+  perform private.refresh_reply_times();
+  assert (select reply_minutes from public.shops where id = v_shop) is null, 'cleared once the requests are gone';
+end $$;
+set role authenticated;
+select public.test_expect_error($q$select private.refresh_reply_times()$q$, 'permission denied');
+select public.test_expect_error($q$update public.shops set reply_minutes = 1 where owner_id = auth.uid()$q$, 'permission denied');
+reset role;
 SQL
 
 $PSQL -c "drop database $DB" >/dev/null

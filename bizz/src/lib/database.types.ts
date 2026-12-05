@@ -1990,6 +1990,7 @@ export type Database = {
           posts_count: number
           rating_avg: number | null
           rating_count: number
+          reply_minutes: number | null
           ships: boolean
           slug: string
           snapchat: string | null
@@ -2029,6 +2030,7 @@ export type Database = {
           posts_count?: number
           rating_avg?: number | null
           rating_count?: number
+          reply_minutes?: number | null
           ships?: boolean
           slug: string
           snapchat?: string | null
@@ -2067,6 +2069,7 @@ export type Database = {
           posts_count?: number
           rating_avg?: number | null
           rating_count?: number
+          reply_minutes?: number | null
           ships?: boolean
           slug?: string
           snapchat?: string | null

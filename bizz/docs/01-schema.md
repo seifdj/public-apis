@@ -1047,6 +1047,12 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - `private.clean_shop_style` : un look sans `grid` est enregistré avec `2` (deux grandes cartes), au lieu de `3`.
 - `private.style_plus_features` ne compte plus `grid` : `save_shop_style` accepte 2 ou 3 sans Bizz+. Les looks déjà enregistrés gardent leur grille.
 
+## 7.30 Temps de réponse des boutiques (migration 0043)
+
+- `shops.reply_minutes integer` (null par défaut) : médiane sur 30 jours du délai entre une demande du client (premier message, ou premier après un message de la boutique) et le message suivant de la boutique, en minutes. Une demande sans réponse depuis plus de 24 h compte 2 880 ; plus récente, elle n'est pas comptée. Null sous 3 demandes. Pas de droit d'écriture pour les membres.
+- `private.refresh_reply_times()` recalcule toutes les boutiques et n'écrit que celles qui changent (pg_cron `bizz-reply-times`, chaque heure à la 37e minute). Index `messages_recent (created_at)`.
+- L'app affiche « moins d’1 h » (≤ 60), « quelques heures » (≤ 180), « 1 jour » (≤ 1 440), rien au-delà (`src/lib/replyTime.ts`).
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :

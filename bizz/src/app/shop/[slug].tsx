@@ -20,10 +20,11 @@ import { ShopHero } from '@/features/studio/ShopHero';
 import { fr } from '@/i18n/fr';
 import { shopLink } from '@/lib/links';
 import { cleanOfferTypes } from '@/lib/offer';
+import { replySpeed } from '@/lib/replyTime';
 import { effectiveLook } from '@/lib/shopStyle';
 import { colors, fonts, radius, shopThemes, spacing } from '@/theme/theme';
 import { Chip, EmptyState, IconButton, PillButton, PressableScale, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
-import { ChevronLeft, Ellipsis, Pencil, Plus, Share2, Sparkles, Star } from '@/ui/icons';
+import { ChevronLeft, Clock, Ellipsis, Pencil, Plus, Share2, Sparkles, Star } from '@/ui/icons';
 
 type Tab = 'showcase' | 'posts' | 'reviews';
 const tabLabels: Record<Tab, string> = { showcase: fr.shop.tabShowcase, posts: fr.shop.tabPosts, reviews: fr.shop.tabReviews };
@@ -113,6 +114,7 @@ export default function ShopScreen() {
   const rated = shop.rating_count > 0 && shop.rating_avg !== null;
   const share = () => void Share.share({ message: `${fr.shop.shareText(shop.name, shop.slug, fr.common.appName)}\n${shopLink(shop.slug)}` }).catch(() => {});
   const meta = [city ? formatCity(city) : null, fr.shop.followersCount(shop.followers_count)].filter(Boolean).join(' · ');
+  const speed = replySpeed(shop.reply_minutes);
   const tabColor = look.plus ? (color2 ?? color) : colors.text;
   return (
     <Screen
@@ -193,6 +195,14 @@ export default function ShopScreen() {
             {meta}
           </Text>
         </View>
+        {speed ? (
+          <View style={styles.reply} testID="shop-reply">
+            <Clock color={colors.success} size={13} />
+            <Text variant="caption" style={styles.replyText}>
+              {fr.shop.replies[speed]}
+            </Text>
+          </View>
+        ) : null}
         {offers ? (
           <Text variant="caption" style={styles.offers} testID="shop-offers">
             {offers}
@@ -296,6 +306,8 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'center', marginTop: spacing.xs },
   rating: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   ratingValue: { fontFamily: fonts.bodySemibold, color: colors.text },
+  reply: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
+  replyText: { color: colors.text },
   offers: { fontFamily: fonts.bodySemibold, marginTop: 2 },
   bio: { marginTop: spacing.sm },
   // underline tabs: the open one in ink (in the shop colour with Bizz+)
