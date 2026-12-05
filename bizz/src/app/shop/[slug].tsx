@@ -1,44 +1,32 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatCity } from '@/features/account/CityPicker';
 import { useCity } from '@/features/account/hooks';
 import { useUserId } from '@/features/auth/AuthProvider';
-import { useShopBySlug, useShopPosts } from '@/features/posts/hooks';
-import { PostTile } from '@/features/posts/PostTile';
-import { ReviewsTab } from '@/features/reviews/ReviewsTab';
+import { ShopInfoCards } from '@/features/delivery/ShopInfoCards';
+import { ShopLinksRow } from '@/features/links/ShopLinksRow';
 import { useContactSeller } from '@/features/messages/useContactSeller';
+import { useCategories, useShopBySlug, useShopPosts } from '@/features/posts/hooks';
+import { PostTile } from '@/features/posts/PostTile';
+import { ShopItemCard } from '@/features/posts/ShopItemCard';
+import { ReviewsTab } from '@/features/reviews/ReviewsTab';
 import { ContentMenu } from '@/features/social/ContentMenu';
 import { useIsFollowing, useSocialActions } from '@/features/social/hooks';
-import { DeliveryLines } from '@/features/delivery/DeliveryLines';
-import { ShopWebsite } from '@/features/links/ShopWebsite';
 import { PinnedRow } from '@/features/studio/PinnedRow';
 import { ShopHero } from '@/features/studio/ShopHero';
 import { fr } from '@/i18n/fr';
+import { shopLink } from '@/lib/links';
 import { cleanOfferTypes } from '@/lib/offer';
 import { effectiveLook } from '@/lib/shopStyle';
-import { colors, fonts, radius, shadows, shopThemes, spacing } from '@/theme/theme';
+import { colors, fonts, radius, shopThemes, spacing } from '@/theme/theme';
 import { Chip, EmptyState, IconButton, PillButton, PressableScale, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
-import { ArrowRight, ChevronLeft, Ellipsis, MapPin, Pencil, Plus, Sparkles, Star } from '@/ui/icons';
+import { ChevronLeft, Ellipsis, Pencil, Plus, Share2, Sparkles, Star } from '@/ui/icons';
 
 type Tab = 'showcase' | 'posts' | 'reviews';
 const tabLabels: Record<Tab, string> = { showcase: fr.shop.tabShowcase, posts: fr.shop.tabPosts, reviews: fr.shop.tabReviews };
-
-function Counter({ value, label, star = false }: { value: string; label: string; star?: boolean }) {
-  return (
-    <View style={styles.counter}>
-      <View style={styles.counterValue}>
-        <Text variant="h3">{value}</Text>
-        {star ? <Star color={colors.accent} fill={colors.accent} size={14} /> : null}
-      </View>
-      <Text variant="caption" tone="secondary" numberOfLines={1}>
-        {label}
-      </Text>
-    </View>
-  );
-}
 
 /** Owner-only first tile of the showcase grid: adds an article without publishing it in the feed. */
 function AddTile({ onPress }: { onPress: () => void }) {
@@ -55,10 +43,12 @@ function AddTile({ onPress }: { onPress: () => void }) {
 }
 
 /**
- * 6. Profil boutique, présenté comme un profil, dans le look choisi au studio (fond, bandeau, cadre, police,
- * étiquettes, À la une ; la version gratuite sans Bizz+) : le pseudo en haut, l'avatar avec les chiffres à côté, le nom, la ville, la bio, les deux actions, les liens,
- * puis trois onglets : Vitrine (articles ajoutés directement à la boutique), Publications (passées par
- * le fil), Avis. Les photos sont en grille serrée de trois colonnes, d'un bord à l'autre.
+ * 6. Profil boutique, dans le look choisi au studio : la couverture d'un bord à l'autre (photo ou couleur),
+ * une feuille blanche arrondie qui monte dessus avec la photo de profil à cheval, Suivre (ou Modifier pour
+ * le vendeur), le nom, une ligne note · ville · abonnés, la bio, le site et les réseaux en petits ronds,
+ * remise / frais / paiement en trois cartes. Puis À la une, trois onglets soulignés (Vitrine, Publications,
+ * Avis), des filtres par catégorie quand il y en a plusieurs, et la grille : trois colonnes arrondies, ou
+ * deux grandes cartes avec titre et prix (Bizz+). Le visiteur garde « Écrire » en bas de l'écran.
  */
 export default function ShopScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
@@ -73,6 +63,8 @@ export default function ShopScreen() {
   const posts = useShopPosts(shop?.id);
   const [chosenTab, setChosenTab] = useState<Tab | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [category, setCategory] = useState<number | null>(null);
+  const categories = useCategories().data ?? [];
   const following = useIsFollowing(shop?.id).data ?? false;
   const { follow } = useSocialActions();
   const contact = useContactSeller();
@@ -96,18 +88,15 @@ export default function ShopScreen() {
   }
 
   const isOwner = shop.owner_id === userId;
-  const whatsappDigits = (shop.whatsapp ?? '').replace(/\D/g, '').replace(/^0/, '33');
-  const links: { label: string; url: string }[] = [];
-  if (shop.instagram) links.push({ label: fr.openShop.instagram, url: `https://instagram.com/${shop.instagram}` });
-  if (shop.snapchat) links.push({ label: fr.openShop.snapchat, url: `https://www.snapchat.com/add/${shop.snapchat}` });
-  if (shop.tiktok) links.push({ label: fr.openShop.tiktok, url: `https://www.tiktok.com/@${shop.tiktok}` });
-  if (shop.whatsapp) links.push({ label: fr.openShop.whatsapp, url: `https://wa.me/${whatsappDigits}` });
   const all = posts.data ?? [];
   const showcase = all.filter((p) => p.is_showcase);
   // a visitor only sees the Vitrine tab when there is something in it; it opens first when it does
   const tabs: Tab[] = isOwner || showcase.length > 0 ? ['showcase', 'posts', 'reviews'] : ['posts', 'reviews'];
   const tab: Tab = chosenTab && tabs.includes(chosenTab) ? chosenTab : showcase.length > 0 ? 'showcase' : 'posts';
-  const list = tab === 'showcase' ? showcase : all.filter((p) => !p.is_showcase);
+  const tabList = tab === 'showcase' ? showcase : all.filter((p) => !p.is_showcase);
+  // the categories present in this tab, in the app's order; the filter row shows when there are two or more
+  const filters = categories.filter((c) => tabList.some((p) => p.category_id === c.id));
+  const list = category === null ? tabList : tabList.filter((p) => p.category_id === category);
   const addToShowcase = () => router.push({ pathname: '/publish', params: { to: 'showcase' } });
   const look = effectiveLook(shop.theme, shop.style, shop.plus_until);
   const color = shopThemes[look.color];
@@ -122,8 +111,28 @@ export default function ShopScreen() {
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   const rated = shop.rating_count > 0 && shop.rating_avg !== null;
+  const share = () => void Share.share({ message: `${fr.shop.shareText(shop.name, shop.slug, fr.common.appName)}\n${shopLink(shop.slug)}` }).catch(() => {});
+  const meta = [city ? formatCity(city) : null, fr.shop.followersCount(shop.followers_count)].filter(Boolean).join(' · ');
+  const tabColor = look.plus ? (color2 ?? color) : colors.text;
   return (
-    <Screen style={styles.screen}>
+    <Screen
+      style={styles.screen}
+      footer={
+        isOwner ? null : (
+          <View style={styles.ask}>
+            <View style={styles.flex}>
+              <Text variant="label" numberOfLines={1}>
+                {fr.shop.askTitle}
+              </Text>
+              <Text variant="caption" tone="secondary" numberOfLines={1}>
+                {fr.shop.askHint}
+              </Text>
+            </View>
+            <PillButton label={fr.shop.write} variant="accent" size="sm" loading={contact.busy} onPress={() => void contact.open({ shopId: shop.id })} testID="shop-message" />
+          </View>
+        )
+      }
+    >
       <ShopHero
         name={shop.name}
         avatarUrl={shop.avatar_url}
@@ -132,75 +141,66 @@ export default function ShopScreen() {
         color={color}
         color2={color2}
         style={look.style}
+        coverHeight={196 + insets.top}
         top={
           <View style={[styles.bar, { marginTop: insets.top }]}>
-            <IconButton variant="plain" size={44} label={fr.common.back} icon={<ChevronLeft color={colors.text} size={24} />} onPress={goBack} />
-            <View style={styles.barTitle}>
-              <Text variant="h3" numberOfLines={1}>
-                {shop.slug}
-              </Text>
-              {shop.is_founder ? <StatusBadge kind="founder" /> : null}
-              {look.plus ? <StatusBadge kind="plus" /> : null}
+            <IconButton size={40} label={fr.common.back} icon={<ChevronLeft color={colors.text} size={22} />} onPress={goBack} />
+            <View style={styles.barRight}>
+              <IconButton size={40} label={fr.shop.share} icon={<Share2 color={colors.text} size={18} />} onPress={share} testID="shop-share" />
+              {isOwner ? null : <IconButton size={40} label={fr.feed.more} icon={<Ellipsis color={colors.text} size={20} />} onPress={() => setMenuOpen(true)} testID="shop-more" />}
             </View>
-            {isOwner ? (
-              <View style={styles.barSpace} />
-            ) : (
-              <IconButton variant="plain" size={44} label={fr.feed.more} icon={<Ellipsis color={colors.text} size={22} />} onPress={() => setMenuOpen(true)} testID="shop-more" />
-            )}
           </View>
         }
-        aside={
-          <View style={styles.counters}>
-            <Counter value={String(shop.posts_count)} label={fr.shop.posts} />
-            <Counter value={String(shop.followers_count)} label={fr.shop.followers} />
-            <Counter value={rated ? shop.rating_avg!.toFixed(1).replace('.', ',') : fr.shop.noRating} label={rated ? fr.reviews.count(shop.rating_count) : fr.shop.rating} star={rated} />
-          </View>
+        action={
+          isOwner ? (
+            <>
+              <PillButton label={fr.shop.editShort} variant="secondary" size="sm" icon={<Pencil color={colors.primary} size={15} />} onPress={() => router.push('/shop-edit')} testID="shop-edit" />
+              <IconButton variant="plain" size={40} label={fr.studio.customize} icon={<Sparkles color={colors.text} size={18} />} onPress={() => router.push('/shop-studio')} style={styles.soft} testID="shop-customize" />
+            </>
+          ) : (
+            <PillButton
+              label={following ? fr.feed.following : fr.shop.follow}
+              variant={following ? 'secondary' : 'primary'}
+              size="sm"
+              onPress={() => follow.mutate({ shopId: shop.id, following: !following })}
+              testID="shop-follow"
+            />
+          )
+        }
+        badges={
+          <>
+            {shop.is_founder ? <StatusBadge kind="founder" /> : null}
+            {look.plus ? <StatusBadge kind="plus" /> : null}
+          </>
         }
       >
+        <View style={styles.meta}>
+          {rated ? (
+            <View style={styles.rating}>
+              <Star color={colors.accent} fill={colors.accent} size={13} />
+              <Text variant="caption" style={styles.ratingValue}>
+                {shop.rating_avg!.toFixed(1).replace('.', ',')}
+              </Text>
+              <Text variant="caption" tone="secondary">
+                {`(${shop.rating_count})`}
+              </Text>
+              <Text variant="caption" tone="secondary">
+                {' · '}
+              </Text>
+            </View>
+          ) : null}
+          <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.flexShrink}>
+            {meta}
+          </Text>
+        </View>
         {offers ? (
           <Text variant="caption" style={styles.offers} testID="shop-offers">
             {offers}
           </Text>
         ) : null}
-        {city ? (
-          <View style={styles.city}>
-            <MapPin color={colors.textSecondary} size={13} />
-            <Text variant="caption" tone="secondary">
-              {formatCity(city)}
-            </Text>
-          </View>
-        ) : null}
-        <DeliveryLines shop={shop} />
         {shop.bio ? <Text style={styles.bio}>{shop.bio}</Text> : null}
-
-        <View style={styles.actions}>
-          {isOwner ? (
-            <>
-              <PillButton label={fr.shop.edit} variant="secondary" icon={<Pencil color={colors.primary} size={16} />} onPress={() => router.push('/shop-edit')} style={styles.flex} testID="shop-edit" />
-              <PillButton label={fr.studio.customize} variant="secondary" icon={<Sparkles color={colors.primary} size={16} />} onPress={() => router.push('/shop-studio')} style={styles.flex} testID="shop-customize" />
-            </>
-          ) : (
-            <>
-              <PillButton
-                label={following ? fr.feed.following : fr.shop.follow}
-                variant={following ? 'secondary' : 'primary'}
-                onPress={() => follow.mutate({ shopId: shop.id, following: !following })}
-                style={styles.flex}
-                testID="shop-follow"
-              />
-              <PillButton label={fr.shop.message} variant="secondary" loading={contact.busy} onPress={() => void contact.open({ shopId: shop.id })} style={styles.flex} testID="shop-message" />
-            </>
-          )}
-        </View>
-
-        {links.length > 0 ? (
-          <View style={styles.links}>
-            {links.map((l) => (
-              <Chip key={l.label} label={l.label} icon={<ArrowRight color={colors.text} size={14} />} onPress={() => void Linking.openURL(l.url).catch(() => {})} />
-            ))}
-          </View>
-        ) : null}
-        <ShopWebsite shopId={shop.id} isOwner={isOwner} />
+        <ShopLinksRow shop={shop} isOwner={isOwner} />
+        <ShopInfoCards shop={shop} />
       </ShopHero>
 
       <PinnedRow posts={pinned} color={color} onOpen={openPost} />
@@ -212,16 +212,29 @@ export default function ShopScreen() {
             accessibilityRole="tab"
             accessibilityState={{ selected: tab === t }}
             aria-selected={tab === t}
-            onPress={() => setChosenTab(t)}
-            style={[styles.tab, tab === t && styles.tabOn, tab === t && look.plus ? { backgroundColor: color2 ?? color } : null]}
+            onPress={() => {
+              setChosenTab(t);
+              setCategory(null);
+            }}
+            style={styles.tab}
             testID={`shop-tab-${t}`}
           >
             <Text variant={tab === t ? 'bodyStrong' : 'body'} tone={tab === t ? 'default' : 'secondary'} style={styles.tabLabel}>
-              {tabLabels[t]}
+              {t === 'reviews' ? fr.shop.reviewsTab(shop.rating_count) : tabLabels[t]}
             </Text>
+            <View style={[styles.tabLine, tab === t ? { backgroundColor: tabColor } : null]} />
           </Pressable>
         ))}
       </View>
+
+      {tab !== 'reviews' && filters.length >= 2 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters} testID="shop-filters">
+          <Chip label={`${fr.shop.all} · ${tabList.length}`} selected={category === null} onPress={() => setCategory(null)} />
+          {filters.map((c) => (
+            <Chip key={c.id} label={c.label} selected={category === c.id} onPress={() => setCategory(c.id)} />
+          ))}
+        </ScrollView>
+      ) : null}
 
       {tab === 'reviews' ? (
         <View style={styles.padded}>
@@ -229,7 +242,7 @@ export default function ShopScreen() {
         </View>
       ) : posts.isPending ? (
         <ActivityIndicator color={colors.primary} style={styles.loader} />
-      ) : list.length === 0 ? (
+      ) : list.length === 0 && !(tab === 'showcase' && isOwner && tabList.length > 0) ? (
         <View style={styles.padded}>
           {tab === 'showcase' ? (
             <EmptyState title={fr.showcase.emptyOwnerTitle} description={fr.showcase.emptyOwnerBody} actionLabel={fr.showcase.addShort} onAction={addToShowcase} />
@@ -238,10 +251,18 @@ export default function ShopScreen() {
           )}
         </View>
       ) : (
-        <View style={styles.grid} testID={tab === 'showcase' ? 'shop-showcase' : 'shop-grid'}>
+        <View style={[styles.grid, { gap: columns === 2 ? spacing.lg : 6 }]} testID={tab === 'showcase' ? 'shop-showcase' : 'shop-grid'}>
           {rows.map((row, i) => (
-            <View key={i} style={styles.gridRow}>
-              {row.map((cell) => (cell === 'add' ? <AddTile key="add" onPress={addToShowcase} /> : <PostTile key={cell.id} post={cell} onPress={() => openPost(cell.id)} />))}
+            <View key={i} style={[styles.gridRow, { gap: columns === 2 ? spacing.md : 6 }]}>
+              {row.map((cell) =>
+                cell === 'add' ? (
+                  <AddTile key="add" onPress={addToShowcase} />
+                ) : columns === 2 ? (
+                  <ShopItemCard key={cell.id} post={cell} onPress={() => openPost(cell.id)} />
+                ) : (
+                  <PostTile key={cell.id} post={cell} rounded onPress={() => openPost(cell.id)} />
+                ),
+              )}
               {Array.from({ length: columns - row.length }, (_, k) => (
                 <View key={`pad-${k}`} style={styles.flex} />
               ))}
@@ -265,27 +286,27 @@ export default function ShopScreen() {
 const styles = StyleSheet.create({
   loader: { marginTop: spacing.xxxl },
   flex: { flex: 1 },
-  // the page manages its own gutters: the photo grid goes from edge to edge
+  flexShrink: { flexShrink: 1 },
+  // the page manages its own gutters: the cover goes from edge to edge
   screen: { paddingTop: 0, paddingHorizontal: 0 },
-  bar: { flexDirection: 'row', alignItems: 'center', height: 52, paddingHorizontal: 6 },
-  barTitle: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-  barSpace: { width: 44 },
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.screen, paddingTop: spacing.sm },
+  barRight: { flexDirection: 'row', gap: spacing.sm },
+  soft: { backgroundColor: colors.soft, borderRadius: radius.pill },
   padded: { paddingHorizontal: spacing.screen, paddingTop: spacing.lg },
-  counters: { flex: 1, flexDirection: 'row' },
-  counter: { flex: 1, alignItems: 'center', gap: 1 },
-  counterValue: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  offers: { fontFamily: fonts.bodySemibold, marginTop: 1 },
-  city: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
-  bio: { marginTop: spacing.xs },
-  actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg },
-  links: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md },
-  // segmented control: the open tab is a white pill lifted off a soft track (in the shop colour with Bizz+)
-  tabs: { flexDirection: 'row', marginTop: spacing.md, marginBottom: spacing.md, marginHorizontal: spacing.screen, padding: 4, borderRadius: radius.pill, backgroundColor: colors.soft },
-  tab: { flex: 1, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
-  tabOn: { backgroundColor: colors.surface, ...shadows.card },
-  tabLabel: { fontSize: 14, lineHeight: 19 },
-  grid: { gap: 2 },
-  gridRow: { flexDirection: 'row', gap: 2 },
-  addTile: { flex: 1, aspectRatio: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm, backgroundColor: colors.soft },
+  meta: { flexDirection: 'row', alignItems: 'center', marginTop: spacing.xs },
+  rating: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  ratingValue: { fontFamily: fonts.bodySemibold, color: colors.text },
+  offers: { fontFamily: fonts.bodySemibold, marginTop: 2 },
+  bio: { marginTop: spacing.sm },
+  // underline tabs: the open one in ink (in the shop colour with Bizz+)
+  tabs: { flexDirection: 'row', marginHorizontal: spacing.screen, borderBottomWidth: 1, borderBottomColor: colors.hairline },
+  tab: { flex: 1, alignItems: 'center', paddingTop: spacing.md },
+  tabLabel: { fontSize: 15, lineHeight: 20, paddingBottom: spacing.md },
+  tabLine: { alignSelf: 'stretch', height: 2, marginBottom: -1, borderRadius: 1 },
+  filters: { gap: spacing.sm, paddingHorizontal: spacing.screen, paddingTop: spacing.md },
+  ask: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  grid: { paddingHorizontal: spacing.screen, paddingTop: spacing.md },
+  gridRow: { flexDirection: 'row' },
+  addTile: { flex: 1, aspectRatio: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm, borderRadius: radius.md, backgroundColor: colors.soft },
   addIcon: { width: 44, height: 44, borderRadius: radius.lg, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
 });

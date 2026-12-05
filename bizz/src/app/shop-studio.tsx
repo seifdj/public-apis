@@ -180,7 +180,7 @@ function StudioForm({ shop }: { shop: Shop }) {
         {fr.studio.preview}
       </Text>
       <View style={styles.preview} testID="studio-preview">
-        <ShopHero name={shop.name} avatarUrl={shop.avatar_url} coverUrl={coverUri} tagline={tagline.trim() || null} color={hex} color2={hex2} style={style} avatarSize={60} coverHeight={104} />
+        <ShopHero name={shop.name} avatarUrl={shop.avatar_url} coverUrl={coverUri} tagline={tagline.trim() || null} color={hex} color2={hex2} style={style} avatarSize={60} coverHeight={150} />
       </View>
 
       <Section title={fr.studio.sections.cover}>

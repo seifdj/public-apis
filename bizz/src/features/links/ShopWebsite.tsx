@@ -16,7 +16,7 @@ import { ChevronRight, ExternalLink, Flag, Globe, ShieldCheck } from '@/ui/icons
  * The online shop of a seller on their page. Customers only get it once the server has checked it, and
  * go through a "you are leaving" sheet that names the site, gives two safety tips and lets them report it.
  */
-export function ShopWebsite({ shopId, isOwner }: { shopId: string; isOwner: boolean }) {
+export function ShopWebsite({ shopId, isOwner, compact = false }: { shopId: string; isOwner: boolean; compact?: boolean }) {
   const link = useShopLink(shopId).data;
   const report = useReportShopLink();
   const [leaving, setLeaving] = useState(false);
@@ -42,36 +42,54 @@ export function ShopWebsite({ shopId, isOwner }: { shopId: string; isOwner: bool
   };
 
   return (
-    <View style={styles.wrap}>
-      <PressableScale
-        accessibilityRole="link"
-        accessibilityLabel={`${fr.siteLink.row} : ${displayLink(link.url)}`}
-        disabled={!visible}
-        onPress={() => setLeaving(true)}
-        style={[styles.row, !visible && styles.rowOff]}
-        testID="shop-website"
-      >
-        <View style={styles.icon}>
-          <Globe color={colors.text} size={18} />
-        </View>
-        <View style={styles.flex}>
-          <Text variant="caption" tone="secondary">
-            {fr.siteLink.row}
-          </Text>
-          <Text variant="bodyStrong" numberOfLines={1} testID="shop-website-host">
+    <View style={compact ? styles.wrapCompact : styles.wrap}>
+      {compact ? (
+        // shop page: a small pill on the line of the networks
+        <PressableScale
+          accessibilityRole="link"
+          accessibilityLabel={`${fr.siteLink.row} : ${displayLink(link.url)}${visible ? `, ${fr.siteLink.verified}` : ''}`}
+          disabled={!visible}
+          onPress={() => setLeaving(true)}
+          style={[styles.pill, !visible && styles.rowOff]}
+          testID="shop-website"
+        >
+          <Globe color={colors.text} size={16} />
+          <Text variant="label" numberOfLines={1} style={styles.pillText} testID="shop-website-host">
             {displayLink(link.url)}
           </Text>
-        </View>
-        {visible ? (
-          <View style={styles.verified}>
-            <ShieldCheck color={colors.success} size={14} />
-            <Text variant="caption" tone="success">
-              {fr.siteLink.verified}
-            </Text>
-            <ChevronRight color={colors.muted} size={16} />
+          {visible ? <ShieldCheck color={colors.success} size={15} /> : null}
+        </PressableScale>
+      ) : (
+        <PressableScale
+          accessibilityRole="link"
+          accessibilityLabel={`${fr.siteLink.row} : ${displayLink(link.url)}`}
+          disabled={!visible}
+          onPress={() => setLeaving(true)}
+          style={[styles.row, !visible && styles.rowOff]}
+          testID="shop-website"
+        >
+          <View style={styles.icon}>
+            <Globe color={colors.text} size={18} />
           </View>
-        ) : null}
-      </PressableScale>
+          <View style={styles.flex}>
+            <Text variant="caption" tone="secondary">
+              {fr.siteLink.row}
+            </Text>
+            <Text variant="bodyStrong" numberOfLines={1} testID="shop-website-host">
+              {displayLink(link.url)}
+            </Text>
+          </View>
+          {visible ? (
+            <View style={styles.verified}>
+              <ShieldCheck color={colors.success} size={14} />
+              <Text variant="caption" tone="success">
+                {fr.siteLink.verified}
+              </Text>
+              <ChevronRight color={colors.muted} size={16} />
+            </View>
+          ) : null}
+        </PressableScale>
+      )}
       {/* the owner also sees a link that is not shown yet, with why */}
       {isOwner && !visible ? <LinkStatusLine link={link} /> : null}
       {notice ? (
@@ -134,6 +152,9 @@ export function ShopWebsite({ shopId, isOwner }: { shopId: string; isOwner: bool
 
 const styles = StyleSheet.create({
   wrap: { gap: spacing.sm, marginTop: spacing.md },
+  wrapCompact: { flexShrink: 1, minWidth: 0, gap: spacing.xs },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingLeft: 11, paddingRight: 12, borderRadius: radius.pill, backgroundColor: colors.soft },
+  pillText: { flexShrink: 1, fontFamily: fonts.bodySemibold },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.tile },
   rowOff: { opacity: 0.6 },
   icon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },

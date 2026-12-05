@@ -326,7 +326,7 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Barre d'onglets sans trait du haut, ombre douce vers le haut ; l'onglet ouvert a une pastille douce derrière son icône ; le bouton central est un disque orange lumineux.
 - Accueil : onglets en gros mots avec un trait orange court sous l'onglet ouvert ; vue fil avec la photo en carte arrondie ; bouton « Suivre » plein. Prix sur les photos en pilule citron.
 - Page publication : dégradé sombre en haut de la photo sous les boutons ronds ; compteur de photos centré en bas (le prix occupe le coin droit) ; titre en extra-gras.
-- Boutique : nom en titre extra-gras (sauf police choisie dans le studio) ; onglets en contrôle segmenté (pilule blanche sur fond doux, couleur de la boutique avec Bizz+).
+- Boutique : nom en titre extra-gras (sauf police choisie dans le studio) ; onglets en contrôle segmenté (pilule blanche sur fond doux, couleur de la boutique avec Bizz+). Remplacé le 2026-12-05 par des onglets soulignés (voir « Page boutique, maquette B2 »).
 
 ### Noter depuis la conversation (2026-12-05, demande du propriétaire)
 
@@ -356,3 +356,14 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Plus aucune majuscule forcée (titres de section « Compte », « Boutiques », filtres, rayon).
 - En-têtes admin et modération : « Retour à l'app » sur la ligne du haut, le titre garde toute la largeur ; l'onglet « Vue d'ensemble » devient « Aperçu ».
 - Boutique du vendeur : « Voir ma boutique » et « Modifier » en boutons de même poids.
+
+### Page boutique, maquette B2 (2026-12-05, demande du propriétaire)
+
+- Haut épuré : la couverture d'un bord à l'autre (photo, ou la couleur de la boutique avec deux disques clairs), avec seulement trois ronds blancs : retour, partager, menu « … » (visiteur). La page dessous reste blanche ; le motif Bizz+ ne se dessine plus que sur la couverture.
+- Une feuille blanche aux coins arrondis monte sur la couverture, la photo de profil à cheval. À droite, un seul bouton : « Suivre » / « Abonné » pour le visiteur, « Modifier » et un rond « Personnaliser » pour le vendeur.
+- Sous le nom (badges Fondateur et Bizz+ à côté) : une ligne note · ville · abonnés (les trois compteurs en colonnes disparaissent), le type d'offre, la bio, puis le site (pilule, une fois vérifié) et les réseaux en petits ronds avec leur icône (dessins au trait, pas les logos des marques).
+- Remise, frais et délai, paiement : jusqu'à trois cartes grises côte à côte, la note du vendeur en dessous.
+- Onglets soulignés : Vitrine, Publications, « Avis · n ». Le trait est encre, ou couleur de la boutique avec Bizz+. Des filtres par catégorie (« Tout · n » et les catégories) apparaissent quand l'onglet contient au moins deux catégories.
+- Grille : trois colonnes aux coins arrondis, avec un espace entre les photos. L'option Bizz+ « 2 grandes » devient deux grandes cartes avec titre et prix sous la photo.
+- Le visiteur garde en bas de l'écran « Une question sur un article ? » et le bouton « Écrire ».
+- Pas fait : « Répond en 1 h » (aucune donnée de temps de réponse pour l'instant).

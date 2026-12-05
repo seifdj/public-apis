@@ -14,11 +14,16 @@ export function coverUrl(post: PostWithMedia): string | null {
 }
 
 /** Grid tile of a shop, three per row with a thin gap: cover photo, the price on it, and the status when it is not simply "available". */
-export function PostTile({ post, onPress }: { post: PostWithMedia; onPress: () => void }) {
+export function PostTile({ post, onPress, rounded = false }: { post: PostWithMedia; onPress: () => void; rounded?: boolean }) {
   const status = effectiveStatus(post);
   const uri = coverUrl(post);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${post.title}, ${formatPrice(post.price_cents, post.price_mode)}`} onPress={onPress} style={({ pressed }) => [styles.root, pressed && styles.pressed]}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${post.title}, ${formatPrice(post.price_cents, post.price_mode)}`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.root, rounded && styles.rounded, pressed && styles.pressed]}
+    >
       {uri ? <Image source={{ uri }} style={styles.image} contentFit="cover" transition={150} /> : <View style={styles.image} />}
       {status !== 'available' ? <View style={styles.dim} /> : null}
       {isVideo(post.post_media[0]) ? <VideoBadge durationS={post.post_media[0]?.duration_s} /> : null}
@@ -43,6 +48,8 @@ export function PostTile({ post, onPress }: { post: PostWithMedia; onPress: () =
 
 const styles = StyleSheet.create({
   root: { flex: 1, aspectRatio: media.aspect, overflow: 'hidden', backgroundColor: colors.tile },
+  // shop page: soft corners, the tiles a few points apart
+  rounded: { borderRadius: radius.md },
   pressed: { opacity: 0.85 },
   image: { width: '100%', height: '100%' },
   dim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(255, 255, 255, 0.45)' },
