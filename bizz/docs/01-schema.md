@@ -1036,6 +1036,12 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 
 - `private.renew_demo_posts()` (pg_cron `bizz-renew-demo-posts`, chaque jour à 3 h 17 UTC) : les publications en ligne des comptes de démo (`demo…@bizz.test`, hors vitrine) qui expirent dans moins de 6 jours repartent pour 7 jours. Ne touche aucun autre compte. Fonction non exposée à l'API.
 
+## 7.28 Ménage des vidéos inconnues chez Mux (migration 0041)
+
+- `video_trash.reason` accepte `orphan`.
+- `video_orphans_mark(p_assets jsonb)` (service_role) : reçoit la liste lue chez Mux `[{id, upload_id, created_at}]` et met à la corbeille chaque fichier créé il y a plus de 48 h, absent de `post_media` (asset ou upload), absent de `video_uploads` (asset ou upload) et pas déjà à la corbeille. 5 000 au plus par appel.
+- `private.kick_mux_orphans()` (pg_cron `bizz-mux-orphans`, chaque jour à 2 h 43 UTC) réveille `mux-cleanup` avec `{"sweep": true}` ; la fonction liste les fichiers chez Mux (100 par page, 50 pages au plus), appelle `video_orphans_mark`, puis vide la corbeille comme d'habitude. Elle répond `{deleted, failed, listed, orphans}`.
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :

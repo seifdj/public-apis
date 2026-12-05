@@ -129,7 +129,7 @@ supabase functions deploy mux-upload
 supabase functions deploy mux-webhook --no-verify-jwt
 ```
 
-Vidéos supprimées chez Mux : quand le vendeur supprime une publication, 30 jours après l'expiration d'une publication, quand une vidéo envoyée n'a servi à aucune publication au bout de 24 h, ou quand un compte est effacé, la vidéo part dans `video_trash`. Toutes les 15 minutes, pg_cron réveille la fonction `mux-cleanup`, qui supprime ces fichiers chez Mux (le stockage n'est plus payé). Une publication refusée ou masquée par la modération garde sa vidéo, car la décision peut être annulée. Déjà branché sur le projet actuel. Pour un nouveau projet :
+Vidéos supprimées chez Mux : quand le vendeur supprime une publication, 30 jours après l'expiration d'une publication, quand une vidéo envoyée n'a servi à aucune publication au bout de 24 h, ou quand un compte est effacé, la vidéo part dans `video_trash`. Toutes les 15 minutes, pg_cron réveille la fonction `mux-cleanup`, qui supprime ces fichiers chez Mux (le stockage n'est plus payé). Une publication refusée ou masquée par la modération garde sa vidéo, car la décision peut être annulée. Chaque nuit, la même fonction supprime aussi chez Mux les vidéos que l'app ne connaît pas, si elles ont plus de 48 h (migration 0041). Déjà branché sur le projet actuel. Pour un nouveau projet :
 
 1. `supabase functions deploy mux-cleanup --no-verify-jwt`
 2. Choisir un secret au hasard (`openssl rand -hex 32`), l'ajouter dans Edge Functions > Secrets sous le nom `MUX_CLEANUP_SECRET`.

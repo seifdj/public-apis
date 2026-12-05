@@ -335,6 +335,12 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - La carte disparaît une fois l'avis publié (« Merci, ta note est publiée »), ou pour de bon avec « Plus tard » ou la croix (mémorisé sur le téléphone). Le vendeur ne la voit jamais. L'onglet Avis de la boutique reste l'autre chemin.
 - Rappel (demandé le 2026-12-05) : 1 h après la première réponse de la boutique, le client reçoit une notification « Note [boutique] ». Une seule fois par conversation, jamais si le client a déjà noté la boutique, si l'un a bloqué l'autre, si la boutique n'est plus active ou si la réponse date de plus de 7 jours. Un toucher ouvre la conversation avec la carte, même après « Plus tard ». Le délai se règle dans Admin → Réglages (0 à 7 jours, 60 min par défaut). Les conversations qui existaient déjà ne reçoivent pas de rappel (migration 0038).
 
+### Ménage automatique chez Mux (2026-12-05, demande du propriétaire)
+
+- Chaque nuit (pg_cron `bizz-mux-orphans`, 2 h 43 UTC), la fonction `mux-cleanup` lit la liste des vidéos chez Mux et supprime celles que l'app ne connaît pas : ni publication, ni envoi enregistré, ni déjà à la corbeille.
+- Une vidéo de moins de 48 h n'est jamais touchée, pour ne pas couper un envoi en cours. Une vidéo connue de l'app n'est jamais touchée par ce ménage, quel que soit son état ; elle suit les règles d'avant (publication supprimée, expirée depuis 30 jours, envoi abandonné, compte effacé).
+- Premier passage le 2026-12-05 : 3 vidéos chez Mux, 1 connue, 2 vidéos de test trop récentes, supprimées automatiquement une fois leurs 48 h passées.
+
 ### Une publication reste 7 jours au plus (2026-12-05, demande du propriétaire)
 
 - Une publication validée reste en ligne 7 jours, puis expire (elle était en ligne 60 jours). Le réglage admin « Durée de vie d'une publication » accepte de 1 à 7 jours : la base refuse plus long, quel que soit l'écran.

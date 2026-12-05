@@ -2500,6 +2500,31 @@ end $$;
 set role authenticated;
 select public.test_expect_error($q$select private.renew_demo_posts()$q$, 'permission denied');
 reset role;
+
+-- 0041: the files Mux keeps that the app does not know go to the bin, never a recent or known one
+do $$ declare
+  v_old double precision := extract(epoch from now() - interval '3 days');
+  v_new double precision := extract(epoch from now() - interval '1 hour');
+  v_upload text := (select upload_id from public.video_uploads where asset_id = 'tras_5');
+  n integer;
+begin
+  assert v_upload is not null, 'the test needs a known upload';
+  n := public.video_orphans_mark(jsonb_build_array(
+    jsonb_build_object('id', 'orph_old', 'created_at', v_old::text),
+    jsonb_build_object('id', 'orph_recent', 'created_at', v_new::text),
+    jsonb_build_object('id', 'tras_5', 'created_at', v_old::text),
+    jsonb_build_object('id', 'orph_known_upload', 'upload_id', v_upload, 'created_at', v_old::text),
+    jsonb_build_object('id', 'orph_no_date')));
+  assert n = 1, 'only the old unknown file: ' || n;
+  assert (select reason from public.video_trash where asset_id = 'orph_old') = 'orphan', 'binned as orphan';
+  assert not exists (select 1 from public.video_trash where asset_id in ('orph_recent', 'orph_known_upload', 'orph_no_date')), 'recent, known or undated files kept';
+  assert not exists (select 1 from public.video_trash where asset_id = 'tras_5'), 'a file in use is not an orphan';
+  assert public.video_orphans_mark(jsonb_build_array(jsonb_build_object('id', 'orph_old', 'created_at', v_old::text))) = 0, 'already in the bin';
+end $$;
+select public.test_expect_error($q$select public.video_orphans_mark('{}'::jsonb)$q$, 'INVALID_ASSETS');
+set role authenticated;
+select public.test_expect_error($q$select public.video_orphans_mark('[]'::jsonb)$q$, 'permission denied');
+reset role;
 SQL
 
 $PSQL -c "drop database $DB" >/dev/null
