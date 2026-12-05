@@ -6,11 +6,11 @@ import QRCode from 'react-native-qrcode-svg';
 import { APP_NAME } from '@/config/brand';
 import { fr } from '@/i18n/fr';
 import { displayLink } from '@/lib/links';
-import { colors, fonts } from '@/theme/theme';
+import { colors, fonts, media } from '@/theme/theme';
 import { CutShape } from '@/ui';
 import { BizzLogo } from '@/ui/icons';
 
-export const STORY_RATIO = 16 / 9;
+export const STORY_RATIO = 1 / media.aspect;
 
 export interface StoryCardProps {
   /** Width on screen. Every size inside follows it, so the exported 1080 x 1920 image is identical. */

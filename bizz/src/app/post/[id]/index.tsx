@@ -23,7 +23,7 @@ import { fr } from '@/i18n/fr';
 import type { PostStatus } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
 import { publicUrl } from '@/lib/media';
-import { colors, gradients, radius, spacing } from '@/theme/theme';
+import { colors, gradients, media, radius, spacing } from '@/theme/theme';
 import { Appear, Avatar, Chip, EmptyState, formatPrice, GlassCard, IconButton, PillButton, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
 
 const SELLER_STATUSES: Exclude<PostStatus, 'expired'>[] = ['available', 'reserved', 'sold'];
@@ -87,9 +87,9 @@ export default function PostScreen() {
   const isOwner = post.author_id === userId;
   const status = effectiveStatus(post);
   const category = categories.find((c) => c.id === post.category_id);
-  // edge-to-edge square photo; capped so a tablet or a wide window does not get a giant image
+  // edge to edge in the story format; capped so a tablet or a wide window does not get a giant image
   const imageWidth = Math.min(width, 520);
-  const imageHeight = Math.round(imageWidth * 1.12);
+  const imageHeight = Math.round(imageWidth / media.aspect);
   const images = post.post_media.filter((m) => m.storage_path);
   const video = post.post_media.find((m) => m.kind === 'video');
   // deleted at Mux 30 days after the publication expired (migration 0037)

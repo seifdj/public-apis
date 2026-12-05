@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { effectiveStatus, type PostWithMedia } from '@/features/posts/api';
 import { VideoBadge } from '@/features/video/VideoBadge';
 import { isVideo, mediaCover } from '@/lib/media';
-import { colors, fonts, radius } from '@/theme/theme';
+import { colors, fonts, media, radius } from '@/theme/theme';
 import { formatPrice, StatusBadge, Text } from '@/ui';
 
 export function coverUrl(post: PostWithMedia): string | null {
@@ -42,7 +42,7 @@ export function PostTile({ post, onPress }: { post: PostWithMedia; onPress: () =
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, aspectRatio: 1, overflow: 'hidden', backgroundColor: colors.tile },
+  root: { flex: 1, aspectRatio: media.aspect, overflow: 'hidden', backgroundColor: colors.tile },
   pressed: { opacity: 0.85 },
   image: { width: '100%', height: '100%' },
   dim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(255, 255, 255, 0.45)' },

@@ -7,7 +7,7 @@ import type { FeedItem } from '@/features/social/api';
 import { fr } from '@/i18n/fr';
 import { VideoBadge } from '@/features/video/VideoBadge';
 import { isVideo, mediaCover } from '@/lib/media';
-import { colors, fonts, radius, spacing } from '@/theme/theme';
+import { colors, fonts, media, radius, spacing } from '@/theme/theme';
 import { Avatar, formatPrice, PressableScale, Text } from '@/ui';
 import { Heart } from '@/ui/icons';
 
@@ -51,7 +51,7 @@ export function PostGridCard({ item, rating, onOpen }: { item: FeedItem; rating?
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  photo: { aspectRatio: 0.8, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.tile },
+  photo: { aspectRatio: media.aspect, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.tile },
   image: { width: '100%', height: '100%' },
   likes: { position: 'absolute', right: 8, bottom: 8, flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 4, paddingHorizontal: 9, borderRadius: radius.pill, backgroundColor: colors.surface },
   likesText: { fontSize: 12, lineHeight: 16, fontFamily: fonts.bodySemibold },

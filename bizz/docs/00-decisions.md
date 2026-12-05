@@ -310,3 +310,9 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Une publication refusée ou masquée par un modérateur garde sa vidéo : la décision peut être annulée après contestation. Une publication expirée garde la sienne 30 jours, puis la vidéo est supprimée (rien ne remet une publication expirée en ligne) ; son auteur voit alors « Vidéo supprimée » à la place.
 - La suppression passe toutes les 15 minutes ; un échec est retenté plus tard, 10 fois au plus.
 
+### Format story 9:16 partout (2026-12-05, demande du propriétaire)
+
+- Toutes les photos et vidéos des publications sont cadrées en 9:16 vertical, le format des stories : fil (grille et vue fil), page publication, résultats de recherche, grille de la boutique, favoris, « À la une » du studio, file de modération, miniatures des listes et des conversations, vignettes du formulaire de publication. Un seul réglage : `media.aspect` dans `theme.ts`.
+- Restent à part : avatars (ronds), photo de couverture de la boutique (bandeau 16:9 horizontal), photos envoyées dans les messages.
+- Les fichiers envoyés ne sont pas recadrés : l'affichage remplit le cadre et coupe ce qui dépasse. Une photo prise à l'horizontale perd donc ses côtés ; le formulaire de publication conseille de prendre les photos et de filmer à la verticale.
+

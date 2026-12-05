@@ -8,11 +8,11 @@ import type { DraftImage } from '@/features/posts/api';
 import type { DraftVideo } from '@/features/video/api';
 import { fr } from '@/i18n/fr';
 import { formatDuration, publicUrl } from '@/lib/media';
-import { colors, radius, spacing } from '@/theme/theme';
+import { colors, media, radius, spacing } from '@/theme/theme';
 import { Text } from '@/ui';
 
 export const MAX_PHOTOS = 10;
-const TILE = 96;
+const TILE = 80;
 
 export function draftImageUri(image: DraftImage): string {
   return image.localUri ?? (image.storagePath ? publicUrl('post-media', image.storagePath) : '');
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
   root: { gap: 6 },
   labelRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4 },
   strip: { gap: spacing.sm, paddingVertical: 2 },
-  tile: { width: TILE, height: TILE * 1.25, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.mutedSoft },
+  tile: { width: TILE, height: TILE / media.aspect, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.mutedSoft },
   add: { alignItems: 'center', justifyContent: 'center', gap: 4, backgroundColor: colors.primarySoft, borderWidth: 1.5, borderColor: colors.primary, borderStyle: 'dashed' },
   addError: { borderColor: colors.danger },
   image: { width: '100%', height: '100%' },

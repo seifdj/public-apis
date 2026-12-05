@@ -10,7 +10,7 @@ import { postLink } from '@/lib/links';
 import { VideoBadge } from '@/features/video/VideoBadge';
 import { VideoPlayer } from '@/features/video/VideoPlayer';
 import { isVideo, mediaCover, playbackIdOf } from '@/lib/media';
-import { colors, radius, spacing } from '@/theme/theme';
+import { colors, media, radius, spacing } from '@/theme/theme';
 import { Avatar, formatPrice, IconButton, PillButton, PressableScale, Text } from '@/ui';
 import { ArrowRight, Bookmark, Ellipsis, Heart, MessageCircle, Share2 } from '@/ui/icons';
 
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   where: { flexShrink: 1 },
   follow: { paddingHorizontal: 8 },
-  photo: { aspectRatio: 1, backgroundColor: colors.tile },
+  photo: { aspectRatio: media.aspect, backgroundColor: colors.tile },
   image: { width: '100%', height: '100%' },
   count: { position: 'absolute', right: 12, top: 12, paddingVertical: 4, paddingHorizontal: 9, borderRadius: radius.pill, backgroundColor: colors.primary },
   countText: { fontSize: 12, lineHeight: 16 },

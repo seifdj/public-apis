@@ -37,7 +37,7 @@ import {
   type ShopColor,
   type ShopStyle,
 } from '@/lib/shopStyle';
-import { colors, radius, shopThemes, spacing } from '@/theme/theme';
+import { colors, media, radius, shopThemes, spacing } from '@/theme/theme';
 import { Chip, EmptyState, GlassCard, PillButton, Screen, ScreenHeader, Sheet, Text, TextField, Toggle } from '@/ui';
 import { Camera, Check, Sparkles, Star } from '@/ui/icons';
 
@@ -406,7 +406,7 @@ const styles = StyleSheet.create({
   fontChip: { minHeight: 42, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1, borderColor: '#D9D9D5', backgroundColor: colors.surface, justifyContent: 'center' },
   fontChipOn: { borderWidth: 1.5, borderColor: colors.text, backgroundColor: colors.soft },
   fontSample: { fontSize: 17, lineHeight: 26, color: colors.text },
-  pinThumb: { width: 76, height: 95, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.tile, borderWidth: 2, borderColor: 'transparent' },
+  pinThumb: { width: 72, height: 72 / media.aspect, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.tile, borderWidth: 2, borderColor: 'transparent' },
   pinRank: { position: 'absolute', left: 5, top: 5, width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   error: { marginTop: spacing.lg },

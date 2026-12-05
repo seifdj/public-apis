@@ -5,7 +5,7 @@ import { type Decision, decisionsFor, type QueueItem } from '@/features/moderati
 import { isFuture } from '@/features/moderation/format';
 import { fr } from '@/i18n/fr';
 import { publicUrl } from '@/lib/media';
-import { colors, fonts, radius, spacing } from '@/theme/theme';
+import { colors, fonts, media, radius, spacing } from '@/theme/theme';
 import { Avatar, formatPrice, GlassCard, PillButton, PressableScale, StatusBadge, Text } from '@/ui';
 import { Flag, Images, MessageCircle, Star } from '@/ui/icons';
 
@@ -19,7 +19,7 @@ export function queueTitle(item: QueueItem): string {
 
 export function QueueThumb({ item, size = 64 }: { item: QueueItem; size?: number }) {
   const cover = item.post?.media[0];
-  const box = { width: size, height: Math.round(size * 1.25) };
+  const box = { width: size, height: Math.round(size / media.aspect) };
   if (item.target_type === 'post' && cover) return <Image source={{ uri: publicUrl('post-media', cover) }} style={[styles.thumb, box]} contentFit="cover" transition={150} />;
   if (item.target_type === 'shop') return <Avatar name={item.shop?.name ?? ''} uri={item.shop?.avatar_url} size={size} />;
   if (item.target_type === 'review') {

@@ -741,7 +741,7 @@ export const fr = {
     newTitle: 'Nouvelle publication',
     editTitle: 'Modifier la publication',
     photos: 'Photos',
-    photosHint: (max: number) => `Jusqu'à ${max} photos. La première sert de couverture.`,
+    photosHint: (max: number) => `Jusqu'à ${max} photos, au format story (vertical). La première sert de couverture.`,
     addPhoto: 'Ajouter',
     cover: 'Couverture',
     removePhoto: 'Retirer la photo',
@@ -993,7 +993,7 @@ export const fr = {
   video: {
     add: 'Vidéo',
     label: 'Vidéo',
-    hint: (seconds: number) => `Une vidéo de ${seconds} s au plus. Elle remplace les photos.`,
+    hint: (seconds: number) => `Une vidéo de ${seconds} s au plus, filmée à la verticale. Elle remplace les photos.`,
     tooLong: (seconds: number) => `Cette vidéo dépasse ${seconds} secondes. Choisis-en une plus courte.`,
     remove: 'Retirer la vidéo',
     sending: (percent: number) => `Envoi de la vidéo… ${percent} %`,

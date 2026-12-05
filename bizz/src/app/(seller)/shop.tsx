@@ -11,7 +11,7 @@ import { useMyPosts, useShowcaseAllowance } from '@/features/posts/hooks';
 import { ReferralCard } from '@/features/referral/ReferralCard';
 import { coverUrl } from '@/features/posts/PostTile';
 import { fr } from '@/i18n/fr';
-import { colors, radius, sizes, spacing } from '@/theme/theme';
+import { colors, media, radius, sizes, spacing } from '@/theme/theme';
 import { Avatar, Chip, GlassCard, PillButton, Screen, StatusBadge, Text } from '@/ui';
 
 /** Seller "Boutique" tab: shop summary, public page and edit, the showcase (articles added without a publication), then the account settings. */
@@ -137,6 +137,6 @@ const styles = StyleSheet.create({
   showcaseHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.xs },
   thumbRow: { marginTop: spacing.md, flexGrow: 0 },
   thumbs: { gap: spacing.sm },
-  thumb: { width: 64, height: 80, borderRadius: radius.sm + 2, backgroundColor: colors.mutedSoft },
+  thumb: { width: 54, height: 54 / media.aspect, borderRadius: radius.sm + 2, backgroundColor: colors.mutedSoft },
   showcaseAdd: { marginTop: spacing.md },
 });

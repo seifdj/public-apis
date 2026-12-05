@@ -140,6 +140,11 @@ export const cut = {
   xl: 22,
 } as const;
 
+/** Every photo and video of a publication is framed in the vertical story format, 9:16 (width / height). */
+export const media = {
+  aspect: 9 / 16,
+} as const;
+
 export const sizes = {
   touchMin: 44,
   tabBarHeight: 58,

@@ -16,7 +16,7 @@ import { fr } from '@/i18n/fr';
 import type { Message } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/queryClient';
-import { colors, fonts, radius, spacing } from '@/theme/theme';
+import { colors, fonts, media, radius, spacing } from '@/theme/theme';
 import { Avatar, CutShape, EmptyState, formatPrice, IconButton, PressableScale, Screen, Text } from '@/ui';
 import { ArrowRight, Camera, ChevronLeft, Ellipsis } from '@/ui/icons';
 
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
   post: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: 6, paddingRight: spacing.md, borderRadius: radius.sm, minWidth: 210 },
   postMine: { backgroundColor: 'rgba(255, 255, 255, 0.12)' },
   postTheirs: { backgroundColor: colors.background },
-  postImage: { width: 46, height: 46, borderRadius: radius.sm, backgroundColor: colors.tile },
+  postImage: { width: 36, height: 36 / media.aspect, borderRadius: radius.sm, backgroundColor: colors.tile },
   photo: { width: 210, height: 210, borderRadius: radius.sm },
   photoLoading: { backgroundColor: colors.tile },
   footer: { paddingHorizontal: spacing.screen },
