@@ -20,7 +20,7 @@ export function Stars({ value, size = 16 }: { value: number; size?: number }) {
 }
 
 /** Five large stars to tap: choosing a rating. */
-export function StarPicker({ value, onChange }: { value: number; onChange: (rating: number) => void }) {
+export function StarPicker({ value, onChange, size = 38, testIDPrefix = 'star' }: { value: number; onChange: (rating: number) => void; size?: number; testIDPrefix?: string }) {
   return (
     <View style={styles.picker} accessibilityRole="radiogroup">
       {FIVE.map((n) => (
@@ -32,9 +32,9 @@ export function StarPicker({ value, onChange }: { value: number; onChange: (rati
           onPress={() => onChange(n)}
           pressedScale={0.85}
           hitSlop={4}
-          testID={`star-${n}`}
+          testID={`${testIDPrefix}-${n}`}
         >
-          <Star size={38} strokeWidth={1.8} color={n <= value ? colors.accent : colors.muted} fill={n <= value ? colors.accent : 'transparent'} />
+          <Star size={size} strokeWidth={1.8} color={n <= value ? colors.accent : colors.muted} fill={n <= value ? colors.accent : 'transparent'} />
         </PressableScale>
       ))}
     </View>

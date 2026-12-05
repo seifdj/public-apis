@@ -31,7 +31,8 @@ export const fr = {
     queue: 'File',
     history: 'Historique',
     accounts: 'Comptes',
-    overview: "Vue d'ensemble",
+    // short: a tab label of the admin bar
+    overview: 'Aperçu',
     moderation: 'Modération',
     settings: 'Réglages',
     announce: 'Annonces',
@@ -660,6 +661,15 @@ export const fr = {
     report: 'Signaler cet avis',
     more: 'Plus d’actions sur cet avis',
     noComment: 'Avis sans commentaire',
+    /** Card shown in a conversation once the shop has answered. */
+    prompt: {
+      title: (shop: string) => `Ton échange avec ${shop}, ça s’est passé comment ?`,
+      body: 'Ta note aide les autres clients à choisir. Tu peux la modifier pendant 7 jours.',
+      later: 'Plus tard',
+      close: 'Fermer',
+      thanks: 'Merci, ta note est publiée.',
+      thanksBody: 'Elle s’affiche sur la page de la boutique.',
+    },
   },
   referral: {
     title: 'Parrainage',

@@ -52,7 +52,7 @@ export default function SearchResultsScreen() {
       {matchingShops.length > 0 ? (
         <View style={styles.shops}>
           <Text variant="label" tone="secondary">
-            {fr.search.shops.toUpperCase()}
+            {fr.search.shops}
           </Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shopsRow}>
             {matchingShops.map((shop) => (

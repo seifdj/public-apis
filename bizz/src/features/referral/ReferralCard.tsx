@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useMyReferral } from '@/features/referral/hooks';
 import { fr } from '@/i18n/fr';
-import { colors, spacing, tints } from '@/theme/theme';
+import { colors, spacing } from '@/theme/theme';
 import { CutShape, PillButton, Text } from '@/ui';
 import { Gift } from '@/ui/icons';
 
@@ -14,7 +14,7 @@ export function ReferralCard() {
   if (!referral) return null;
   return (
     <View style={styles.root} testID="referral-card">
-      <CutShape color={tints[4]} cut="lg" radius={8} />
+      <CutShape color={colors.soft} cut="lg" />
       <View style={styles.head}>
         <Gift color={colors.text} size={22} strokeWidth={2.2} />
         <Text variant="h3" style={styles.flex}>

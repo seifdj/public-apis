@@ -13,6 +13,9 @@ interface UiState {
   /** Kept between launches: the home opens the way it was left. */
   homeView: HomeView;
   setHomeView: (view: HomeView) => void;
+  /** Shops whose "rate this exchange" card I closed in a conversation: it does not come back. */
+  reviewPromptsDismissed: string[];
+  dismissReviewPrompt: (shopId: string) => void;
 }
 
 export const useUiStore = create<UiState>()(
@@ -23,7 +26,9 @@ export const useUiStore = create<UiState>()(
       setGlassMode: (glassMode) => set({ glassMode }),
       homeView: 'grid',
       setHomeView: (homeView) => set({ homeView }),
+      reviewPromptsDismissed: [],
+      dismissReviewPrompt: (shopId) => set((s) => ({ reviewPromptsDismissed: [...s.reviewPromptsDismissed.filter((id) => id !== shopId), shopId].slice(-200) })),
     }),
-    { name: 'bizz-ui', storage: createJSONStorage(() => AsyncStorage), partialize: (s) => ({ homeView: s.homeView }) },
+    { name: 'bizz-ui', storage: createJSONStorage(() => AsyncStorage), partialize: (s) => ({ homeView: s.homeView, reviewPromptsDismissed: s.reviewPromptsDismissed }) },
   ),
 );

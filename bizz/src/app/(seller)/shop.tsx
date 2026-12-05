@@ -74,7 +74,7 @@ export default function ShopScreen() {
             style={styles.flex}
             testID="shop-view"
           />
-          <PillButton label={fr.post.edit} variant="ghost" icon={<Pencil color={colors.primary} size={16} />} onPress={() => router.push('/shop-edit')} style={styles.flex} testID="shop-edit" />
+          <PillButton label={fr.post.edit} variant="secondary" icon={<Pencil color={colors.primary} size={16} />} onPress={() => router.push('/shop-edit')} style={styles.flex} testID="shop-edit" />
         </View>
       </GlassCard>
       <GlassCard style={styles.block} testID="my-showcase">

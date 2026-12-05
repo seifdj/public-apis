@@ -53,7 +53,7 @@ export function PlaceSheet({ visible, onClose }: { visible: boolean; onClose: ()
       </View>
 
       <Text variant="label" tone="secondary" style={styles.block}>
-        {fr.place.radius.toUpperCase()}
+        {fr.place.radius}
       </Text>
       <View style={styles.chips}>
         {RADIUS_CHOICES.map((km) => (

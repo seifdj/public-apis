@@ -26,7 +26,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <View style={styles.section}>
       <Text variant="label" tone="secondary">
-        {title.toUpperCase()}
+        {title}
       </Text>
       {children}
     </View>

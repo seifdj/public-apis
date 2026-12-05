@@ -10,7 +10,7 @@ import { useNotifications } from '@/features/notifications/hooks';
 import { useAlerts } from '@/features/search/hooks';
 import { useFollowedShops, useSavedPosts } from '@/features/social/hooks';
 import { fr } from '@/i18n/fr';
-import { colors, sizes, spacing, tintAt, tints } from '@/theme/theme';
+import { colors, sizes, spacing, tints } from '@/theme/theme';
 import { Appear, Avatar, CutShape, Ember, GlassCard, ListRow, PillButton, PressableScale, Screen, Text } from '@/ui';
 import { Ban, Bell, Bookmark, Heart, type Icon, Inbox, MapPin, Store } from '@/ui/icons';
 
@@ -18,7 +18,7 @@ import { Ban, Bell, Bookmark, Heart, type Icon, Inbox, MapPin, Store } from '@/u
 function Tile({ index, icon: TileIcon, value, label, onPress, testID }: { index: number; icon: Icon; value: number | undefined; label: string; onPress: () => void; testID: string }) {
   return (
     <PressableScale accessibilityRole="button" accessibilityLabel={`${label}, ${value ?? 0}`} onPress={onPress} pressedScale={0.95} style={styles.tile} testID={testID}>
-      <CutShape color={tintAt(index)} cut="md" />
+      <CutShape color={colors.soft} cut="md" />
       <TileIcon color={colors.text} size={20} strokeWidth={2.2} />
       <Text variant="h1">{value ?? '–'}</Text>
       <Text variant="label" numberOfLines={1}>

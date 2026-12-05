@@ -32,7 +32,7 @@ export function AccountMenu({ profile }: { profile: Profile }) {
   return (
     <GlassCard padding={16}>
       <Text variant="label" tone="secondary">
-        {fr.profile.sectionAccount.toUpperCase()}
+        {fr.profile.sectionAccount}
       </Text>
       {profile.phone_verified ? (
         <ListRow first icon={<Smartphone color={colors.primary} size={20} />} label={fr.profile.phoneVerified} right={<StatusBadge kind="available" label={fr.profile.phoneVerified} hideText />} />

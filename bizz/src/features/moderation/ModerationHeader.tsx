@@ -21,21 +21,23 @@ export function ModerationHeader({ title }: { title: string }) {
           : '';
   return (
     <View style={styles.root}>
-      <View style={styles.titles}>
-        <Text variant="caption" tone="secondary" numberOfLines={1}>
+      {/* the way back on the top line, so the title keeps the full width */}
+      <View style={styles.top}>
+        <Text variant="label" tone="secondary" numberOfLines={1} style={styles.space}>
           {fr.moderation.title}
           {zone ? ` · ${zone}` : ''}
         </Text>
-        <Text variant="h1" numberOfLines={1}>
-          {title}
-        </Text>
+        <PillButton label={fr.moderation.backToApp} variant="secondary" size="sm" icon={<ChevronLeft color={colors.text} size={16} strokeWidth={2.6} />} onPress={() => router.replace('/')} testID="moderation-exit" />
       </View>
-      <PillButton label={fr.moderation.backToApp} variant="secondary" size="sm" icon={<ChevronLeft color={colors.text} size={16} strokeWidth={2.6} />} onPress={() => router.replace('/')} testID="moderation-exit" />
+      <Text variant="h1" numberOfLines={2}>
+        {title}
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md, marginBottom: spacing.lg },
-  titles: { flex: 1, minWidth: 0 },
+  root: { gap: spacing.sm, marginBottom: spacing.lg },
+  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  space: { flex: 1, minWidth: 0 },
 });

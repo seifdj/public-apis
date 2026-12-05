@@ -44,7 +44,7 @@ app/
 │   │   └── category/[slug].tsx         Publications d'une catégorie
 │   ├── messages/
 │   │   ├── index.tsx                7. Liste des conversations
-│   │   └── [conversationId].tsx        Conversation (header = publication liée, "C'est dispo ?", photos)
+│   │   └── [conversationId].tsx        Conversation (header = publication liée, "C'est dispo ?", photos, carte « note la boutique » côté client dès la réponse)
 │   └── profile/
 │       ├── index.tsx                   Mon profil : avatar, "Ouvre ta boutique" ou carte "Revenir en mode vendeur", notifications, alertes
 │       ├── alerts.tsx                  Mes alertes de recherche

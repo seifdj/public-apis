@@ -35,7 +35,7 @@ function ReviewRow({ review, first, onMore }: { review: ShopReview; first: boole
 }
 
 /** The sheet where I rate a shop and write a few words. Mounted while open, so it starts from my current review. */
-function ReviewSheet({ shopId, initialRating, initialBody, onClose }: { shopId: string; initialRating: number; initialBody: string; onClose: () => void }) {
+export function ReviewSheet({ shopId, initialRating, initialBody, onClose, onSaved }: { shopId: string; initialRating: number; initialBody: string; onClose: () => void; onSaved?: () => void }) {
   const { save } = useReviewActions(shopId);
   const [rating, setRating] = useState(initialRating);
   const [body, setBody] = useState(initialBody);
@@ -47,7 +47,16 @@ function ReviewSheet({ shopId, initialRating, initialBody, onClose }: { shopId: 
       return;
     }
     setError(null);
-    save.mutate({ rating, body }, { onSuccess: onClose, onError: (e) => setError(toUserMessage(e)) });
+    save.mutate(
+      { rating, body },
+      {
+        onSuccess: () => {
+          onSaved?.();
+          onClose();
+        },
+        onError: (e) => setError(toUserMessage(e)),
+      },
+    );
   };
 
   return (

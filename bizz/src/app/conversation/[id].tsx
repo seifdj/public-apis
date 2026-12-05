@@ -16,8 +16,9 @@ import { fr } from '@/i18n/fr';
 import type { Message } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/queryClient';
-import { colors, fonts, media, radius, spacing } from '@/theme/theme';
-import { Avatar, CutShape, EmptyState, formatPrice, IconButton, PressableScale, Screen, Text } from '@/ui';
+import { RateInConversation } from '@/features/reviews/RateInConversation';
+import { colors, fonts, media, radius, shadows, spacing } from '@/theme/theme';
+import { Avatar, EmptyState, formatPrice, IconButton, PressableScale, Screen, Text } from '@/ui';
 import { ArrowRight, Camera, ChevronLeft, Ellipsis } from '@/ui/icons';
 
 /** The post a message is about: small card, tap to open it. */
@@ -67,8 +68,7 @@ function Bubble({ message, mine, showMeta, onLongPress }: { message: Message; mi
   }
   return (
     <View style={[styles.bubbleRow, mine ? styles.right : styles.left]} testID={mine ? 'message-mine' : 'message-theirs'}>
-      <Pressable onLongPress={onLongPress} delayLongPress={350} accessibilityHint={onLongPress ? fr.messages.reportMessage : undefined} style={styles.bubble}>
-        <CutShape color={mine ? colors.primary : colors.surface} cut="sm" radius={radius.md} />
+      <Pressable onLongPress={onLongPress} delayLongPress={350} accessibilityHint={onLongPress ? fr.messages.reportMessage : undefined} style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}>
         {message.post_id ? <PostCard postId={message.post_id} mine={mine} request={message.kind === 'availability_request'} /> : null}
         {message.media_path ? <Photo path={message.media_path} /> : null}
         {message.body ? (
@@ -137,6 +137,8 @@ export default function ConversationScreen() {
   const otherAvatar = side === 'client' ? c.shop_avatar_url : c.client_avatar_url;
   const lastTheirs = list.find((m) => m.sender_id !== userId);
   const openShop = side === 'client' && c.shop_slug ? () => router.push({ pathname: '/shop/[slug]', params: { slug: c.shop_slug! } }) : undefined;
+  // the second message of the exchange: I wrote and the shop answered (the rule the server checks to accept a review)
+  const exchanged = side === 'client' && list.some((m) => m.kind !== 'system' && m.sender_id === userId) && list.some((m) => m.kind !== 'system' && m.sender_id === c.shop_owner_id);
 
   const push = (message: Message) => {
     client.setQueryData<Message[]>(queryKeys.messages(c.id), (old) => (old?.some((m) => m.id === message.id) ? old : [message, ...(old ?? [])]));
@@ -203,10 +205,9 @@ export default function ConversationScreen() {
           haptic="light"
           pressedScale={0.9}
           onPress={send}
-          style={[styles.send, (!draft.trim() || sending) && styles.sendOff]}
+          style={[styles.send, !(!draft.trim() || sending) && shadows.glow, (!draft.trim() || sending) && styles.sendOff]}
           testID="message-send"
         >
-          <CutShape color={colors.accent} cut="sm" />
           {sending ? <ActivityIndicator color={colors.textOnAccent} /> : <ArrowRight color={colors.textOnAccent} size={20} strokeWidth={2.6} />}
         </PressableScale>
       </View>
@@ -242,6 +243,8 @@ export default function ConversationScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         ListEmptyComponent={messages.isPending ? <ActivityIndicator color={colors.primary} /> : undefined}
+        // inverted list: the header sits at the bottom, under the newest message
+        ListHeaderComponent={side === 'client' && c.shop_name ? <RateInConversation shopId={c.shop_id} shopName={c.shop_name} exchanged={exchanged} /> : undefined}
         renderItem={({ item, index }) => {
           const mine = item.sender_id === userId;
           const newer = list[index - 1];
@@ -257,28 +260,32 @@ export default function ConversationScreen() {
 const styles = StyleSheet.create({
   loader: { marginTop: spacing.xxxl },
   flex: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.screen, paddingBottom: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.screen, paddingBottom: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.hairline },
   who: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   list: { paddingHorizontal: spacing.screen, paddingVertical: spacing.md, gap: spacing.sm },
   bubbleRow: { maxWidth: '82%' },
   left: { alignSelf: 'flex-start', alignItems: 'flex-start' },
   right: { alignSelf: 'flex-end', alignItems: 'flex-end' },
-  bubble: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm + 2, gap: spacing.sm },
+  // round bubbles; the corner next to the sender stays tight, like a tail
+  bubble: { paddingHorizontal: 14, paddingVertical: 10, gap: spacing.sm, borderRadius: 20 },
+  bubbleMine: { backgroundColor: colors.primary, borderBottomRightRadius: 6 },
+  bubbleTheirs: { backgroundColor: colors.soft, borderBottomLeftRadius: 6 },
   body: { paddingRight: 4 },
   onInk: { color: colors.textOnPrimary },
   meta: { marginTop: 3, fontSize: 11, lineHeight: 14 },
   hidden: { paddingVertical: spacing.xs },
-  post: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: 6, paddingRight: spacing.md, borderRadius: radius.sm, minWidth: 210 },
+  post: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: 6, paddingRight: spacing.md, borderRadius: radius.md, minWidth: 210 },
   postMine: { backgroundColor: 'rgba(255, 255, 255, 0.12)' },
   postTheirs: { backgroundColor: colors.background },
   postImage: { width: 36, height: 36 / media.aspect, borderRadius: radius.sm, backgroundColor: colors.tile },
-  photo: { width: 210, height: 210, borderRadius: radius.sm },
+  photo: { width: 210, height: 210, borderRadius: radius.md },
   photoLoading: { backgroundColor: colors.tile },
   footer: { paddingHorizontal: spacing.screen },
   error: { marginBottom: spacing.sm },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
-  inputBox: { flex: 1, minHeight: 44, maxHeight: 120, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: radius.sm, backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.border },
+  // a soft pill, the send button a round orange disc beside it
+  inputBox: { flex: 1, minHeight: 44, maxHeight: 120, justifyContent: 'center', paddingHorizontal: spacing.lg, borderRadius: 22, backgroundColor: colors.soft, borderWidth: 1, borderColor: colors.border },
   input: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 20, color: colors.text, paddingVertical: 10, outlineWidth: 0, outlineColor: 'transparent' },
-  send: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   sendOff: { opacity: 0.4 },
 });

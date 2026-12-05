@@ -327,3 +327,18 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Accueil : onglets en gros mots avec un trait orange court sous l'onglet ouvert ; vue fil avec la photo en carte arrondie ; bouton « Suivre » plein. Prix sur les photos en pilule citron.
 - Page publication : dégradé sombre en haut de la photo sous les boutons ronds ; compteur de photos centré en bas (le prix occupe le coin droit) ; titre en extra-gras.
 - Boutique : nom en titre extra-gras (sauf police choisie dans le studio) ; onglets en contrôle segmenté (pilule blanche sur fond doux, couleur de la boutique avec Bizz+).
+
+### Noter depuis la conversation (2026-12-05, demande du propriétaire)
+
+- Dès le 2e message de l'échange (le client a écrit et la boutique a répondu), une carte apparaît dans la conversation, côté client, sous le dernier message : « Ton échange avec …, ça s'est passé comment ? » et cinq étoiles. Une étoile ouvre la feuille d'avis avec cette note, commentaire facultatif.
+- C'est la même règle que le serveur vérifie déjà pour accepter un avis (`save_review`) : rien ne change côté base. Un avis par boutique, modifiable 7 jours.
+- La carte disparaît une fois l'avis publié (« Merci, ta note est publiée »), ou pour de bon avec « Plus tard » ou la croix (mémorisé sur le téléphone). Le vendeur ne la voit jamais. L'onglet Avis de la boutique reste l'autre chemin.
+
+### Design, deuxième passe (2026-12-05)
+
+- Conversation : bulles rondes (encre pour moi, gris doux pour l'autre, la bulle de l'autre était blanche sur blanc), coin côté expéditeur resserré ; champ de saisie en pilule douce, bouton d'envoi en disque orange.
+- Tuiles de chiffres (profil, tableau de bord) d'un seul gris doux ; carte parrainage du même gris.
+- États vides : bouton centré, icône dans un disque.
+- Plus aucune majuscule forcée (titres de section « Compte », « Boutiques », filtres, rayon).
+- En-têtes admin et modération : « Retour à l'app » sur la ligne du haut, le titre garde toute la largeur ; l'onglet « Vue d'ensemble » devient « Aperçu ».
+- Boutique du vendeur : « Voir ma boutique » et « Modifier » en boutons de même poids.
