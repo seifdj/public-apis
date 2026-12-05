@@ -1002,6 +1002,8 @@ export const fr = {
     processingBody: 'Cela prend en général moins d’une minute. Tu peux quitter cet écran.',
     failed: 'La vidéo n’a pas pu être traitée',
     failedBody: 'Modifie la publication pour en choisir une autre.',
+    removed: 'Vidéo supprimée',
+    removedBody: 'La publication a expiré il y a plus de 30 jours.',
     soundOn: 'Activer le son',
     soundOff: 'Couper le son',
     badge: 'Vidéo',

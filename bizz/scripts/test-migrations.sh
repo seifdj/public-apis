@@ -2402,6 +2402,24 @@ delete from public.video_uploads where upload_id = 'tr_3';
 do $$ begin
   assert (select reason from public.video_trash where asset_id = 'tras_3') = 'account_erased', 'erased account: its video goes';
 end $$;
+-- 0037: a publication expired for more than 30 days loses its video; expired for less, it keeps it
+update public.posts set status = 'expired', expires_at = now() - interval '31 days' where id = (select v from public.test_ids where k = 'tr_post4');
+update public.posts set status = 'expired', expires_at = now() - interval '10 days' where id = (select v from public.test_ids where k = 'tr_post5');
+do $$ begin
+  perform private.sweep_video_trash();
+  assert (select reason from public.video_trash where asset_id = 'tras_4') = 'post_expired', 'expired for 31 days: its video goes';
+  assert not exists (select 1 from public.video_trash where asset_id = 'tras_5'), 'expired for 10 days: kept';
+  assert (select video_state = 'ready' and mux_playback_id is not null from public.post_media where mux_asset_id = 'tras_4'), 'still playable until Mux confirms';
+end $$;
+set role service_role;
+select public.video_trash_done('tras_4', true);
+reset role;
+do $$ begin
+  assert (select video_state = 'errored' and mux_playback_id is null from public.post_media where mux_asset_id = 'tras_4'), 'the publication stops pointing to the deleted file';
+  assert (select state = 'errored' and playback_id is null and error = 'deleted' from public.video_uploads where asset_id = 'tras_4'), 'upload marked';
+  assert (select video_state = 'ready' from public.post_media where mux_asset_id = 'tras_5'), 'the other one untouched';
+  assert not exists (select 1 from public.notifications where user_id = '00000000-0000-0000-0000-000000000005' and title = 'Vidéo refusée' and data->>'post_id' = (select v from public.test_ids where k = 'tr_post4')::text), 'no "video refused" message for an expired one';
+end $$;
 update public.app_settings set value = 'false' where key = 'features.video';
 update public.app_settings set value = '1' where key = 'quota.free_daily';
 SQL

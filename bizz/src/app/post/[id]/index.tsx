@@ -92,6 +92,8 @@ export default function PostScreen() {
   const imageHeight = Math.round(imageWidth * 1.12);
   const images = post.post_media.filter((m) => m.storage_path);
   const video = post.post_media.find((m) => m.kind === 'video');
+  // deleted at Mux 30 days after the publication expired (migration 0037)
+  const videoRemoved = video?.video_state === 'errored' && post.status === 'expired';
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPage(Math.round(e.nativeEvent.contentOffset.x / imageWidth));
 
@@ -131,10 +133,10 @@ export default function PostScreen() {
             <View style={[styles.videoWait, { width: imageWidth, height: imageHeight }]} testID={video.video_state === 'errored' ? 'post-video-failed' : 'post-video-processing'}>
               {video.video_state === 'errored' ? null : <ActivityIndicator color={colors.textOnPrimary} />}
               <Text variant="bodyStrong" tone="onPrimary" align="center">
-                {video.video_state === 'errored' ? fr.video.failed : fr.video.processing}
+                {video.video_state !== 'errored' ? fr.video.processing : videoRemoved ? fr.video.removed : fr.video.failed}
               </Text>
               <Text variant="caption" tone="onPrimary" align="center" style={styles.videoWaitBody}>
-                {video.video_state === 'errored' ? fr.video.failedBody : fr.video.processingBody}
+                {video.video_state !== 'errored' ? fr.video.processingBody : videoRemoved ? fr.video.removedBody : fr.video.failedBody}
               </Text>
             </View>
           )
