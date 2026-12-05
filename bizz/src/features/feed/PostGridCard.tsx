@@ -8,10 +8,10 @@ import { fr } from '@/i18n/fr';
 import { VideoBadge } from '@/features/video/VideoBadge';
 import { isVideo, mediaCover } from '@/lib/media';
 import { colors, fonts, media, radius, spacing } from '@/theme/theme';
-import { Avatar, formatPrice, PressableScale, Text } from '@/ui';
+import { Avatar, formatPrice, PressableScale, PriceOnPhoto, Text } from '@/ui';
 import { Heart } from '@/ui/icons';
 
-/** Home, grid view: the photo, then the shop in small, the title and the price. Two per row. */
+/** Home, grid view: the photo with its price, then the shop in small, the title and the rating. Two per row. */
 export function PostGridCard({ item, rating, onOpen }: { item: FeedItem; rating?: Rating; onOpen: () => void }) {
   const cover = item.media[0];
   const uri = mediaCover(cover);
@@ -31,6 +31,7 @@ export function PostGridCard({ item, rating, onOpen }: { item: FeedItem; rating?
             </Text>
           </View>
         ) : null}
+        <PriceOnPhoto label={price} size="sm" testID="feed-card-price" />
       </View>
       <View style={styles.shop}>
         <Avatar name={item.shop_name} uri={item.shop_avatar_url} size={20} />
@@ -42,7 +43,6 @@ export function PostGridCard({ item, rating, onOpen }: { item: FeedItem; rating?
         {item.title}
       </Text>
       <View style={styles.bottom}>
-        <Text variant="price">{price}</Text>
         <ShopRating rating={rating} />
       </View>
     </PressableScale>
@@ -53,10 +53,10 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   photo: { aspectRatio: media.aspect, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.tile },
   image: { width: '100%', height: '100%' },
-  likes: { position: 'absolute', right: 8, bottom: 8, flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 4, paddingHorizontal: 9, borderRadius: radius.pill, backgroundColor: colors.surface },
+  likes: { position: 'absolute', right: 8, top: 8, flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 4, paddingHorizontal: 9, borderRadius: radius.pill, backgroundColor: colors.surface },
   likesText: { fontSize: 12, lineHeight: 16, fontFamily: fonts.bodySemibold },
   shop: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.sm },
   shopText: { flex: 1, fontSize: 12, lineHeight: 16 },
   title: { fontSize: 14, lineHeight: 19, marginTop: 2 },
-  bottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  bottom: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 2 },
 });

@@ -11,7 +11,7 @@ import { VideoBadge } from '@/features/video/VideoBadge';
 import { VideoPlayer } from '@/features/video/VideoPlayer';
 import { isVideo, mediaCover, playbackIdOf } from '@/lib/media';
 import { colors, media, radius, spacing } from '@/theme/theme';
-import { Avatar, formatPrice, IconButton, PillButton, PressableScale, Text } from '@/ui';
+import { Avatar, formatPrice, IconButton, PillButton, PressableScale, PriceOnPhoto, Text } from '@/ui';
 import { ArrowRight, Bookmark, Ellipsis, Heart, MessageCircle, Share2 } from '@/ui/icons';
 
 export interface PostFeedCardProps {
@@ -67,6 +67,8 @@ export function PostFeedCard({ item, rating, active = false, mine, onOpen, onOpe
       <PressableScale accessibilityRole="button" accessibilityLabel={item.title} onPress={onOpen} haptic="none" pressedScale={0.99} style={styles.photo} testID="feed-photo">
         {videoId && active ? <VideoPlayer playbackId={videoId} active style={styles.image} /> : uri ? <Image source={{ uri }} style={styles.image} contentFit="cover" transition={150} /> : null}
         {videoId && !active ? <VideoBadge durationS={cover?.duration_s} /> : null}
+        {/* above the sound button of a playing video */}
+        <PriceOnPhoto label={price} lift={videoId && active ? 44 : 0} testID="feed-price" />
         {count > 1 ? (
           <View style={styles.count}>
             <Text variant="label" tone="onPrimary" style={styles.countText}>
@@ -113,11 +115,6 @@ export function PostFeedCard({ item, rating, active = false, mine, onOpen, onOpe
           ) : null}
         </PressableScale>
         <View style={styles.buy}>
-          <View style={styles.price}>
-            <Text variant="price" style={styles.priceText}>
-              {price}
-            </Text>
-          </View>
           <PillButton label={mine ? fr.feed.seeMine : fr.post.askAvailable} variant="accent" onPress={onAsk} iconRight={<ArrowRight color={colors.textOnAccent} size={18} />} style={styles.ask} testID="feed-ask" />
         </View>
       </View>
@@ -144,7 +141,5 @@ const styles = StyleSheet.create({
   title: { fontSize: 18, lineHeight: 24 },
   description: { fontSize: 14, lineHeight: 20, marginTop: 2 },
   buy: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: 6 },
-  price: { paddingVertical: 4, paddingHorizontal: 12, borderRadius: 10, backgroundColor: colors.highlight },
-  priceText: { fontSize: 20, lineHeight: 26 },
   ask: { flex: 1, alignSelf: 'auto' },
 });

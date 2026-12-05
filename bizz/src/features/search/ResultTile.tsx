@@ -8,9 +8,9 @@ import { fr } from '@/i18n/fr';
 import { VideoBadge } from '@/features/video/VideoBadge';
 import { isVideo, mediaCover } from '@/lib/media';
 import { colors, media, radius, spacing } from '@/theme/theme';
-import { formatPrice, PressableScale, Text } from '@/ui';
+import { formatPrice, PressableScale, PriceOnPhoto, Text } from '@/ui';
 
-/** Search result: cover photo, then shop and place, title and price. Two per row, like the tiles of the home. */
+/** Search result: cover photo with its price, then shop and place, title and rating. Two per row, like the tiles of the home. */
 export function ResultTile({ item, rating, onPress }: { item: FeedItem; rating?: Rating; onPress: () => void }) {
   const cover = item.media[0];
   const uri = mediaCover(cover);
@@ -22,6 +22,7 @@ export function ResultTile({ item, rating, onPress }: { item: FeedItem; rating?:
         {uri ? <Image source={{ uri }} style={styles.image} contentFit="cover" transition={150} /> : null}
         {isVideo(cover) ? <VideoBadge durationS={cover?.duration_s} /> : null}
         <DeliveryTag kind={item.delivery} free={item.delivery_free} onPhoto />
+        <PriceOnPhoto label={price} size="sm" testID="result-price" />
       </View>
       <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.shop}>
         {item.shop_name} · {where}
@@ -30,7 +31,6 @@ export function ResultTile({ item, rating, onPress }: { item: FeedItem; rating?:
         {item.title}
       </Text>
       <View style={styles.bottom}>
-        <Text variant="price">{price}</Text>
         <ShopRating rating={rating} />
       </View>
     </PressableScale>
@@ -43,5 +43,5 @@ const styles = StyleSheet.create({
   image: { width: '100%', height: '100%' },
   shop: { marginTop: spacing.sm, fontSize: 12, lineHeight: 16 },
   title: { fontSize: 14, lineHeight: 19, marginTop: 2 },
-  bottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  bottom: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 2 },
 });

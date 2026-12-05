@@ -12,7 +12,7 @@ export { ListRow } from './ListRow';
 export { OtpInput } from './OtpInput';
 export { PillButton } from './PillButton';
 export { PressableScale } from './PressableScale';
-export { formatPrice, PriceTag } from './PriceTag';
+export { formatPrice, PriceOnPhoto, PriceTag } from './PriceTag';
 export { Halos, Screen } from './Screen';
 export { Sheet } from './Sheet';
 export { ScreenHeader } from './ScreenHeader';
