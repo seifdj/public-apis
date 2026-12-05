@@ -316,3 +316,14 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Restent à part : avatars (ronds), photo de couverture de la boutique (bandeau 16:9 horizontal), photos envoyées dans les messages.
 - Les fichiers envoyés ne sont pas recadrés : l'affichage remplit le cadre et coupe ce qui dépasse. Une photo prise à l'horizontale perd donc ses côtés ; le formulaire de publication conseille de prendre les photos et de filmer à la verticale.
 
+
+### Design affiné, « glow up » (2026-12-05, demande du propriétaire)
+
+- Même identité (encre sur blanc, un seul orange pour l'action principale, surlignage citron pour le prix, Plus Jakarta Sans, icônes au trait), poussée d'un cran ; tout passe par `theme.ts` et les composants de `src/ui`.
+- Titres en extra-gras (800) avec un interlettrage serré ; prix en extra-gras à chiffres alignés.
+- Boutons en pilule complète ; le noir et le rouge ont une ombre douce, l'orange une lueur de sa propre couleur. Puces de filtre en pilule.
+- Coins plus grands et plus doux (photos 18, cartes 22 à 28) ; cartes blanches avec un filet très léger et une ombre douce au lieu d'un contour seul ; ombres en deux couches.
+- Barre d'onglets sans trait du haut, ombre douce vers le haut ; l'onglet ouvert a une pastille douce derrière son icône ; le bouton central est un disque orange lumineux.
+- Accueil : onglets en gros mots avec un trait orange court sous l'onglet ouvert ; vue fil avec la photo en carte arrondie ; bouton « Suivre » plein. Prix sur les photos en pilule citron.
+- Page publication : dégradé sombre en haut de la photo sous les boutons ronds ; compteur de photos centré en bas (le prix occupe le coin droit) ; titre en extra-gras.
+- Boutique : nom en titre extra-gras (sauf police choisie dans le studio) ; onglets en contrôle segmenté (pilule blanche sur fond doux, couleur de la boutique avec Bizz+).

@@ -120,9 +120,10 @@ export default function HomeScreen() {
             style={[styles.tab, tab === t && styles.tabOn]}
             testID={`feed-tab-${t}`}
           >
-            <Text variant={tab === t ? 'bodyStrong' : 'body'} tone={tab === t ? 'default' : 'secondary'}>
+            <Text variant={tab === t ? 'h3' : 'title'} tone={tab === t ? 'default' : 'muted'} style={styles.tabText}>
               {fr.feed.tabs[t]}
             </Text>
+            <View style={[styles.tabBar, tab === t && styles.tabBarOn]} />
           </Pressable>
         ))}
       </View>
@@ -202,12 +203,16 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: spacing.screen, paddingRight: 6, height: 52 },
   topActions: { flexDirection: 'row', alignItems: 'center' },
   unread: { position: 'absolute', top: 9, right: 10, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.background },
-  tabs: { flexDirection: 'row', gap: 22, paddingHorizontal: spacing.screen, borderBottomWidth: 1, borderBottomColor: colors.border },
-  tab: { height: 44, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent', marginBottom: -1 },
-  tabOn: { borderBottomColor: colors.text },
+  // big words, the open one in bold ink over a short orange bar
+  tabs: { flexDirection: 'row', gap: 22, paddingHorizontal: spacing.screen },
+  tab: { height: 46, justifyContent: 'center', alignItems: 'center' },
+  tabOn: {},
+  tabText: { fontSize: 17, lineHeight: 23 },
+  tabBar: { position: 'absolute', bottom: 4, width: 18, height: 4, borderRadius: 2, backgroundColor: 'transparent' },
+  tabBarOn: { backgroundColor: colors.accent },
   tools: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.screen, paddingVertical: spacing.md },
   // grid view: two tiles per row, the same gutter as the page
-  row: { gap: 10, paddingHorizontal: spacing.screen, marginBottom: spacing.lg },
+  row: { gap: 12, paddingHorizontal: spacing.screen, marginBottom: spacing.xl },
   loader: { marginTop: 80 },
   more: { marginVertical: spacing.lg },
   empty: { paddingTop: spacing.xxxl, paddingHorizontal: spacing.screen },

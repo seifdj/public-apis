@@ -16,7 +16,7 @@ export interface ChipProps {
   onBackground?: boolean;
 }
 
-/** Filter chip: white with a hairline when idle; ink outline, light fill and a bolder label when selected. */
+/** Filter chip, a pill: white with a soft outline when idle; ink outline, light fill and a bolder label when selected. */
 export function Chip({ label, selected = false, icon, onPress, style, testID }: ChipProps) {
   return (
     <PressableScale accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} disabled={!onPress} testID={testID} hitSlop={4} style={[styles.base, selected ? styles.on : styles.off, style]}>
@@ -29,8 +29,8 @@ export function Chip({ label, selected = false, icon, onPress, style, testID }: 
 }
 
 const styles = StyleSheet.create({
-  base: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 38, paddingHorizontal: 12, borderRadius: radius.md },
-  off: { backgroundColor: colors.surface, borderWidth: 1, borderColor: '#D9D9D5' },
-  on: { backgroundColor: colors.soft, borderWidth: 1.5, borderColor: colors.text, paddingHorizontal: 11.5 },
+  base: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 38, paddingHorizontal: 14, borderRadius: radius.pill },
+  off: { backgroundColor: colors.surface, borderWidth: 1, borderColor: '#DCDCD7' },
+  on: { backgroundColor: colors.soft, borderWidth: 1.5, borderColor: colors.text, paddingHorizontal: 13.5 },
   label: { fontSize: 14, lineHeight: 19, color: colors.text },
 });

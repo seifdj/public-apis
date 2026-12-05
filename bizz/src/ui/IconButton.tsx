@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { type PressableProps, StyleSheet, type ViewStyle } from 'react-native';
 
-import { colors } from '@/theme/theme';
+import { colors, shadows } from '@/theme/theme';
 import { CutShape } from '@/ui/CutBox';
 import { PressableScale } from '@/ui/PressableScale';
 
@@ -20,7 +20,7 @@ const fills = { glass: colors.glassOpaque, primary: colors.primary, plain: null 
 export function IconButton({ icon, label, variant = 'glass', size = 40, style, ...rest }: IconButtonProps) {
   const fill = fills[variant];
   return (
-    <PressableScale accessibilityRole="button" accessibilityLabel={label} hitSlop={6} pressedScale={0.9} style={[styles.base, { width: size, height: size }, style]} {...rest}>
+    <PressableScale accessibilityRole="button" accessibilityLabel={label} hitSlop={6} pressedScale={0.9} style={[styles.base, { width: size, height: size }, variant === 'glass' && shadows.button, style]} {...rest}>
       {fill ? <CutShape color={fill} cut={999} /> : null}
       {icon}
     </PressableScale>
@@ -28,5 +28,6 @@ export function IconButton({ icon, label, variant = 'glass', size = 40, style, .
 }
 
 const styles = StyleSheet.create({
-  base: { alignItems: 'center', justifyContent: 'center' },
+  // round, so the shadow of a glass button follows its disc
+  base: { alignItems: 'center', justifyContent: 'center', borderRadius: 999 },
 });

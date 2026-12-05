@@ -23,7 +23,7 @@ import { fr } from '@/i18n/fr';
 import type { PostStatus } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
 import { publicUrl } from '@/lib/media';
-import { colors, gradients, media, radius, spacing } from '@/theme/theme';
+import { colors, fonts, gradients, media, radius, spacing } from '@/theme/theme';
 import { Appear, Avatar, Chip, EmptyState, formatPrice, GlassCard, IconButton, PillButton, PriceOnPhoto, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
 
 const SELLER_STATUSES: Exclude<PostStatus, 'expired'>[] = ['available', 'reserved', 'sold'];
@@ -147,6 +147,7 @@ export default function PostScreen() {
           ))}
         </ScrollView>
         {video ? null : <LinearGradient pointerEvents="none" colors={gradients.photoFade} style={styles.fade} />}
+        <LinearGradient pointerEvents="none" colors={gradients.photoTop} style={[styles.topFade, { height: insets.top + 96 }]} />
         <View style={[styles.bar, { top: insets.top + spacing.sm }]}>
           <IconButton label={fr.common.back} icon={<ChevronLeft color={colors.text} size={22} strokeWidth={2.4} />} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
           {isOwner ? (
@@ -411,12 +412,13 @@ const styles = StyleSheet.create({
   screen: { paddingTop: 0 },
   gallery: { alignSelf: 'center', marginHorizontal: -spacing.screen, overflow: 'hidden', backgroundColor: colors.tile },
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 72 },
+  topFade: { position: 'absolute', left: 0, right: 0, top: 0 },
   videoWait: { position: 'absolute', top: 0, left: 0, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, padding: spacing.xxl, backgroundColor: colors.primary },
   videoWaitBody: { opacity: 0.8 },
   bar: { position: 'absolute', left: spacing.screen, right: spacing.screen, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, marginTop: spacing.md },
   // the lime highlight of the price: the one touch of colour of the page, besides the main button
-  priceTag: { paddingHorizontal: spacing.md, paddingVertical: 2, borderRadius: 10, backgroundColor: colors.highlight },
+  priceTag: { paddingHorizontal: 14, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: colors.highlight },
   priceText: { color: colors.text, fontSize: 24, lineHeight: 32 },
   available: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   availableDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success },
@@ -428,9 +430,10 @@ const styles = StyleSheet.create({
   footer: { flexDirection: 'row', gap: spacing.sm },
   write: { flex: 1, alignSelf: 'auto' },
   ask: { flex: 1.6, alignSelf: 'auto' },
-  counter: { position: 'absolute', right: spacing.md, bottom: spacing.md, backgroundColor: 'rgba(17, 17, 17, 0.7)', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
+  // centred at the bottom: the price takes the right corner
+  counter: { position: 'absolute', alignSelf: 'center', bottom: spacing.lg + 4, backgroundColor: 'rgba(17, 17, 17, 0.6)', borderRadius: radius.pill, paddingHorizontal: 11, paddingVertical: 4 },
   badge: { position: 'absolute', left: spacing.screen, bottom: spacing.md, flexDirection: 'row', gap: spacing.xs },
-  title: { fontSize: 22, lineHeight: 28, letterSpacing: -0.4, marginTop: spacing.lg },
+  title: { fontFamily: fonts.display, fontSize: 25, lineHeight: 31, letterSpacing: -0.8, marginTop: spacing.lg },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md },
   block: { marginTop: spacing.lg },
   shop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

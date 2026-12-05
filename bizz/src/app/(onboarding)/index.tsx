@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 
 import { fr } from '@/i18n/fr';
-import { colors, radius, sizes, spacing } from '@/theme/theme';
+import { colors, radius, shadows, sizes, spacing } from '@/theme/theme';
 import { CutShape, PillButton, Screen, StatusBadge, Text, Wordmark } from '@/ui';
 import { ArrowRight, BizzMark, Heart } from '@/ui/icons';
 import { useOnboardingStore } from '@/store/onboarding';
@@ -45,16 +45,16 @@ export default function WelcomeScreen() {
           <StatusBadge kind="available" label={fr.welcome.cardSold} solid />
         </View>
         <Animated.View entering={FadeInDown.delay(250).duration(350)} style={[styles.float, styles.floatPrice, styles.tag]}>
-          <CutShape color={colors.surface} cut="sm" />
+          <CutShape color={colors.highlight} cut={999} />
           <Text variant="price">35 €</Text>
         </Animated.View>
         <Animated.View entering={FadeInDown.delay(400).duration(350)} style={[styles.float, styles.floatLike, styles.tag]}>
-          <CutShape color={colors.surface} cut="xs" />
+          <CutShape color={colors.surface} cut={999} />
           <Heart color={colors.accent} size={16} fill={colors.accent} />
           <Text variant="label">248</Text>
         </Animated.View>
         <Animated.View entering={FadeInDown.delay(550).duration(350)} style={[styles.float, styles.floatAsk, styles.tag]}>
-          <CutShape color={colors.primary} cut="sm" />
+          <CutShape color={colors.primary} cut={999} />
           <Text variant="button" tone="onPrimary">
             {fr.welcome.cardAsk}
           </Text>
@@ -75,7 +75,8 @@ export default function WelcomeScreen() {
 const styles = StyleSheet.create({
   hero: { height: 330, marginVertical: spacing.xl, alignItems: 'center', justifyContent: 'center' },
   float: { position: 'absolute' },
-  tag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: spacing.md, paddingRight: spacing.lg, minHeight: 38 },
+  // floating pills over the orange card, each with its own soft shadow
+  tag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: spacing.lg, paddingRight: spacing.lg, minHeight: 40, borderRadius: 999, ...shadows.button },
   floatSold: { top: 16, left: 16 },
   // no rotation: a rotated cut shape shows hairlines between its pieces
   floatPrice: { left: 18, bottom: 56 },

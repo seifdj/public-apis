@@ -18,13 +18,13 @@ export interface GlassCardProps extends Omit<ViewProps, 'children'>, PropsWithCh
 }
 
 /**
- * Card of the app: a white rounded block with a hairline. A coloured card (`color`) has no hairline.
+ * Card of the app: a white rounded block with a faint hairline and a soft lift. A coloured card (`color`) is flat.
  * (Name kept from the first, frosted-glass design.)
  */
 export function GlassCard({ children, size = 'lg', padding = spacing.lg, opaque = true, color, style, ...rest }: GlassCardProps) {
   return (
     <View {...rest} style={style}>
-      <CutShape color={color ?? (opaque ? colors.surface : colors.overPhoto)} cut={size} borderColor={color === undefined ? colors.border : undefined} />
+      <CutShape color={color ?? (opaque ? colors.surface : colors.overPhoto)} cut={size} borderColor={color === undefined ? colors.hairline : undefined} lifted={color === undefined} />
       <View style={{ padding }}>{children}</View>
     </View>
   );

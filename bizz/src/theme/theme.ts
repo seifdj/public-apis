@@ -5,6 +5,10 @@
  * orange kept for the main action of a screen, a lime highlight used in small touches (the price,
  * the shop avatar), one rounded sans-serif for everything, soft corners. The photo of the seller
  * brings the colour. It replaces the "glass sport" look (cut corner, condensed italic capitals).
+ *
+ * Refined on 2026-12-05 ("glow up"), same identity: extra-bold titles with tight tracking, round pill
+ * buttons, softer and larger corners, layered soft shadows instead of hairlines alone, a floating
+ * tab bar look, and the orange main action lit by its own glow.
  */
 export const colors = {
   /** Ink: main action colour (buttons, selected chips, active icons). */
@@ -30,6 +34,8 @@ export const colors = {
   /** Very light grey: idle chips, secondary buttons, quiet panels. */
   soft: '#F3F3F1',
   border: '#E9E9E6',
+  /** Hairline that separates without drawing a line you notice. */
+  hairline: 'rgba(17, 17, 17, 0.07)',
   /** Outline of a text field: 3:1 on white, so the field is found without relying on its fill. */
   fieldBorder: '#8C8C87',
   danger: '#B42318',
@@ -86,26 +92,29 @@ export const fonts = {
   bodyMedium: 'PlusJakartaSans_500Medium',
   bodySemibold: 'PlusJakartaSans_600SemiBold',
   bodyBold: 'PlusJakartaSans_700Bold',
-  bodyExtrabold: 'PlusJakartaSans_700Bold',
+  bodyExtrabold: 'PlusJakartaSans_800ExtraBold',
+  /** Big titles, prices and numbers. */
+  display: 'PlusJakartaSans_800ExtraBold',
 } as const;
 
-/** Sentence case everywhere: no forced capitals, no italics. */
+/** Sentence case everywhere: no forced capitals, no italics. Big titles are extra-bold and tightly tracked. */
 export const typography = {
-  display: { fontFamily: fonts.title, fontSize: 32, lineHeight: 38, letterSpacing: -0.9 },
-  h1: { fontFamily: fonts.title, fontSize: 26, lineHeight: 32, letterSpacing: -0.6 },
-  h2: { fontFamily: fonts.titleStrong, fontSize: 20, lineHeight: 26, letterSpacing: -0.4 },
-  h3: { fontFamily: fonts.title, fontSize: 17, lineHeight: 23, letterSpacing: -0.2 },
+  display: { fontFamily: fonts.display, fontSize: 34, lineHeight: 40, letterSpacing: -1.3 },
+  h1: { fontFamily: fonts.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.9 },
+  h2: { fontFamily: fonts.titleStrong, fontSize: 21, lineHeight: 27, letterSpacing: -0.5 },
+  h3: { fontFamily: fonts.titleStrong, fontSize: 17, lineHeight: 23, letterSpacing: -0.3 },
   bodyLg: { fontFamily: fonts.body, fontSize: 17, lineHeight: 25 },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
   bodyStrong: { fontFamily: fonts.bodySemibold, fontSize: 15, lineHeight: 22 },
   caption: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
   /** Post and shop names. */
-  title: { fontFamily: fonts.bodySemibold, fontSize: 16, lineHeight: 22 },
+  title: { fontFamily: fonts.bodySemibold, fontSize: 16, lineHeight: 22, letterSpacing: -0.1 },
   /** Field labels, small counters, tab names. */
   label: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18 },
   /** Button and chip text. */
-  button: { fontFamily: fonts.bodySemibold, fontSize: 15, lineHeight: 20 },
-  price: { fontFamily: fonts.titleStrong, fontSize: 18, lineHeight: 24, letterSpacing: -0.3 },
+  button: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, letterSpacing: -0.1 },
+  /** Figures line up (tabular digits). */
+  price: { fontFamily: fonts.display, fontSize: 18, lineHeight: 24, letterSpacing: -0.4, fontVariant: ['tabular-nums' as const] },
 } as const;
 
 export const spacing = {
@@ -121,10 +130,10 @@ export const spacing = {
 
 /** Soft corners. `pill` is for round avatars, dots and filter pills. */
 export const radius = {
-  sm: 8,
-  md: 12,
-  lg: 14,
-  xl: 20,
+  sm: 10,
+  md: 14,
+  lg: 18,
+  xl: 26,
   pill: 999,
 } as const;
 
@@ -133,11 +142,11 @@ export const radius = {
  * these were the sizes of the clipped corner; `CutShape` now draws a plain rounded block with them.
  */
 export const cut = {
-  xs: 8,
-  sm: 12,
-  md: 14,
-  lg: 18,
-  xl: 22,
+  xs: 10,
+  sm: 14,
+  md: 18,
+  lg: 22,
+  xl: 28,
 } as const;
 
 /** Every photo and video of a publication is framed in the vertical story format, 9:16 (width / height). */
@@ -147,22 +156,24 @@ export const media = {
 
 export const sizes = {
   touchMin: 44,
-  tabBarHeight: 58,
-  plusButton: 54,
+  tabBarHeight: 62,
+  plusButton: 56,
   avatarSm: 32,
   avatarMd: 48,
   avatarLg: 80,
 } as const;
 
-/** Neutral soft shadows. `boxShadow` renders on iOS, Android 9+ and web with the same look. */
+/** Layered soft shadows (a tight one for the edge, a wide one for the lift). `boxShadow` renders on iOS, Android 9+ and web with the same look. */
 export const shadows = {
-  glass: { boxShadow: '0px 8px 22px rgba(17, 17, 17, 0.08)' },
-  floating: { boxShadow: '0px 6px 20px rgba(17, 17, 17, 0.12)' },
-  button: { boxShadow: '0px 6px 14px rgba(17, 17, 17, 0.14)' },
-  /** Cards are flat with a hairline now; kept so callers need no change. */
-  card: {},
-  /** The orange halo of the previous look is gone; kept so callers need no change. */
-  glow: {},
+  glass: { boxShadow: '0px 1px 2px rgba(17, 17, 17, 0.05), 0px 10px 28px rgba(17, 17, 17, 0.08)' },
+  floating: { boxShadow: '0px 2px 6px rgba(17, 17, 17, 0.06), 0px 16px 36px rgba(17, 17, 17, 0.14)' },
+  button: { boxShadow: '0px 1px 2px rgba(17, 17, 17, 0.10), 0px 6px 16px rgba(17, 17, 17, 0.14)' },
+  /** White cards: a soft lift instead of a hard outline. */
+  card: { boxShadow: '0px 1px 2px rgba(17, 17, 17, 0.04), 0px 6px 20px rgba(17, 17, 17, 0.06)' },
+  /** The orange main action lit by its own colour. */
+  glow: { boxShadow: '0px 8px 22px rgba(255, 90, 31, 0.36)' },
+  /** Tab bar: the shadow goes up, over the content. */
+  bar: { boxShadow: '0px -1px 0px rgba(17, 17, 17, 0.05), 0px -8px 24px rgba(17, 17, 17, 0.05)' },
 } as const;
 
 /** Gradients (expo-linear-gradient colour stops). Only the fade under a photo is still drawn. */
@@ -172,6 +183,8 @@ export const gradients = {
   ink: ['#111111', '#111111'],
   /** Fade under a photo, for text and controls drawn over it. */
   photoFade: ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.26)'],
+  /** Fade at the top of a full-width photo, under the round buttons drawn over it. */
+  photoTop: ['rgba(0, 0, 0, 0.30)', 'rgba(0, 0, 0, 0)'],
 } as const;
 
 export const blur = {
@@ -181,7 +194,7 @@ export const blur = {
 
 /** Shared motion values, so every press and pop in the app feels the same. */
 export const motion = {
-  pressScale: 0.96,
+  pressScale: 0.965,
   spring: { damping: 16, stiffness: 320, mass: 0.6 },
   pop: { damping: 9, stiffness: 380, mass: 0.5 },
   /** Sections of a screen coming in one after the other. */

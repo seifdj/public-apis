@@ -3,7 +3,7 @@ import Svg, { Path, Rect } from 'react-native-svg';
 
 import { fr } from '@/i18n/fr';
 import type { HomeView } from '@/store/ui';
-import { colors, radius } from '@/theme/theme';
+import { colors, radius, shadows } from '@/theme/theme';
 import { PressableScale } from '@/ui';
 
 function GridGlyph({ color }: { color: string }) {
@@ -54,7 +54,7 @@ export function ViewToggle({ view, onChange }: { view: HomeView; onChange: (view
 }
 
 const styles = StyleSheet.create({
-  root: { flexDirection: 'row', padding: 3, borderRadius: radius.md, backgroundColor: colors.soft },
-  option: { width: 44, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 9 },
-  on: { backgroundColor: colors.surface },
+  root: { flexDirection: 'row', padding: 3, borderRadius: radius.pill, backgroundColor: colors.soft },
+  option: { width: 46, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
+  on: { backgroundColor: colors.surface, ...shadows.card },
 });

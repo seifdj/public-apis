@@ -27,7 +27,7 @@ export function ResultTile({ item, rating, onPress }: { item: FeedItem; rating?:
       <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.shop}>
         {item.shop_name} · {where}
       </Text>
-      <Text variant="body" numberOfLines={1} style={styles.title}>
+      <Text variant="bodyStrong" numberOfLines={1} style={styles.title}>
         {item.title}
       </Text>
       <View style={styles.bottom}>
@@ -39,7 +39,7 @@ export function ResultTile({ item, rating, onPress }: { item: FeedItem; rating?:
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  photo: { aspectRatio: media.aspect, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.tile },
+  photo: { aspectRatio: media.aspect, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.tile, borderWidth: 1, borderColor: colors.hairline },
   image: { width: '100%', height: '100%' },
   shop: { marginTop: spacing.sm, fontSize: 12, lineHeight: 16 },
   title: { fontSize: 14, lineHeight: 19, marginTop: 2 },

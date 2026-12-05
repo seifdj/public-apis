@@ -10,7 +10,7 @@ import { postLink } from '@/lib/links';
 import { VideoBadge } from '@/features/video/VideoBadge';
 import { VideoPlayer } from '@/features/video/VideoPlayer';
 import { isVideo, mediaCover, playbackIdOf } from '@/lib/media';
-import { colors, media, radius, spacing } from '@/theme/theme';
+import { colors, fonts, media, radius, shadows, spacing } from '@/theme/theme';
 import { Avatar, formatPrice, IconButton, PillButton, PressableScale, PriceOnPhoto, Text } from '@/ui';
 import { ArrowRight, Bookmark, Ellipsis, Heart, MessageCircle, Share2 } from '@/ui/icons';
 
@@ -60,7 +60,9 @@ export function PostFeedCard({ item, rating, active = false, mine, onOpen, onOpe
             </View>
           </View>
         </PressableScale>
-        {mine ? null : <PillButton label={item.following ? fr.feed.following : fr.feed.follow} variant="ghost" size="sm" onPress={onFollow} style={styles.follow} testID="feed-follow" />}
+        {mine ? null : (
+          <PillButton label={item.following ? fr.feed.following : fr.feed.follow} variant={item.following ? 'secondary' : 'primary'} size="sm" haptic onPress={onFollow} style={styles.follow} testID="feed-follow" />
+        )}
         <IconButton label={fr.feed.more} onPress={onMore} testID="feed-more" variant="plain" size={44} icon={<Ellipsis color={colors.text} size={22} />} />
       </View>
 
@@ -71,7 +73,7 @@ export function PostFeedCard({ item, rating, active = false, mine, onOpen, onOpe
         <PriceOnPhoto label={price} lift={videoId && active ? 44 : 0} testID="feed-price" />
         {count > 1 ? (
           <View style={styles.count}>
-            <Text variant="label" tone="onPrimary" style={styles.countText}>
+            <Text variant="label" style={styles.countText}>
               1/{count}
             </Text>
           </View>
@@ -123,22 +125,23 @@ export function PostFeedCard({ item, rating, active = false, mine, onOpen, onOpe
 }
 
 const styles = StyleSheet.create({
-  root: { paddingBottom: spacing.xl },
+  root: { paddingBottom: spacing.xxl },
   head: { flexDirection: 'row', alignItems: 'center', height: 60, paddingLeft: spacing.screen, paddingRight: 6, gap: 4 },
   shop: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   shopText: { flex: 1 },
   shopName: { fontSize: 14, lineHeight: 19 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   where: { flexShrink: 1 },
-  follow: { paddingHorizontal: 8 },
-  photo: { aspectRatio: media.aspect, backgroundColor: colors.tile },
+  follow: { height: 34, paddingHorizontal: 14, marginRight: 2, alignSelf: 'center' },
+  // the photo sits inset with large corners, like a card of its own
+  photo: { aspectRatio: media.aspect, marginHorizontal: spacing.md, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: colors.tile, borderWidth: 1, borderColor: colors.hairline },
   image: { width: '100%', height: '100%' },
-  count: { position: 'absolute', right: 12, top: 12, paddingVertical: 4, paddingHorizontal: 9, borderRadius: radius.pill, backgroundColor: colors.primary },
-  countText: { fontSize: 12, lineHeight: 16 },
-  actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4, height: 48 },
+  count: { position: 'absolute', right: 12, top: 12, paddingVertical: 4, paddingHorizontal: 10, borderRadius: radius.pill, backgroundColor: colors.overPhoto, ...shadows.button },
+  countText: { fontSize: 12, lineHeight: 16, fontFamily: fonts.bodyBold, color: colors.text },
+  actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8, height: 52 },
   actionsLeft: { flexDirection: 'row', alignItems: 'center' },
   body: { paddingHorizontal: spacing.screen, gap: 6 },
-  title: { fontSize: 18, lineHeight: 24 },
+  title: { fontSize: 19, lineHeight: 25 },
   description: { fontSize: 14, lineHeight: 20, marginTop: 2 },
   buy: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: 6 },
   ask: { flex: 1, alignSelf: 'auto' },

@@ -50,7 +50,7 @@ export function ShopHero({ name, avatarUrl, coverUrl, tagline, color, color2, st
           <FramedAvatar name={name} uri={avatarUrl} size={avatarSize} frame={style.frame} color={color} color2={color2} />
           {aside}
         </View>
-        <Text variant="title" style={[styles.name, nameStyle]} testID="shop-name-text">
+        <Text variant="h1" style={[styles.name, nameStyle]} testID="shop-name-text">
           {name}
         </Text>
         <ShopTags tags={style.tags} color={color} />
@@ -70,6 +70,7 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: spacing.screen },
   coverGap: { height: spacing.xs },
   identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.xl, marginTop: spacing.xs },
-  name: { marginTop: spacing.md },
+  // default look: the shop name in extra-bold, the size of a page title
+  name: { marginTop: spacing.md, fontSize: 26, lineHeight: 32 },
   tagline: { marginTop: spacing.xs },
 });

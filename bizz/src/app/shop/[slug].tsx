@@ -19,7 +19,7 @@ import { ShopHero } from '@/features/studio/ShopHero';
 import { fr } from '@/i18n/fr';
 import { cleanOfferTypes } from '@/lib/offer';
 import { effectiveLook } from '@/lib/shopStyle';
-import { colors, fonts, radius, shopThemes, spacing } from '@/theme/theme';
+import { colors, fonts, radius, shadows, shopThemes, spacing } from '@/theme/theme';
 import { Chip, EmptyState, IconButton, PillButton, PressableScale, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
 import { ArrowRight, ChevronLeft, Ellipsis, MapPin, Pencil, Plus, Sparkles, Star } from '@/ui/icons';
 
@@ -213,7 +213,7 @@ export default function ShopScreen() {
             accessibilityState={{ selected: tab === t }}
             aria-selected={tab === t}
             onPress={() => setChosenTab(t)}
-            style={[styles.tab, tab === t && styles.tabOn, tab === t && look.plus ? { borderTopColor: color2 ?? color } : null]}
+            style={[styles.tab, tab === t && styles.tabOn, tab === t && look.plus ? { backgroundColor: color2 ?? color } : null]}
             testID={`shop-tab-${t}`}
           >
             <Text variant={tab === t ? 'bodyStrong' : 'body'} tone={tab === t ? 'default' : 'secondary'} style={styles.tabLabel}>
@@ -279,9 +279,10 @@ const styles = StyleSheet.create({
   bio: { marginTop: spacing.xs },
   actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md },
-  tabs: { flexDirection: 'row', marginTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
-  tab: { flex: 1, height: 46, alignItems: 'center', justifyContent: 'center', borderTopWidth: 2, borderTopColor: 'transparent', marginTop: -1 },
-  tabOn: { borderTopColor: colors.text },
+  // segmented control: the open tab is a white pill lifted off a soft track (in the shop colour with Bizz+)
+  tabs: { flexDirection: 'row', marginTop: spacing.md, marginBottom: spacing.md, marginHorizontal: spacing.screen, padding: 4, borderRadius: radius.pill, backgroundColor: colors.soft },
+  tab: { flex: 1, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
+  tabOn: { backgroundColor: colors.surface, ...shadows.card },
   tabLabel: { fontSize: 14, lineHeight: 19 },
   grid: { gap: 2 },
   gridRow: { flexDirection: 'row', gap: 2 },

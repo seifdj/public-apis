@@ -39,12 +39,12 @@ export interface PriceOnPhotoProps {
 }
 
 const onPhoto = {
-  sm: { inset: 8, font: 15, line: 20, padH: 8, radius: 8 },
-  md: { inset: 12, font: 20, line: 26, padH: 12, radius: 10 },
-  lg: { inset: spacing.screen, font: 24, line: 32, padH: spacing.md, radius: 10 },
+  sm: { inset: 8, font: 14, line: 20, padH: 9, radius: 999 },
+  md: { inset: 12, font: 19, line: 26, padH: 13, radius: 999 },
+  lg: { inset: spacing.screen, font: 23, line: 32, padH: 15, radius: 999 },
 } as const;
 
-/** The price on a photo, bottom right, in the lime highlight. Place it inside the photo box (position relative). */
+/** The price on a photo, bottom right, in a lime pill. Place it inside the photo box (position relative). */
 export function PriceOnPhoto({ label, size = 'md', lift = 0, testID }: PriceOnPhotoProps) {
   const o = onPhoto[size];
   return (

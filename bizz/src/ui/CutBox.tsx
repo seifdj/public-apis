@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from 'react';
 import { StyleSheet, View, type ViewProps, type ViewStyle } from 'react-native';
 
-import { cut as cutSizes } from '@/theme/theme';
+import { cut as cutSizes, shadows } from '@/theme/theme';
 
 export type CutSize = keyof typeof cutSizes | number;
 const px = (size: CutSize): number => (typeof size === 'number' ? size : cutSizes[size]);
@@ -14,6 +14,8 @@ export interface CutShapeProps {
   radius?: number;
   /** Hairline around the block (white cards on a white page). */
   borderColor?: string;
+  /** Soft lift under the block (a white card on a white page). */
+  lifted?: boolean;
 }
 
 /**
@@ -21,8 +23,10 @@ export interface CutShapeProps {
  * cut", a rectangle with a clipped corner; the names stayed so that every screen picked up the new
  * shape without being edited.
  */
-export function CutShape({ color, cut = 'md', borderColor }: CutShapeProps) {
-  return <View pointerEvents="none" style={[styles.fill, { backgroundColor: color, borderRadius: px(cut) }, borderColor ? { borderWidth: StyleSheet.hairlineWidth * 2, borderColor } : null]} />;
+export function CutShape({ color, cut = 'md', borderColor, lifted }: CutShapeProps) {
+  return (
+    <View pointerEvents="none" style={[styles.fill, { backgroundColor: color, borderRadius: px(cut) }, borderColor ? { borderWidth: StyleSheet.hairlineWidth * 2, borderColor } : null, lifted ? shadows.card : null]} />
+  );
 }
 
 /** The previous look hid the top-right corner of photos with a triangle. Photos are simply rounded now. */
