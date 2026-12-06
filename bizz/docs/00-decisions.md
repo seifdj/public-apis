@@ -460,4 +460,4 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Écran d'accueil : la carte derrière le symbole passe de l'orange au citron (`highlight`), sinon le trait orange disparaissait ; l'étiquette de prix passe en blanc et « 248 » remonte dans le coin pour ne pas cacher le point.
 - Icône de l'app : le symbole sur fond blanc, dans ses couleurs (choix du 2026-12-06, remplace le « b. » blanc sur fond encre). Android : même dessin sur fond blanc, plus petit pour tenir dans le cercle ; version monochrome et icône de notification en une seule couleur. Généré par `scripts/brand/render-icons.mjs … light`, qui lit le symbole dans `src/ui/icons.tsx`.
 - Onglet « Accueil » de la barre du bas : le symbole, plein. Au repos il est gris, point compris ; ouvert, il prend les couleurs du logo (trait du haut en encre, trait du bas et point en orange).
-- Le logo texte « bizz. » (en-têtes, écran de démarrage) ne change pas.
+- En-têtes (accueil, inscription, profil, fil) : le symbole remplace le logo texte « bizz. » (`Wordmark`, un tiers plus haut que l'ancien texte). Le texte « bizz. » reste sur l'écran de démarrage et sur l'image « story » partagée.
