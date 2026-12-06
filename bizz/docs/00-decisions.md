@@ -453,3 +453,9 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Résultats : le nombre total d'annonces, « Trier » en un geste (pertinence, plus récent, prix, distance), affichage en mosaïque ou en liste. La liste montre, comme sur les sites de petites annonces, la photo à gauche puis le titre, le prix, la catégorie, le lieu, la date (« Aujourd’hui, 14:32 », « Hier », « 28 nov. »), la boutique et sa note. Le choix mosaïque ou liste est gardé.
 - Nouveau filtre « Publiées depuis » : moins de 24 h, moins de 3 jours. Chaque filtre actif a sa pastille pour le retirer, et « Effacer les filtres » les retire tous en gardant les mots cherchés.
 - Pas fait, à décider : l'état des objets (neuf, très bon état...) et le type de vendeur (particulier ou professionnel). Ces informations n'existent pas encore sur les annonces : il faudrait d'abord les demander à la publication.
+
+## Logo final (symbole)
+
+- Le symbole fourni (`assets/brand/bizz-logo.svg`) remplace le « b. » provisoire : trait noir en haut, trait orange en bas, point orange. Il est dessiné dans `BizzMark` (`src/ui/icons.tsx`), recadré sur le dessin.
+- Écran d'accueil : la carte derrière le symbole passe de l'orange au citron (`highlight`), sinon le trait orange disparaissait ; l'étiquette de prix passe en blanc et « 248 » remonte dans le coin pour ne pas cacher le point.
+- Pas encore fait : l'icône de l'app et celle des notifications gardent l'ancien « b. ». Le logo texte « bizz. » (en-têtes, écran de démarrage) ne change pas.

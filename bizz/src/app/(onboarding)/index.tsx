@@ -12,7 +12,7 @@ import { useOnboardingStore } from '@/store/onboarding';
 export default function WelcomeScreen() {
   const router = useRouter();
   const setIntent = useOnboardingStore((s) => s.setIntent);
-  // the orange card shrinks on short phones so the pitch stays above the button
+  // the lime card shrinks on short phones so the pitch stays above the button
   const { height } = useWindowDimensions();
   const heroHeight = Math.max(190, Math.min(330, height - 450));
   const short = heroHeight < 300;
@@ -49,15 +49,15 @@ export default function WelcomeScreen() {
       <Wordmark />
 
       <View style={[styles.hero, { height: heroHeight }, short ? styles.heroShort : null]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <CutShape color={colors.accent} cut="xl" radius={radius.md} />
+        <CutShape color={colors.highlight} cut="xl" radius={radius.md} />
         <Animated.View entering={ZoomIn.springify().damping(11)}>
-          <BizzMark size={Math.round(heroHeight * 0.53)} color={colors.text} />
+          <BizzMark size={Math.round(heroHeight * 0.5)} color={colors.text} />
         </Animated.View>
         <View style={[styles.float, styles.floatSold]}>
           <StatusBadge kind="available" label={fr.welcome.cardSold} solid />
         </View>
         <Animated.View entering={FadeInDown.delay(250).duration(350)} style={[styles.float, styles.floatPrice, styles.tag]}>
-          <CutShape color={colors.highlight} cut={999} />
+          <CutShape color={colors.surface} cut={999} />
           <Text variant="price">35 €</Text>
         </Animated.View>
         <Animated.View entering={FadeInDown.delay(400).duration(350)} style={[styles.float, styles.floatLike, styles.tag]}>
@@ -88,12 +88,12 @@ const styles = StyleSheet.create({
   hero: { marginVertical: spacing.xl, alignItems: 'center', justifyContent: 'center' },
   heroShort: { marginVertical: spacing.md },
   float: { position: 'absolute' },
-  // floating pills over the orange card, each with its own soft shadow
+  // floating pills over the lime card, each with its own soft shadow
   tag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: spacing.lg, paddingRight: spacing.lg, minHeight: 40, borderRadius: 999, ...shadows.button },
   floatSold: { top: 16, left: 16 },
   // no rotation: a rotated cut shape shows hairlines between its pieces
   floatPrice: { left: 18, bottom: 56 },
-  floatLike: { right: 40, top: 56 },
+  floatLike: { right: 16, top: 16 },
   floatAsk: { right: 16, bottom: 18 },
   body: { marginTop: spacing.md },
   underline: { textDecorationLine: 'underline' },
