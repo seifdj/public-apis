@@ -42,7 +42,7 @@ insert into _demo_arch values
   (1, 'food', 'creation', 'Layer cake personnalisé 8 parts', 3500, 'Sur commande, 48 h à l''avance. Parfums au choix, déco personnalisée.', array['layercake', 'anniversaire', 'gateau']::text[]),
   (2, 'food', 'creation', 'Number cake 20 parts', 5500, 'Chiffre ou lettre au choix, crème mascarpone et fruits frais.', array['numbercake', 'anniversaire']::text[]),
   (3, 'food', 'creation', 'Box de 12 cookies maison', 1500, 'Pépites de chocolat, praliné ou caramel beurre salé. Cuits le jour même.', array['cookies', 'faitmaison']::text[]),
-  (4, 'food', 'service', 'Brunch à domicile pour 6 personnes', null, 'Viennoiseries, salé, jus pressés. Livraison et installation comprises.', array['brunch', 'traiteur']::text[]),
+  (4, 'traiteur', 'service', 'Brunch à domicile pour 6 personnes', null, 'Viennoiseries, salé, jus pressés. Livraison et installation comprises.', array['brunch', 'traiteur']::text[]),
   (5, 'food', 'creation', 'Plateau de mignardises 30 pièces', 2800, 'Assortiment sucré pour vos fêtes et baby showers.', array['mignardises', 'fete']::text[]),
   (6, 'beauty', 'service', 'Pose gel ongles + nail art', 3000, 'Pose complète avec nail art simple inclus. À mon domicile.', array['nails', 'nailart', 'ongles']::text[]),
   (7, 'beauty', 'service', 'Extension de cils volume russe', 4500, 'Pose complète 2 h, remplissage possible à 3 semaines.', array['cils', 'beaute']::text[]),
@@ -53,10 +53,10 @@ insert into _demo_arch values
   (12, 'hair', 'service', 'Lissage brésilien', 8000, 'Cheveux mi-longs. Tenue 3 à 4 mois, produit sans formol.', array['lissage', 'cheveux']::text[]),
   (13, 'fashion', 'object', 'Nike Dunk Low taille 42', 9000, 'Portées deux fois, boîte d''origine. Remise en main propre.', array['sneakers', 'nike']::text[]),
   (14, 'fashion', 'object', 'Veste en jean vintage années 90', 4500, 'Taille M, très bon état. Pièce unique chinée.', array['vintage', 'friperie']::text[]),
-  (15, 'fashion', 'creation', 'Sac à main en cuir fait main', 6500, 'Cuir pleine fleur, cousu main. Coloris au choix sur commande.', array['sac', 'cuir', 'faitmain']::text[]),
-  (16, 'fashion', 'object', 'Lunettes de soleil rétro', 1800, 'Neuves, plusieurs coloris disponibles.', array['lunettes', 'accessoires']::text[]),
+  (15, 'jewelry', 'creation', 'Sac à main en cuir fait main', 6500, 'Cuir pleine fleur, cousu main. Coloris au choix sur commande.', array['sac', 'cuir', 'faitmain']::text[]),
+  (16, 'jewelry', 'object', 'Lunettes de soleil rétro', 1800, 'Neuves, plusieurs coloris disponibles.', array['lunettes', 'accessoires']::text[]),
   (17, 'handmade', 'creation', 'Bougies parfumées artisanales', 1200, 'Cire de soja, mèche en coton. Vanille, fleur d''oranger ou figue.', array['bougie', 'faitmain', 'deco']::text[]),
-  (18, 'handmade', 'creation', 'Bracelet perles personnalisé', 900, 'Prénom ou mot au choix. Idéal cadeau.', array['bijoux', 'perso']::text[]),
+  (18, 'jewelry', 'creation', 'Bracelet perles personnalisé', 900, 'Prénom ou mot au choix. Idéal cadeau.', array['bijoux', 'perso']::text[]),
   (19, 'handmade', 'creation', 'Tableau calligraphie sur mesure', null, 'Prénom, verset ou citation. Format et couleurs à définir ensemble.', array['calligraphie', 'tableau']::text[]),
   (20, 'handmade', 'creation', 'Bouquet de fleurs séchées', 2500, 'Composition durable, tons naturels. Livraison possible.', array['fleurs', 'deco']::text[]),
   (21, 'home', 'object', 'Lampe de chevet design', 3500, 'Comme neuve, ampoule fournie.', array['lampe', 'deco']::text[]),
@@ -69,9 +69,9 @@ insert into _demo_arch values
   (28, 'kids', 'object', 'Lot de jouets en bois', 2500, 'Cubes, puzzle et train. Dès 18 mois.', array['jouets', 'enfant']::text[]),
   (29, 'services', 'service', 'Montage de meubles et petits travaux', 3000, 'Tarif à l''heure. Outillage fourni, intervention rapide.', array['bricolage', 'montage']::text[]),
   (30, 'services', 'service', 'Peinture appartement', null, 'Murs et plafonds, finition soignée. Devis gratuit sur photos.', array['peinture', 'travaux']::text[]),
-  (31, 'services', 'service', 'Ménage à domicile 2 h', 4000, 'Produits fournis. Ponctuel ou régulier.', array['menage', 'service']::text[]),
+  (31, 'cleaning', 'service', 'Ménage à domicile 2 h', 4000, 'Produits fournis. Ponctuel ou régulier.', array['menage', 'service']::text[]),
   (32, 'events', 'service', 'Décoration anniversaire ballons', 8000, 'Arche de ballons, fond photo et table déco. Installation comprise.', array['deco', 'anniversaire', 'ballons']::text[]),
-  (33, 'events', 'service', 'Photographe événement', null, 'Mariage, baptême, anniversaire. Photos retouchées sous 7 jours.', array['photo', 'evenement']::text[]),
+  (33, 'creative', 'service', 'Photographe événement', null, 'Mariage, baptême, anniversaire. Photos retouchées sous 7 jours.', array['photo', 'evenement']::text[]),
   (34, 'events', 'service', 'DJ soirée privée', 25000, 'Sono et lumières incluses. Playlist préparée avec vous.', array['dj', 'soiree']::text[]),
   (35, 'vehicles', 'service', 'Nettoyage intérieur voiture', 5000, 'Sièges, moquettes, plastiques. Je me déplace chez vous.', array['lavage', 'voiture']::text[]),
   (36, 'vehicles', 'object', 'Vélo de ville révisé', 12000, 'Freins et pneus neufs, 7 vitesses. Antivol offert.', array['velo', 'occasion']::text[]),
@@ -79,8 +79,8 @@ insert into _demo_arch values
   (38, 'rental', 'rental', 'Location tente de réception 3x6', 6000, 'Prix par week-end. Montage possible en supplément.', array['location', 'barnum']::text[]),
   (39, 'rental', 'rental', 'Location vaisselle 50 couverts', 3500, 'Assiettes, verres et couverts. Rendue non lavée possible.', array['location', 'fete']::text[]),
   (40, 'sport', 'object', 'Haltères 10 kg, la paire', 6000, 'Deux haltères de 10 kg, poignée caoutchouc. Très peu servis.', array['musculation', 'sport']::text[]),
-  (41, 'sport', 'service', 'Coaching sportif à domicile', 3500, 'Séance d''1 h, programme personnalisé. Première séance d''essai.', array['coach', 'sport']::text[]),
-  (42, 'other', 'object', 'Lot de 20 cartons de déménagement', 1000, 'Double cannelure, servis une fois.', array['cartons', 'demenagement']::text[]);
+  (41, 'lessons', 'service', 'Coaching sportif à domicile', 3500, 'Séance d''1 h, programme personnalisé. Première séance d''essai.', array['coach', 'sport']::text[]),
+  (42, 'moving', 'object', 'Lot de 20 cartons de déménagement', 1000, 'Double cannelure, servis une fois.', array['cartons', 'demenagement']::text[]);
 
 do $$ begin
   if (select count(*) from _demo_shops s join public.cities c on c.insee_code = s.insee) <> (select count(*) from _demo_shops) then

@@ -69,6 +69,9 @@ function rowsOf<T>(items: T[], size: number): T[][] {
   return rows;
 }
 
+/** A word too wide for a third of the screen at 13 px (« Déménagement »): the label drops to 11 px rather than breaking the word. */
+const longWord = (label: string) => label.split(/\s+/).some((w) => w.length > 11);
+
 /** A tinted category tile: icon on a white disc, name, and how many posts there are around the place. */
 /** `count`: a number, 'loading' while it is fetched, or null when it could not be fetched (the tile then shows no count). */
 function CategoryTile({ category, count, onPress }: { category: Category; count: number | 'loading' | null; onPress: () => void }) {
@@ -85,7 +88,7 @@ function CategoryTile({ category, count, onPress }: { category: Category; count:
         <CategoryIcon name={category.icon} color={colors.text} size={18} />
       </View>
       <View style={styles.tileText}>
-        <Text variant="label" style={styles.tileLabel} numberOfLines={2}>
+        <Text variant="label" style={[styles.tileLabel, longWord(category.label) && styles.tileLabelSmall]} numberOfLines={2}>
           {category.label}
         </Text>
         {count === 'loading' ? <Skeleton width={52} height={10} /> : count !== null ? <Text style={styles.tileCount}>{fr.search.categoryCount(count)}</Text> : null}
@@ -399,11 +402,13 @@ const styles = StyleSheet.create({
   grid: { gap: 10 },
   gridRow: { flexDirection: 'row', gap: 10 },
   tile: { flex: 1, minHeight: 104, borderRadius: radius.lg, padding: spacing.md, justifyContent: 'space-between', gap: spacing.sm },
-  tileGap: { flex: 1 },
+  // same horizontal padding as a tile, so an incomplete last row keeps the tiles at a third each
+  tileGap: { flex: 1, paddingHorizontal: spacing.md },
   tileSkeleton: { flex: 1, borderRadius: radius.lg, overflow: 'hidden' },
   tileIcon: { width: 34, height: 34, borderRadius: radius.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', ...shadows.card },
   tileText: { gap: 2 },
   tileLabel: { fontFamily: fonts.bodyBold, color: colors.text },
+  tileLabelSmall: { ...fontScale.s11 },
   tileCount: { ...fontScale.s12, fontFamily: fonts.bodyMedium, color: colors.text, opacity: 0.72 },
   more: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, minHeight: 46, marginTop: 10, borderRadius: radius.pill, backgroundColor: colors.soft },
   flipped: { transform: [{ rotate: '180deg' }] },

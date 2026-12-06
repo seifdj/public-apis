@@ -1070,6 +1070,12 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - La recherche sépare deux côtés : « Objets » (types `object` et `creation`, ce qu'on achète) et « Prestations » (`service` et `rental`, ce qu'on réserve).
 - `search_posts`, `search_suggest`, `find_shops`, `search_category_counts` et `search_trends` prennent un dernier paramètre facultatif `p_types` (liste de types ; vide = tous). `find_shops` garde les boutiques qui proposent au moins un de ces types. Les appels existants restent valables ; le reste des fonctions ne change pas.
 
+## 7.34 Catégories refaites (migrations 0049 et 0050)
+
+- 23 catégories actives, construites à partir des catégories de Leboncoin, Vinted, Etsy, Planity, Treatwell, Yoojo, AlloVoisins, StarOfService et Superprof. Ajoutées : `traiteur`, `wellness`, `jewelry`, `culture`, `pets`, `cleaning`, `moving`, `lessons`, `creative`. Renommées : `food` (Pâtisserie et douceurs), `hair`, `home`, `tech`, `services` (Bricolage et travaux), `events`, `vehicles`.
+- Les lignes existantes gardent leur id : aucune annonce ne change de catégorie, sauf quelques annonces de démo (comptes `demo…@bizz.test`) déplacées vers une catégorie plus juste.
+- `categories.icon` contient désormais une clé de `src/ui/categoryIcons.tsx` (`cupcake`, `pot`, `nail-polish`…). Les anciens noms Lucide restent compris par l'app.
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :

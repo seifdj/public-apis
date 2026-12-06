@@ -1,5 +1,5 @@
-import { Baby, Cake, Car, ChevronDown, Dumbbell, KeyRound, Lamp, Package, Palette, PartyPopper, Scissors, Shirt, Smartphone, Sparkles, Wrench, X } from '@/ui/icons';
-import { type ComponentType, useState } from 'react';
+import { ChevronDown, X } from '@/ui/icons';
+import { useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,30 +8,11 @@ import { fr } from '@/i18n/fr';
 import type { Category } from '@/lib/database.types';
 import { colors, radius, spacing, tintAt } from '@/theme/theme';
 import { CutShape, Halos, IconButton, Text } from '@/ui';
+import { CategoryGlyph } from '@/ui/categoryIcons';
 
-type IconType = ComponentType<{ color: string; size: number; strokeWidth?: number }>;
-
-/** categories.icon (Lucide name stored in the database) -> component. */
-const icons: Record<string, IconType> = {
-  cake: Cake,
-  sparkles: Sparkles,
-  scissors: Scissors,
-  shirt: Shirt,
-  palette: Palette,
-  lamp: Lamp,
-  smartphone: Smartphone,
-  baby: Baby,
-  wrench: Wrench,
-  'party-popper': PartyPopper,
-  car: Car,
-  'key-round': KeyRound,
-  dumbbell: Dumbbell,
-  package: Package,
-};
-
+/** The drawing of a category (`categories.icon`), see `src/ui/categoryIcons.tsx`. */
 export function CategoryIcon({ name, color = colors.primary, size = 22 }: { name: string; color?: string; size?: number }) {
-  const Icon = icons[name] ?? Package;
-  return <Icon color={color} size={size} />;
+  return <CategoryGlyph name={name} color={color} size={size} />;
 }
 
 export interface CategoryPickerProps {

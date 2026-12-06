@@ -480,3 +480,12 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Le choix est gardé tant que l'app reste ouverte. Dans les résultats, une pastille « Objets » ou « Prestations » avec une croix le retire, et la feuille « Filtres » a une section « Ce que tu cherches ».
 - Limite connue : une alerte créée depuis des résultats filtrés sur un côté ne garde pas ce côté (elle garde le mot, la catégorie et le type précis s'il y en a un).
 
+## Catégories et icônes refaites (2026-12-06)
+
+- Demande du 2026-12-06 : partir de ce qui se vend vraiment en France. Sources lues le jour même : Leboncoin, Vinted, Etsy, Planity, Treatwell, Yoojo, AlloVoisins, StarOfService, Superprof, Back Market, ComeUp.
+- 23 catégories, dans cet ordre : Pâtisserie et douceurs, Plats et traiteur, Coiffure et barbier, Beauté et ongles, Bien-être et massage, Mode et sneakers, Bijoux et accessoires, Créations fait-main, Maison déco et jardin, High-tech et jeux vidéo, Livres jeux et collection, Enfants et bébé, Animaux, Ménage et aide à domicile, Bricolage et travaux, Déménagement et transport, Cours et coaching, Photo vidéo et digital, Événements et mariage, Auto moto et vélo, Sport et loisirs, Locations, Autre.
+- Chaque catégorie sert aux deux côtés de la recherche quand il y a des annonces : par exemple « Plats et traiteur » côté Objets (plats à emporter) et côté Prestations (traiteur à domicile).
+- Icônes dessinées pour Bizz (`src/ui/categoryIcons.tsx`), des objets concrets et reconnaissables (cupcake, vernis, sèche-cheveux, basket, bague, pelote, plante…), même trait que le reste de l'app. Plus d'étincelles ni de symboles génériques, qui font « généré ». Le ballon remplace la kettlebell, qui ressemblait à un cadenas en petit.
+- Sur une tuile, un mot trop long pour un tiers d'écran (« Déménagement ») fait passer le nom en 11 px au lieu d'être coupé.
+- Règles françaises à garder en tête (à traiter dans les conditions et la modération) : vente de plats faits maison (déclaration à la DDPP et formation hygiène), cosmétiques même faits main (règlement européen 1223/2009), animaux (vente en ligne interdite aux particuliers depuis la loi du 30 novembre 2021 : la catégorie « Animaux » est pour les accessoires et les services comme la garde ou le toilettage), alcool (licence), tabac, armes et médicaments interdits.
+
