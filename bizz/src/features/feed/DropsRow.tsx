@@ -23,7 +23,7 @@ export function DropsRow({ drops, onOpen }: { drops: Drop[]; onOpen: (drop: Drop
                 <Avatar name={drop.name} uri={drop.avatar_url} size={56} />
               </View>
             </LinearGradient>
-            <Text variant="label" numberOfLines={1} style={styles.name}>
+            <Text variant="label" numberOfLines={2} align="center" style={styles.name}>
               {drop.name}
             </Text>
           </Pressable>
@@ -36,9 +36,10 @@ export function DropsRow({ drops, onOpen }: { drops: Drop[]; onOpen: (drop: Drop
 const styles = StyleSheet.create({
   root: { marginTop: spacing.xs, marginBottom: spacing.lg },
   label: { paddingHorizontal: spacing.screen, marginBottom: spacing.sm },
-  row: { paddingHorizontal: spacing.screen, gap: 12 },
-  item: { alignItems: 'center', width: 72, gap: 6 },
+  // a name may take two lines: the pictures stay aligned at the top
+  row: { paddingHorizontal: spacing.screen, gap: 10, alignItems: 'flex-start' },
+  item: { alignItems: 'center', width: 78, gap: 6 },
   ring: { padding: 3, borderRadius: radius.pill },
   inner: { padding: 2.5, borderRadius: radius.pill, backgroundColor: colors.background },
-  name: { ...fontScale.s12, maxWidth: 72 },
+  name: { ...fontScale.s12, maxWidth: 78 },
 });
