@@ -30,7 +30,12 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       "expo-apple-authentication",
       "expo-web-browser",
       "expo-video",
@@ -38,13 +43,18 @@
         "expo-image-picker",
         {
           "photosPermission": "Bizz accède à tes photos pour ta photo de profil et tes publications.",
-          "cameraPermission": "Bizz utilise l'appareil photo pour tes publications."
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Bizz utilise ta position pour afficher les vendeurs et les publications près de toi."
+          "locationWhenInUsePermission": "Bizz utilise ta position pour afficher les vendeurs et les publications près de toi.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "locationFullAccuracyPermission": false,
+          "motionUsagePermission": false
         }
       ],
       [

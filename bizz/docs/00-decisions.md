@@ -426,3 +426,8 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - **Exporter mes données** (section Compte du profil) : un fichier JSON avec tout ce que l'app garde sur la personne (compte, profil, boutique, publications, conversations, messages envoyés, avis écrits, favoris, abonnements, blocages, alertes, signalements faits, décisions de modération, parrainage, Bizz+, crédits, notifications). Seuls ses propres messages y figurent, pas ceux de l'autre personne. Sur téléphone, le menu de partage s'ouvre (Fichiers, mail...) ; sur le web, le fichier se télécharge. La politique de confidentialité le promettait déjà.
 - Migrations 0044 (effacement) et 0045 (export), appliquées sur le projet le 2026-12-06 avec l'accord du propriétaire. La fonction `storage-cleanup` est déployée et branchée (secret dans Edge Functions et dans Vault) ; chaîne vérifiée avec un faux fichier, retiré ensuite.
 
+### Préparation des stores (2026-12-06, étape 14)
+
+- Permissions iOS et Android limitées à ce que l'app utilise : position pendant l'utilisation et photos, avec des textes en français. Les textes par défaut en anglais (position « toujours », position précise temporaire, appareil photo, micro, Face ID, capteur de mouvement) sont retirés, et les permissions micro et appareil photo sont bloquées sur Android. Si l'app prend un jour des photos avec l'appareil, remettre `cameraPermission` dans `app.json`.
+- Fiches App Store et Google Play, questionnaires de confidentialité et d'âge, notes pour les relecteurs : `docs/04-stores.md`.
+
