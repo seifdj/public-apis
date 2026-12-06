@@ -1,8 +1,11 @@
 import { useRouter } from 'expo-router';
-import { FileText, Flag, LayoutDashboard, LayoutGrid, LogOut, ShieldCheck, Smartphone, Trash2 } from '@/ui/icons';
-import { Alert } from 'react-native';
+import { useState } from 'react';
+import { Download, FileText, Flag, LayoutDashboard, LayoutGrid, LogOut, ShieldCheck, Smartphone, Trash2 } from '@/ui/icons';
+import { ActivityIndicator, Alert } from 'react-native';
 
+import { exportMyData } from '@/features/account/api';
 import { useAccountDeletion } from '@/features/account/hooks';
+import { saveExport } from '@/features/account/saveExport';
 import { signOut } from '@/features/auth/api';
 import { useMyDecisions } from '@/features/moderation/hooks';
 import { fr } from '@/i18n/fr';
@@ -17,6 +20,20 @@ export function AccountMenu({ profile }: { profile: Profile }) {
   const { request } = useAccountDeletion();
   const decisions = useMyDecisions().data ?? [];
   const staff = profile.is_moderator || profile.is_admin;
+  const [exporting, setExporting] = useState(false);
+
+  const exportData = async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      const json = await exportMyData();
+      await saveExport(json, `bizz-donnees-${new Date().toISOString().slice(0, 10)}.json`, fr.profile.exportDataTitle);
+    } catch (e) {
+      Alert.alert(toUserMessage(e));
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const confirmDelete = () => {
     Alert.alert(fr.profile.deleteTitle, fr.profile.deleteBody, [
@@ -46,6 +63,13 @@ export function AccountMenu({ profile }: { profile: Profile }) {
       <ListRow icon={<ShieldCheck color={colors.primary} size={20} />} label={fr.profile.privacy} onPress={() => router.push('/legal/privacy')} />
       {__DEV__ ? <ListRow icon={<LayoutGrid color={colors.primary} size={20} />} label={fr.profile.devGallery} onPress={() => router.push('/(gallery)/components')} /> : null}
       <ListRow icon={<LogOut color={colors.primary} size={20} />} label={fr.profile.signOut} onPress={() => void signOut().catch((e) => Alert.alert(toUserMessage(e)))} />
+      <ListRow
+        icon={<Download color={colors.primary} size={20} />}
+        label={fr.profile.exportData}
+        right={exporting ? <ActivityIndicator color={colors.primary} /> : undefined}
+        onPress={() => void exportData()}
+        testID="export-data"
+      />
       <ListRow tone="danger" icon={<Trash2 color={colors.danger} size={20} />} label={fr.profile.deleteAccount} onPress={confirmDelete} />
     </GlassCard>
   );

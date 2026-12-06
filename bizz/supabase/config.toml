@@ -57,3 +57,7 @@ verify_jwt = false
 # Shop website checker (migration 0032). Called by pg_cron with a shared secret, not by users.
 [functions.link-check]
 verify_jwt = false
+
+# Erased accounts: deletes their files (migration 0044). Called by pg_cron with a shared secret, not by users.
+[functions.storage-cleanup]
+verify_jwt = false

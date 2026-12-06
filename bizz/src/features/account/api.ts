@@ -112,6 +112,13 @@ export async function requestAccountDeletion(): Promise<void> {
   if (error) throw error;
 }
 
+/** Everything the app keeps about the signed-in person (RGPD), as indented JSON text. */
+export async function exportMyData(): Promise<string> {
+  const { data, error } = await supabase.rpc('export_my_data');
+  if (error) throw error;
+  return JSON.stringify(data, null, 2);
+}
+
 export async function cancelAccountDeletion(): Promise<void> {
   const { error } = await supabase.rpc('cancel_account_deletion');
   if (error) throw error;

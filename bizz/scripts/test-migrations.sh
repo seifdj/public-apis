@@ -31,8 +31,11 @@ create table if not exists auth.users (
   phone text,
   email text,
   phone_confirmed_at timestamptz,
-  raw_user_meta_data jsonb default '{}'
+  raw_user_meta_data jsonb default '{}',
+  created_at timestamptz default now(),
+  last_sign_in_at timestamptz
 );
+create table if not exists auth.identities (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users on delete cascade, provider text);
 create or replace function auth.uid() returns uuid language sql stable as $$
   select (nullif(current_setting('request.jwt.claims', true), '')::jsonb->>'sub')::uuid
 $$;
@@ -103,7 +106,7 @@ do $$ declare leaked text; begin
        'public.test_expect_error',
        'public.set_active_mode', 'public.search_cities', 'public.get_my_profile',
        'public.is_username_available', 'public.complete_profile', 'public.open_shop',
-       'public.request_account_deletion', 'public.cancel_account_deletion',
+       'public.request_account_deletion', 'public.cancel_account_deletion', 'public.export_my_data',
        'public.get_post_allowance', 'public.create_post', 'public.update_post', 'public.delete_post',
        'public.block_user', 'public.unblock_user', 'public.my_blocked_users', 'public.report_target',
        'public.record_views', 'public.feed', 'public.drops_today',
@@ -2566,6 +2569,71 @@ end $$;
 set role authenticated;
 select public.test_expect_error($q$select private.refresh_reply_times()$q$, 'permission denied');
 select public.test_expect_error($q$update public.shops set reply_minutes = 1 where owner_id = auth.uid()$q$, 'permission denied');
+reset role;
+
+-- 0044: an account deleted more than 30 days ago is erased; its files go to the bin, nobody else's
+do $$ declare v_shop uuid; v_seller uuid; v_client uuid; v_conv uuid; v_ref uuid; v_n integer; begin
+  select s.id, s.owner_id into v_shop, v_seller from public.shops s where s.deleted_at is null order by s.created_at desc limit 1;
+  select p.id into v_client from public.profiles p
+   where p.id <> v_seller and p.deleted_at is null and not exists (select 1 from public.conversations c where c.shop_id = v_shop and c.client_id = p.id) limit 1;
+  select p.id into v_ref from public.profiles p where p.id not in (v_seller, v_client) limit 1;
+  assert v_shop is not null and v_client is not null and v_ref is not null, 'the test needs a shop and two other profiles';
+  insert into public.conversations (shop_id, client_id, seller_id) values (v_shop, v_client, v_seller) returning id into v_conv;
+  insert into public.messages (conversation_id, sender_id, body) values (v_conv, v_client, 'erase me');
+  update public.profiles set referred_by = v_seller where id = v_ref;
+  insert into storage.objects (bucket_id, name) values
+    ('avatars', v_seller || '/avatar.jpg'), ('post-media', v_seller || '/p1.jpg'),
+    ('message-media', v_conv || '/' || v_client || '/m1.jpg'), ('avatars', v_client || '/avatar.jpg');
+  update public.profiles set deleted_at = now() - interval '29 days' where id = v_seller;
+  assert not private.erase_account(v_seller), 'not before 30 days';
+  assert not private.erase_account(v_client), 'never an account still in use';
+  update public.profiles set deleted_at = now() - interval '31 days' where id = v_seller;
+  assert private.erase_deleted_accounts() >= 1, 'erased by the daily job';
+  assert not exists (select 1 from auth.users where id = v_seller), 'auth user gone';
+  assert not exists (select 1 from public.profiles where id = v_seller), 'profile gone';
+  assert not exists (select 1 from public.shops where id = v_shop), 'shop gone';
+  assert not exists (select 1 from public.posts where shop_id = v_shop), 'publications gone';
+  assert not exists (select 1 from public.conversations where id = v_conv), 'conversation gone';
+  assert (select referred_by from public.profiles where id = v_ref) is null, 'referral link cleared';
+  assert exists (select 1 from public.profiles where id = v_client), 'the other person stays';
+  select count(*) into v_n from public.storage_trash
+   where (bucket, name) in (('avatars', v_seller || '/avatar.jpg'), ('post-media', v_seller || '/p1.jpg'), ('message-media', v_conv || '/' || v_client || '/m1.jpg'));
+  assert v_n = 3, 'its three files in the bin: ' || v_n;
+  assert not exists (select 1 from public.storage_trash where name = v_client || '/avatar.jpg'), 'not the other person''s avatar';
+  select count(*) into v_n from public.storage_trash_claim(100);
+  assert v_n = (select count(*) from public.storage_trash), 'everything due is claimed: ' || v_n;
+  assert not exists (select 1 from public.storage_trash_claim(10)), 'a claimed file waits before the next try';
+  perform public.storage_trash_done('avatars', v_seller || '/avatar.jpg', true);
+  assert (select done_at from public.storage_trash where bucket = 'avatars' and name = v_seller || '/avatar.jpg') is not null, 'marked done';
+end $$;
+set role authenticated;
+select public.test_expect_error($q$select * from public.storage_trash_claim(10)$q$, 'permission denied');
+select public.test_expect_error($q$select public.storage_trash_done('avatars', 'x', true)$q$, 'permission denied');
+select public.test_expect_error($q$select private.erase_account(auth.uid())$q$, 'permission denied');
+select public.test_expect_error($q$select * from public.storage_trash$q$, 'permission denied');
+reset role;
+
+-- 0045: « Exporter mes données » returns the person's own data, nobody else's
+do $$ declare v_me uuid; v_out jsonb; begin
+  select p.id into v_me from public.profiles p where p.deleted_at is null
+   and exists (select 1 from public.posts x where x.author_id = p.id) limit 1;
+  assert v_me is not null, 'the test needs an author';
+  insert into auth.identities (user_id, provider) values (v_me, 'phone');
+  perform set_config('request.jwt.claims', json_build_object('sub', v_me, 'role', 'authenticated')::text, true);
+  v_out := public.export_my_data();
+  assert v_out->'profile'->>'username' = (select username from public.profiles where id = v_me), 'own profile';
+  assert jsonb_array_length(v_out->'posts') = (select count(*) from public.posts where author_id = v_me), 'all own posts';
+  assert v_out->'account'->'sign_in_methods' = '["phone"]'::jsonb, 'sign-in methods';
+  assert (select count(*) from public.messages where sender_id = v_me) = jsonb_array_length(v_out->'messages_sent'), 'only own messages';
+  perform set_config('request.jwt.claims', '', true);
+end $$;
+select set_config('request.jwt.claims', '{"role":"anon"}', false);
+set role anon;
+select public.test_expect_error($q$select public.export_my_data()$q$, 'permission denied');
+reset role;
+set role authenticated;
+select set_config('request.jwt.claims', '{"role":"authenticated"}', false);
+select public.test_expect_error($q$select public.export_my_data()$q$, 'NOT_AUTHENTICATED');
 reset role;
 SQL
 

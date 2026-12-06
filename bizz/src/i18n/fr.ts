@@ -284,9 +284,11 @@ export const fr = {
     terms: "Conditions d'utilisation",
     privacy: 'Politique de confidentialité',
     signOut: 'Se déconnecter',
+    exportData: 'Exporter mes données',
+    exportDataTitle: 'Mes données Bizz',
     deleteAccount: 'Supprimer mon compte',
     deleteTitle: 'Supprimer ton compte ?',
-    deleteBody: 'Ton profil et ta boutique disparaissent tout de suite. Tu peux annuler en te reconnectant, avant la suppression définitive.',
+    deleteBody: 'Ton profil et ta boutique disparaissent tout de suite. Tu peux annuler en te reconnectant dans les 30 jours. Ensuite, tout est effacé pour de bon : publications, messages, photos.',
     deleteConfirm: 'Supprimer',
     devGallery: 'Galerie des composants',
     memberSince: (year: number) => `Membre depuis ${year}`,
@@ -721,7 +723,7 @@ export const fr = {
   },
   accountDeleted: {
     title: 'Compte en cours de suppression',
-    body: 'Ton profil et ta boutique ne sont plus visibles. Tu peux encore changer d’avis.',
+    body: 'Ton profil et ta boutique ne sont plus visibles. Tu peux encore changer d’avis : sans réactivation, tout sera effacé 30 jours après ta demande.',
     restore: 'Réactiver mon compte',
   },
   seller: {
@@ -1195,7 +1197,7 @@ export const fr = {
     privacyBody: [
       'Nous collectons ton numéro de téléphone pour vérifier ton compte. Il n’est jamais affiché ni partagé.',
       'Ta position n’est utilisée que si tu actives « Près de moi », pour afficher les vendeurs proches.',
-      'Tu peux exporter tes données et supprimer ton compte à tout moment depuis ton profil.',
+      'Tu peux exporter tes données et supprimer ton compte à tout moment depuis ton profil. Un compte supprimé est effacé pour de bon 30 jours après la demande : profil, boutique, publications, messages et photos.',
     ],
   },
   errors: {

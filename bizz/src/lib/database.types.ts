@@ -2478,6 +2478,7 @@ export type Database = {
           slug: string
         }[]
       }
+      export_my_data: { Args: Record<PropertyKey, never>; Returns: Json }
       feed: {
         Args: {
           p_city_id?: number

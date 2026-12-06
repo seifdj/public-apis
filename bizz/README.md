@@ -160,6 +160,26 @@ select vault.create_secret('<le secret>', 'bizz_link_check_secret');
 
 Facultatif (payant au-delà de 100 000 vérifications par mois) : ajouter le secret `WEB_RISK_API_KEY` (Google Cloud, API Web Risk) pour que les sites connus pour du hameçonnage ou des virus soient bloqués tout de suite.
 
+## Effacement des comptes supprimés
+
+Un compte supprimé depuis l'app est effacé pour de bon 30 jours plus tard (migration 0044, tâche pg_cron quotidienne). Ses photos passent par une corbeille que la fonction `storage-cleanup` vide toutes les 15 minutes. Pour la brancher :
+
+1. Déployer la fonction :
+
+```bash
+supabase functions deploy storage-cleanup --no-verify-jwt
+```
+
+2. Choisir un secret au hasard (par exemple `openssl rand -hex 32`) et l'ajouter dans Supabase, Edge Functions > Secrets, sous le nom `STORAGE_CLEANUP_SECRET`.
+3. Dans SQL Editor, ranger l'adresse de la fonction et le même secret dans Vault :
+
+```sql
+select vault.create_secret('https://<ref-du-projet>.supabase.co/functions/v1/storage-cleanup', 'bizz_storage_cleanup_url');
+select vault.create_secret('<le secret>', 'bizz_storage_cleanup_secret');
+```
+
+Sans ces deux valeurs, les comptes sont quand même effacés ; seules les photos attendent dans la corbeille.
+
 ## Nommer un admin ou un modérateur
 
 Un admin se nomme en base, dans Supabase, SQL Editor :
