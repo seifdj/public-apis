@@ -162,7 +162,7 @@ Facultatif (payant au-delà de 100 000 vérifications par mois) : ajouter le sec
 
 ## Effacement des comptes supprimés
 
-Un compte supprimé depuis l'app est effacé pour de bon 30 jours plus tard (migration 0044, tâche pg_cron quotidienne). Ses photos passent par une corbeille que la fonction `storage-cleanup` vide toutes les 15 minutes. Pour la brancher :
+Un compte supprimé depuis l'app est effacé pour de bon 30 jours plus tard (migration 0044, tâche pg_cron quotidienne). Ses photos passent par une corbeille que la fonction `storage-cleanup` vide toutes les 15 minutes. Elle est déjà déployée et branchée sur le projet actuel. Pour un nouveau projet :
 
 1. Déployer la fonction :
 
