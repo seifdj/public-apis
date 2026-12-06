@@ -8,7 +8,7 @@ import { fr } from '@/i18n/fr';
 import { displayLink } from '@/lib/links';
 import { colors, fonts, gradients, media } from '@/theme/theme';
 import { CutShape } from '@/ui';
-import { BizzLogo } from '@/ui/icons';
+import { BizzMark } from '@/ui/icons';
 
 export const STORY_RATIO = 1 / media.aspect;
 
@@ -37,7 +37,7 @@ export function StoryCard({ width, title, price, shopName, shopSlug, city, cover
       <LinearGradient pointerEvents="none" colors={gradients.story} locations={[0, 0.22, 0.55, 1]} style={StyleSheet.absoluteFill} />
 
       <View style={{ position: 'absolute', top: 44 * u, left: 24 * u }}>
-        <BizzLogo size={30 * u} color={colors.textOnPrimary} />
+        <BizzMark size={44 * u} color={colors.textOnPrimary} />
       </View>
 
       <View style={{ position: 'absolute', left: 24 * u, right: 24 * u, bottom: 40 * u }}>

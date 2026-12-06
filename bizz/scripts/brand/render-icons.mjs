@@ -1,6 +1,5 @@
 // Renders the app icon, Android adaptive layers, notification icon, favicon and splash logo from the
-// brand mark (two strokes and a dot, read from BizzMark in src/ui/icons.tsx) and the wordmark "bizz."
-// in Plus Jakarta Sans Bold. Needs Playwright (PW_MODULE = path to playwright's index.mjs). Usage, from bizz/:
+// brand mark (two strokes and a dot, read from BizzMark in src/ui/icons.tsx). Needs Playwright (PW_MODULE = path to playwright's index.mjs). Usage, from bizz/:
 //   PW_MODULE=... node scripts/brand/render-icons.mjs assets/images \
 //     node_modules/@expo-google-fonts/plus-jakarta-sans/700Bold/PlusJakartaSans_700Bold.ttf light
 // "light" = the mark in its colours on white (the chosen icon), "dark" = white top stroke on ink.
@@ -53,11 +52,7 @@ await shoot('android-icon-monochrome.png', 1024, 1024, markSvg(1024, { top: '#00
 // Android notification icon: white on transparent, the system tints it.
 await shoot('notification-icon.png', 96, 96, markSvg(96, { top: '#FFF', bottom: '#FFF', dot: '#FFF', height: 80 }), true);
 await shoot('favicon.png', 48, 48, markSvg(48, { top: fg, bottom: ORANGE, dot: ORANGE, height: 40, fill: bg }), false);
-// Splash: the wordmark "bizz." in the app typeface, on transparent, tightly cropped.
-const word = `<div id="w" style="display:inline-block;font-family:J;font-weight:700;font-size:400px;line-height:1;letter-spacing:-16px;color:${INK};padding:0 24px 0 8px">bizz<span style="color:${ORANGE}">.</span></div>`;
-await page.setViewportSize({ width: 1400, height: 600 });
-await page.setContent(`<!doctype html><html><head><style>@font-face { font-family: J; src: url('${fontUrl}'); font-weight: 700; } html,body{margin:0;background:transparent}</style></head><body>${word}</body></html>`);
-await page.evaluate(() => document.fonts.ready);
-writeFileSync(`${outDir}/splash-icon.png`, await page.locator('#w').screenshot({ omitBackground: true }));
+// Splash: the symbol alone, on transparent, framed like BizzMark (the launch animation redraws it on top).
+await shoot('splash-icon.png', 600, 600, markSvg(600, { top: INK, bottom: ORANGE, dot: ORANGE, height: 600 }), true);
 await browser.close();
 console.log('ok', outDir);

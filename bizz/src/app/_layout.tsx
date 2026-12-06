@@ -12,12 +12,14 @@ import { useClaimsSync } from '@/features/auth/useClaimsSync';
 import { queryClient } from '@/lib/queryClient';
 import { useAppFonts } from '@/theme/fonts';
 import { useInboxRealtime } from '@/features/messages/hooks';
+import { LaunchSplash } from '@/features/shell/LaunchSplash';
 import { usePendingLink } from '@/features/shell/usePendingLink';
 import { usePushNotifications } from '@/features/notifications/usePushNotifications';
 import { colors } from '@/theme/theme';
 
 void SplashScreen.preventAutoHideAsync();
-SplashScreen.setOptions({ fade: true, duration: 250 });
+// LaunchSplash draws the same picture underneath and animates it once the native screen is gone
+SplashScreen.setOptions({ fade: true, duration: 200 });
 
 function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   const { state, profile } = useGate();
@@ -31,11 +33,19 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
 
-  if (!fontsReady) return null;
-
   const signedIn = state === 'needsShop' || state === 'client' || state === 'seller';
   // the moderator space is not a mode: it is entered from the profile; the server checks the rights again on every call
   const staff = signedIn && !!profile && (profile.is_moderator || profile.is_admin);
+  return (
+    <>
+      {fontsReady ? <Navigator state={state} staff={staff} isAdmin={!!profile?.is_admin} /> : null}
+      <LaunchSplash ready={ready} />
+    </>
+  );
+}
+
+function Navigator({ state, staff, isAdmin }: { state: ReturnType<typeof useGate>['state']; staff: boolean; isAdmin: boolean }) {
+  const signedIn = state === 'needsShop' || state === 'client' || state === 'seller';
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
       {/* `index` decides where to go; a screen whose guard turns false falls back to it. */}
@@ -77,7 +87,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="(moderation)" />
         <Stack.Screen name="moderation-report/[id]" />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn && !!profile?.is_admin}>
+      <Stack.Protected guard={signedIn && isAdmin}>
         <Stack.Screen name="(admin)" />
         <Stack.Screen name="admin-moderator" />
         <Stack.Screen name="admin-categories" />

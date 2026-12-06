@@ -1,9 +1,8 @@
 import type { FunctionComponent } from 'react';
-import { type StyleProp, Text as RNText, type ViewStyle } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { APP_NAME } from '@/config/brand';
-import { colors, fonts } from '@/theme/theme';
+import { colors } from '@/theme/theme';
 
 /**
  * Bizz icon set. Drawn for the app on a 24 grid: 2 px stroke, round caps and joins, soft curves.
@@ -262,18 +261,17 @@ export function BizzMark({ color = colors.text, size = 24, style }: Pick<IconPro
   );
 }
 
-/** Home tab of the previous look; kept as an alias. */
-export const Home = NavHome;
-
-/** Full logo: "bizz." in the app typeface, the dot in orange. `size` is the height of the letters. */
-export function BizzLogo({ color = colors.text, size = 28 }: Pick<IconProps, 'color' | 'size' | 'style'>) {
+/** One piece of the symbol, framed like `BizzMark`, so the pieces stacked on each other redraw it (launch animation). */
+export function BizzMarkPart({ part, color, size = 24 }: { part: 'top' | 'bottom' | 'dot'; color: string; size?: number }) {
   return (
-    <RNText allowFontScaling={false} style={{ fontFamily: fonts.titleStrong, fontSize: size, lineHeight: size * 1.2, letterSpacing: -size * 0.04, color }}>
-      {APP_NAME.toLowerCase()}
-      <RNText style={{ color: colors.accent }}>.</RNText>
-    </RNText>
+    <Svg width={size} height={size} viewBox="38 21 146 146">
+      {part === 'top' ? <Path d={MARK_TOP} fill={color} /> : part === 'bottom' ? <Path d={MARK_BOTTOM} fill={color} /> : <Circle cx={174} cy={29} r={6.5} fill={color} />}
+    </Svg>
   );
 }
+
+/** Home tab of the previous look; kept as an alias. */
+export const Home = NavHome;
 
 export const Instagram = make('Instagram');
 export const TikTok = make('TikTok');
