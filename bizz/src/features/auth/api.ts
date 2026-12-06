@@ -3,7 +3,7 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 
-import { isSupabaseConfigured } from '@/lib/env';
+import { env, isSupabaseConfigured } from '@/lib/env';
 import { supabase } from '@/lib/supabase';
 
 /** `link` = an already signed-in account (Apple / Google) adds and verifies its phone number. */
@@ -30,6 +30,24 @@ export async function verifyPhoneCode(phoneE164: string, token: string, flow: Ph
   if (error) throw error;
   // The JWT carries `phone_verified`: refresh so the new claim is available at once.
   if (flow === 'link') await supabase.auth.refreshSession();
+}
+
+export interface SocialProviders {
+  apple: boolean;
+  google: boolean;
+}
+
+/**
+ * Apple and Google as switched on in Supabase (public `/auth/v1/settings`). A button is only shown for
+ * a provider the server accepts, so a provider not set up yet never leads to an error page; switching it
+ * on in Supabase is enough to make its button appear.
+ */
+export async function fetchSocialProviders(): Promise<SocialProviders> {
+  if (!isSupabaseConfigured) return { apple: false, google: false };
+  const res = await fetch(`${env.supabaseUrl}/auth/v1/settings`, { headers: { apikey: env.supabaseAnonKey } });
+  if (!res.ok) throw new Error(`auth settings: ${res.status}`);
+  const body = (await res.json()) as { external?: Record<string, boolean> };
+  return { apple: body.external?.apple === true, google: body.external?.google === true };
 }
 
 export async function isAppleSignInAvailable(): Promise<boolean> {

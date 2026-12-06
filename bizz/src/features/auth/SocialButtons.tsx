@@ -1,15 +1,20 @@
+import { useQuery } from '@tanstack/react-query';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { isAppleSignInAvailable, signInWithApple, signInWithGoogle } from '@/features/auth/api';
+import { fetchSocialProviders, isAppleSignInAvailable, signInWithApple, signInWithGoogle } from '@/features/auth/api';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { colors, radius, spacing } from '@/theme/theme';
 import { PillButton, Text } from '@/ui';
 
-/** "ou" divider + Apple (iOS only, native button required by Apple) + Google. */
+/**
+ * "ou" divider + Apple (iOS only, native button required by Apple) + Google, each only when the server
+ * accepts it. Nothing at all while neither is switched on, or when the server cannot be asked.
+ */
 export function SocialButtons() {
+  const providers = useQuery({ queryKey: ['auth', 'social-providers'], queryFn: fetchSocialProviders, staleTime: 60 * 60 * 1000 }).data;
   const [appleAvailable, setAppleAvailable] = useState(false);
   const [busy, setBusy] = useState<'apple' | 'google' | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -30,6 +35,10 @@ export function SocialButtons() {
     }
   };
 
+  const showApple = appleAvailable && providers?.apple === true;
+  const showGoogle = providers?.google === true;
+  if (!showApple && !showGoogle) return null;
+
   return (
     <View style={styles.root}>
       <View style={styles.divider}>
@@ -39,7 +48,7 @@ export function SocialButtons() {
         </Text>
         <View style={styles.line} />
       </View>
-      {appleAvailable ? (
+      {showApple ? (
         <AppleAuthentication.AppleAuthenticationButton
           buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
           buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
@@ -48,7 +57,7 @@ export function SocialButtons() {
           onPress={() => run('apple')}
         />
       ) : null}
-      <PillButton label={fr.auth.google} variant="ghost" size="lg" fullWidth loading={busy === 'google'} disabled={busy !== null} onPress={() => run('google')} />
+      {showGoogle ? <PillButton label={fr.auth.google} variant="ghost" size="lg" fullWidth loading={busy === 'google'} disabled={busy !== null} onPress={() => run('google')} testID="auth-google" /> : null}
       {error ? (
         <Text variant="caption" tone="danger" align="center" accessibilityLiveRegion="polite">
           {error}

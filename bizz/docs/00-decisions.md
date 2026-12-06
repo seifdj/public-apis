@@ -397,3 +397,9 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - La boutique « test » est masquée (statut `hidden`), pas supprimée : elle disparaît du fil, du Top et de la recherche, ses publications aussi ; son propriétaire la voit encore. Pour la remettre : `update public.shops set status = 'active' where slug = 'test';`.
 - Les visuels de démo de 31 types d'articles sur 42 (gâteaux, cookies, ongles, sneakers, sacs, lunettes, bougies, bijoux, lampes, fauteuils, téléphones, casques, jouets, vélos, enceintes, sport…) sont remplacés par de vraies photos libres de droits (CC0, répertoire de photos de WordPress, sans mention obligatoire). La liste et les liens sources sont dans `scripts/demo/real-photos.json`. Les 11 autres types gardent leur dessin, faute de bonne photo libre : cils, soins visage, tresses, lissage, veste en jean, calligraphie, cadres, poussette, photographe, tente, cartons.
 - Les fichiers gardent le même nom dans le stockage : aucune publication n'a changé. Pour revenir aux dessins, relancer `scripts/demo/make-demo-images.mjs` et renvoyer les images.
+
+### Audit de fonctionnement, bugs 1 à 3 (2026-12-06, demande du propriétaire)
+
+- Connexion Apple et Google : un bouton ne s'affiche que si la connexion correspondante est activée dans Supabase (lu dans `/auth/v1/settings`, public). Tant qu'aucune n'est activée, l'écran du numéro n'a ni bouton ni séparateur « ou ». Les activer dans Supabase suffit à faire apparaître les boutons, sans nouvelle version de l'app.
+- Cartes Remise / Frais et délai / Paiement (page boutique et page d'une publication) : un texte n'est plus jamais coupé par « … ». Côte à côte quand tous les textes tiennent sur deux lignes, sinon une carte par ligne en pleine largeur.
+- Espace modérateur : le badge de l'onglet File compte aussi les liens de site à vérifier, comme le titre « N à traiter ».
