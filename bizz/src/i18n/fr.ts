@@ -1187,18 +1187,8 @@ export const fr = {
   legal: {
     termsTitle: "Conditions d'utilisation",
     privacyTitle: 'Politique de confidentialité',
-    draft: 'Version provisoire. Le texte définitif sera rédigé avant la mise en ligne sur les stores.',
-    termsBody: [
-      `${APP_NAME} met en relation des vendeurs et des acheteurs. La vente se conclut en dehors de l'application, sous la seule responsabilité des deux parties.`,
-      'Sont interdits : armes, animaux, médicaments, tabac et produits de vapotage, contrefaçons, contenus pour adultes.',
-      'Tout contenu peut être signalé. Une publication ou une boutique peut être masquée ou suspendue par la modération, avec un motif communiqué et un droit de contestation.',
-      'Les crédits de publication achetés sont valables 30 jours.',
-    ],
-    privacyBody: [
-      'Nous collectons ton numéro de téléphone pour vérifier ton compte. Il n’est jamais affiché ni partagé.',
-      'Ta position n’est utilisée que si tu actives « Près de moi », pour afficher les vendeurs proches.',
-      'Tu peux exporter tes données et supprimer ton compte à tout moment depuis ton profil. Un compte supprimé est effacé pour de bon 30 jours après la demande : profil, boutique, publications, messages et photos.',
-    ],
+    draft: 'Version provisoire : les informations sur l’éditeur restent à compléter avant la mise en ligne sur les stores.',
+    updatedOn: (date: string) => `Dernière mise à jour : ${date}`,
   },
   errors: {
     BLOCKED: 'Tu ne peux pas écrire à ce compte.',

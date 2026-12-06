@@ -7,9 +7,9 @@ Tout ce qu'il faut saisir dans App Store Connect et la Google Play Console, prê
 | Quoi | Pourquoi | Qui |
 |---|---|---|
 | Comptes Apple Developer (99 $/an) et Google Play (25 $ une fois) | Obligatoires pour publier. | Toi |
-| Adresse web de la politique de confidentialité | Apple et Google exigent une URL publique. Sans nom de domaine, une page gratuite suffit (par exemple GitHub Pages). Le texte de l'app est encore marqué « Version provisoire ». | Toi pour l'hébergement, moi pour le texte |
+| Adresse web de la politique de confidentialité et de la suppression de compte | Apple et Google exigent une URL publique. Les pages sont prêtes dans `web-links/public/` (`confidentialite.html`, `cgu.html`, `suppression-compte.html`) : il reste à les mettre en ligne (le site `web-links` sur Vercel, gratuit). Elles restent marquées « Version provisoire » tant que l'identité de l'éditeur manque. | Toi pour l'hébergement |
 | Adresse e-mail de contact | Demandée par les deux stores et dans la politique de confidentialité. `contact@getbizz.fr` n'existe pas tant que le domaine n'est pas acheté. | Toi |
-| Identité de l'éditeur (nom, adresse) | Mentions obligatoires de la politique de confidentialité et des CGU, et fiche vendeur des stores. | Toi |
+| Identité de l'éditeur (nom, adresse) | Mentions obligatoires de la politique de confidentialité et des CGU, et fiche vendeur des stores. À écrire dans `src/config/legal.ts`. | Toi |
 | Projet EAS (`eas init`) | Sans lui, pas de notifications push ni de build. | Toi (gratuit) |
 | Vrais SMS (Twilio), sortir seif et test des numéros de test, captcha | Voir le rapport d'audit, points 4 à 7. | Toi |
 | Achats intégrés | Tant qu'ils ne sont pas branchés, la fiche ne doit pas parler de Bizz+ ni de crédits payants (Apple refuse une fonction annoncée mais absente). | Étape 9 |
@@ -91,7 +91,7 @@ Aucun suivi publicitaire (« Tracking » : **Non**), aucun SDK de statistiques o
 - Données collectées : les mêmes que ci-dessus (numéro de téléphone, e-mail, nom, position approximative, photos et vidéos, messages, autre contenu, identifiants, interactions dans l'app).
 - Données partagées avec des tiers : **aucune**. Supabase (hébergement), Mux (vidéos), Twilio (envoi des SMS), Expo (notifications) et hCaptcha (captcha) sont des sous-traitants : Google ne compte pas cela comme un partage.
 - Chiffrement en transit : **Oui**.
-- Suppression des données à la demande : **Oui**, dans l'app (« Supprimer mon compte », effacement définitif 30 jours plus tard). Google demande aussi une **adresse web** où demander la suppression sans l'app : une page simple avec l'e-mail de contact suffit (**Bloquant** : même hébergement que la politique de confidentialité).
+- Suppression des données à la demande : **Oui**, dans l'app (« Supprimer mon compte », effacement définitif 30 jours plus tard). Google demande aussi une **adresse web** où demander la suppression sans l'app : c'est `suppression-compte.html` (**Bloquant** : à mettre en ligne avec la politique de confidentialité).
 - Export des données : « Exporter mes données » dans l'app.
 
 ## Classification par âge

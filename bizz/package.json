@@ -14,7 +14,8 @@
     "doctor": "expo-doctor",
     "db:test": "bash scripts/test-migrations.sh",
     "web": "expo start --web",
-    "test": "node --experimental-strip-types --test src/lib/__tests__/*.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/__tests__/*.test.ts",
+    "legal:pages": "node --experimental-strip-types scripts/legal/build-pages.ts"
   },
   "dependencies": {
     "@expo-google-fonts/bricolage-grotesque": "^0.4.1",

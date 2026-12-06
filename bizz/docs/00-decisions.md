@@ -431,3 +431,16 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Permissions iOS et Android limitées à ce que l'app utilise : position pendant l'utilisation et photos, avec des textes en français. Les textes par défaut en anglais (position « toujours », position précise temporaire, appareil photo, micro, Face ID, capteur de mouvement) sont retirés, et les permissions micro et appareil photo sont bloquées sur Android. Si l'app prend un jour des photos avec l'appareil, remettre `cameraPermission` dans `app.json`.
 - Fiches App Store et Google Play, questionnaires de confidentialité et d'âge, notes pour les relecteurs : `docs/04-stores.md`.
 
+
+### Textes légaux : CGU, politique de confidentialité, pages publiques (2026-12-06, étape 14)
+
+- Les textes complets des conditions d'utilisation, de la politique de confidentialité et de la page « Supprimer son compte » sont écrits une seule fois dans `src/features/legal/content.ts`. Les informations qui changent (éditeur, adresse, e-mail de contact, médiateur, âges, délai d'effacement, date de mise à jour) sont dans `src/config/legal.ts`.
+- L'app affiche ces textes depuis le profil. `npm run legal:pages` génère les mêmes textes en pages web dans `web-links/public/` : `cgu.html`, `confidentialite.html`, `suppression-compte.html`. Ce sont les adresses à donner à Apple et Google une fois le site en ligne (`cleanUrls` permet aussi `/confidentialite` sans `.html`).
+- Tant que le nom de l'éditeur, son adresse, le directeur de la publication ou l'e-mail de contact manquent, les textes affichent « [à compléter : ...] » et un bandeau « Version provisoire ». Remplir `src/config/legal.ts`, relancer `npm run legal:pages` : le bandeau disparaît.
+- Les textes décrivent ce que fait le code aujourd'hui : modération avant publication, annonces visibles 7 jours puis en vitrine, contestation tranchée par un administrateur, classement du fil et du Top, position précise jamais gardée, effacement à 30 jours, export, sous-traitants (Supabase à Paris, Twilio, Mux, Expo, hCaptcha, Apple, Google). Si l'un de ces fonctionnements change, mettre le texte à jour.
+- **À décider par toi** : âge minimum (proposé : 15 ans pour utiliser, 18 ans pour ouvrir une boutique ; ce n'est pas encore vérifié dans l'app) ; liste des produits interdits (j'ai ajouté alcool, drogues, objets volés, ventes pyramidales et collectes d'argent).
+- **À faire relire par un juriste avant l'ouverture au public**, je ne peux pas trancher ces points :
+  1. conservation des données d'identification : la loi (LCEN, décret 2021-1362) peut imposer aux hébergeurs de garder certaines données jusqu'à un an après la fermeture d'un compte, ce qui contredit l'effacement à 30 jours ;
+  2. DAC7 : déclaration fiscale des vendeurs par les plateformes, à vérifier même sans paiement dans l'app ;
+  3. médiateur de la consommation : obligatoire dès que Bizz+ ou les crédits sont vendus ;
+  4. statut de l'éditeur (particulier ou société) et mentions qui en découlent.
