@@ -36,8 +36,9 @@ export function StoryCard({ width, title, price, shopName, shopSlug, city, cover
       {coverUri ? <Image source={{ uri: coverUri }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
       <LinearGradient pointerEvents="none" colors={gradients.story} locations={[0, 0.22, 0.55, 1]} style={StyleSheet.absoluteFill} />
 
-      <View style={{ position: 'absolute', top: 44 * u, left: 24 * u }}>
-        <BizzMark size={44 * u} color={colors.textOnPrimary} />
+      {/* a white tile under the logo keeps it in its own colours and readable on any photo */}
+      <View style={[styles.logoTile, { top: 40 * u, left: 24 * u, padding: 9 * u, borderRadius: 16 * u }]}>
+        <BizzMark size={40 * u} color={colors.text} />
       </View>
 
       <View style={{ position: 'absolute', left: 24 * u, right: 24 * u, bottom: 40 * u }}>
@@ -73,6 +74,7 @@ export function StoryCard({ width, title, price, shopName, shopSlug, city, cover
 const styles = StyleSheet.create({
   root: { backgroundColor: colors.accent, overflow: 'hidden' },
   flex: { flex: 1 },
+  logoTile: { position: 'absolute', backgroundColor: colors.textOnPrimary },
   shop: { fontFamily: fonts.bodyBold, color: colors.onInkStrong },
   title: { fontFamily: fonts.bodySemibold, color: colors.textOnPrimary },
   price: { fontFamily: fonts.titleStrong, color: colors.textOnPrimary },
