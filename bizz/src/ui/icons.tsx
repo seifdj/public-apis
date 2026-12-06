@@ -62,6 +62,7 @@ export const ICON_PATHS = {
   Images: 'M9 4h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M3 8v10a2 2 0 0 0 2 2h11 M7 14l3.5-3 3 2.5 3-3.5 4.5 4',
   FileText: 'M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M9 12h6 M9 16h6',
   Download: 'M12 4v11 M7.5 10.5L12 15l4.5-4.5 M5 20h14',
+  ArrowUpDown: 'M8 19V5 M4.5 8.5L8 5l3.5 3.5 M16 5v14 M12.5 15.5L16 19l3.5-3.5',
   Eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
   Clock: `${CIRCLE} M12 7.5V12l3 2`,
   Repeat: 'M4 11V9a2 2 0 0 1 2-2h12 M15 4l3 3-3 3 M20 13v2a2 2 0 0 1-2 2H6 M9 14l-3 3 3 3',
@@ -159,6 +160,7 @@ export const Camera = make('Camera');
 export const Images = make('Images');
 export const FileText = make('FileText');
 export const Download = make('Download');
+export const ArrowUpDown = make('ArrowUpDown');
 export const Eye = make('Eye');
 export const Clock = make('Clock');
 export const Repeat = make('Repeat');

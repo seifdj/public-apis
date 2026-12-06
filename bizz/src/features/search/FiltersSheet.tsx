@@ -7,13 +7,19 @@ import { fr } from '@/i18n/fr';
 import type { PostType } from '@/lib/database.types';
 import { centsToInput, parsePriceInput, sanitizePriceInput } from '@/lib/price';
 import { usePlaceStore } from '@/store/place';
-import { emptyFilters, type SearchFilters, type SearchSort } from '@/store/search';
+import { SORTS } from '@/features/search/SortSheet';
+import { emptyFilters, type SearchFilters } from '@/store/search';
 import { spacing } from '@/theme/theme';
 import { Chip, PillButton, Sheet, Text, TextField, Toggle } from '@/ui';
 
 const TYPES: PostType[] = ['object', 'service', 'creation', 'rental'];
-const SORTS: SearchSort[] = ['relevance', 'recent', 'price_asc', 'price_desc', 'distance'];
 const RATINGS = [4, 4.5];
+/** « Publiées depuis »: hours, null = no limit. */
+export const SINCE_CHOICES: { hours: number | null; label: string }[] = [
+  { hours: null, label: fr.search.sinceOptions.any },
+  { hours: 24, label: fr.search.sinceOptions.h24 },
+  { hours: 72, label: fr.search.sinceOptions.h72 },
+];
 
 export interface FiltersSheetProps {
   visible: boolean;
@@ -127,6 +133,14 @@ function FiltersForm({ filters, onApply }: Pick<FiltersSheetProps, 'filters' | '
                 testID="filter-price-max"
               />
             </View>
+          </View>
+        </Section>
+
+        <Section title={fr.search.since}>
+          <View style={styles.chips}>
+            {SINCE_CHOICES.map((c) => (
+              <Chip key={c.hours ?? 0} label={c.label} selected={draft.sinceHours === c.hours} onPress={() => patch({ sinceHours: c.hours })} testID={`filter-since-${c.hours ?? 'any'}`} />
+            ))}
           </View>
         </Section>
 

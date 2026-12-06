@@ -15,10 +15,23 @@ export interface SearchFilters {
   nearbyOnly: boolean;
   /** Only what can reach me: shops that deliver where I am, or that send parcels. */
   deliveryOnly: boolean;
+  /** Only posts published (or put back on top) in the last N hours. */
+  sinceHours: number | null;
   sort: SearchSort;
 }
 
-export const emptyFilters: SearchFilters = { query: '', categoryId: null, type: null, priceMinCents: null, priceMaxCents: null, minRating: null, nearbyOnly: false, deliveryOnly: false, sort: 'relevance' };
+export const emptyFilters: SearchFilters = {
+  query: '',
+  categoryId: null,
+  type: null,
+  priceMinCents: null,
+  priceMaxCents: null,
+  minRating: null,
+  nearbyOnly: false,
+  deliveryOnly: false,
+  sinceHours: null,
+  sort: 'relevance',
+};
 
 interface SearchState {
   filters: SearchFilters;
@@ -35,5 +48,5 @@ export const useSearchStore = create<SearchState>((set) => ({
 
 /** Number of active filters shown on the "Filtres" chip (query and sort excluded). */
 export function countActiveFilters(f: SearchFilters): number {
-  return [f.categoryId !== null, f.type !== null, f.priceMinCents !== null || f.priceMaxCents !== null, f.minRating !== null, f.nearbyOnly, f.deliveryOnly].filter(Boolean).length;
+  return [f.categoryId !== null, f.type !== null, f.priceMinCents !== null || f.priceMaxCents !== null, f.minRating !== null, f.nearbyOnly, f.deliveryOnly, f.sinceHours !== null].filter(Boolean).length;
 }

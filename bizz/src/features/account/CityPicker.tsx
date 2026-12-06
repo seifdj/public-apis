@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { LocateFixed, MapPin, Search, X } from '@/ui/icons';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { type CityLite, nearestCity, searchCities } from '@/features/account/api';
 import { fr } from '@/i18n/fr';
 import { requestPosition } from '@/lib/geo';
+import { useDebounced } from '@/lib/useDebounced';
 import { queryKeys } from '@/lib/queryClient';
 import { colors, radius, sizes, spacing } from '@/theme/theme';
 import { Halos, IconButton, Text, TextField } from '@/ui';
@@ -16,15 +17,6 @@ export interface CityPickerProps {
   value: CityLite | null;
   onChange: (city: CityLite) => void;
   error?: string | null;
-}
-
-function useDebounced<T>(value: T, delayMs: number): T {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const id = setTimeout(() => setDebounced(value), delayMs);
-    return () => clearTimeout(id);
-  }, [value, delayMs]);
-  return debounced;
 }
 
 export function formatCity(city: CityLite): string {

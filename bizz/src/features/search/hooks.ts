@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useUserId } from '@/features/auth/AuthProvider';
-import { createAlert, deleteAlert, fetchAlerts, findShops, SEARCH_PAGE_SIZE, searchPosts, setAlertActive } from '@/features/search/api';
+import { createAlert, deleteAlert, fetchAlerts, findShops, SEARCH_PAGE_SIZE, searchPosts, setAlertActive, suggestCategories } from '@/features/search/api';
 import { placeKey, usePlaceStore } from '@/store/place';
 import type { PostType } from '@/lib/database.types';
 import type { SearchFilters } from '@/store/search';
@@ -14,9 +14,22 @@ export function useSearchResults(filters: SearchFilters, enabled = true) {
     queryKey: ['search', filters, placeKey(place), filters.nearbyOnly ? radiusKm : 0],
     queryFn: ({ pageParam }) => searchPosts(filters, place, radiusKm, pageParam),
     initialPageParam: 0,
-    getNextPageParam: (last, pages) => (last.length === SEARCH_PAGE_SIZE ? pages.length * SEARCH_PAGE_SIZE : undefined),
+    getNextPageParam: (last, pages) => (last.items.length === SEARCH_PAGE_SIZE ? pages.length * SEARCH_PAGE_SIZE : undefined),
     enabled: !!userId && enabled,
     staleTime: 30_000,
+  });
+}
+
+/** Category suggestions for what is being typed (2 letters or more), cached per text. */
+export function useCategorySuggestions(query: string) {
+  const userId = useUserId();
+  const q = query.trim();
+  return useQuery({
+    queryKey: ['search-suggest', q.toLowerCase()],
+    queryFn: () => suggestCategories(q),
+    enabled: !!userId && q.length >= 2,
+    staleTime: 60_000,
+    placeholderData: (previous) => previous,
   });
 }
 

@@ -6,7 +6,13 @@ import type { SearchFilters } from '@/store/search';
 
 export const SEARCH_PAGE_SIZE = 24;
 
-export async function searchPosts(filters: SearchFilters, place: Place, radiusKm: number, offset: number): Promise<FeedItem[]> {
+export interface SearchPage {
+  items: FeedItem[];
+  /** Number of matching posts over all pages. */
+  total: number;
+}
+
+export async function searchPosts(filters: SearchFilters, place: Place, radiusKm: number, offset: number): Promise<SearchPage> {
   const { data, error } = await supabase.rpc('search_posts', {
     ...(filters.query.trim() ? { p_query: filters.query.trim() } : {}),
     ...(filters.categoryId !== null ? { p_category_id: filters.categoryId } : {}),
@@ -16,13 +22,28 @@ export async function searchPosts(filters: SearchFilters, place: Place, radiusKm
     ...(filters.minRating !== null ? { p_min_rating: filters.minRating } : {}),
     ...(filters.nearbyOnly ? { p_radius_km: radiusKm } : {}),
     ...(filters.deliveryOnly ? { p_delivery: true } : {}),
+    ...(filters.sinceHours !== null ? { p_since_hours: filters.sinceHours } : {}),
     ...placeParams(place),
     p_sort: filters.sort,
     p_limit: SEARCH_PAGE_SIZE,
     p_offset: offset,
   });
   if (error) throw error;
-  return (data ?? []).map(toFeedItem);
+  const rows = data ?? [];
+  return { items: rows.map(toFeedItem), total: rows[0]?.total_count ?? 0 };
+}
+
+export interface CategorySuggestion {
+  categoryId: number;
+  label: string;
+  count: number;
+}
+
+/** While typing: the categories where these words are found, with how many posts. */
+export async function suggestCategories(query: string): Promise<CategorySuggestion[]> {
+  const { data, error } = await supabase.rpc('search_suggest', { p_query: query });
+  if (error) throw error;
+  return (data ?? []).map((r) => ({ categoryId: r.category_id, label: r.label, count: r.n }));
 }
 
 export type DirectoryShop = Database['public']['Functions']['find_shops']['Returns'][number];

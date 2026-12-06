@@ -110,7 +110,7 @@ do $$ declare leaked text; begin
        'public.get_post_allowance', 'public.create_post', 'public.update_post', 'public.delete_post',
        'public.block_user', 'public.unblock_user', 'public.my_blocked_users', 'public.report_target',
        'public.record_views', 'public.feed', 'public.drops_today',
-       'public.search_posts', 'public.find_shops', 'private.search_origin',
+       'public.search_posts', 'public.search_suggest', 'public.find_shops', 'private.search_origin',
        'public.seller_dashboard', 'public.post_stats',
        'public.showcase_allowance',
        'public.moderate', 'public.revert_moderation', 'public.appeal_action', 'public.decide_appeal',
@@ -715,6 +715,11 @@ do $$ declare r record; n int; begin
   assert (select count(*) from public.search_posts('vestes')) = 3, 'French stemming (plural) + only available posts';
   assert (select count(*) from public.search_posts('drip')) = 3, 'shop name match';
   assert (select count(*) from public.search_posts('licorne')) = 0, 'no match';
+  assert (select total_count from public.search_posts('vestes', p_limit => 1)) = 3 and (select count(*) from public.search_posts('vestes', p_limit => 1)) = 1, 'total_count counts every match, not just the page';
+  assert (select count(*) from public.search_posts('vestes', p_since_hours => 24)) = 3, 'published in the last 24 h';
+  assert (select count(*) from public.search_posts(null, p_since_hours => 24)) = 5, 'since filter alone';
+  assert (select s.n from public.search_suggest('vestes') s limit 1) = 3, 'suggest: category of the matching posts with its count';
+  assert (select count(*) from public.search_suggest('v')) = 0 and (select count(*) from public.search_suggest('licorne')) = 0, 'suggest: nothing for one letter or no match';
   assert (select count(*) from public.search_posts(null)) = 5 and (select count(*) from public.search_posts('   ')) = 5, 'empty query = browse everything available';
   select * into r from public.search_posts('number cake');
   assert r.shop_slug = 'sweetcakes' and r.city_name = 'Lyon' and jsonb_array_length(r.media) = 1 and r.distance_km = 0, 'same row shape as the feed';

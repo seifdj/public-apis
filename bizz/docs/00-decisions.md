@@ -445,3 +445,11 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
   2. DAC7 : déclaration fiscale des vendeurs par les plateformes, à vérifier même sans paiement dans l'app ;
   3. médiateur de la consommation : obligatoire dès que Bizz+ ou les crédits sont vendus ;
   4. statut de l'éditeur (particulier ou société) et mentions qui en découlent.
+
+### Recherche plus complète, façon petites annonces (2026-12-06)
+
+- Pendant la frappe : la recherche partout, la même recherche dans les catégories où elle trouve des annonces (« gateau dans Food et pâtisserie · 7 annonces »), les catégories dont le nom correspond, et les recherches récentes qui commencent pareil.
+- Recherches récentes (8 au plus) sur l'écran Recherche, gardées sur le téléphone seulement : un geste pour relancer, une croix pour en retirer une, « Tout effacer ».
+- Résultats : le nombre total d'annonces, « Trier » en un geste (pertinence, plus récent, prix, distance), affichage en mosaïque ou en liste. La liste montre, comme sur les sites de petites annonces, la photo à gauche puis le titre, le prix, la catégorie, le lieu, la date (« Aujourd’hui, 14:32 », « Hier », « 28 nov. »), la boutique et sa note. Le choix mosaïque ou liste est gardé.
+- Nouveau filtre « Publiées depuis » : moins de 24 h, moins de 3 jours. Chaque filtre actif a sa pastille pour le retirer, et « Effacer les filtres » les retire tous en gardant les mots cherchés.
+- Pas fait, à décider : l'état des objets (neuf, très bon état...) et le type de vendeur (particulier ou professionnel). Ces informations n'existent pas encore sur les annonces : il faudrait d'abord les demander à la publication.

@@ -1053,6 +1053,12 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - `private.refresh_reply_times()` recalcule toutes les boutiques et n'écrit que celles qui changent (pg_cron `bizz-reply-times`, chaque heure à la 37e minute). Index `messages_recent (created_at)`.
 - L'app affiche « moins d’1 h » (≤ 60), « quelques heures » (≤ 180), « 1 jour » (≤ 1 440), rien au-delà (`src/lib/replyTime.ts`).
 
+## 7.31 Recherche plus complète (migration 0046)
+
+- `search_posts` prend un paramètre de plus, en dernier : `p_since_hours` (publiées ou remontées dans les N dernières heures, de 1 à 720). Les appels existants restent valables.
+- `search_posts` renvoie `total_count` : le nombre total d'annonces qui correspondent, avant la pagination (« 128 annonces »).
+- `search_suggest(p_query)` : pendant la frappe, les 3 catégories où les mots sont trouvés, avec le nombre d'annonces. Mêmes règles de correspondance et de visibilité que `search_posts` ; exécutée avec les droits de la personne connectée.
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :

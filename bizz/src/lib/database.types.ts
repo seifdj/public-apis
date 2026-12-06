@@ -2784,6 +2784,7 @@ export type Database = {
           p_price_min?: number
           p_query?: string
           p_radius_km?: number
+          p_since_hours?: number
           p_sort?: string
           p_type?: Database["public"]["Enums"]["post_type"]
         }
@@ -2816,7 +2817,16 @@ export type Database = {
           shop_slug: string
           status: Database["public"]["Enums"]["post_status"]
           title: string
+          total_count: number
           type: Database["public"]["Enums"]["post_type"]
+        }[]
+      }
+      search_suggest: {
+        Args: { p_query: string }
+        Returns: {
+          category_id: number
+          label: string
+          n: number
         }[]
       }
       seller_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
