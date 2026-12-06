@@ -463,3 +463,12 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - En-têtes (accueil, inscription, profil, fil) : le symbole remplace le logo texte « bizz. » (`Wordmark`, un tiers plus haut que l'ancien texte). Le logo texte « bizz. » n'est plus utilisé nulle part (`BizzLogo` retiré).
 - Écran de démarrage : le symbole sur fond blanc (`splash-icon.png`, 140 de large). Dès que l'app est prête, `LaunchSplash` (`src/features/shell/LaunchSplash.tsx`) reprend exactement la même image et l'anime en un peu plus d'une seconde : les deux traits s'écartent et reviennent, le point saute, puis le logo grossit pendant que l'écran s'efface sur l'app. Avec « Réduire les animations » activé, simple fondu. L'écran de démarrage natif ne peut pas être animé lui-même, d'où ce relais.
 - Image « story » : le symbole en haut à gauche, dans ses couleurs, sur une petite tuile blanche aux coins arrondis, pour rester lisible sur n'importe quelle photo.
+
+## Accueil de la recherche (maquette B, 2026-12-06)
+
+- Choix du 2026-12-06 parmi trois maquettes : la « découverte, avant de taper », avec les catégories en premier.
+- Ordre de l'écran : titre, barre de recherche, lieu et rayon ; puis les catégories ; les recherches récentes ; « Tendances près de toi » ; « Vendeurs près de toi ». Dès qu'on tape, les suggestions remplacent tout cela, comme avant.
+- Catégories : tuiles en trois colonnes, une teinte douce par catégorie (`categoryTints` dans `theme.ts`, des versions pâles des couleurs de boutique, texte encre), l'icône sur un disque blanc et le nombre d'annonces autour du lieu. Six tuiles, puis « Voir les 14 catégories ». Une tuile ouvre les résultats de la catégorie limités au rayon, pour que le nombre affiché corresponde aux résultats.
+- Recherches récentes : des pastilles grises avec une horloge et une croix pour en retirer une, et « Tout effacer ».
+- Tendances : les cinq hashtags les plus actifs autour du lieu (`search_trends`), classés, sans nombre d'annonces (la recherche par mot trouve aussi les titres, le nombre n'aurait pas correspondu). Un appui lance la recherche du mot autour du lieu. La liste fixe « Sneakers, Gâteaux… » est retirée. Sans tendance, la section n'apparaît pas.
+

@@ -1059,6 +1059,12 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - `search_posts` renvoie `total_count` : le nombre total d'annonces qui correspondent, avant la pagination (« 128 annonces »).
 - `search_suggest(p_query)` : pendant la frappe, les 3 catégories où les mots sont trouvés, avec le nombre d'annonces. Mêmes règles de correspondance et de visibilité que `search_posts` ; exécutée avec les droits de la personne connectée.
 
+## 7.32 Accueil de la recherche (migration 0047)
+
+- `search_category_counts(p_lat, p_lng, p_city_id, p_radius_km)` : pour chaque catégorie active, le nombre d'annonces trouvables autour du lieu (« Food et pâtisserie · 5 annonces »). Mêmes règles de visibilité que `search_posts` ; le rayon ne s'applique que si le lieu est connu. Une catégorie sans annonce n'est pas renvoyée (0 côté app).
+- `search_trends(p_lat, p_lng, p_city_id, p_radius_km, p_limit = 5)` : « Tendances près de toi », les hashtags les plus vivants autour du lieu. Chaque annonce compte 1, plus ses j'aime, enregistrements (x2), conversations (x2) et vues (/25), avec un poids qui baisse en une dizaine de jours depuis la publication ou la remontée. Un hashtag doit être utilisé par au moins deux boutiques. De 1 à 10 résultats.
+- Les deux s'exécutent avec les droits de la personne connectée ; réservées aux comptes connectés.
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :

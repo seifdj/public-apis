@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useUserId } from '@/features/auth/AuthProvider';
-import { createAlert, deleteAlert, fetchAlerts, findShops, SEARCH_PAGE_SIZE, searchPosts, setAlertActive, suggestCategories } from '@/features/search/api';
+import { categoryCounts, createAlert, deleteAlert, fetchAlerts, findShops, SEARCH_PAGE_SIZE, searchPosts, searchTrends, setAlertActive, suggestCategories } from '@/features/search/api';
 import { placeKey, usePlaceStore } from '@/store/place';
 import type { PostType } from '@/lib/database.types';
 import type { SearchFilters } from '@/store/search';
@@ -30,6 +30,32 @@ export function useCategorySuggestions(query: string) {
     enabled: !!userId && q.length >= 2,
     staleTime: 60_000,
     placeholderData: (previous) => previous,
+  });
+}
+
+/** Search home: posts per category around the place. */
+export function useCategoryCounts() {
+  const userId = useUserId();
+  const place = usePlaceStore((s) => s.place);
+  const radiusKm = usePlaceStore((s) => s.radiusKm);
+  return useQuery({
+    queryKey: ['search-category-counts', placeKey(place), radiusKm],
+    queryFn: () => categoryCounts(place, radiusKm),
+    enabled: !!userId,
+    staleTime: 5 * 60_000,
+  });
+}
+
+/** Search home: « Tendances près de toi ». */
+export function useSearchTrends() {
+  const userId = useUserId();
+  const place = usePlaceStore((s) => s.place);
+  const radiusKm = usePlaceStore((s) => s.radiusKm);
+  return useQuery({
+    queryKey: ['search-trends', placeKey(place), radiusKm],
+    queryFn: () => searchTrends(place, radiusKm),
+    enabled: !!userId,
+    staleTime: 5 * 60_000,
   });
 }
 

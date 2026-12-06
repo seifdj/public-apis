@@ -111,6 +111,7 @@ do $$ declare leaked text; begin
        'public.block_user', 'public.unblock_user', 'public.my_blocked_users', 'public.report_target',
        'public.record_views', 'public.feed', 'public.drops_today',
        'public.search_posts', 'public.search_suggest', 'public.find_shops', 'private.search_origin',
+       'public.search_category_counts', 'public.search_trends',
        'public.seller_dashboard', 'public.post_stats',
        'public.showcase_allowance',
        'public.moderate', 'public.revert_moderation', 'public.appeal_action', 'public.decide_appeal',
@@ -758,6 +759,33 @@ do $$ begin
   assert (select count(*) from public.search_posts('vintage')) = 0 and (select count(*) from public.find_shops('drip')) = 0, 'blocked seller hidden from search';
 end $$;
 select public.unblock_user('00000000-0000-0000-0000-000000000004');
+
+-- search home (0047): posts per category around the place, hashtags that trend nearby
+reset role;
+create temp table saved_tags as select id, hashtags from public.posts;
+update public.posts set hashtags = '{vintage,veste}' where shop_id = (select id from public.shops where slug = 'drip_vintage');
+update public.posts set hashtags = '{vintage}' where id = (select v from public.test_ids where k = 'p3');
+update public.posts set hashtags = '{anniversaire}' where id = (select v from public.test_ids where k = 'p2');
+set role authenticated;
+do $$ declare fashion smallint := (select id from public.categories where slug = 'fashion'); begin
+  assert (select sum(n) from public.search_category_counts()) = 5, 'category counts: every available post, no place = everywhere';
+  assert (select n from public.search_category_counts() where category_id = fashion) = 3, 'category counts: the sold veste is left out';
+  assert (select sum(n) from public.search_category_counts(p_radius_km => 30)) = 2
+     and not exists (select 1 from public.search_category_counts(p_radius_km => 30) where category_id = fashion), 'category counts around my city (Lyon)';
+  assert (select n from public.search_category_counts(p_city_id => 75056, p_radius_km => 10) where category_id = fashion) = 3, 'category counts around Paris';
+  assert (select tag from public.search_trends() limit 1) = 'vintage' and (select n from public.search_trends() limit 1) = 4, 'trend: tag used by two shops, with its posts';
+  assert not exists (select 1 from public.search_trends() where tag in ('veste', 'anniversaire')), 'a tag used by one shop only is no trend';
+  assert (select count(*) from public.search_trends(p_radius_km => 30)) = 0, 'trends stay around the place';
+end $$;
+select public.block_user('00000000-0000-0000-0000-000000000004');
+do $$ begin
+  assert (select sum(n) from public.search_category_counts()) = 2 and (select count(*) from public.search_trends()) = 0, 'a blocked seller counts for nothing';
+end $$;
+select public.unblock_user('00000000-0000-0000-0000-000000000004');
+reset role;
+update public.posts p set hashtags = t.hashtags from saved_tags t where t.id = p.id;
+drop table saved_tags;
+set role authenticated;
 
 -- alerts
 insert into public.search_alerts (user_id, query, city_id, radius_km, price_max_cents) values (auth.uid(), 'layer cake', 69123, 30, 5000);

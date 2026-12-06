@@ -46,6 +46,25 @@ export async function suggestCategories(query: string): Promise<CategorySuggesti
   return (data ?? []).map((r) => ({ categoryId: r.category_id, label: r.label, count: r.n }));
 }
 
+/** Search home: how many posts each category has around the place (radius only when the place is known). */
+export async function categoryCounts(place: Place, radiusKm: number): Promise<Map<number, number>> {
+  const { data, error } = await supabase.rpc('search_category_counts', { ...placeParams(place), p_radius_km: radiusKm });
+  if (error) throw error;
+  return new Map((data ?? []).map((r) => [r.category_id, r.n]));
+}
+
+export interface SearchTrend {
+  tag: string;
+  count: number;
+}
+
+/** Search home: « Tendances près de toi », the hashtags with the most activity around the place. */
+export async function searchTrends(place: Place, radiusKm: number): Promise<SearchTrend[]> {
+  const { data, error } = await supabase.rpc('search_trends', { ...placeParams(place), p_radius_km: radiusKm, p_limit: 5 });
+  if (error) throw error;
+  return (data ?? []).map((r) => ({ tag: r.tag, count: r.n }));
+}
+
 export type DirectoryShop = Database['public']['Functions']['find_shops']['Returns'][number];
 
 /** Without a query: shops around the place. With a query: shops matching the name, anywhere. */

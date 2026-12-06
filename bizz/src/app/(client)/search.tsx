@@ -3,19 +3,20 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { CategoryIcon } from '@/features/posts/CategoryPicker';
 import { useCategories } from '@/features/posts/hooks';
-import { useCategorySuggestions, useShops } from '@/features/search/hooks';
+import { useCategoryCounts, useCategorySuggestions, useSearchTrends, useShops } from '@/features/search/hooks';
 import { PlaceChip } from '@/features/search/PlaceChip';
 import { ShopRow } from '@/features/search/ShopRow';
 import { fr } from '@/i18n/fr';
-import type { PostType } from '@/lib/database.types';
+import type { Category, PostType } from '@/lib/database.types';
 import { OFFER_TYPES } from '@/lib/offer';
 import { useDebounced } from '@/lib/useDebounced';
 import { type SearchFilters, useSearchStore } from '@/store/search';
 import { type RecentSearch, useSearchHistory } from '@/store/searchHistory';
-import { colors, fontScale, spacing } from '@/theme/theme';
+import { categoryTint, colors, fonts, fontScale, radius, shadows, spacing } from '@/theme/theme';
 import { Appear, Chip, EmptyState, GlassCard, IconButton, PressableScale, Screen, Skeleton, Text, TextField } from '@/ui';
-import { ArrowRight, Clock, LayoutGrid, Search, Store, X } from '@/ui/icons';
+import { ArrowRight, ChevronDown, ChevronRight, Clock, LayoutGrid, Search, Store, X } from '@/ui/icons';
 
 /** Lower case without accents, to compare what is typed with category names. */
 function fold(text: string): string {
@@ -51,11 +52,49 @@ function recentTitle(r: RecentSearch): string {
   return r.query || r.categoryLabel || '';
 }
 
-/** 5. Recherche et annuaire : barre de recherche, lieu et rayon, tendances, catégories en simples pastilles de texte, vendeurs près de toi. */
+/** Categories shown before « Voir les N catégories ». Two rows of three. */
+const FIRST_CATEGORIES = 6;
+const COLUMNS = 3;
+
+function rowsOf<T>(items: T[], size: number): T[][] {
+  const rows: T[][] = [];
+  for (let i = 0; i < items.length; i += size) rows.push(items.slice(i, i + size));
+  return rows;
+}
+
+/** A tinted category tile: icon on a white disc, name, and how many posts there are around the place. */
+/** `count`: a number, 'loading' while it is fetched, or null when it could not be fetched (the tile then shows no count). */
+function CategoryTile({ category, count, onPress }: { category: Category; count: number | 'loading' | null; onPress: () => void }) {
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={typeof count === 'number' ? fr.search.categoryLabel(category.label, count) : category.label}
+      onPress={onPress}
+      pressedScale={0.96}
+      style={[styles.tile, { backgroundColor: categoryTint(category.slug) }]}
+      testID={`search-category-${category.slug}`}
+    >
+      <View style={styles.tileIcon}>
+        <CategoryIcon name={category.icon} color={colors.text} size={18} />
+      </View>
+      <View style={styles.tileText}>
+        <Text variant="label" style={styles.tileLabel} numberOfLines={2}>
+          {category.label}
+        </Text>
+        {count === 'loading' ? <Skeleton width={52} height={10} /> : count !== null ? <Text style={styles.tileCount}>{fr.search.categoryCount(count)}</Text> : null}
+      </View>
+    </PressableScale>
+  );
+}
+
+/** 5. Recherche (maquette B, 2026-12-06) : barre de recherche et lieu, puis les catégories en tuiles avec le nombre d'annonces autour, les recherches récentes, les tendances près de toi, les vendeurs près de toi. */
 export default function SearchScreen() {
   const router = useRouter();
   const start = useSearchStore((s) => s.start);
   const categories = useCategories().data ?? [];
+  const counts = useCategoryCounts();
+  const trends = useSearchTrends();
+  const [allCategories, setAllCategories] = useState(false);
   const [shopType, setShopType] = useState<PostType | null>(null);
   const shops = useShops({ type: shopType, limit: 12 });
   const [query, setQuery] = useState('');
@@ -82,13 +121,15 @@ export default function SearchScreen() {
   const recentMatches = folded ? recent.filter((r) => fold(recentTitle(r)).startsWith(folded) && fold(r.query) !== folded).slice(0, 3) : [];
   const inCategories = typed.length >= 2 ? (suggestions.data ?? []) : [];
 
+  const shownCategories = allCategories ? categories : categories.slice(0, FIRST_CATEGORIES);
+  const categoryRows = rowsOf(shownCategories, COLUMNS);
+  const countOf = (id: number): number | 'loading' | null => (counts.data ? (counts.data.get(id) ?? 0) : counts.isError ? null : 'loading');
+  const trendList = trends.data ?? [];
+
   return (
     <Screen withTabBar>
       <Appear>
         <Text variant="h1">{fr.search.title}</Text>
-        <Text tone="secondary" style={styles.lead}>
-          {fr.search.lead}
-        </Text>
         <View style={styles.block}>
           <TextField
             label={fr.search.title}
@@ -107,12 +148,9 @@ export default function SearchScreen() {
             testID="search-input"
           />
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.trends}>
+        <View style={styles.placeRow}>
           <PlaceChip />
-          {fr.search.trends.map((t) => (
-            <Chip key={t} label={t} onPress={() => go({ query: t })} onBackground testID="search-trend" />
-          ))}
-        </ScrollView>
+        </View>
       </Appear>
 
       {typed ? (
@@ -151,43 +189,126 @@ export default function SearchScreen() {
         </GlassCard>
       ) : (
         <>
-          {recent.length > 0 ? (
-            <Appear index={1}>
-              <View style={styles.sectionRow}>
-                <Text variant="h3" style={styles.flex}>
-                  {fr.search.recent}
-                </Text>
-                <Chip label={fr.search.clearRecent} onPress={clearRecent} testID="recent-clear" />
-              </View>
-              <GlassCard testID="recent-searches">
-                {recent.map((r, i) => (
-                  <SuggestionRow
-                    key={`${r.query}-${r.categoryId ?? 0}`}
-                    first={i === 0}
-                    icon={<Clock color={colors.textSecondary} size={18} />}
-                    title={recentTitle(r)}
-                    detail={r.query && r.categoryLabel ? fr.search.inCategory(r.categoryLabel) : undefined}
-                    onPress={() => go({ query: r.query, categoryId: r.categoryId })}
-                    testID="recent-search"
-                    trailing={<IconButton label={fr.search.removeRecent(recentTitle(r))} size={34} icon={<X color={colors.textSecondary} size={16} />} onPress={() => removeRecent(r)} testID="recent-remove" />}
-                  />
-                ))}
-              </GlassCard>
-            </Appear>
-          ) : null}
-
           <Appear index={1}>
             <Text variant="h3" style={styles.section}>
               {fr.search.categories}
             </Text>
-            <View style={styles.cats}>
-              {categories.map((category) => (
-                <Chip key={category.id} label={category.label} onPress={() => go({ categoryId: category.id })} testID={`search-category-${category.slug}`} />
+            <View style={styles.grid} testID="search-categories">
+              {categoryRows.map((row) => (
+                <View key={row.map((c) => c.id).join('-')} style={styles.gridRow}>
+                  {row.map((category) => (
+                    <CategoryTile key={category.id} category={category} count={countOf(category.id)} onPress={() => go({ categoryId: category.id, nearbyOnly: true })} />
+                  ))}
+                  {Array.from({ length: COLUMNS - row.length }, (_, i) => (
+                    <View key={`gap-${i}`} style={styles.tileGap} />
+                  ))}
+                </View>
               ))}
             </View>
+            {categories.length > FIRST_CATEGORIES ? (
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityState={{ expanded: allCategories }}
+                onPress={() => setAllCategories((v) => !v)}
+                haptic="none"
+                pressedScale={0.98}
+                style={styles.more}
+                testID="search-categories-toggle"
+              >
+                <Text variant="button">{allCategories ? fr.search.lessCategories : fr.search.moreCategories(categories.length)}</Text>
+                <View style={allCategories ? styles.flipped : undefined}>
+                  <ChevronDown color={colors.text} size={18} strokeWidth={2.4} />
+                </View>
+              </PressableScale>
+            ) : null}
           </Appear>
 
-          <Appear index={2}>
+          {recent.length > 0 ? (
+            <Appear index={2}>
+              <View style={styles.sectionRow}>
+                <Text variant="h3" style={styles.flex}>
+                  {fr.search.recent}
+                </Text>
+                <PressableScale accessibilityRole="button" onPress={clearRecent} haptic="none" hitSlop={8} style={styles.textButton} testID="recent-clear">
+                  <Text variant="label" tone="secondary">
+                    {fr.search.clearRecent}
+                  </Text>
+                </PressableScale>
+              </View>
+              <View style={styles.recents} testID="recent-searches">
+                {recent.map((r) => {
+                  const title = recentTitle(r);
+                  const detail = r.query && r.categoryLabel ? fr.search.inCategory(r.categoryLabel) : undefined;
+                  return (
+                    <View key={`${r.query}-${r.categoryId ?? 0}`} style={styles.recent}>
+                      <PressableScale
+                        accessibilityRole="button"
+                        accessibilityLabel={detail ? `${title}, ${detail}` : title}
+                        onPress={() => go({ query: r.query, categoryId: r.categoryId })}
+                        haptic="none"
+                        pressedScale={0.97}
+                        style={styles.recentMain}
+                        testID="recent-search"
+                      >
+                        <Clock color={colors.textSecondary} size={14} strokeWidth={2.2} />
+                        <Text variant="bodyStrong" style={styles.recentLabel} numberOfLines={1}>
+                          {title}
+                        </Text>
+                      </PressableScale>
+                      <PressableScale
+                        accessibilityRole="button"
+                        accessibilityLabel={fr.search.removeRecent(title)}
+                        onPress={() => removeRecent(r)}
+                        haptic="none"
+                        hitSlop={6}
+                        style={styles.recentRemove}
+                        testID="recent-remove"
+                      >
+                        <X color={colors.textSecondary} size={14} strokeWidth={2.4} />
+                      </PressableScale>
+                    </View>
+                  );
+                })}
+              </View>
+            </Appear>
+          ) : null}
+
+          {trends.isPending || trendList.length > 0 ? (
+            <Appear index={3}>
+              <Text variant="h3" style={styles.section}>
+                {fr.search.trendsNearby}
+              </Text>
+              <View testID="search-trends">
+                {trends.isPending
+                  ? [0, 1, 2].map((i) => (
+                      <View key={i} style={[styles.trend, i > 0 && styles.separated]}>
+                        <Skeleton width={16} height={16} />
+                        <Skeleton width="45%" height={14} />
+                      </View>
+                    ))
+                  : trendList.map((t, i) => (
+                      <PressableScale
+                        key={t.tag}
+                        accessibilityRole="button"
+                        accessibilityLabel={fr.search.trendLabel(t.tag)}
+                        onPress={() => go({ query: t.tag, nearbyOnly: true })}
+                        haptic="none"
+                        pressedScale={0.99}
+                        style={[styles.trend, i > 0 && styles.separated]}
+                        testID="search-trend"
+                      >
+                        <Text style={styles.rank}>{i + 1}</Text>
+                        <Text variant="bodyStrong" style={styles.flex} numberOfLines={1}>
+                          #{t.tag}
+                        </Text>
+                        <ChevronRight color={colors.muted} size={18} />
+                      </PressableScale>
+                    ))}
+              </View>
+            </Appear>
+          ) : null}
+
+          <Appear index={4}>
             <Text variant="h3" style={styles.section}>
               {fr.search.nearbyShops}
             </Text>
@@ -224,20 +345,36 @@ export default function SearchScreen() {
 }
 
 const styles = StyleSheet.create({
-  lead: { marginTop: 2 },
   block: { marginTop: spacing.lg },
   input: { fontSize: fontScale.s16.fontSize, minHeight: 52 },
+  placeRow: { flexDirection: 'row', paddingTop: spacing.md },
   // rows that scroll sideways run to the edges of the screen
   bleed: { marginHorizontal: -spacing.screen, flexGrow: 0 },
-  trends: { paddingHorizontal: spacing.screen, gap: spacing.sm, paddingTop: spacing.md },
-  section: { marginTop: spacing.xl, marginBottom: spacing.md },
+  section: { marginTop: spacing.xxl, marginBottom: spacing.md },
+  grid: { gap: 10 },
+  gridRow: { flexDirection: 'row', gap: 10 },
+  tile: { flex: 1, minHeight: 104, borderRadius: radius.lg, padding: spacing.md, justifyContent: 'space-between', gap: spacing.sm },
+  tileGap: { flex: 1 },
+  tileIcon: { width: 34, height: 34, borderRadius: radius.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', ...shadows.card },
+  tileText: { gap: 2 },
+  tileLabel: { fontFamily: fonts.bodyBold, color: colors.text },
+  tileCount: { ...fontScale.s12, fontFamily: fonts.bodyMedium, color: colors.text, opacity: 0.72 },
+  more: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, minHeight: 46, marginTop: 10, borderRadius: radius.pill, backgroundColor: colors.soft },
+  flipped: { transform: [{ rotate: '180deg' }] },
   typeChips: { paddingHorizontal: spacing.screen, gap: spacing.sm, paddingBottom: spacing.md },
-  cats: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   skeletons: { gap: spacing.lg, paddingVertical: spacing.sm },
   skeletonRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   skeletonText: { flex: 1, gap: spacing.sm },
   flex: { flex: 1 },
-  sectionRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xl, marginBottom: spacing.md },
+  sectionRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xxl, marginBottom: spacing.md },
+  textButton: { minHeight: 32, justifyContent: 'center' },
+  recents: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  recent: { flexDirection: 'row', alignItems: 'center', maxWidth: '100%', borderRadius: radius.pill, backgroundColor: colors.soft },
+  recentMain: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingLeft: 14, paddingRight: spacing.xs },
+  recentLabel: { flexShrink: 1, ...fontScale.s14 },
+  recentRemove: { width: 32, height: 40, alignItems: 'center', justifyContent: 'center', marginRight: spacing.xs },
+  trend: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52 },
+  rank: { width: 22, fontFamily: fonts.display, ...fontScale.s17, color: colors.accentText },
   suggestions: { marginTop: spacing.lg },
   suggestion: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   separated: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },

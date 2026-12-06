@@ -110,6 +110,28 @@ export const shopThemeColor = (key: string | null | undefined): string => shopTh
 export const tints = ['#ECECE9', '#E4E4E0', '#F3F3F1', '#ECECE9', '#E4E4E0', '#F3F3F1'] as const;
 export const tintAt = (index: number): string => tints[((index % tints.length) + tints.length) % tints.length]!;
 
+/**
+ * Search home: a soft tint per category tile, by category slug (2026-12-06, maquette B). Pale versions of
+ * the shop colours, ink text and icons on all of them (13:1 or more). Unknown slugs fall back to `tile`.
+ */
+export const categoryTints: Record<string, string> = {
+  food: '#FFE4D8',
+  beauty: '#FBD5EA',
+  hair: '#EDE6FF',
+  fashion: '#E3E8FF',
+  handmade: '#FFE8CC',
+  home: '#FFF1C2',
+  tech: '#DDF3FF',
+  kids: '#FFE0E0',
+  services: '#D9F7EC',
+  events: '#F6E1FF',
+  vehicles: '#E6EAEE',
+  rental: '#E4F5DA',
+  sport: '#D8F6F3',
+  other: '#ECECE9',
+};
+export const categoryTint = (slug: string): string => categoryTints[slug] ?? colors.tile;
+
 /** One family for everything (Plus Jakarta Sans). The keys keep their names from the previous look so screens need no change. */
 export const fonts = {
   title: 'PlusJakartaSans_600SemiBold',
@@ -256,5 +278,5 @@ export const motion = {
   appear: { duration: 420, stagger: 60, distance: 16 },
 } as const;
 
-export const theme = { colors, tints, fonts, typography, fontScale, spacing, radius, cut, sizes, shadows, gradients, blur, motion } as const;
+export const theme = { colors, tints, categoryTints, fonts, typography, fontScale, spacing, radius, cut, sizes, shadows, gradients, blur, motion } as const;
 export type Theme = typeof theme;

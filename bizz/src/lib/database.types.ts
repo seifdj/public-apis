@@ -2821,12 +2821,37 @@ export type Database = {
           type: Database["public"]["Enums"]["post_type"]
         }[]
       }
+      search_category_counts: {
+        Args: {
+          p_city_id?: number
+          p_lat?: number
+          p_lng?: number
+          p_radius_km?: number
+        }
+        Returns: {
+          category_id: number
+          n: number
+        }[]
+      }
       search_suggest: {
         Args: { p_query: string }
         Returns: {
           category_id: number
           label: string
           n: number
+        }[]
+      }
+      search_trends: {
+        Args: {
+          p_city_id?: number
+          p_lat?: number
+          p_limit?: number
+          p_lng?: number
+          p_radius_km?: number
+        }
+        Returns: {
+          n: number
+          tag: string
         }[]
       }
       seller_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
