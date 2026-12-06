@@ -430,7 +430,7 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 
 - Permissions iOS et Android limitées à ce que l'app utilise : position pendant l'utilisation et photos, avec des textes en français. Les textes par défaut en anglais (position « toujours », position précise temporaire, appareil photo, micro, Face ID, capteur de mouvement) sont retirés, et les permissions micro et appareil photo sont bloquées sur Android. Si l'app prend un jour des photos avec l'appareil, remettre `cameraPermission` dans `app.json`.
 - Fiches App Store et Google Play, questionnaires de confidentialité et d'âge, notes pour les relecteurs : `docs/04-stores.md`.
-- Icône de l'app (2026-12-06) : le « b. » du logo, blanc sur fond encre, point orange. Même dessin pour Android (icône adaptative, version monochrome pour les icônes à thème d'Android 13) et pour les notifications Android (blanc sur transparent). Écran de démarrage : « bizz. » sur fond blanc. Les images sont générées par `scripts/brand/render-icons.mjs` à partir du symbole de `src/ui/icons.tsx` : si le logo change, modifier le symbole et relancer le script. Version claire possible avec l'option `light`.
+- Icône de l'app (2026-12-06) : le « b. » du logo, blanc sur fond encre, point orange. Même dessin pour Android (icône adaptative, version monochrome pour les icônes à thème d'Android 13) et pour les notifications Android (blanc sur transparent). Écran de démarrage : « bizz. » sur fond blanc. Les images sont générées par `scripts/brand/render-icons.mjs` à partir du symbole de `src/ui/icons.tsx` : si le logo change, modifier le symbole et relancer le script. Version claire possible avec l'option `light` (retenue depuis, voir « Logo final »).
 
 
 ### Textes légaux : CGU, politique de confidentialité, pages publiques (2026-12-06, étape 14)
@@ -458,4 +458,5 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 
 - Le symbole fourni (`assets/brand/bizz-logo.svg`) remplace le « b. » provisoire : trait noir en haut, trait orange en bas, point orange. Il est dessiné dans `BizzMark` (`src/ui/icons.tsx`), recadré sur le dessin.
 - Écran d'accueil : la carte derrière le symbole passe de l'orange au citron (`highlight`), sinon le trait orange disparaissait ; l'étiquette de prix passe en blanc et « 248 » remonte dans le coin pour ne pas cacher le point.
-- Pas encore fait : l'icône de l'app et celle des notifications gardent l'ancien « b. ». Le logo texte « bizz. » (en-têtes, écran de démarrage) ne change pas.
+- Icône de l'app : le symbole sur fond blanc, dans ses couleurs (choix du 2026-12-06, remplace le « b. » blanc sur fond encre). Android : même dessin sur fond blanc, plus petit pour tenir dans le cercle ; version monochrome et icône de notification en une seule couleur. Généré par `scripts/brand/render-icons.mjs … light`, qui lit le symbole dans `src/ui/icons.tsx`.
+- Le logo texte « bizz. » (en-têtes, écran de démarrage) ne change pas.
