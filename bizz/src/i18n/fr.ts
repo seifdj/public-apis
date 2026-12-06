@@ -1217,7 +1217,7 @@ export const fr = {
     TOO_MANY_CONVERSATIONS: 'Tu as contacté beaucoup de vendeurs aujourd’hui. Réessaie demain.',
     generic: 'Une erreur est survenue. Réessaie dans un instant.',
     network: 'Pas de connexion. Vérifie ton réseau.',
-    notConfigured: "L'app n'est pas reliée au serveur. Vérifie le fichier .env.",
+    notConfigured: "L'app n'est pas reliée au serveur : remplis l'adresse et la clé Supabase dans le fichier .env, puis relance avec npm run go -- --clear.",
     QUOTA_EXCEEDED: 'Tu as utilisé ta publication gratuite du jour. Reviens demain ou publie plus.',
     PHONE_NOT_VERIFIED: 'Vérifie ton numéro de téléphone pour publier.',
     PLUS_REQUIRED: 'Ces options demandent Bizz+. Enregistre la version gratuite ou passe à Bizz+.',

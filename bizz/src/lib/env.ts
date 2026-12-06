@@ -7,4 +7,7 @@ export const env = {
   appEnv: (process.env.APP_ENV ?? 'development') as 'development' | 'preview' | 'production',
 } as const;
 
-export const isSupabaseConfigured = env.supabaseUrl.length > 0 && env.supabaseAnonKey.length > 0;
+/** The values of .env.example ("xxxx") count as missing: the app then says the .env file is not filled in. */
+const placeholder = (value: string) => value.length === 0 || /xxxx/.test(value);
+
+export const isSupabaseConfigured = !placeholder(env.supabaseUrl) && !placeholder(env.supabaseAnonKey);
