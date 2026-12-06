@@ -1,0 +1,52 @@
+import { useRouter } from 'expo-router';
+import { FileText, Flag, LayoutDashboard, LayoutGrid, LogOut, ShieldCheck, Smartphone, Trash2 } from '@/ui/icons';
+import { Alert } from 'react-native';
+
+import { useAccountDeletion } from '@/features/account/hooks';
+import { signOut } from '@/features/auth/api';
+import { useMyDecisions } from '@/features/moderation/hooks';
+import { fr } from '@/i18n/fr';
+import type { Profile } from '@/lib/database.types';
+import { toUserMessage } from '@/lib/errors';
+import { colors } from '@/theme/theme';
+import { GlassCard, ListRow, StatusBadge, Text } from '@/ui';
+
+/** Account section shared by the searcher profile and the seller Boutique tab. Staff get the way into the moderator space; anyone with a moderation decision gets the way to read and contest it. */
+export function AccountMenu({ profile }: { profile: Profile }) {
+  const router = useRouter();
+  const { request } = useAccountDeletion();
+  const decisions = useMyDecisions().data ?? [];
+  const staff = profile.is_moderator || profile.is_admin;
+
+  const confirmDelete = () => {
+    Alert.alert(fr.profile.deleteTitle, fr.profile.deleteBody, [
+      { text: fr.common.cancel, style: 'cancel' },
+      {
+        text: fr.profile.deleteConfirm,
+        style: 'destructive',
+        onPress: () => request.mutate(undefined, { onError: (e) => Alert.alert(toUserMessage(e)) }),
+      },
+    ]);
+  };
+
+  return (
+    <GlassCard padding={16}>
+      <Text variant="label" tone="secondary">
+        {fr.profile.sectionAccount}
+      </Text>
+      {profile.phone_verified ? (
+        <ListRow first icon={<Smartphone color={colors.primary} size={20} />} label={fr.profile.phoneVerified} right={<StatusBadge kind="available" label={fr.profile.phoneVerified} hideText />} />
+      ) : (
+        <ListRow first icon={<Smartphone color={colors.primary} size={20} />} label={fr.profile.verifyPhone} onPress={() => router.push('/verify-phone')} />
+      )}
+      {profile.is_admin ? <ListRow icon={<LayoutDashboard color={colors.primary} size={20} />} label={fr.admin.space} onPress={() => router.push('/(admin)/overview')} /> : null}
+      {staff ? <ListRow icon={<Flag color={colors.primary} size={20} />} label={fr.moderation.space} onPress={() => router.push('/(moderation)/queue')} /> : null}
+      {decisions.length > 0 ? <ListRow icon={<ShieldCheck color={colors.primary} size={20} />} label={fr.decisions.menu} value={String(decisions.length)} onPress={() => router.push('/decisions')} /> : null}
+      <ListRow icon={<FileText color={colors.primary} size={20} />} label={fr.profile.terms} onPress={() => router.push('/legal/terms')} />
+      <ListRow icon={<ShieldCheck color={colors.primary} size={20} />} label={fr.profile.privacy} onPress={() => router.push('/legal/privacy')} />
+      {__DEV__ ? <ListRow icon={<LayoutGrid color={colors.primary} size={20} />} label={fr.profile.devGallery} onPress={() => router.push('/(gallery)/components')} /> : null}
+      <ListRow icon={<LogOut color={colors.primary} size={20} />} label={fr.profile.signOut} onPress={() => void signOut().catch((e) => Alert.alert(toUserMessage(e)))} />
+      <ListRow tone="danger" icon={<Trash2 color={colors.danger} size={20} />} label={fr.profile.deleteAccount} onPress={confirmDelete} />
+    </GlassCard>
+  );
+}
