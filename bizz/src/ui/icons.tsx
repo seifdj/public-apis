@@ -218,8 +218,20 @@ function nav(name: string, d: string, dot: [number, number] | null, dotRadius = 
   return NavIcon;
 }
 
-/** The "b." of the logo. */
-export const NavHome = nav('Home', 'M7 3.5v16.5 M7 14.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0', [20.3, 19.6]);
+/**
+ * The logo symbol. At rest it takes the tab colour, dot included; open, it shows the logo's own
+ * colours: the top stroke in the tab colour, the bottom stroke and the dot in orange.
+ */
+export function NavHome({ color = colors.text, size = 24, active = false, style }: NavIconProps) {
+  const orange = active ? colors.accent : color;
+  return (
+    <Svg width={size} height={size} viewBox="34 17 154 154" style={style}>
+      <Path d={MARK_TOP} fill={color} />
+      <Path d={MARK_BOTTOM} fill={orange} />
+      <Circle cx={174} cy={29} r={8} fill={orange} />
+    </Svg>
+  );
+}
 /** A podium, the dot on the first step. */
 export const NavTop = nav('Top', 'M3 20v-6h6V8.5h6V17h6v3z', [12, 4.2]);
 export const NavSearch = nav('Search', LENS, [10.5, 10.5]);
