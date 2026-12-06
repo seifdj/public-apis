@@ -89,6 +89,7 @@ export function DecisionSheet({ decision, onClose, onConfirm }: DecisionSheetPro
               placeholder={fr.moderation.reasonPlaceholder}
               maxLength={500}
               multiline
+              autoGrowMax={AUTO_GROW_MAX}
               testID="decision-reason"
             />
           </View>
@@ -98,6 +99,9 @@ export function DecisionSheet({ decision, onClose, onConfirm }: DecisionSheetPro
     </Sheet>
   );
 }
+
+/** Tall enough to read a whole ready-made reason without scrolling. */
+const AUTO_GROW_MAX = 260;
 
 const styles = StyleSheet.create({
   block: { marginTop: spacing.lg },

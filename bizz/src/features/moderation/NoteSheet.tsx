@@ -78,6 +78,7 @@ export function NoteSheet({ visible, title, hint, label, placeholder, minLength,
           placeholder={placeholder}
           maxLength={1000}
           multiline
+          autoGrowMax={AUTO_GROW_MAX}
           testID="note-text"
         />
       </View>
@@ -85,5 +86,8 @@ export function NoteSheet({ visible, title, hint, label, placeholder, minLength,
     </Sheet>
   );
 }
+
+/** Tall enough to read a whole ready-made reason without scrolling. */
+const AUTO_GROW_MAX = 260;
 
 const styles = StyleSheet.create({ block: { marginTop: spacing.lg } });
