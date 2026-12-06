@@ -2599,6 +2599,32 @@ export type Database = {
           used_today: number
         }[]
       }
+      home_featured: {
+        Args: {
+          p_city_id?: number
+          p_lat?: number
+          p_limit?: number
+          p_lng?: number
+          p_radius_km?: number
+        }
+        Returns: {
+          avatar_url: string
+          category_label: string
+          category_slug: string
+          city_name: string
+          covers: Json
+          distance_km: number
+          followers_count: number
+          following: boolean
+          id: string
+          is_founder: boolean
+          name: string
+          rank: number
+          rating_avg: number
+          rating_count: number
+          slug: string
+        }[]
+      }
       is_username_available: { Args: { p_username: string }; Returns: boolean }
       link_checks_due: {
         Args: { p_limit?: number }

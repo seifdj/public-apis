@@ -1076,6 +1076,12 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - Les lignes existantes gardent leur id : aucune annonce ne change de catégorie, sauf quelques annonces de démo (comptes `demo…@bizz.test`) déplacées vers une catégorie plus juste.
 - `categories.icon` contient désormais une clé de `src/ui/categoryIcons.tsx` (`cupcake`, `pot`, `nail-polish`…). Les anciens noms Lucide restent compris par l'app.
 
+## 7.35 Boutiques « À la une » de l'accueil (migration 0051)
+
+- `home_featured(p_lat, p_lng, p_city_id, p_radius_km, p_limit)` : les boutiques les plus actives des 7 derniers jours autour du lieu, pour la rangée « À la une » de l'accueil. Même score et mêmes départages que `top_shops` (vues + 3 × messages + 5 × nouveaux abonnés, lus dans `shop_stats_daily`) : « À la une » et le Top ne se contredisent jamais. Gratuit et automatique, aucune boutique ne paie pour y être.
+- Chaque ligne porte ce que la carte affiche : `rank`, nom, avatar, ville, distance, abonnés, note, `following`, la catégorie la plus fréquente de ses annonces visibles (`category_slug`, `category_label`) et `covers`, jusqu'à 3 annonces récentes : `[{post_id, kind, storage_path, playback_id}]`.
+- Écartées : ma propre boutique, les vendeurs bloqués, les boutiques sans annonce visible avec photo ou vidéo prête. `p_limit` borné de 1 à 10 (6 par défaut). Réservée aux comptes connectés.
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :

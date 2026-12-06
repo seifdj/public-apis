@@ -1052,6 +1052,13 @@ export const fr = {
     seeMine: 'Voir ma publication',
     favorites: 'Favoris',
     notifications: (n: number) => (n > 0 ? `Notifications, ${n} ${n > 1 ? 'nouvelles' : 'nouvelle'}` : 'Notifications'),
+    featured: 'À la une',
+    featuredHint: 'Les boutiques les plus actives cette semaine près de toi.',
+    featuredRank: (n: number) => `N°${n} cette semaine`,
+    featuredLabel: (name: string, n: number, where: string) => `${name}, numéro ${n} cette semaine, ${where}`,
+    seeTop: 'Voir le Top',
+    categories: 'Catégories près de toi',
+    allCategories: 'Tout voir',
   },
   video: {
     add: 'Vidéo',

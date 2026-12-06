@@ -1,27 +1,30 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import type { Drop } from '@/features/social/api';
 import { fr } from '@/i18n/fr';
-import { colors, fontScale, radius, spacing } from '@/theme/theme';
+import { colors, fontScale, gradients, radius, spacing } from '@/theme/theme';
 import { Avatar, Text } from '@/ui';
 
-/** "Drops du jour": followed shops that published today, as a row of ringed avatars. */
-export function DropsRow({ drops, onOpen, onPhoto = false }: { drops: Drop[]; onOpen: (drop: Drop) => void; onPhoto?: boolean }) {
-  const ink = onPhoto ? { color: colors.textOnPrimary } : null;
+/** "Drops du jour": followed shops that published today, as a row of ringed pictures with the shop's name. */
+export function DropsRow({ drops, onOpen }: { drops: Drop[]; onOpen: (drop: Drop) => void }) {
   if (drops.length === 0) return null;
   return (
     <View style={styles.root} testID="drops-row">
-      <Text variant="label" tone="secondary" style={[styles.label, ink]}>
+      <Text variant="label" tone="secondary" style={styles.label}>
         {fr.feed.drops}
       </Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         {drops.map((drop) => (
           <Pressable key={drop.shop_id} accessibilityRole="button" accessibilityLabel={`${drop.name}, ${fr.library.postsCount(drop.posts_today)}`} onPress={() => onOpen(drop)} style={styles.item}>
-            <View style={styles.ring}>
-              <Avatar name={drop.name} uri={drop.avatar_url} size={54} />
-            </View>
-            <Text variant="label" numberOfLines={1} style={[styles.name, ink]}>
-              {drop.slug}
+            {/* the two-colour ring says the shop published today */}
+            <LinearGradient colors={gradients.dropRing} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.ring}>
+              <View style={styles.inner}>
+                <Avatar name={drop.name} uri={drop.avatar_url} size={56} />
+              </View>
+            </LinearGradient>
+            <Text variant="label" numberOfLines={1} style={styles.name}>
+              {drop.name}
             </Text>
           </Pressable>
         ))}
@@ -31,11 +34,11 @@ export function DropsRow({ drops, onOpen, onPhoto = false }: { drops: Drop[]; on
 }
 
 const styles = StyleSheet.create({
-  root: { marginTop: spacing.xs, marginBottom: spacing.md },
+  root: { marginTop: spacing.xs, marginBottom: spacing.lg },
   label: { paddingHorizontal: spacing.screen, marginBottom: spacing.sm },
-  row: { paddingHorizontal: spacing.screen, gap: 14 },
-  item: { alignItems: 'center', width: 64, gap: 6 },
-  // the ring says the shop published today
-  ring: { padding: 3, borderRadius: radius.pill, borderWidth: 2, borderColor: colors.accent },
-  name: { ...fontScale.s12, maxWidth: 64 },
+  row: { paddingHorizontal: spacing.screen, gap: 12 },
+  item: { alignItems: 'center', width: 72, gap: 6 },
+  ring: { padding: 3, borderRadius: radius.pill },
+  inner: { padding: 2.5, borderRadius: radius.pill, backgroundColor: colors.background },
+  name: { ...fontScale.s12, maxWidth: 72 },
 });

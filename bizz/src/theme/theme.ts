@@ -243,6 +243,9 @@ export const sizes = {
   avatarSm: 32,
   avatarMd: 48,
   avatarLg: 80,
+  /** Home, « À la une »: height of a card, and how much of the next one shows at the edge. */
+  featuredCard: 248,
+  featuredPeek: 30,
 } as const;
 
 /** Layered soft shadows (a tight one for the edge, a wide one for the lift). `boxShadow` renders on iOS, Android 9+ and web with the same look. */
@@ -269,6 +272,10 @@ export const gradients = {
   photoTop: ['rgba(0, 0, 0, 0.30)', 'rgba(0, 0, 0, 0)'],
   /** Under the tagline written over a cover photo. */
   coverTagline: ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.55)'],
+  /** Home, « À la une »: under the shop name written over the pictures of the card. */
+  featured: ['rgba(17, 17, 17, 0)', 'rgba(17, 17, 17, 0.58)', 'rgba(17, 17, 17, 0.92)'],
+  /** Home, « Drops du jour »: the ring around a shop that published today. */
+  dropRing: ['#FF5A1F', '#D7FF3E'],
   /** Story image: dark at the top for the logo, darker at the bottom for the text. */
   story: ['rgba(0, 0, 0, 0.5)', 'rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.55)', 'rgba(0, 0, 0, 0.92)'],
 } as const;

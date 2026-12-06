@@ -99,6 +99,7 @@ export function buildTerms(f: LegalFacts): LegalDoc {
         paragraphs: [
           'Le fil « Pour toi » montre les annonces les plus récentes en remontant un peu celles des catégories que tu suis, aimes ou enregistres, celles des boutiques que tu suis et celles qui sont proches de toi. Les onglets « Abonnements » et « Près de moi » sont classés par date.',
           'Le classement « Top » range les boutiques selon leur activité des 7 derniers jours : vues de leurs annonces, messages reçus et nouveaux abonnés.',
+          'La rangée « À la une » de l’accueil reprend ce même classement autour de toi : elle montre les boutiques les plus actives de la semaine dans ton rayon, avec leurs dernières annonces. Les catégories affichées sur l’accueil sont celles qui comptent le plus d’annonces autour de toi.',
           `Aucune boutique ne paie aujourd’hui pour être mieux classée. Si une mise en avant payante est proposée un jour, l’annonce portera la mention « Sponsorisé ».`,
         ],
       },

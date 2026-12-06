@@ -116,7 +116,7 @@ do $$ declare leaked text; begin
        'public.showcase_allowance',
        'public.moderate', 'public.revert_moderation', 'public.appeal_action', 'public.decide_appeal',
        'public.moderation_queue', 'public.moderation_history', 'private.is_reported_media',
-       'public.top_shops',
+       'public.top_shops', 'public.home_featured',
        'public.admin_overview', 'public.admin_team', 'public.admin_find_users', 'public.admin_set_moderator', 'public.admin_remove_moderator',
        'public.admin_settings', 'public.admin_update_setting', 'public.admin_categories', 'public.admin_save_category',
        'public.admin_keywords', 'public.admin_add_keyword', 'public.admin_remove_keyword',
@@ -1287,6 +1287,40 @@ do $$ begin
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', true);
   assert (select count(*) from public.top_shops() where slug = 'drip_vintage') = 0, 'a suspended shop is not ranked';
   update public.shops set status = 'active' where slug = 'drip_vintage';
+end $$;
+
+-- 0051: « À la une » on the home. Same activity as the ranking above (drip_vintage 40, sweetcakes 18); user 2 looks.
+reset role;
+do $$ declare r record; mine uuid;
+begin
+  -- the Paris posts get a picture: a card needs one
+  insert into public.post_media (post_id, kind, position, storage_path, width, height)
+  select p.id, 'image', 0, 'test/veste-' || p.id || '.jpg', 800, 1000 from public.posts p join public.shops s on s.id = p.shop_id
+   where s.slug = 'drip_vintage' and not exists (select 1 from public.post_media m where m.post_id = p.id);
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', true);
+  select * into r from public.home_featured() where rank = 1;
+  assert r.slug = 'drip_vintage' and r.city_name = 'Paris' and not r.following, 'featured: most active shop first, got ' || coalesce(r.slug, 'nothing');
+  assert r.category_label is not null and jsonb_array_length(r.covers) between 1 and 3, 'featured: main category and up to 3 covers: ' || coalesce(r.covers::text, 'null');
+  assert (r.covers -> 0 ->> 'post_id') is not null and (r.covers -> 0 ->> 'kind') in ('image', 'video'), 'featured: a cover names its post and its kind';
+  assert not exists (select 1 from jsonb_array_elements(r.covers) c join public.posts p on p.id = (c ->> 'post_id')::uuid
+                      where p.visibility <> 'visible' or p.deleted_at is not null or p.status <> 'available'), 'featured: covers are posts that can be seen';
+  select * into r from public.home_featured() where slug = 'sweetcakes';
+  assert r.rank = 2 and r.following, 'featured: second shop, followed: rank ' || coalesce(r.rank::text, 'none');
+  assert (select count(*) from public.home_featured(null, null, 69123, 30) where slug = 'drip_vintage') = 0
+     and (select rank from public.home_featured(null, null, 69123, 30) where slug = 'sweetcakes') = 1, 'featured stays around the place';
+  assert (select count(*) from public.home_featured(p_limit => 1)) = 1, 'featured: limit';
+  -- my own shop is never shown to me
+  select owner_id into mine from public.shops where slug = 'sweetcakes';
+  perform set_config('request.jwt.claims', json_build_object('sub', mine, 'role', 'authenticated', 'app_metadata', '{}'::json)::text, true);
+  assert (select count(*) from public.home_featured() where slug = 'sweetcakes') = 0, 'featured: not my own shop';
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', true);
+  -- a shop whose posts cannot be seen has no card
+  update public.posts set visibility = 'hidden_by_moderation' where shop_id = (select id from public.shops where slug = 'drip_vintage') and visibility = 'visible';
+  assert (select count(*) from public.home_featured() where slug = 'drip_vintage') = 0, 'featured: no card without a visible post';
+  update public.posts set visibility = 'visible' where shop_id = (select id from public.shops where slug = 'drip_vintage') and visibility = 'hidden_by_moderation';
+  -- signed out: nothing
+  perform set_config('request.jwt.claims', '', true);
+  assert (select count(*) from public.home_featured()) = 0, 'featured: nothing without a session';
 end $$;
 
 -- 0022: admin. User 1 is an admin in the table; its token says nothing about it.

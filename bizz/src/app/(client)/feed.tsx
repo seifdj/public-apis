@@ -9,28 +9,40 @@ import { DropsRow } from '@/features/feed/DropsRow';
 import { PostFeedCard } from '@/features/feed/PostFeedCard';
 import { PostGridCard } from '@/features/feed/PostGridCard';
 import { ViewToggle } from '@/features/feed/ViewToggle';
+import type { FeaturedShop } from '@/features/home/api';
+import { CategoryShortcuts } from '@/features/home/CategoryShortcuts';
+import { FeaturedShops } from '@/features/home/FeaturedShops';
+import { useHomeFeatured } from '@/features/home/hooks';
 import { useContactSeller } from '@/features/messages/useContactSeller';
 import { useNotifications } from '@/features/notifications/hooks';
+import { useCategories } from '@/features/posts/hooks';
 import { useShopRatings } from '@/features/reviews/hooks';
+import { useCategoryCounts } from '@/features/search/hooks';
 import { PlaceChip } from '@/features/search/PlaceChip';
 import { type FeedItem, type FeedTab, recordViews } from '@/features/social/api';
 import { ContentMenu } from '@/features/social/ContentMenu';
 import { useDrops, useFeed, useSocialActions } from '@/features/social/hooks';
 import { fr } from '@/i18n/fr';
 import { requestPosition } from '@/lib/geo';
+import type { Category } from '@/lib/database.types';
 import { usePlaceStore } from '@/store/place';
+import { useSearchStore } from '@/store/search';
 import { useUiStore } from '@/store/ui';
 import { colors, fontScale, spacing } from '@/theme/theme';
 import { EmptyState, IconButton, Text, Wordmark } from '@/ui';
 import { Bell, Compass, Heart } from '@/ui/icons';
 
 const TABS: FeedTab[] = ['for_you', 'following', 'nearby'];
+/** How many category shortcuts the home shows before « Tout voir ». */
+const SHORTCUTS = 8;
 const EMPTY = { for_you: fr.feed.emptyForYou, following: fr.feed.emptyFollowing, nearby: fr.feed.emptyNearby } as const;
 
 /**
- * 4. Accueil : les drops du jour, trois onglets (Pour toi, Abonnements, Près de moi), puis les
- * publications. Deux vues au choix, gardées d'une ouverture à l'autre : une grille à deux colonnes,
- * ou un fil où les publications se suivent, photo en grand et actions dessous.
+ * 4. Accueil en rubriques (maquette I, 2026-12-06) : les drops du jour, les boutiques « À la une »
+ * (les plus actives de la semaine autour de moi), les catégories les plus fournies autour de moi,
+ * puis trois onglets (Pour toi, Abonnements, Près de moi) et les publications. Deux vues au choix,
+ * gardées d'une ouverture à l'autre : une grille à deux colonnes, ou un fil où les publications se
+ * suivent, photo en grand et actions dessous.
  */
 export default function HomeScreen() {
   const router = useRouter();
@@ -43,6 +55,19 @@ export default function HomeScreen() {
   const setView = useUiStore((s) => s.setHomeView);
   const feed = useFeed(tab);
   const drops = useDrops().data ?? [];
+  const featured = useHomeFeatured();
+  // what I just tapped on a featured card, shown at once without reading the list again
+  const [followed, setFollowed] = useState<Record<string, boolean>>({});
+  const categories = useCategories().data;
+  const counts = useCategoryCounts(null).data;
+  // the categories with the most posts around the place, the fullest first
+  const shortcuts = useMemo(() => {
+    if (!categories || !counts) return [];
+    return categories
+      .filter((c) => (counts.get(c.id) ?? 0) > 0)
+      .sort((a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0) || a.sort_order - b.sort_order)
+      .slice(0, SHORTCUTS);
+  }, [categories, counts]);
   const unread = (useNotifications().data ?? []).filter((n) => !n.read_at).length;
   const { like, save, follow } = useSocialActions();
   const userId = useUserId();
@@ -89,6 +114,14 @@ export default function HomeScreen() {
 
   const openPost = (id: string) => router.push({ pathname: '/post/[id]', params: { id } });
   const openShop = (slug: string) => router.push({ pathname: '/shop/[slug]', params: { slug } });
+  const followShop = (shop: FeaturedShop, following: boolean) => {
+    setFollowed((f) => ({ ...f, [shop.id]: following }));
+    follow.mutate({ shopId: shop.id, following });
+  };
+  const openCategory = (category: Category) => {
+    useSearchStore.getState().start({ categoryId: category.id, nearbyOnly: true });
+    router.push('/search-results');
+  };
   const ask = (item: FeedItem) => (item.author_id === userId ? openPost(item.id) : void contact.open({ shopId: item.shop_id, postId: item.id, ask: true }));
 
   const header = (
@@ -107,6 +140,10 @@ export default function HomeScreen() {
       <AnnouncementBanner style={styles.announcement} />
 
       <DropsRow drops={drops} onOpen={(drop) => (drop.latest_post_id ? openPost(drop.latest_post_id) : openShop(drop.slug))} />
+
+      <FeaturedShops shops={featured.data ?? []} loading={featured.isPending} followed={followed} onOpen={(shop) => openShop(shop.slug)} onFollow={followShop} onSeeTop={() => router.push('/(client)/top')} />
+
+      <CategoryShortcuts categories={shortcuts} onPick={openCategory} onSeeAll={() => router.push('/(client)/search')} />
 
       <View style={styles.tabs} accessibilityRole="tablist">
         {TABS.map((t) => (
@@ -167,7 +204,10 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
         onEndReached={() => feed.hasNextPage && !feed.isFetchingNextPage && void feed.fetchNextPage()}
         onEndReachedThreshold={1.5}
-        onRefresh={() => void feed.refetch()}
+        onRefresh={() => {
+          void feed.refetch();
+          void featured.refetch();
+        }}
         refreshing={feed.isRefetching && !feed.isFetchingNextPage}
         onViewableItemsChanged={onViewable}
         viewabilityConfig={{ itemVisiblePercentThreshold: 60, minimumViewTime: 500 }}
