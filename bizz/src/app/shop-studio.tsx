@@ -37,7 +37,7 @@ import {
   type ShopColor,
   type ShopStyle,
 } from '@/lib/shopStyle';
-import { colors, media, radius, shopThemes, spacing } from '@/theme/theme';
+import { colors, fontScale, media, radius, shopThemes, spacing } from '@/theme/theme';
 import { Chip, EmptyState, GlassCard, PillButton, Screen, ScreenHeader, Sheet, Text, TextField, Toggle } from '@/ui';
 import { Camera, Check, Sparkles, Star } from '@/ui/icons';
 
@@ -78,11 +78,10 @@ function Section({ title, plus, hint, children }: { title: string; plus?: boolea
   );
 }
 
-function Swatch({ color, selected, locked, label, onPress, testID }: { color: string; selected: boolean; locked: boolean; label: string; onPress: () => void; testID: string }) {
+function Swatch({ color, selected, label, onPress, testID }: { color: string; selected: boolean; label: string; onPress: () => void; testID: string }) {
   return (
     <Pressable accessibilityRole="radio" accessibilityState={{ selected }} accessibilityLabel={label} onPress={onPress} style={[styles.swatch, selected && styles.swatchOn]} testID={testID}>
       <View style={[styles.swatchFill, { backgroundColor: color }]}>{selected ? <Check color={colors.text} size={18} strokeWidth={3} /> : null}</View>
-      <PlusMark show={locked} />
     </Pressable>
   );
 }
@@ -195,18 +194,45 @@ function StudioForm({ shop }: { shop: Shop }) {
       </Section>
 
       <Section title={fr.studio.sections.color}>
-        <View style={styles.swatches} accessibilityRole="radiogroup">
-          {COLORS.map((c) => (
-            <Swatch key={c} color={shopThemes[c]} selected={color === c} locked={locked && !isFreeColor(c)} label={fr.studio.colors[c]} onPress={() => setColor(c)} testID={`studio-color-${c}`} />
-          ))}
-        </View>
+        {locked ? (
+          // free shop: two titled rows instead of a star on almost every swatch
+          <>
+            <Text variant="label" tone="secondary" style={styles.colorGroup}>
+              {fr.studio.freeColors}
+            </Text>
+            <View style={styles.swatches} accessibilityRole="radiogroup">
+              {COLORS.filter(isFreeColor).map((c) => (
+                <Swatch key={c} color={shopThemes[c]} selected={color === c} label={fr.studio.colors[c]} onPress={() => setColor(c)} testID={`studio-color-${c}`} />
+              ))}
+            </View>
+            <View style={[styles.sectionHead, styles.colorGroup]}>
+              <View style={styles.plusPill}>
+                <Star color={colors.textOnPrimary} fill={colors.textOnPrimary} size={10} />
+                <Text variant="label" style={styles.plusPillText}>
+                  {fr.studio.plus}
+                </Text>
+              </View>
+            </View>
+            <View style={styles.swatches} accessibilityRole="radiogroup">
+              {COLORS.filter((c) => !isFreeColor(c)).map((c) => (
+                <Swatch key={c} color={shopThemes[c]} selected={color === c} label={`${fr.studio.colors[c]}, ${fr.studio.plus}`} onPress={() => setColor(c)} testID={`studio-color-${c}`} />
+              ))}
+            </View>
+          </>
+        ) : (
+          <View style={styles.swatches} accessibilityRole="radiogroup">
+            {COLORS.map((c) => (
+              <Swatch key={c} color={shopThemes[c]} selected={color === c} label={fr.studio.colors[c]} onPress={() => setColor(c)} testID={`studio-color-${c}`} />
+            ))}
+          </View>
+        )}
       </Section>
 
       <Section title={fr.studio.sections.color2} plus={locked} hint={fr.studio.hints.color2}>
         <View style={styles.swatches} accessibilityRole="radiogroup">
           <Chip label={fr.studio.none} selected={!style.color2} onPress={() => set('color2', null)} testID="studio-color2-none" />
           {COLORS.filter((c) => c !== color).map((c) => (
-            <Swatch key={c} color={shopThemes[c]} selected={style.color2 === c} locked={false} label={fr.studio.colors[c]} onPress={() => set('color2', c)} testID={`studio-color2-${c}`} />
+            <Swatch key={c} color={shopThemes[c]} selected={style.color2 === c} label={fr.studio.colors[c]} onPress={() => set('color2', c)} testID={`studio-color2-${c}`} />
           ))}
         </View>
       </Section>
@@ -379,6 +405,7 @@ const styles = StyleSheet.create({
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   plusPill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.primary, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2 },
   plusPillText: { color: colors.textOnPrimary },
+  colorGroup: { marginTop: spacing.xs },
   plusMark: {
     position: 'absolute',
     top: -3,
@@ -403,9 +430,9 @@ const styles = StyleSheet.create({
   tile: { width: 76, height: 76, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   tileOn: { borderWidth: 2, borderColor: colors.text },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  fontChip: { minHeight: 42, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1, borderColor: '#D9D9D5', backgroundColor: colors.surface, justifyContent: 'center' },
+  fontChip: { minHeight: 42, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1, borderColor: colors.chipBorder, backgroundColor: colors.surface, justifyContent: 'center' },
   fontChipOn: { borderWidth: 1.5, borderColor: colors.text, backgroundColor: colors.soft },
-  fontSample: { fontSize: 17, lineHeight: 26, color: colors.text },
+  fontSample: { ...fontScale.s17, color: colors.text },
   pinThumb: { width: 72, height: 72 / media.aspect, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.tile, borderWidth: 2, borderColor: 'transparent' },
   pinRank: { position: 'absolute', left: 5, top: 5, width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

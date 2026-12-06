@@ -36,7 +36,7 @@ export function PublishModeSwitch({ mode, onChange }: { mode: PublishMode; onCha
                 {o.title}
               </Text>
             </View>
-            <Text variant="caption" style={{ color: selected ? 'rgba(255, 255, 255, 0.72)' : colors.textSecondary }}>
+            <Text variant="caption" style={{ color: selected ? colors.onInkSecondary : colors.textSecondary }}>
               {o.hint}
             </Text>
           </PressableScale>

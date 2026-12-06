@@ -16,7 +16,7 @@ import type { FeedItem } from '@/features/social/api';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { countActiveFilters, useSearchStore } from '@/store/search';
-import { colors, spacing } from '@/theme/theme';
+import { colors, fontScale, spacing } from '@/theme/theme';
 import { Avatar, Chip, EmptyState, Halos, IconButton, PillButton, Text, TextField } from '@/ui';
 
 /** Résultats de recherche : barre, lieu, filtres, boutiques correspondantes, grille, alerte. */
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
   shops: { marginBottom: spacing.lg, gap: spacing.sm },
   shopsRow: { gap: spacing.lg },
   shop: { alignItems: 'center', width: 72, gap: 4 },
-  shopName: { fontSize: 11, maxWidth: 72 },
+  shopName: { ...fontScale.s11, maxWidth: 72 },
   countRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md, gap: spacing.md },
   notice: { marginBottom: spacing.md },
 });

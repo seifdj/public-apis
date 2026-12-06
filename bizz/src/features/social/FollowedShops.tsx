@@ -14,7 +14,17 @@ export function FollowedShops() {
   const shops = query.data ?? [];
 
   if (query.isPending) return <ActivityIndicator color={colors.primary} style={styles.loader} />;
-  if (shops.length === 0) return <EmptyState icon={<Store color={colors.primary} size={28} />} title={fr.library.followingEmpty.title} description={fr.library.followingEmpty.body} />;
+  if (shops.length === 0)
+    return (
+      <EmptyState
+        icon={<Store color={colors.primary} size={28} />}
+        title={fr.library.followingEmpty.title}
+        description={fr.library.followingEmpty.body}
+        actionLabel={fr.library.exploreShops}
+        onAction={() => router.push('/(client)/top')}
+        fill
+      />
+    );
   return (
     <GlassCard testID="following-list">
       {shops.map((shop, i) => (

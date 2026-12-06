@@ -1,4 +1,4 @@
-import { Ban, CircleCheck, Flag } from '@/ui/icons';
+import { Ban, CircleCheck, Flag, Share2 } from '@/ui/icons';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -19,12 +19,14 @@ export interface ContentMenuProps {
   /** Who "Bloquer" blocks. */
   seller: { userId: string; name: string };
   onBlocked?: () => void;
+  /** Optional first row: share (the post page keeps only like and save on the photo). */
+  onShare?: () => void;
 }
 
 type Step = 'menu' | 'reasons' | 'sent' | 'block' | 'blocked';
 
 /** The "…" sheet on a post, a shop, a message or a review: report (with a reason) or block its author. */
-export function ContentMenu({ visible, onClose, target, seller, onBlocked }: ContentMenuProps) {
+export function ContentMenu({ visible, onClose, target, seller, onBlocked, onShare }: ContentMenuProps) {
   const [step, setStep] = useState<Step>('menu');
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [details, setDetails] = useState('');
@@ -65,8 +67,20 @@ export function ContentMenu({ visible, onClose, target, seller, onBlocked }: Con
     <Sheet visible={visible} onClose={close} title={step === 'reasons' ? fr.report.title : step === 'block' ? fr.report.blockTitle(seller.name) : undefined}>
       {step === 'menu' ? (
         <View>
+          {onShare ? (
+            <ListRow
+              first
+              icon={<Share2 color={colors.primary} size={20} />}
+              label={fr.story.open}
+              onPress={() => {
+                close();
+                onShare();
+              }}
+              testID="menu-share"
+            />
+          ) : null}
           <ListRow
-            first
+            first={!onShare}
             icon={<Flag color={colors.primary} size={20} />}
             label={target.type === 'post' ? fr.report.menuReportPost : target.type === 'message' ? fr.report.menuReportMessage : target.type === 'review' ? fr.report.menuReportReview : fr.report.menuReportShop}
             onPress={() => setStep('reasons')}

@@ -12,11 +12,13 @@ export interface EmptyStateProps {
   description?: string;
   actionLabel?: string;
   onAction?: () => void;
+  /** Fill the rest of the screen and sit in its middle (a whole screen that is empty). */
+  fill?: boolean;
 }
 
-export function EmptyState({ icon, title, description, actionLabel, onAction }: EmptyStateProps) {
+export function EmptyState({ icon, title, description, actionLabel, onAction, fill = false }: EmptyStateProps) {
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, fill && styles.fill]}>
       {icon ? (
         <View style={styles.icon}>
           <CutShape color={colors.soft} cut={999} />
@@ -38,6 +40,7 @@ export function EmptyState({ icon, title, description, actionLabel, onAction }: 
 
 const styles = StyleSheet.create({
   root: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxxl, paddingHorizontal: spacing.xl },
+  fill: { flexGrow: 1, justifyContent: 'center' },
   icon: { width: 68, height: 68, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md },
   action: { marginTop: spacing.md, alignSelf: 'center' },
 });

@@ -7,7 +7,7 @@ import type { FeedItem } from '@/features/social/api';
 import { fr } from '@/i18n/fr';
 import { VideoBadge } from '@/features/video/VideoBadge';
 import { isVideo, mediaCover } from '@/lib/media';
-import { colors, fonts, media, radius, shadows, spacing } from '@/theme/theme';
+import { colors, fonts, fontScale, media, radius, shadows, spacing } from '@/theme/theme';
 import { Avatar, formatPrice, PressableScale, PriceOnPhoto, Text } from '@/ui';
 import { Heart } from '@/ui/icons';
 
@@ -67,9 +67,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.overPhoto,
     ...shadows.button,
   },
-  likesText: { fontSize: 12, lineHeight: 16, fontFamily: fonts.bodySemibold },
+  likesText: { ...fontScale.s12, fontFamily: fonts.bodySemibold },
   shop: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.sm },
-  shopText: { flex: 1, fontSize: 12, lineHeight: 16 },
-  title: { fontSize: 14, lineHeight: 19, marginTop: 3, letterSpacing: -0.1 },
+  shopText: { flex: 1, ...fontScale.s12 },
+  title: { ...fontScale.s14, marginTop: 3, letterSpacing: -0.1 },
   bottom: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 2 },
 });

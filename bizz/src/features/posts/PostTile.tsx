@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { effectiveStatus, type PostWithMedia } from '@/features/posts/api';
 import { VideoBadge } from '@/features/video/VideoBadge';
 import { isVideo, mediaCover } from '@/lib/media';
-import { colors, fonts, media, radius } from '@/theme/theme';
+import { colors, fonts, fontScale, media, radius } from '@/theme/theme';
 import { formatPrice, StatusBadge, Text } from '@/ui';
 
 export function coverUrl(post: PostWithMedia): string | null {
@@ -52,9 +52,9 @@ const styles = StyleSheet.create({
   rounded: { borderRadius: radius.md },
   pressed: { opacity: 0.85 },
   image: { width: '100%', height: '100%' },
-  dim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(255, 255, 255, 0.45)' },
-  multi: { position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: radius.sm, backgroundColor: 'rgba(17, 17, 17, 0.6)', alignItems: 'center', justifyContent: 'center' },
+  dim: { ...StyleSheet.absoluteFill, backgroundColor: colors.veil },
+  multi: { position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: radius.sm, backgroundColor: colors.scrimStrong, alignItems: 'center', justifyContent: 'center' },
   status: { position: 'absolute', top: 6, left: 6 },
   price: { position: 'absolute', left: 6, bottom: 6, paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: colors.surface },
-  priceText: { color: colors.text, fontSize: 12, lineHeight: 16, fontFamily: fonts.bodySemibold },
+  priceText: { color: colors.text, ...fontScale.s12, fontFamily: fonts.bodySemibold },
 });

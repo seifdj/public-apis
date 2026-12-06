@@ -381,3 +381,13 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Les unités ne se retrouvent plus seules en début de ligne (« 20 km », « 48 h » restent collés).
 - Accueil : la carte orange rétrécit sur les petits téléphones (iPhone SE) pour que tout le texte tienne au-dessus du bouton.
 - Espace vendeur sans vues : une phrase « Tes vues apparaîtront ici… » au lieu d'un graphique vide ; un seul bouton « Publier » ; sur un petit écran, « Mode recherche » devient un rond avec une loupe.
+
+### Audit de mise en page, points 7 à 14 (2026-12-06, demande du propriétaire)
+
+- Top : les places 2 et 3 sont dans une carte bordée, comme la liste ; la couleur de la boutique devient un anneau autour de sa photo (plus de petit carré).
+- Profil : « Favoris » n'est plus dans le menu (la tuile suffit) ; la tuile « Abonnements » s'appelle « Suivis » et ouvre directement les boutiques suivies.
+- Publication : trois ronds sur la photo (cœur, enregistrer, « … ») ; « Partager en story » passe en tête du menu « … ».
+- Formulaire de publication : les exemples commencent par « Ex. : » ; « Sur devis » a sa propre ligne sous le prix. La couleur des exemples reste le gris actuel, plus clair il serait difficile à lire en plein soleil.
+- Personnaliser : la couleur principale est rangée en deux lignes titrées, « Gratuites » puis « Bizz+ », sans étoile sur chaque pastille. Les autres sections gardent leurs étoiles.
+- États vides (Mes publications, Favoris, Mes alertes) : un seul modèle, icône dans un disque, titre, phrase et bouton, centré dans l'écran, sans carte.
+- Thème : les tailles de texte hors `typography` passent par une échelle unique (`fontScale`, 12 tailles) et les couleurs écrites à la main deviennent des jetons de `theme.ts` (badges d'état, textes sur fond encre, voiles, bordures). Seule l'image « story » garde ses tailles proportionnelles à la largeur de l'image.

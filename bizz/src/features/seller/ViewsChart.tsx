@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { fr } from '@/i18n/fr';
-import { colors, spacing } from '@/theme/theme';
+import { colors, fontScale, spacing } from '@/theme/theme';
 import { Text } from '@/ui';
 
 const BAR_AREA = 96;
@@ -41,5 +41,5 @@ const styles = StyleSheet.create({
   barEmpty: { backgroundColor: colors.border },
   value: { letterSpacing: 0 },
   zero: { color: colors.muted },
-  day: { fontSize: 9.5, letterSpacing: 0.2 },
+  day: { ...fontScale.s10, letterSpacing: 0.2 },
 });

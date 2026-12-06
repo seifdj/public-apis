@@ -20,7 +20,7 @@ import { fr } from '@/i18n/fr';
 import { requestPosition } from '@/lib/geo';
 import { usePlaceStore } from '@/store/place';
 import { useUiStore } from '@/store/ui';
-import { colors, spacing } from '@/theme/theme';
+import { colors, fontScale, spacing } from '@/theme/theme';
 import { EmptyState, IconButton, Text, Wordmark } from '@/ui';
 import { Bell, Compass, Heart } from '@/ui/icons';
 
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', gap: 22, paddingHorizontal: spacing.screen },
   tab: { height: 46, justifyContent: 'center', alignItems: 'center' },
   tabOn: {},
-  tabText: { fontSize: 17, lineHeight: 23 },
+  tabText: { ...fontScale.s17 },
   tabBar: { position: 'absolute', bottom: 4, width: 18, height: 4, borderRadius: 2, backgroundColor: 'transparent' },
   tabBarOn: { backgroundColor: colors.accent },
   tools: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.screen, paddingVertical: spacing.md },

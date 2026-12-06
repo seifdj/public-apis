@@ -7,7 +7,7 @@ import type { FeedItem } from '@/features/social/api';
 import { fr } from '@/i18n/fr';
 import { VideoBadge } from '@/features/video/VideoBadge';
 import { isVideo, mediaCover } from '@/lib/media';
-import { colors, media, radius, spacing } from '@/theme/theme';
+import { colors, fontScale, media, radius, spacing } from '@/theme/theme';
 import { formatPrice, PressableScale, PriceOnPhoto, Text } from '@/ui';
 
 /** Search result: cover photo with its price, then shop and place, title and rating. Two per row, like the tiles of the home. */
@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   photo: { aspectRatio: media.aspect, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.tile, borderWidth: 1, borderColor: colors.hairline },
   image: { width: '100%', height: '100%' },
-  shop: { marginTop: spacing.sm, fontSize: 12, lineHeight: 16 },
-  title: { fontSize: 14, lineHeight: 19, marginTop: 2 },
+  shop: { marginTop: spacing.sm, ...fontScale.s12 },
+  title: { ...fontScale.s14, marginTop: 2 },
   bottom: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 2 },
 });

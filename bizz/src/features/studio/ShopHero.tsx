@@ -8,7 +8,7 @@ import { ShopBackdrop } from '@/features/studio/ShopBackdrop';
 import { ShopCover } from '@/features/studio/ShopCover';
 import { ShopTags } from '@/features/studio/ShopTags';
 import type { ShopStyle } from '@/lib/shopStyle';
-import { colors, spacing } from '@/theme/theme';
+import { colors, fontScale, spacing } from '@/theme/theme';
 import { Text } from '@/ui';
 
 /** How far the white sheet of the page climbs over the cover. */
@@ -59,7 +59,7 @@ export function ShopHero({ name, avatarUrl, coverUrl, tagline, color, color2, st
         overlap={OVERLAP + lift - 8}
         banner={style.banner ? <BannerTicker text={style.banner} color={color2 ?? color} /> : null}
         // the Bizz+ pattern is drawn in white on the coloured cover; the page under it stays plain white
-        pattern={<ShopBackdrop kind={style.backdrop} color="#FFFFFF" color2="#FFFFFF" />}
+        pattern={<ShopBackdrop kind={style.backdrop} color={colors.textOnPrimary} color2={colors.textOnPrimary} />}
       >
         {top}
       </ShopCover>
@@ -92,5 +92,5 @@ const styles = StyleSheet.create({
   soft: { borderRadius: 32 },
   action: { flexDirection: 'row', gap: spacing.sm, paddingBottom: 2, flexShrink: 1 },
   nameRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: spacing.sm, marginTop: spacing.md },
-  name: { fontSize: 28, lineHeight: 34, flexShrink: 1 },
+  name: { ...fontScale.s28, flexShrink: 1 },
 });

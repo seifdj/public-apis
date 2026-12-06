@@ -1,7 +1,7 @@
 import { type ComponentRef, type ReactNode, type Ref, useState } from 'react';
 import { Platform, StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 
-import { colors, fonts, radius, sizes, spacing } from '@/theme/theme';
+import { colors, fonts, fontScale, radius, sizes, spacing } from '@/theme/theme';
 import { Text } from '@/ui/Text';
 
 export interface TextFieldProps extends TextInputProps {
@@ -85,9 +85,9 @@ const styles = StyleSheet.create({
   },
   boxMultiline: { alignItems: 'flex-start', paddingVertical: spacing.md },
   // focus: ink outline and a soft halo around it
-  boxFocused: { borderColor: colors.primary, boxShadow: '0px 0px 0px 4px rgba(17, 17, 17, 0.08)' },
+  boxFocused: { borderColor: colors.primary, boxShadow: `0px 0px 0px 4px ${colors.focusRing}` },
   boxError: { borderColor: colors.danger },
   // minWidth 0 lets the input shrink beside a suffix; the box already shows focus, so no web outline.
-  input: { flex: 1, minWidth: 0, minHeight: sizes.touchMin, fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text, paddingVertical: 0, outlineWidth: 0, outlineColor: 'transparent' },
+  input: { flex: 1, minWidth: 0, minHeight: sizes.touchMin, fontFamily: fonts.bodyMedium, fontSize: fontScale.s15.fontSize, color: colors.text, paddingVertical: 0, outlineWidth: 0, outlineColor: 'transparent' },
   inputMultiline: { minHeight: 84, textAlignVertical: 'top' },
 });

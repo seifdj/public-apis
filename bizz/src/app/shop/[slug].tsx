@@ -22,7 +22,7 @@ import { fr } from '@/i18n/fr';
 import { shopLink } from '@/lib/links';
 import { cleanOfferTypes } from '@/lib/offer';
 import { effectiveLook } from '@/lib/shopStyle';
-import { colors, fonts, radius, shopThemes, spacing } from '@/theme/theme';
+import { colors, fonts, fontScale, radius, shopThemes, spacing } from '@/theme/theme';
 import { Chip, EmptyState, IconButton, PillButton, PressableScale, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
 import { ChevronLeft, Ellipsis, Pencil, Plus, Share2, Sparkles, Star } from '@/ui/icons';
 
@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
   // underline tabs: the open one in ink (in the shop colour with Bizz+)
   tabs: { flexDirection: 'row', marginHorizontal: spacing.screen, borderBottomWidth: 1, borderBottomColor: colors.hairline },
   tab: { flex: 1, alignItems: 'center', paddingTop: spacing.md },
-  tabLabel: { fontSize: 15, lineHeight: 20, paddingBottom: spacing.md },
+  tabLabel: { ...fontScale.s15, paddingBottom: spacing.md },
   tabLine: { alignSelf: 'stretch', height: 2, marginBottom: -1, borderRadius: 1 },
   filters: { gap: spacing.sm, paddingHorizontal: spacing.screen, paddingTop: spacing.md },
   ask: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

@@ -53,6 +53,32 @@ export const colors = {
   glassStroke: 'rgba(17, 17, 17, 0.06)',
   /** Translucent white for controls drawn over a photo. */
   overPhoto: 'rgba(255, 255, 255, 0.96)',
+  // status badges and notices: a pale fill with a dark text of the same hue
+  availableSoft: '#D5F3E4',
+  availableText: '#0F5C34',
+  noticeSoft: '#FFF0B8',
+  noticeText: '#6B4700',
+  alertSoft: '#FBDAD6',
+  // white text and fills on ink (dark cards, the dark tab bar, my own messages)
+  onInkStrong: 'rgba(255, 255, 255, 0.86)',
+  onInkSecondary: 'rgba(255, 255, 255, 0.72)',
+  onInkMuted: 'rgba(255, 255, 255, 0.5)',
+  onInkFill: 'rgba(255, 255, 255, 0.14)',
+  onInkLine: 'rgba(255, 255, 255, 0.10)',
+  // dark veils over a photo or the screen
+  scrim: 'rgba(10, 10, 10, 0.45)',
+  scrimStrong: 'rgba(17, 17, 17, 0.6)',
+  /** Pale veil over a photo whose article is sold or hidden. */
+  veil: 'rgba(255, 255, 255, 0.45)',
+  /** Light discs drawn on a coloured cover. */
+  discStrong: 'rgba(255, 255, 255, 0.24)',
+  discSoft: 'rgba(255, 255, 255, 0.16)',
+  /** Outline of a chip or a font sample that is not selected. */
+  chipBorder: '#DCDCD7',
+  /** Grab handle at the top of a sheet. */
+  handle: '#D6D6D1',
+  /** Glow around a focused text field. */
+  focusRing: 'rgba(17, 17, 17, 0.08)',
 } as const;
 
 /** Colours a seller can pick for the shop page (shops.theme). Ink text on all of them. */
@@ -115,6 +141,31 @@ export const typography = {
   button: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, letterSpacing: -0.1 },
   /** Figures line up (tabular digits). */
   price: { fontFamily: fonts.display, fontSize: 18, lineHeight: 24, letterSpacing: -0.4, fontVariant: ['tabular-nums' as const] },
+} as const;
+
+/**
+ * The only text sizes allowed outside `typography`, each with its line height. A screen spreads one
+ * (`...fontScale.s12`) instead of writing a size by hand, so the scale stays short.
+ */
+export const fontScale = {
+  /** Initials in the smallest avatars. */
+  s8: { fontSize: 8.5, lineHeight: 11 },
+  /** Badges and counters on tiny chips. */
+  s10: { fontSize: 10, lineHeight: 12 },
+  /** Tab names, tags drawn over a photo, small hints. */
+  s11: { fontSize: 11, lineHeight: 14 },
+  /** Shop names and prices on cards. */
+  s12: { fontSize: 12, lineHeight: 16 },
+  s13: { fontSize: 13, lineHeight: 18 },
+  /** Card titles, chips, small buttons. */
+  s14: { fontSize: 14, lineHeight: 19 },
+  s15: { fontSize: 15, lineHeight: 20 },
+  s16: { fontSize: 16, lineHeight: 21 },
+  s17: { fontSize: 17, lineHeight: 23 },
+  s19: { fontSize: 19, lineHeight: 25 },
+  /** Title and price of a publication. */
+  s25: { fontSize: 25, lineHeight: 31 },
+  s28: { fontSize: 28, lineHeight: 34 },
 } as const;
 
 export const spacing = {
@@ -185,6 +236,10 @@ export const gradients = {
   photoFade: ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.26)'],
   /** Fade at the top of a full-width photo, under the round buttons drawn over it. */
   photoTop: ['rgba(0, 0, 0, 0.30)', 'rgba(0, 0, 0, 0)'],
+  /** Under the tagline written over a cover photo. */
+  coverTagline: ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.55)'],
+  /** Story image: dark at the top for the logo, darker at the bottom for the text. */
+  story: ['rgba(0, 0, 0, 0.5)', 'rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.55)', 'rgba(0, 0, 0, 0.92)'],
 } as const;
 
 export const blur = {
@@ -201,5 +256,5 @@ export const motion = {
   appear: { duration: 420, stagger: 60, distance: 16 },
 } as const;
 
-export const theme = { colors, tints, fonts, typography, spacing, radius, cut, sizes, shadows, gradients, blur, motion } as const;
+export const theme = { colors, tints, fonts, typography, fontScale, spacing, radius, cut, sizes, shadows, gradients, blur, motion } as const;
 export type Theme = typeof theme;

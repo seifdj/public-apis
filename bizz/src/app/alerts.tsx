@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { Bell, Trash2 } from '@/ui/icons';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
@@ -48,6 +49,7 @@ function AlertRow({ alert, categories, first, onToggle, onDelete }: { alert: Sea
 
 /** Mes alertes de recherche : activer, mettre en pause, supprimer. */
 export default function AlertsScreen() {
+  const router = useRouter();
   const query = useAlerts();
   const categories = useCategories().data ?? [];
   const { remove, toggle } = useAlertActions();
@@ -59,7 +61,14 @@ export default function AlertsScreen() {
       {query.isPending ? (
         <ActivityIndicator color={colors.primary} style={styles.loader} />
       ) : alerts.length === 0 ? (
-        <EmptyState icon={<Bell color={colors.primary} size={28} />} title={fr.alerts.empty.title} description={fr.alerts.empty.body} />
+        <EmptyState
+          icon={<Bell color={colors.primary} size={28} />}
+          title={fr.alerts.empty.title}
+          description={fr.alerts.empty.body}
+          actionLabel={fr.alerts.search}
+          onAction={() => router.push('/(client)/search')}
+          fill
+        />
       ) : (
         <>
           <GlassCard testID="alerts-list">

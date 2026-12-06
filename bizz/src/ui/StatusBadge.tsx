@@ -9,13 +9,13 @@ import { Text } from '@/ui/Text';
 export type BadgeKind = 'available' | 'reserved' | 'sold' | 'expired' | 'hidden' | 'pending' | 'rejected' | 'sponsored' | 'founder' | 'plus' | 'showcase';
 
 const config: Record<BadgeKind, { label: string; bg: string; fg: string }> = {
-  available: { label: fr.status.available, bg: '#D5F3E4', fg: '#0F5C34' },
-  reserved: { label: fr.status.reserved, bg: '#FFF0B8', fg: '#6B4700' },
+  available: { label: fr.status.available, bg: colors.availableSoft, fg: colors.availableText },
+  reserved: { label: fr.status.reserved, bg: colors.noticeSoft, fg: colors.noticeText },
   sold: { label: fr.status.sold, bg: colors.tile, fg: colors.textSecondary },
   expired: { label: fr.status.expired, bg: colors.tile, fg: colors.textSecondary },
-  hidden: { label: fr.status.hidden, bg: '#FBDAD6', fg: colors.danger },
-  pending: { label: fr.status.pending, bg: '#FFF0B8', fg: '#6B4700' },
-  rejected: { label: fr.status.rejected, bg: '#FBDAD6', fg: colors.danger },
+  hidden: { label: fr.status.hidden, bg: colors.alertSoft, fg: colors.danger },
+  pending: { label: fr.status.pending, bg: colors.noticeSoft, fg: colors.noticeText },
+  rejected: { label: fr.status.rejected, bg: colors.alertSoft, fg: colors.danger },
   sponsored: { label: fr.status.sponsored, bg: colors.accent, fg: colors.textOnAccent },
   founder: { label: fr.status.founder, bg: colors.primary, fg: colors.textOnPrimary },
   plus: { label: fr.common.appNamePlus, bg: colors.primary, fg: colors.textOnPrimary },

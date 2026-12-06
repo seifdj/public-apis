@@ -18,7 +18,7 @@ import type { Message } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/queryClient';
 import { RateInConversation } from '@/features/reviews/RateInConversation';
-import { colors, fonts, media, radius, shadows, spacing } from '@/theme/theme';
+import { colors, fonts, fontScale, media, radius, shadows, spacing } from '@/theme/theme';
 import { Avatar, EmptyState, formatPrice, IconButton, PressableScale, Screen, Text } from '@/ui';
 import { ArrowRight, Camera, ChevronLeft, Ellipsis } from '@/ui/icons';
 
@@ -43,7 +43,7 @@ function PostCard({ postId, mine, request }: { postId: string; mine: boolean; re
         <Text variant="bodyStrong" numberOfLines={1} style={mine ? styles.onInk : null}>
           {post.title}
         </Text>
-        <Text variant="caption" style={{ color: mine ? 'rgba(255, 255, 255, 0.8)' : colors.textSecondary }}>
+        <Text variant="caption" style={{ color: mine ? colors.onInkStrong : colors.textSecondary }}>
           {formatPrice(post.price_cents, post.price_mode)}
         </Text>
       </View>
@@ -275,10 +275,10 @@ const styles = StyleSheet.create({
   bubbleTheirs: { backgroundColor: colors.soft, borderBottomLeftRadius: 6 },
   body: { paddingRight: 4 },
   onInk: { color: colors.textOnPrimary },
-  meta: { marginTop: 3, fontSize: 11, lineHeight: 14 },
+  meta: { marginTop: 3, ...fontScale.s11 },
   hidden: { paddingVertical: spacing.xs },
   post: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: 6, paddingRight: spacing.md, borderRadius: radius.md, minWidth: 210 },
-  postMine: { backgroundColor: 'rgba(255, 255, 255, 0.12)' },
+  postMine: { backgroundColor: colors.onInkFill },
   postTheirs: { backgroundColor: colors.background },
   postImage: { width: 36, height: 36 / media.aspect, borderRadius: radius.sm, backgroundColor: colors.tile },
   photo: { width: 210, height: 210, borderRadius: radius.md },
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
   // a soft pill, the send button a round orange disc beside it
   inputBox: { flex: 1, minHeight: 44, maxHeight: 120, justifyContent: 'center', paddingHorizontal: spacing.lg, borderRadius: 22, backgroundColor: colors.soft, borderWidth: 1, borderColor: colors.border },
-  input: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 20, color: colors.text, paddingVertical: 10, outlineWidth: 0, outlineColor: 'transparent' },
+  input: { fontFamily: fonts.bodyMedium, ...fontScale.s15, color: colors.text, paddingVertical: 10, outlineWidth: 0, outlineColor: 'transparent' },
   send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   sendOff: { opacity: 0.4 },
 });

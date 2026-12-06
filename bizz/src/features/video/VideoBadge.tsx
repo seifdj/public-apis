@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { formatDuration } from '@/lib/media';
-import { colors, fonts, radius } from '@/theme/theme';
+import { colors, fonts, fontScale, radius } from '@/theme/theme';
 import { Text } from '@/ui';
 import { Play } from '@/ui/icons';
 
@@ -16,6 +16,6 @@ export function VideoBadge({ durationS }: { durationS?: number | null }) {
 }
 
 const styles = StyleSheet.create({
-  root: { position: 'absolute', top: 8, left: 8, flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 3, paddingHorizontal: 7, borderRadius: radius.pill, backgroundColor: 'rgba(17, 17, 17, 0.72)' },
-  text: { color: colors.textOnPrimary, fontFamily: fonts.bodySemibold, fontSize: 11, lineHeight: 14 },
+  root: { position: 'absolute', top: 8, left: 8, flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 3, paddingHorizontal: 7, borderRadius: radius.pill, backgroundColor: colors.scrimStrong },
+  text: { color: colors.textOnPrimary, fontFamily: fonts.bodySemibold, ...fontScale.s11 },
 });

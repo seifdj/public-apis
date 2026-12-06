@@ -6,7 +6,7 @@ import QRCode from 'react-native-qrcode-svg';
 import { APP_NAME } from '@/config/brand';
 import { fr } from '@/i18n/fr';
 import { displayLink } from '@/lib/links';
-import { colors, fonts, media } from '@/theme/theme';
+import { colors, fonts, gradients, media } from '@/theme/theme';
 import { CutShape } from '@/ui';
 import { BizzLogo } from '@/ui/icons';
 
@@ -26,17 +26,18 @@ export interface StoryCardProps {
 
 /**
  * The image shared as a story: the photo full frame, the logo, title, price and shop written on it,
- * and a white ticket with the QR code that opens the post. Designed on a 360 x 640 base.
+ * and a white ticket with the QR code that opens the post. Designed on a 360 x 640 base: its text
+ * sizes scale with the image width (`u`), so they stay outside the app's font scale.
  */
 export function StoryCard({ width, title, price, shopName, shopSlug, city, coverUri, link }: StoryCardProps) {
   const u = width / 360;
   return (
     <View style={[styles.root, { width, height: width * STORY_RATIO }]}>
       {coverUri ? <Image source={{ uri: coverUri }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
-      <LinearGradient pointerEvents="none" colors={['rgba(0, 0, 0, 0.5)', 'rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.55)', 'rgba(0, 0, 0, 0.92)']} locations={[0, 0.22, 0.55, 1]} style={StyleSheet.absoluteFill} />
+      <LinearGradient pointerEvents="none" colors={gradients.story} locations={[0, 0.22, 0.55, 1]} style={StyleSheet.absoluteFill} />
 
       <View style={{ position: 'absolute', top: 44 * u, left: 24 * u }}>
-        <BizzLogo size={30 * u} color="#FFFFFF" />
+        <BizzLogo size={30 * u} color={colors.textOnPrimary} />
       </View>
 
       <View style={{ position: 'absolute', left: 24 * u, right: 24 * u, bottom: 40 * u }}>
@@ -52,8 +53,8 @@ export function StoryCard({ width, title, price, shopName, shopSlug, city, cover
         </RNText>
 
         <View style={[styles.ticket, { marginTop: 18 * u, padding: 12 * u, gap: 14 * u }]}>
-          <CutShape color="#FFFFFF" cut={22 * u} radius={8 * u} />
-          <QRCode value={link} size={84 * u} color={colors.text} backgroundColor="#FFFFFF" ecl="M" />
+          <CutShape color={colors.textOnPrimary} cut={22 * u} radius={8 * u} />
+          <QRCode value={link} size={84 * u} color={colors.text} backgroundColor={colors.textOnPrimary} ecl="M" />
           <View style={styles.flex}>
             <RNText style={[styles.scan, { fontSize: 19 * u, lineHeight: 21 * u }]}>{fr.story.scan}</RNText>
             <RNText numberOfLines={1} style={[styles.handle, { fontSize: 13 * u, marginTop: 4 * u }]}>
@@ -72,9 +73,9 @@ export function StoryCard({ width, title, price, shopName, shopSlug, city, cover
 const styles = StyleSheet.create({
   root: { backgroundColor: colors.accent, overflow: 'hidden' },
   flex: { flex: 1 },
-  shop: { fontFamily: fonts.bodyBold, color: 'rgba(255, 255, 255, 0.86)' },
-  title: { fontFamily: fonts.bodySemibold, color: '#FFFFFF' },
-  price: { fontFamily: fonts.titleStrong, color: '#FFFFFF' },
+  shop: { fontFamily: fonts.bodyBold, color: colors.onInkStrong },
+  title: { fontFamily: fonts.bodySemibold, color: colors.textOnPrimary },
+  price: { fontFamily: fonts.titleStrong, color: colors.textOnPrimary },
   ticket: { flexDirection: 'row', alignItems: 'center' },
   scan: { fontFamily: fonts.titleStrong, color: colors.text },
   handle: { fontFamily: fonts.bodySemibold, color: colors.text },

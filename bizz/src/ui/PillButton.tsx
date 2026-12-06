@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, type PressableProps, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { colors, shadows, spacing } from '@/theme/theme';
+import { colors, fontScale, shadows, spacing } from '@/theme/theme';
 import { CutShape } from '@/ui/CutBox';
 import { PressableScale } from '@/ui/PressableScale';
 import { Text } from '@/ui/Text';
@@ -79,5 +79,5 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.45 },
   fullWidth: { alignSelf: 'stretch' },
   ghostLabel: { textDecorationLine: 'underline', textDecorationColor: colors.fieldBorder },
-  smLabel: { fontSize: 14, lineHeight: 19 },
+  smLabel: { ...fontScale.s14 },
 });

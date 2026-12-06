@@ -6,7 +6,7 @@ import { cleanReferralCode } from '@/features/referral/api';
 import { useApplyReferral, useMyReferral } from '@/features/referral/hooks';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
-import { colors, spacing, tintAt } from '@/theme/theme';
+import { colors, tintAt, spacing } from '@/theme/theme';
 import { Appear, CutShape, Ember, GlassCard, PillButton, Screen, ScreenHeader, Text, TextField } from '@/ui';
 import { Gift, Share2 } from '@/ui/icons';
 
@@ -119,8 +119,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   hero: { padding: spacing.xl, gap: spacing.sm },
   heroHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  onInk: { color: 'rgba(255, 255, 255, 0.86)' },
-  onInkSoft: { color: 'rgba(255, 255, 255, 0.7)' },
+  onInk: { color: colors.onInkStrong },
+  onInkSoft: { color: colors.onInkSecondary },
   heroActions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   counts: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   count: { flex: 1, minWidth: 0, padding: spacing.md, gap: 2 },

@@ -50,6 +50,6 @@ const styles = StyleSheet.create({
   cardSingle: { width: 220 },
   photo: { width: '100%', aspectRatio: media.aspect, borderRadius: radius.lg, backgroundColor: colors.tile },
   price: { position: 'absolute', left: 8, top: 8, borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3 },
-  priceText: { color: '#0A0A0A' },
+  priceText: { color: colors.text },
   title: { marginTop: 6 },
 });

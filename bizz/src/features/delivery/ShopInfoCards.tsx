@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { deliveryLabels, deliveryTerms, paymentLabel } from '@/features/delivery/DeliveryLines';
 import { fr } from '@/i18n/fr';
 import type { ShopDelivery } from '@/lib/delivery';
-import { colors, fonts, radius, spacing } from '@/theme/theme';
+import { colors, fonts, fontScale, radius, spacing } from '@/theme/theme';
 import { Text } from '@/ui';
 import { Clock, Store, Wallet } from '@/ui/icons';
 
@@ -61,6 +61,6 @@ const styles = StyleSheet.create({
   cards: { flexDirection: 'row', gap: spacing.sm },
   card: { flex: 1, gap: 4, paddingVertical: 10, paddingHorizontal: spacing.md, borderRadius: radius.lg, backgroundColor: colors.soft },
   head: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  label: { fontSize: 12, lineHeight: 16 },
-  value: { fontSize: 13, lineHeight: 17, fontFamily: fonts.bodySemibold, color: colors.text },
+  label: { ...fontScale.s12 },
+  value: { ...fontScale.s13, fontFamily: fonts.bodySemibold, color: colors.text },
 });

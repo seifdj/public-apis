@@ -13,7 +13,7 @@ import { useDashboard } from '@/features/seller/hooks';
 import { ViewsChart } from '@/features/seller/ViewsChart';
 import { fr } from '@/i18n/fr';
 import { publicUrl } from '@/lib/media';
-import { colors, radius, spacing } from '@/theme/theme';
+import { colors, fontScale, radius, spacing } from '@/theme/theme';
 import { Avatar, CutShape, EmptyState, formatPrice, GlassCard, IconButton, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
 import { LayoutGrid, Search } from '@/ui/icons';
 
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
   answer: { paddingLeft: spacing.md, paddingRight: spacing.lg, minHeight: 38, justifyContent: 'center' },
   stats: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg },
   stat: { flex: 1 },
-  hint: { marginTop: 2, fontSize: 11, lineHeight: 14 },
+  hint: { marginTop: 2, ...fontScale.s11 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.xs },
   link: { textDecorationLine: 'underline' },
   post: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },

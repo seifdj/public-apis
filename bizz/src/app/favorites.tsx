@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -12,7 +13,9 @@ const sections: Section[] = ['articles', 'shops'];
 
 /** Favoris, opened from the searcher profile: the articles I saved and the shops I follow. */
 export default function FavoritesScreen() {
-  const [section, setSection] = useState<Section>('articles');
+  // the profile's « Suivis » tile opens straight on the followed shops
+  const { section: initial } = useLocalSearchParams<{ section?: string }>();
+  const [section, setSection] = useState<Section>(initial === 'shops' ? 'shops' : 'articles');
   return (
     <Screen>
       <ScreenHeader title={fr.nav.favorites} />

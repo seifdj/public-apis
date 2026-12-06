@@ -151,29 +151,28 @@ export function PostForm({ initial, types = [...OFFER_TYPES], submitLabel, onSub
         testID="post-title"
       />
 
-      <View style={styles.priceRow}>
-        <View style={styles.flex}>
-          <TextField
-            label={fr.post.price}
-            value={onQuote ? '' : price}
-            onChangeText={(t) => {
-              setPrice(sanitizePriceInput(t));
-              clear('price');
-            }}
-            placeholder={onQuote ? fr.post.onQuote : fr.post.pricePlaceholder}
-            keyboardType="decimal-pad"
-            editable={!onQuote}
-            error={errors.price}
-            right={
-              <Text variant="bodyStrong" tone="secondary">
-                €
-              </Text>
-            }
-            testID="post-price"
-          />
-        </View>
+      {/* « Sur devis » on its own line under the price, not floating beside it */}
+      <View style={styles.group}>
+        <TextField
+          label={fr.post.price}
+          value={onQuote ? '' : price}
+          onChangeText={(t) => {
+            setPrice(sanitizePriceInput(t));
+            clear('price');
+          }}
+          placeholder={onQuote ? fr.post.onQuote : fr.post.pricePlaceholder}
+          keyboardType="decimal-pad"
+          editable={!onQuote}
+          error={errors.price}
+          right={
+            <Text variant="bodyStrong" tone="secondary">
+              €
+            </Text>
+          }
+          testID="post-price"
+        />
         <View style={styles.quote}>
-          <Text variant="label" tone="secondary">
+          <Text variant="body" tone="secondary">
             {fr.post.onQuote}
           </Text>
           <Toggle
@@ -242,7 +241,5 @@ const styles = StyleSheet.create({
   group: { gap: 6 },
   label: { paddingHorizontal: 4 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  priceRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.lg },
-  flex: { flex: 1 },
-  quote: { alignItems: 'center', gap: 6, paddingTop: 2 },
+  quote: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4 },
 });

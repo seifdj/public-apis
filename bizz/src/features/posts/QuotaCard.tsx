@@ -49,5 +49,5 @@ export function QuotaCard({ allowance, onPublish, onPublishMore }: { allowance: 
 const styles = StyleSheet.create({
   root: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.xl },
   flex: { flex: 1 },
-  body: { color: 'rgba(255,255,255,0.88)', marginTop: 2 },
+  body: { color: colors.onInkStrong, marginTop: 2 },
 });

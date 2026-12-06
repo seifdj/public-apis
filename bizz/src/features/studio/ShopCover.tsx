@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
-import { spacing } from '@/theme/theme';
+import { colors, gradients, spacing } from '@/theme/theme';
 import { Text } from '@/ui';
 
 export interface ShopCoverProps {
@@ -56,7 +56,7 @@ export function ShopCover({ uri, tagline, name, color, color2, zoom, height, ove
           {pattern}
         </>
       )}
-      {tagline && uri ? <LinearGradient pointerEvents="none" colors={['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.55)']} style={StyleSheet.absoluteFill} /> : null}
+      {tagline && uri ? <LinearGradient pointerEvents="none" colors={gradients.coverTagline} style={StyleSheet.absoluteFill} /> : null}
       {tagline ? (
         <Text variant="h2" numberOfLines={2} style={[styles.tagline, uri ? styles.taglineLight : null]} testID="shop-tagline-text">
           {tagline}
@@ -75,9 +75,9 @@ export function ShopCover({ uri, tagline, name, color, color2, zoom, height, ove
 const styles = StyleSheet.create({
   cover: { overflow: 'hidden', justifyContent: 'flex-end' },
   // soft light discs on a plain colour, so the top of the page is never a flat block
-  disc: { position: 'absolute', borderRadius: 999, backgroundColor: 'rgba(255, 255, 255, 0.24)' },
+  disc: { position: 'absolute', borderRadius: 999, backgroundColor: colors.discStrong },
   discTop: { width: 220, height: 220, right: -40, top: -30 },
-  discBottom: { width: 180, height: 180, left: 40, bottom: -70, backgroundColor: 'rgba(255, 255, 255, 0.16)' },
-  tagline: { color: '#0A0A0A', paddingHorizontal: spacing.screen, paddingBottom: spacing.xl },
-  taglineLight: { color: '#FFFFFF' },
+  discBottom: { width: 180, height: 180, left: 40, bottom: -70, backgroundColor: colors.discSoft },
+  tagline: { color: colors.text, paddingHorizontal: spacing.screen, paddingBottom: spacing.xl },
+  taglineLight: { color: colors.textOnPrimary },
 });

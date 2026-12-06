@@ -2,12 +2,12 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import type { Drop } from '@/features/social/api';
 import { fr } from '@/i18n/fr';
-import { colors, radius, spacing } from '@/theme/theme';
+import { colors, fontScale, radius, spacing } from '@/theme/theme';
 import { Avatar, Text } from '@/ui';
 
 /** "Drops du jour": followed shops that published today, as a row of ringed avatars. */
 export function DropsRow({ drops, onOpen, onPhoto = false }: { drops: Drop[]; onOpen: (drop: Drop) => void; onPhoto?: boolean }) {
-  const ink = onPhoto ? { color: '#FFFFFF' } : null;
+  const ink = onPhoto ? { color: colors.textOnPrimary } : null;
   if (drops.length === 0) return null;
   return (
     <View style={styles.root} testID="drops-row">
@@ -37,5 +37,5 @@ const styles = StyleSheet.create({
   item: { alignItems: 'center', width: 64, gap: 6 },
   // the ring says the shop published today
   ring: { padding: 3, borderRadius: radius.pill, borderWidth: 2, borderColor: colors.accent },
-  name: { fontSize: 12, lineHeight: 16, maxWidth: 64 },
+  name: { ...fontScale.s12, maxWidth: 64 },
 });

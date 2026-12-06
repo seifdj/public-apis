@@ -8,7 +8,7 @@ import type { DraftImage } from '@/features/posts/api';
 import type { DraftVideo } from '@/features/video/api';
 import { fr } from '@/i18n/fr';
 import { formatDuration, publicUrl } from '@/lib/media';
-import { colors, media, radius, spacing } from '@/theme/theme';
+import { colors, fontScale, media, radius, spacing } from '@/theme/theme';
 import { Text } from '@/ui';
 
 export const MAX_PHOTOS = 10;
@@ -168,6 +168,6 @@ const styles = StyleSheet.create({
   addError: { borderColor: colors.danger },
   image: { width: '100%', height: '100%' },
   cover: { position: 'absolute', left: 6, bottom: 6, backgroundColor: colors.primary, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2 },
-  coverText: { fontSize: 10, lineHeight: 14 },
-  remove: { position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(10, 10, 10, 0.65)', alignItems: 'center', justifyContent: 'center' },
+  coverText: { ...fontScale.s10 },
+  remove: { position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.scrimStrong, alignItems: 'center', justifyContent: 'center' },
 });

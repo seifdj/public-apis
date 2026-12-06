@@ -25,7 +25,7 @@ import { fr } from '@/i18n/fr';
 import type { PostStatus } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
 import { publicUrl } from '@/lib/media';
-import { colors, fonts, gradients, media, radius, spacing } from '@/theme/theme';
+import { colors, fonts, fontScale, gradients, media, radius, spacing } from '@/theme/theme';
 import { Appear, Avatar, Chip, EmptyState, formatPrice, GlassCard, IconButton, PillButton, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
 
 const SELLER_STATUSES: Exclude<PostStatus, 'expired'>[] = ['available', 'reserved', 'sold'];
@@ -158,8 +158,8 @@ export default function PostScreen() {
               <IconButton label={fr.story.open} icon={<Share2 color={colors.primary} size={20} />} onPress={() => router.push({ pathname: '/story/[id]', params: { id: post.id } })} testID="post-story" />
             ) : null
           ) : (
+            // like and save stay on the photo; share moves into the « … » menu
             <View style={styles.headerActions}>
-              <IconButton label={fr.story.open} icon={<Share2 color={colors.primary} size={20} />} onPress={() => router.push({ pathname: '/story/[id]', params: { id: post.id } })} testID="post-story" />
               <IconButton
                 label={flags?.liked ? fr.feed.unlike : fr.feed.like}
                 icon={<Heart color={flags?.liked ? colors.accent : colors.primary} fill={flags?.liked ? colors.accent : 'transparent'} size={20} />}
@@ -392,6 +392,7 @@ export default function PostScreen() {
           target={{ type: 'post', id: post.id }}
           seller={{ userId: post.author_id, name: post.shop.name }}
           onBlocked={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+          onShare={() => router.push({ pathname: '/story/[id]', params: { id: post.id } })}
         />
       ) : null}
     </Screen>
@@ -404,9 +405,9 @@ const styles = StyleSheet.create({
   headerActions: { flexDirection: 'row', gap: spacing.sm },
   published: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.successSoft, borderRadius: radius.md, padding: spacing.md, marginTop: spacing.lg },
   aboveGallery: {},
-  waiting: { backgroundColor: '#FFF0B8', borderRadius: radius.md, padding: spacing.md, marginTop: spacing.lg, gap: 2 },
+  waiting: { backgroundColor: colors.noticeSoft, borderRadius: radius.md, padding: spacing.md, marginTop: spacing.lg, gap: 2 },
   rejectedActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.xs },
-  moderated: { backgroundColor: '#FBDAD6', borderRadius: radius.md, padding: spacing.md, marginTop: spacing.lg, gap: spacing.xs },
+  moderated: { backgroundColor: colors.alertSoft, borderRadius: radius.md, padding: spacing.md, marginTop: spacing.lg, gap: spacing.xs },
   moderatedAction: { alignSelf: 'flex-start', marginTop: spacing.xs },
   // the photo goes under the status bar and from edge to edge; the controls float over it
   screen: { paddingTop: 0 },
@@ -419,21 +420,21 @@ const styles = StyleSheet.create({
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, marginTop: spacing.md },
   // the lime highlight of the price: the one touch of colour of the page, besides the main button
   priceTag: { paddingHorizontal: 14, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: colors.highlight },
-  priceText: { color: colors.text, fontSize: 24, lineHeight: 32 },
+  priceText: { color: colors.text, ...fontScale.s25 },
   available: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   availableDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success },
   details: { marginTop: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border },
   quick: { marginTop: spacing.lg },
   detail: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.lg, minHeight: 46, paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  detailLabel: { fontSize: 14, lineHeight: 19 },
-  detailValue: { flexShrink: 1, fontSize: 14, lineHeight: 19, textAlign: 'right' },
+  detailLabel: { ...fontScale.s14 },
+  detailValue: { flexShrink: 1, ...fontScale.s14, textAlign: 'right' },
   footer: { flexDirection: 'row', gap: spacing.sm },
   write: { flex: 1, alignSelf: 'auto' },
   ask: { flex: 1.6, alignSelf: 'auto' },
   // centred at the bottom of the photo
-  counter: { position: 'absolute', alignSelf: 'center', bottom: spacing.lg + 4, backgroundColor: 'rgba(17, 17, 17, 0.6)', borderRadius: radius.pill, paddingHorizontal: 11, paddingVertical: 4 },
+  counter: { position: 'absolute', alignSelf: 'center', bottom: spacing.lg + 4, backgroundColor: colors.scrimStrong, borderRadius: radius.pill, paddingHorizontal: 11, paddingVertical: 4 },
   badge: { position: 'absolute', left: spacing.screen, bottom: spacing.md, flexDirection: 'row', gap: spacing.xs },
-  title: { fontFamily: fonts.display, fontSize: 25, lineHeight: 31, letterSpacing: -0.8, marginTop: spacing.lg },
+  title: { fontFamily: fonts.display, ...fontScale.s25, letterSpacing: -0.8, marginTop: spacing.lg },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md },
   block: { marginTop: spacing.lg },
   shop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
@@ -442,7 +443,7 @@ const styles = StyleSheet.create({
   shopReply: { marginTop: 2 },
   statsRow: { flexDirection: 'row', marginTop: spacing.md },
   statCell: { flex: 1, alignItems: 'center' },
-  statLabel: { fontSize: 10.5, lineHeight: 13 },
+  statLabel: { ...fontScale.s10 },
   statusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginVertical: spacing.md },
   actions: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
 });

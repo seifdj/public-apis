@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, type ViewStyle } from 'react-native';
 
-import { colors, radius } from '@/theme/theme';
+import { colors, fontScale, radius } from '@/theme/theme';
 import { PressableScale } from '@/ui/PressableScale';
 import { Text } from '@/ui/Text';
 
@@ -30,7 +30,7 @@ export function Chip({ label, selected = false, icon, onPress, style, testID }: 
 
 const styles = StyleSheet.create({
   base: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 38, paddingHorizontal: 14, borderRadius: radius.pill },
-  off: { backgroundColor: colors.surface, borderWidth: 1, borderColor: '#DCDCD7' },
+  off: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.chipBorder },
   on: { backgroundColor: colors.soft, borderWidth: 1.5, borderColor: colors.text, paddingHorizontal: 13.5 },
-  label: { fontSize: 14, lineHeight: 19, color: colors.text },
+  label: { ...fontScale.s14, color: colors.text },
 });

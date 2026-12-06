@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { fr } from '@/i18n/fr';
 import type { DeliveryReach } from '@/lib/delivery';
-import { colors, fonts, radius } from '@/theme/theme';
+import { colors, fonts, fontScale, radius } from '@/theme/theme';
 import { Text } from '@/ui';
 import { Truck } from '@/ui/icons';
 
@@ -30,5 +30,5 @@ const styles = StyleSheet.create({
   root: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', paddingVertical: 3, paddingHorizontal: 8, borderRadius: radius.pill, backgroundColor: colors.soft },
   onPhoto: { position: 'absolute', left: 8, bottom: 8, backgroundColor: colors.surface },
   free: { backgroundColor: colors.highlight },
-  text: { color: colors.text, fontFamily: fonts.bodySemibold, fontSize: 11, lineHeight: 14 },
+  text: { color: colors.text, fontFamily: fonts.bodySemibold, ...fontScale.s11 },
 });

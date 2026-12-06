@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
-import { colors, sizes, tintAt } from '@/theme/theme';
+import { colors, fontScale, tintAt, sizes } from '@/theme/theme';
 import { Text } from '@/ui/Text';
 
 export interface AvatarProps {
@@ -45,6 +45,6 @@ export function Avatar({ uri, name, size = sizes.avatarMd, shape = 'round' }: Av
 const styles = StyleSheet.create({
   fallback: { alignItems: 'center', justifyContent: 'center' },
   initials: { color: colors.text },
-  small: { fontSize: 12, lineHeight: 16 },
-  tiny: { fontSize: 8.5, lineHeight: 11 },
+  small: { ...fontScale.s12 },
+  tiny: { ...fontScale.s8 },
 });

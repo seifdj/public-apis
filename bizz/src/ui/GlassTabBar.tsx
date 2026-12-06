@@ -6,7 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, w
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useUiStore } from '@/store/ui';
-import { blur, colors, fonts, motion, shadows, sizes } from '@/theme/theme';
+import { blur, colors, fonts, fontScale, motion, shadows, sizes } from '@/theme/theme';
 import { NavPlus } from '@/ui/icons';
 import { PressableScale } from '@/ui/PressableScale';
 import { Text } from '@/ui/Text';
@@ -33,7 +33,7 @@ export interface GlassTabBarProps extends BottomTabBarProps {
   darkRoutes?: string[];
 }
 
-const DARK = '#111111';
+const DARK = colors.primary;
 
 /** The icon of a tab gives a small bounce when its tab becomes the open one. */
 function Pop({ active, children }: PropsWithChildren<{ active: boolean }>) {
@@ -61,8 +61,8 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, icons,
   const routes = state.routes.filter((r) => r.key !== centerRoute?.key && (descriptors[r.key]?.options as { href?: string | null } | undefined)?.href !== null);
   const mid = Math.ceil(routes.length / 2);
   const dark = !!darkRoutes?.includes(state.routes[state.index]?.name ?? '');
-  const on = dark ? '#FFFFFF' : colors.text;
-  const off = dark ? 'rgba(255, 255, 255, 0.62)' : colors.textSecondary;
+  const on = dark ? colors.textOnPrimary : colors.text;
+  const off = dark ? colors.onInkSecondary : colors.textSecondary;
 
   const onCenter = () => {
     if (!centerRoute) return centerAction?.onPress?.();
@@ -145,21 +145,21 @@ const styles = StyleSheet.create({
   bar: {},
   // no line on top: a soft shadow going up separates the bar from the content
   barLight: { backgroundColor: colors.glassOpaque, ...shadows.bar },
-  barDark: { backgroundColor: DARK, borderTopWidth: 1, borderTopColor: 'rgba(255, 255, 255, 0.10)' },
+  barDark: { backgroundColor: DARK, borderTopWidth: 1, borderTopColor: colors.onInkLine },
   row: { flexDirection: 'row', alignItems: 'stretch', height: sizes.tabBarHeight, paddingHorizontal: 6 },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  label: { fontSize: 11, lineHeight: 14 },
+  label: { ...fontScale.s11 },
   labelOn: { fontFamily: fonts.bodyBold },
   iconWrap: { width: 52, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   // open tab: a soft pill behind its icon
   iconOn: { backgroundColor: colors.soft },
-  iconOnDark: { backgroundColor: 'rgba(255, 255, 255, 0.14)' },
+  iconOnDark: { backgroundColor: colors.onInkFill },
   center: { width: 76, alignItems: 'center', justifyContent: 'center' },
   // the one filled button of the bar: an orange disc
   plus: { width: sizes.plusButton, height: sizes.plusButton, borderRadius: sizes.plusButton / 2, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   // open tab: a thin ring around the button, since its colour does not change
   plusOn: { borderWidth: 2.5, borderColor: colors.text },
-  plusOnDark: { borderWidth: 2.5, borderColor: '#FFFFFF' },
+  plusOnDark: { borderWidth: 2.5, borderColor: colors.textOnPrimary },
   badge: { position: 'absolute', top: -3, right: 2, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
-  badgeText: { fontSize: 10, lineHeight: 12, fontFamily: fonts.bodyBold, color: colors.textOnAccent },
+  badgeText: { ...fontScale.s10, fontFamily: fonts.bodyBold, color: colors.textOnAccent },
 });

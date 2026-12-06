@@ -28,23 +28,28 @@ export default function PostsScreen() {
           <Chip key={f} label={fr.myPosts.filters[f]} selected={filter === f} onPress={() => setFilter(f)} />
         ))}
       </ScrollView>
-      <GlassCard padding={posts.length > 0 ? spacing.lg : spacing.lg}>
-        {query.isPending ? (
-          <ActivityIndicator color={colors.primary} style={styles.loader} />
-        ) : posts.length === 0 ? (
-          (query.data ?? []).length === 0 ? (
-            <EmptyState icon={<LayoutGrid color={colors.primary} size={28} />} title={fr.myPosts.emptyTitle} description={fr.myPosts.emptyBody} actionLabel={fr.nav.publish} onAction={() => router.push('/publish')} />
-          ) : (
-            <EmptyState
-              title={filter === 'showcase' ? fr.showcase.emptyFilter : fr.myPosts.emptyFilter}
-              actionLabel={filter === 'showcase' ? fr.showcase.addShort : undefined}
-              onAction={() => router.push({ pathname: '/publish', params: { to: 'showcase' } })}
-            />
-          )
+      {/* same empty state as everywhere: centred on the background, no card */}
+      {query.isPending ? (
+        <ActivityIndicator color={colors.primary} style={styles.loader} />
+      ) : posts.length === 0 ? (
+        (query.data ?? []).length === 0 ? (
+          <EmptyState icon={<LayoutGrid color={colors.primary} size={28} />} title={fr.myPosts.emptyTitle} description={fr.myPosts.emptyBody} actionLabel={fr.nav.publish} onAction={() => router.push('/publish')} fill />
         ) : (
-          posts.map((post, i) => <PostRow key={post.id} post={post} first={i === 0} onPress={() => router.push({ pathname: '/post/[id]', params: { id: post.id } })} />)
-        )}
-      </GlassCard>
+          <EmptyState
+            icon={<LayoutGrid color={colors.primary} size={28} />}
+            title={filter === 'showcase' ? fr.showcase.emptyFilter : fr.myPosts.emptyFilter}
+            actionLabel={filter === 'showcase' ? fr.showcase.addShort : undefined}
+            onAction={() => router.push({ pathname: '/publish', params: { to: 'showcase' } })}
+            fill
+          />
+        )
+      ) : (
+        <GlassCard padding={spacing.lg}>
+          {posts.map((post, i) => (
+            <PostRow key={post.id} post={post} first={i === 0} onPress={() => router.push({ pathname: '/post/[id]', params: { id: post.id } })} />
+          ))}
+        </GlassCard>
+      )}
     </Screen>
   );
 }

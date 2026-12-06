@@ -10,7 +10,7 @@ import { fr } from '@/i18n/fr';
 import type { PostType } from '@/lib/database.types';
 import { OFFER_TYPES } from '@/lib/offer';
 import { useSearchStore } from '@/store/search';
-import { colors, spacing } from '@/theme/theme';
+import { colors, fontScale, spacing } from '@/theme/theme';
 import { Appear, Chip, EmptyState, GlassCard, IconButton, Screen, Skeleton, Text, TextField } from '@/ui';
 import { ArrowRight, Search, Store } from '@/ui/icons';
 
@@ -112,7 +112,7 @@ export default function SearchScreen() {
 const styles = StyleSheet.create({
   lead: { marginTop: 2 },
   block: { marginTop: spacing.lg },
-  input: { fontSize: 16, minHeight: 52 },
+  input: { fontSize: fontScale.s16.fontSize, minHeight: 52 },
   // rows that scroll sideways run to the edges of the screen
   bleed: { marginHorizontal: -spacing.screen, flexGrow: 0 },
   trends: { paddingHorizontal: spacing.screen, gap: spacing.sm, paddingTop: spacing.md },

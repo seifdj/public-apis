@@ -10,7 +10,7 @@ import { useNotifications } from '@/features/notifications/hooks';
 import { useAlerts } from '@/features/search/hooks';
 import { useFollowedShops, useSavedPosts } from '@/features/social/hooks';
 import { fr } from '@/i18n/fr';
-import { colors, sizes, spacing, tints } from '@/theme/theme';
+import { colors, tints, sizes, spacing } from '@/theme/theme';
 import { Appear, Avatar, CutShape, Ember, GlassCard, ListRow, PillButton, PressableScale, Screen, Text } from '@/ui';
 import { Ban, Bell, Bookmark, Heart, type Icon, Inbox, MapPin, Store } from '@/ui/icons';
 
@@ -67,7 +67,7 @@ export default function ProfileScreen() {
         </View>
         <View style={styles.tiles}>
           <Tile index={0} icon={Bookmark} value={saved?.length} label={fr.profile.tiles.saved} onPress={() => router.push('/favorites')} testID="profile-saved" />
-          <Tile index={2} icon={Heart} value={followed?.length} label={fr.profile.tiles.following} onPress={() => router.push('/favorites')} testID="profile-following" />
+          <Tile index={2} icon={Heart} value={followed?.length} label={fr.profile.tiles.following} onPress={() => router.push('/favorites?section=shops')} testID="profile-following" />
           <Tile index={4} icon={Bell} value={alerts?.length} label={fr.profile.tiles.alerts} onPress={() => router.push('/alerts')} testID="profile-alerts" />
         </View>
       </Appear>
@@ -107,7 +107,6 @@ export default function ProfileScreen() {
             value={unreadNotifications > 0 ? String(unreadNotifications) : undefined}
             onPress={() => router.push('/notifications')}
           />
-          <ListRow icon={<Bookmark color={colors.primary} size={20} />} label={fr.nav.favorites} onPress={() => router.push('/favorites')} />
           <ListRow icon={<Ban color={colors.primary} size={20} />} label={fr.library.blocked} onPress={() => router.push('/blocked')} />
         </GlassCard>
 
@@ -123,8 +122,8 @@ const styles = StyleSheet.create({
   block: { marginTop: spacing.lg },
   flex: { flex: 1, minWidth: 0 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, padding: spacing.lg, marginTop: spacing.lg },
-  onInk: { color: 'rgba(255, 255, 255, 0.78)' },
-  since: { color: 'rgba(255, 255, 255, 0.5)', marginTop: 4 },
+  onInk: { color: colors.onInkStrong },
+  since: { color: colors.onInkMuted, marginTop: 4 },
   city: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
   tiles: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   tile: { flex: 1, minWidth: 0, padding: spacing.md, gap: 2 },

@@ -5,7 +5,7 @@ import { effectiveStatus, type PostWithMedia } from '@/features/posts/api';
 import { coverUrl } from '@/features/posts/PostTile';
 import { VideoBadge } from '@/features/video/VideoBadge';
 import { isVideo } from '@/lib/media';
-import { colors, fonts, radius } from '@/theme/theme';
+import { colors, fonts, fontScale, radius } from '@/theme/theme';
 import { formatPrice, PressableScale, StatusBadge, Text } from '@/ui';
 
 /** Shop page, large grid (two per row): the photo with soft corners, the status when it is not "available", then the title and the price under it. */
@@ -37,8 +37,8 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   photo: { aspectRatio: 4 / 5, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.tile, borderWidth: 1, borderColor: colors.hairline },
   image: { width: '100%', height: '100%' },
-  dim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(255, 255, 255, 0.45)' },
+  dim: { ...StyleSheet.absoluteFill, backgroundColor: colors.veil },
   status: { position: 'absolute', top: 8, left: 8 },
-  title: { fontSize: 14, lineHeight: 19, marginTop: 8 },
-  price: { fontFamily: fonts.display, fontSize: 16, lineHeight: 21, letterSpacing: -0.3, fontVariant: ['tabular-nums'] },
+  title: { ...fontScale.s14, marginTop: 8 },
+  price: { fontFamily: fonts.display, ...fontScale.s16, letterSpacing: -0.3, fontVariant: ['tabular-nums'] },
 });

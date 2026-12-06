@@ -17,7 +17,17 @@ export function SavedGrid() {
   for (let i = 0; i < posts.length; i += 3) rows.push(posts.slice(i, i + 3));
 
   if (query.isPending) return <ActivityIndicator color={colors.primary} style={styles.loader} />;
-  if (posts.length === 0) return <EmptyState icon={<Bookmark color={colors.primary} size={28} />} title={fr.library.savedEmpty.title} description={fr.library.savedEmpty.body} />;
+  if (posts.length === 0)
+    return (
+      <EmptyState
+        icon={<Bookmark color={colors.primary} size={28} />}
+        title={fr.library.savedEmpty.title}
+        description={fr.library.savedEmpty.body}
+        actionLabel={fr.library.explore}
+        onAction={() => router.push('/(client)/feed')}
+        fill
+      />
+    );
   return (
     <View style={styles.grid} testID="saved-grid">
       {rows.map((row, i) => (

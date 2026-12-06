@@ -66,12 +66,15 @@ function Leader({ shop, mine, following, onOpen, onFollow }: { shop: TopShop; mi
 function RunnerUp({ shop, onOpen }: { shop: TopShop; onOpen: () => void }) {
   return (
     <PressableScale accessibilityRole="button" accessibilityLabel={`${fr.top.rank(shop.rank)}, ${shop.name}, ${where(shop)}`} onPress={onOpen} haptic="none" pressedScale={0.97} style={styles.runner} testID="top-runner">
-      <CutShape color={colors.surface} cut="lg" />
-      <View style={styles.runnerHead}>
-        <Text variant="h1">{fr.top.rank(shop.rank)}</Text>
-        <View style={[styles.dot, { backgroundColor: shopThemeColor(shop.theme) }]} />
+      {/* same frame as the list below (GlassCard) */}
+      <CutShape color={colors.surface} cut="lg" borderColor={colors.hairline} lifted />
+      <Text variant="h1" style={styles.runnerHead}>
+        {fr.top.rank(shop.rank)}
+      </Text>
+      {/* the shop's colour as a ring around its picture */}
+      <View style={[styles.ring, { borderColor: shopThemeColor(shop.theme) }]}>
+        <Avatar name={shop.name} uri={shop.avatar_url} size={48} />
       </View>
-      <Avatar name={shop.name} uri={shop.avatar_url} size={48} />
       <Text variant="bodyStrong" numberOfLines={1}>
         {shop.name}
       </Text>
@@ -223,8 +226,8 @@ const styles = StyleSheet.create({
   mine: { alignSelf: 'flex-start' },
   runners: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   runner: { flex: 1, minWidth: 0, padding: spacing.md, gap: 3 },
-  runnerHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.xs },
-  dot: { width: 14, height: 14, borderRadius: 3 },
+  runnerHead: { marginBottom: spacing.xs },
+  ring: { alignSelf: 'flex-start', padding: 2, borderWidth: 2, borderRadius: 999 },
   rest: { marginTop: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
-import { fonts } from '@/theme/theme';
+import { colors, fonts, fontScale } from '@/theme/theme';
 import { Text } from '@/ui';
 import { Sparkles } from '@/ui/icons';
 
@@ -21,7 +21,7 @@ export function BannerTicker({ text, color }: { text: string; color: string }) {
       <Text style={styles.text} numberOfLines={1}>
         {text}
       </Text>
-      <Sparkles color="#0A0A0A" size={14} />
+      <Sparkles color={colors.text} size={14} />
     </View>
   );
   return (
@@ -40,5 +40,5 @@ const styles = StyleSheet.create({
   band: { height: 34, overflow: 'hidden', justifyContent: 'center' },
   track: { flexDirection: 'row' },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingRight: 14 },
-  text: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 18, color: '#0A0A0A' },
+  text: { fontFamily: fonts.bodyBold, ...fontScale.s14, color: colors.text },
 });
