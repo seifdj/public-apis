@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 
 import { fr } from '@/i18n/fr';
@@ -12,12 +12,24 @@ import { useOnboardingStore } from '@/store/onboarding';
 export default function WelcomeScreen() {
   const router = useRouter();
   const setIntent = useOnboardingStore((s) => s.setIntent);
+  // the orange card shrinks on short phones so the pitch stays above the button
+  const { height } = useWindowDimensions();
+  const heroHeight = Math.max(190, Math.min(330, height - 450));
+  const short = heroHeight < 300;
 
   return (
     <Screen
       footer={
         <>
-          <PillButton label={fr.welcome.cta} size="lg" fullWidth iconRight={<ArrowRight color={colors.accent} size={20} strokeWidth={2.6} />} onPress={() => router.push('/(onboarding)/role')} testID="welcome-cta" />
+          <PillButton
+            label={fr.welcome.cta}
+            variant="accent"
+            size="lg"
+            fullWidth
+            iconRight={<ArrowRight color={colors.textOnAccent} size={20} strokeWidth={2.6} />}
+            onPress={() => router.push('/(onboarding)/role')}
+            testID="welcome-cta"
+          />
           <Pressable
             accessibilityRole="button"
             onPress={() => {
@@ -36,10 +48,10 @@ export default function WelcomeScreen() {
     >
       <Wordmark />
 
-      <View style={styles.hero} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={[styles.hero, { height: heroHeight }, short ? styles.heroShort : null]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <CutShape color={colors.accent} cut="xl" radius={radius.md} />
         <Animated.View entering={ZoomIn.springify().damping(11)}>
-          <BizzMark size={176} color={colors.text} />
+          <BizzMark size={Math.round(heroHeight * 0.53)} color={colors.text} />
         </Animated.View>
         <View style={[styles.float, styles.floatSold]}>
           <StatusBadge kind="available" label={fr.welcome.cardSold} solid />
@@ -73,14 +85,15 @@ export default function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { height: 330, marginVertical: spacing.xl, alignItems: 'center', justifyContent: 'center' },
+  hero: { marginVertical: spacing.xl, alignItems: 'center', justifyContent: 'center' },
+  heroShort: { marginVertical: spacing.md },
   float: { position: 'absolute' },
   // floating pills over the orange card, each with its own soft shadow
   tag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: spacing.lg, paddingRight: spacing.lg, minHeight: 40, borderRadius: 999, ...shadows.button },
   floatSold: { top: 16, left: 16 },
   // no rotation: a rotated cut shape shows hairlines between its pieces
   floatPrice: { left: 18, bottom: 56 },
-  floatLike: { right: 40, top: 64 },
+  floatLike: { right: 40, top: 56 },
   floatAsk: { right: 16, bottom: 18 },
   body: { marginTop: spacing.md },
   underline: { textDecorationLine: 'underline' },

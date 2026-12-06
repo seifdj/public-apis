@@ -373,3 +373,11 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Le calcul : sur les 30 derniers jours, chaque demande d'un client (son premier message, ou le premier après une réponse de la boutique) compte jusqu'à la réponse suivante de la boutique. On garde la valeur du milieu (médiane), pour qu'une réponse très lente ne fausse pas tout. Une demande restée sans réponse plus de 24 h compte comme 48 h. Il faut au moins 3 demandes pour afficher quelque chose.
 - Recalculé chaque heure par la base (pg_cron `bizz-reply-times`, migration 0043) ; le vendeur ne peut pas le modifier.
 - Aussi affiché pour le client dans l'en-tête d'une conversation (sous le nom de la boutique) et sur la page d'une publication (dans la carte de la boutique). Le vendeur ne le voit pas dans ses propres conversations.
+
+### Audit de mise en page, points 1 à 6 (2026-12-06, demande du propriétaire)
+
+- Les deux gros boutons d'entrée (« C'est parti » à l'accueil, « Publier » dans le formulaire) passent en orange, comme « C'est dispo ? » ; le noir reste pour les actions secondaires.
+- Page d'une publication : la photo prend au plus les deux tiers de l'écran, pour que le titre et le prix soient visibles dès l'ouverture. Le prix n'est plus posé sur la photo (une seule fois, sous le titre). Remise, frais et délai : les mêmes cartes grises que sur la page boutique, au lieu de lignes dans le tableau.
+- Les unités ne se retrouvent plus seules en début de ligne (« 20 km », « 48 h » restent collés).
+- Accueil : la carte orange rétrécit sur les petits téléphones (iPhone SE) pour que tout le texte tienne au-dessus du bouton.
+- Espace vendeur sans vues : une phrase « Tes vues apparaîtront ici… » au lieu d'un graphique vide ; un seul bouton « Publier » ; sur un petit écran, « Mode recherche » devient un rond avec une loupe.

@@ -232,7 +232,7 @@ export function PostForm({ initial, types = [...OFFER_TYPES], submitLabel, onSub
           {serverError}
         </Text>
       ) : null}
-      <PillButton label={submitting ? fr.post.publishing : submitLabel} size="lg" fullWidth loading={submitting} onPress={submit} testID="post-submit" />
+      <PillButton label={submitting ? fr.post.publishing : submitLabel} variant="accent" size="lg" fullWidth loading={submitting} onPress={submit} testID="post-submit" />
     </View>
   );
 }

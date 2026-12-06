@@ -19,13 +19,14 @@ import { usePostFlags, useSocialActions } from '@/features/social/hooks';
 import { ReplySpeedLine } from '@/features/messages/ReplySpeedLine';
 import { useContactSeller } from '@/features/messages/useContactSeller';
 import { usePostStats } from '@/features/seller/hooks';
-import { deliveryLabels, deliveryTerms, paymentLabel } from '@/features/delivery/DeliveryLines';
+import { paymentLabel } from '@/features/delivery/DeliveryLines';
+import { ShopInfoCards } from '@/features/delivery/ShopInfoCards';
 import { fr } from '@/i18n/fr';
 import type { PostStatus } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
 import { publicUrl } from '@/lib/media';
 import { colors, fonts, gradients, media, radius, spacing } from '@/theme/theme';
-import { Appear, Avatar, Chip, EmptyState, formatPrice, GlassCard, IconButton, PillButton, PriceOnPhoto, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
+import { Appear, Avatar, Chip, EmptyState, formatPrice, GlassCard, IconButton, PillButton, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
 
 const SELLER_STATUSES: Exclude<PostStatus, 'expired'>[] = ['available', 'reserved', 'sold'];
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
@@ -40,13 +41,12 @@ export default function PostScreen() {
   const router = useRouter();
   const contact = useContactSeller();
   const userId = useUserId();
-  const { width } = useWindowDimensions();
+  const { width, height: windowHeight } = useWindowDimensions();
   const query = usePost(id);
   const categories = useCategories().data ?? [];
   const post = query.data;
   const stats = usePostStats(id, !!post && !!userId && post.author_id === userId).data;
   const city = useCity(post?.city_id).data;
-  const handover = post?.shop ? [...deliveryLabels(post.shop), deliveryTerms(post.shop).join(' · '), post.shop.delivery_note].filter(Boolean).join('\n') : '';
   const payment = paymentLabel(post?.shop?.payment_methods);
   const myCity = useCity(useGate().profile?.city_id).data;
   // Ready-made questions, only for what the shop has not already answered on its page.
@@ -90,7 +90,8 @@ export default function PostScreen() {
   const category = categories.find((c) => c.id === post.category_id);
   // edge to edge in the story format; capped so a tablet or a wide window does not get a giant image
   const imageWidth = Math.min(width, 520);
-  const imageHeight = Math.round(imageWidth / media.aspect);
+  // the photo keeps its story format but stops at two thirds of the screen, so the title and the price show on opening
+  const imageHeight = Math.min(Math.round(imageWidth / media.aspect), Math.round(windowHeight * 0.66));
   const images = post.post_media.filter((m) => m.storage_path);
   const video = post.post_media.find((m) => m.kind === 'video');
   // deleted at Mux 30 days after the publication expired (migration 0037)
@@ -182,8 +183,6 @@ export default function PostScreen() {
             </Text>
           </View>
         ) : null}
-        {/* the price on the photo, right side: the photo fills most of the screen in the story format; above the player controls for a video */}
-        <PriceOnPhoto label={formatPrice(post.price_cents, post.price_mode)} size="lg" lift={video ? 48 : 0} testID="post-price-photo" />
         {status !== 'available' || (isOwner && post.is_showcase) ? (
           <View style={styles.badge}>
             {isOwner && post.is_showcase ? <StatusBadge kind="showcase" /> : null}
@@ -270,8 +269,6 @@ export default function PostScreen() {
               [fr.post.detailType, fr.post.types[post.type]],
               [fr.post.detailCategory, category?.label],
               [fr.post.detailPlace, city ? formatCity(city) : undefined],
-              [fr.delivery.detail, handover || undefined],
-              [fr.payment.detail, payment || undefined],
               [fr.post.detailPublished, dateFormat.format(new Date(post.published_at))],
             ] as const
           ).map(([label, value]) =>
@@ -280,13 +277,14 @@ export default function PostScreen() {
                 <Text variant="caption" tone="secondary" style={styles.detailLabel}>
                   {label}
                 </Text>
-                <Text variant="label" numberOfLines={label === fr.delivery.detail ? 6 : label === fr.payment.detail ? 2 : 1} style={styles.detailValue}>
+                <Text variant="label" numberOfLines={1} style={styles.detailValue}>
                   {value}
                 </Text>
               </View>
             ) : null,
           )}
         </View>
+        {post.shop ? <ShopInfoCards shop={post.shop} /> : null}
         {!isOwner && quickAsks.length > 0 ? (
           <View style={styles.quick} testID="quick-asks">
             <Text variant="label" tone="secondary">
@@ -432,7 +430,7 @@ const styles = StyleSheet.create({
   footer: { flexDirection: 'row', gap: spacing.sm },
   write: { flex: 1, alignSelf: 'auto' },
   ask: { flex: 1.6, alignSelf: 'auto' },
-  // centred at the bottom: the price takes the right corner
+  // centred at the bottom of the photo
   counter: { position: 'absolute', alignSelf: 'center', bottom: spacing.lg + 4, backgroundColor: 'rgba(17, 17, 17, 0.6)', borderRadius: radius.pill, paddingHorizontal: 11, paddingVertical: 4 },
   badge: { position: 'absolute', left: spacing.screen, bottom: spacing.md, flexDirection: 'row', gap: spacing.xs },
   title: { fontFamily: fonts.display, fontSize: 25, lineHeight: 31, letterSpacing: -0.8, marginTop: spacing.lg },

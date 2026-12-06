@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AnnouncementBanner } from '@/features/announcements/AnnouncementBanner';
 import { useMyShop, useSwitchMode } from '@/features/account/hooks';
@@ -14,7 +14,7 @@ import { ViewsChart } from '@/features/seller/ViewsChart';
 import { fr } from '@/i18n/fr';
 import { publicUrl } from '@/lib/media';
 import { colors, radius, spacing } from '@/theme/theme';
-import { Avatar, CutShape, EmptyState, formatPrice, GlassCard, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
+import { Avatar, CutShape, EmptyState, formatPrice, GlassCard, IconButton, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
 import { LayoutGrid, Search } from '@/ui/icons';
 
 function Stat({ value, label, hint, testID }: { value: string; label: string; hint?: string | null; testID?: string }) {
@@ -68,6 +68,10 @@ export default function DashboardScreen() {
   const dashboard = useDashboard();
   const stats = dashboard.data;
   const viewsTrend = stats ? trend(stats.views_7d, stats.views_prev_7d) : null;
+  // on narrow phones the switch to the search side is a round button, so the shop name keeps its room
+  const narrow = useWindowDimensions().width < 380;
+  const toClient = () => switchMode.mutate('client', { onSuccess: () => router.replace('/(client)/feed') });
+  const noViews = !!stats && stats.days.every((d) => d.views === 0);
 
   return (
     <Screen withTabBar>
@@ -81,14 +85,18 @@ export default function DashboardScreen() {
             {shop?.name ?? ''}
           </Text>
         </View>
-        <PillButton
-          label={fr.profile.clientMode}
-          size="sm"
-          icon={<Search color={colors.textOnPrimary} size={15} strokeWidth={2.6} />}
-          loading={switchMode.isPending}
-          onPress={() => switchMode.mutate('client', { onSuccess: () => router.replace('/(client)/feed') })}
-          testID="switch-client-header"
-        />
+        {narrow ? (
+          <IconButton
+            variant="primary"
+            label={fr.profile.clientMode}
+            icon={<Search color={colors.textOnPrimary} size={18} strokeWidth={2.6} />}
+            disabled={switchMode.isPending}
+            onPress={toClient}
+            testID="switch-client-header"
+          />
+        ) : (
+          <PillButton label={fr.profile.clientMode} size="sm" icon={<Search color={colors.textOnPrimary} size={15} strokeWidth={2.6} />} loading={switchMode.isPending} onPress={toClient} testID="switch-client-header" />
+        )}
       </View>
 
       <View style={styles.block}>
@@ -137,7 +145,13 @@ export default function DashboardScreen() {
       {stats ? (
         <GlassCard style={styles.block}>
           <Text variant="h3">{fr.seller.chartTitle}</Text>
-          <ViewsChart days={stats.days} />
+          {noViews ? (
+            <Text variant="caption" tone="secondary" style={styles.chartEmpty} testID="chart-empty">
+              {fr.seller.chartEmpty}
+            </Text>
+          ) : (
+            <ViewsChart days={stats.days} />
+          )}
         </GlassCard>
       ) : dashboard.isPending ? (
         <ActivityIndicator color={colors.primary} style={styles.block} />
@@ -158,7 +172,8 @@ export default function DashboardScreen() {
           ))}
         </GlassCard>
       ) : stats ? (
-        <EmptyState icon={<LayoutGrid color={colors.primary} size={28} />} title={fr.seller.noPosts.title} description={fr.seller.noPosts.body} actionLabel={fr.nav.publish} onAction={() => router.push('/publish')} />
+        // no extra "Publier" here: the quota card above and the + of the tab bar already offer it
+        <EmptyState icon={<LayoutGrid color={colors.primary} size={28} />} title={fr.seller.noPosts.title} description={fr.seller.noPosts.body} />
       ) : null}
     </Screen>
   );
@@ -166,6 +181,7 @@ export default function DashboardScreen() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  chartEmpty: { marginTop: spacing.sm },
   flex: { flex: 1 },
   // the name gives way to the switch button: it is cut with an ellipsis, never pushed under it
   identity: { flex: 1, minWidth: 0 },
