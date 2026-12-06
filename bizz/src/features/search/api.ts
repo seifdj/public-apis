@@ -1,5 +1,6 @@
 import { type FeedItem, toFeedItem } from '@/features/social/api';
 import type { Database, PostType, SearchAlert } from '@/lib/database.types';
+import { groupTypes, type OfferGroup } from '@/lib/offer';
 import { supabase } from '@/lib/supabase';
 import { type Place, placeParams } from '@/store/place';
 import type { SearchFilters } from '@/store/search';
@@ -17,6 +18,7 @@ export async function searchPosts(filters: SearchFilters, place: Place, radiusKm
     ...(filters.query.trim() ? { p_query: filters.query.trim() } : {}),
     ...(filters.categoryId !== null ? { p_category_id: filters.categoryId } : {}),
     ...(filters.type ? { p_type: filters.type } : {}),
+    ...(filters.group ? { p_types: groupTypes(filters.group)! } : {}),
     ...(filters.priceMinCents !== null ? { p_price_min: filters.priceMinCents } : {}),
     ...(filters.priceMaxCents !== null ? { p_price_max: filters.priceMaxCents } : {}),
     ...(filters.minRating !== null ? { p_min_rating: filters.minRating } : {}),
@@ -40,15 +42,15 @@ export interface CategorySuggestion {
 }
 
 /** While typing: the categories where these words are found, with how many posts. */
-export async function suggestCategories(query: string): Promise<CategorySuggestion[]> {
-  const { data, error } = await supabase.rpc('search_suggest', { p_query: query });
+export async function suggestCategories(query: string, group: OfferGroup | null): Promise<CategorySuggestion[]> {
+  const { data, error } = await supabase.rpc('search_suggest', { p_query: query, ...(group ? { p_types: groupTypes(group)! } : {}) });
   if (error) throw error;
   return (data ?? []).map((r) => ({ categoryId: r.category_id, label: r.label, count: r.n }));
 }
 
 /** Search home: how many posts each category has around the place (radius only when the place is known). */
-export async function categoryCounts(place: Place, radiusKm: number): Promise<Map<number, number>> {
-  const { data, error } = await supabase.rpc('search_category_counts', { ...placeParams(place), p_radius_km: radiusKm });
+export async function categoryCounts(place: Place, radiusKm: number, group: OfferGroup | null): Promise<Map<number, number>> {
+  const { data, error } = await supabase.rpc('search_category_counts', { ...placeParams(place), p_radius_km: radiusKm, ...(group ? { p_types: groupTypes(group)! } : {}) });
   if (error) throw error;
   return new Map((data ?? []).map((r) => [r.category_id, r.n]));
 }
@@ -59,8 +61,8 @@ export interface SearchTrend {
 }
 
 /** Search home: « Tendances près de toi », the hashtags with the most activity around the place. */
-export async function searchTrends(place: Place, radiusKm: number): Promise<SearchTrend[]> {
-  const { data, error } = await supabase.rpc('search_trends', { ...placeParams(place), p_radius_km: radiusKm, p_limit: 5 });
+export async function searchTrends(place: Place, radiusKm: number, group: OfferGroup | null): Promise<SearchTrend[]> {
+  const { data, error } = await supabase.rpc('search_trends', { ...placeParams(place), p_radius_km: radiusKm, p_limit: 5, ...(group ? { p_types: groupTypes(group)! } : {}) });
   if (error) throw error;
   return (data ?? []).map((r) => ({ tag: r.tag, count: r.n }));
 }
@@ -68,13 +70,14 @@ export async function searchTrends(place: Place, radiusKm: number): Promise<Sear
 export type DirectoryShop = Database['public']['Functions']['find_shops']['Returns'][number];
 
 /** Without a query: shops around the place. With a query: shops matching the name, anywhere. */
-export async function findShops(options: { query?: string; place: Place; radiusKm: number; categoryId?: number | null; type?: PostType | null; limit?: number }): Promise<DirectoryShop[]> {
+export async function findShops(options: { query?: string; place: Place; radiusKm: number; categoryId?: number | null; type?: PostType | null; group?: OfferGroup | null; limit?: number }): Promise<DirectoryShop[]> {
   const { data, error } = await supabase.rpc('find_shops', {
     ...(options.query?.trim() ? { p_query: options.query.trim() } : {}),
     ...placeParams(options.place),
     p_radius_km: options.radiusKm,
     ...(options.categoryId ? { p_category_id: options.categoryId } : {}),
     ...(options.type ? { p_type: options.type } : {}),
+    ...(options.group ? { p_types: groupTypes(options.group)! } : {}),
     p_limit: options.limit ?? 20,
   });
   if (error) throw error;

@@ -40,7 +40,7 @@ export default function SearchResultsScreen() {
   const [sortOpen, setSortOpen] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error: boolean } | null>(null);
   const results = useSearchResults(filters);
-  const shops = useShops({ query: filters.query, type: filters.type, limit: 8, enabled: filters.query.trim().length >= 2 });
+  const shops = useShops({ query: filters.query, type: filters.type, group: filters.group, limit: 8, enabled: filters.query.trim().length >= 2 });
   const { create } = useAlertActions();
 
   const items = useMemo(() => results.data?.pages.flatMap((p) => p.items) ?? [], [results.data]);
@@ -153,6 +153,7 @@ export default function SearchResultsScreen() {
           />
           <PlaceChip selected={filters.nearbyOnly} />
           {category ? <Chip label={category.label} selected icon={<X color={colors.primary} size={12} />} onPress={() => setFilters({ categoryId: null })} testID="chip-category" /> : null}
+          {filters.group ? <Chip label={fr.search.groups[filters.group]} selected icon={<X color={colors.primary} size={12} />} onPress={() => setFilters({ group: null })} testID="chip-group" /> : null}
           {filters.type ? <Chip label={fr.post.types[filters.type]} selected icon={<X color={colors.primary} size={12} />} onPress={() => setFilters({ type: null })} /> : null}
           {since ? <Chip label={since.label} selected icon={<Clock color={colors.primary} size={14} />} onPress={() => setFilters({ sinceHours: null })} testID="chip-since" /> : null}
           <Chip

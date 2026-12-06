@@ -16,6 +16,7 @@ export { formatPrice, PriceOnPhoto, PriceTag } from './PriceTag';
 export { Halos, Screen } from './Screen';
 export { Sheet } from './Sheet';
 export { ScreenHeader } from './ScreenHeader';
+export { Segmented, type SegmentedOption } from './Segmented';
 export { Skeleton } from './Skeleton';
 export { Toggle } from './Toggle';
 export { StatusBadge, type BadgeKind } from './StatusBadge';

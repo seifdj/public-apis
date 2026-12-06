@@ -1065,6 +1065,11 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - `search_trends(p_lat, p_lng, p_city_id, p_radius_km, p_limit = 5)` : « Tendances près de toi », les hashtags les plus vivants autour du lieu. Chaque annonce compte 1, plus ses j'aime, enregistrements (x2), conversations (x2) et vues (/25), avec un poids qui baisse en une dizaine de jours depuis la publication ou la remontée. Un hashtag doit être utilisé par au moins deux boutiques. De 1 à 10 résultats.
 - Les deux s'exécutent avec les droits de la personne connectée ; réservées aux comptes connectés.
 
+## 7.33 Objets et prestations (migration 0048)
+
+- La recherche sépare deux côtés : « Objets » (types `object` et `creation`, ce qu'on achète) et « Prestations » (`service` et `rental`, ce qu'on réserve).
+- `search_posts`, `search_suggest`, `find_shops`, `search_category_counts` et `search_trends` prennent un dernier paramètre facultatif `p_types` (liste de types ; vide = tous). `find_shops` garde les boutiques qui proposent au moins un de ces types. Les appels existants restent valables ; le reste des fonctions ne change pas.
+
 ## 8. Données de démo (seed)
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :

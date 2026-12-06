@@ -2532,6 +2532,7 @@ export type Database = {
           p_query?: string
           p_radius_km?: number
           p_type?: Database["public"]["Enums"]["post_type"]
+          p_types?: Database["public"]["Enums"]["post_type"][]
         }
         Returns: {
           avatar_url: string
@@ -2787,6 +2788,7 @@ export type Database = {
           p_since_hours?: number
           p_sort?: string
           p_type?: Database["public"]["Enums"]["post_type"]
+          p_types?: Database["public"]["Enums"]["post_type"][]
         }
         Returns: {
           author_id: string
@@ -2827,6 +2829,7 @@ export type Database = {
           p_lat?: number
           p_lng?: number
           p_radius_km?: number
+          p_types?: Database["public"]["Enums"]["post_type"][]
         }
         Returns: {
           category_id: number
@@ -2834,7 +2837,7 @@ export type Database = {
         }[]
       }
       search_suggest: {
-        Args: { p_query: string }
+        Args: { p_query: string; p_types?: Database["public"]["Enums"]["post_type"][] }
         Returns: {
           category_id: number
           label: string
@@ -2848,6 +2851,7 @@ export type Database = {
           p_limit?: number
           p_lng?: number
           p_radius_km?: number
+          p_types?: Database["public"]["Enums"]["post_type"][]
         }
         Returns: {
           n: number

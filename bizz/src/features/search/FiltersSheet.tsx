@@ -5,6 +5,7 @@ import { useCategories } from '@/features/posts/hooks';
 import { usePlaceLabel } from '@/features/search/usePlaceLabel';
 import { fr } from '@/i18n/fr';
 import type { PostType } from '@/lib/database.types';
+import { OFFER_GROUPS, type OfferGroup } from '@/lib/offer';
 import { centsToInput, parsePriceInput, sanitizePriceInput } from '@/lib/price';
 import { usePlaceStore } from '@/store/place';
 import { SORTS } from '@/features/search/SortSheet';
@@ -13,6 +14,7 @@ import { spacing } from '@/theme/theme';
 import { Chip, PillButton, Sheet, Text, TextField, Toggle } from '@/ui';
 
 const TYPES: PostType[] = ['object', 'service', 'creation', 'rental'];
+const GROUPS: OfferGroup[] = ['objects', 'services'];
 const RATINGS = [4, 4.5];
 /** « Publiées depuis »: hours, null = no limit. */
 export const SINCE_CHOICES: { hours: number | null; label: string }[] = [
@@ -91,10 +93,25 @@ function FiltersForm({ filters, onApply }: Pick<FiltersSheetProps, 'filters' | '
           <Toggle accessibilityLabel={fr.delivery.filter} value={draft.deliveryOnly} onValueChange={(v) => patch({ deliveryOnly: v })} testID="filter-delivery" />
         </View>
 
+        <Section title={fr.search.groupLabel}>
+          <View style={styles.chips}>
+            <Chip label={fr.search.groups.all} selected={draft.group === null} onPress={() => patch({ group: null })} testID="filter-group-all" />
+            {GROUPS.map((g) => (
+              <Chip
+                key={g}
+                label={fr.search.groups[g]}
+                selected={draft.group === g}
+                onPress={() => patch({ group: g, type: draft.type && !OFFER_GROUPS[g].includes(draft.type) ? null : draft.type })}
+                testID={`filter-group-${g}`}
+              />
+            ))}
+          </View>
+        </Section>
+
         <Section title={fr.search.type}>
           <View style={styles.chips}>
             <Chip label={fr.search.allTypes} selected={draft.type === null} onPress={() => patch({ type: null })} />
-            {TYPES.map((t) => (
+            {(draft.group ? OFFER_GROUPS[draft.group] : TYPES).map((t) => (
               <Chip key={t} label={fr.post.types[t]} selected={draft.type === t} onPress={() => patch({ type: t })} testID={`filter-type-${t}`} />
             ))}
           </View>

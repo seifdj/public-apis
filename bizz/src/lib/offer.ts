@@ -21,3 +21,15 @@ export function formTypes(shopTypes: readonly string[] | null | undefined, curre
   if (own.length === 0) return [...OFFER_TYPES];
   return current && !own.includes(current) ? cleanOfferTypes([...own, current]) : own;
 }
+
+/**
+ * The two sides of the search (2026-12-06, maquette D): « Objets », what you buy (objects and creations),
+ * and « Prestations », what you book (services and rentals).
+ */
+export type OfferGroup = 'objects' | 'services';
+export const OFFER_GROUPS: Record<OfferGroup, readonly PostType[]> = { objects: ['object', 'creation'], services: ['service', 'rental'] };
+
+/** The post types of a side, for the `p_types` parameter of the search functions; null = every type. */
+export function groupTypes(group: OfferGroup | null): PostType[] | null {
+  return group ? [...OFFER_GROUPS[group]] : null;
+}

@@ -776,6 +776,15 @@ do $$ declare fashion smallint := (select id from public.categories where slug =
   assert (select tag from public.search_trends() limit 1) = 'vintage' and (select n from public.search_trends() limit 1) = 4, 'trend: tag used by two shops, with its posts';
   assert not exists (select 1 from public.search_trends() where tag in ('veste', 'anniversaire')), 'a tag used by one shop only is no trend';
   assert (select count(*) from public.search_trends(p_radius_km => 30)) = 0, 'trends stay around the place';
+  -- 0048: Objets (object + creation) / Prestations (service + rental)
+  assert (select count(*) from public.search_posts(null, p_types => '{creation}')) = 1, 'types filter on search';
+  assert (select count(*) from public.search_posts(null, p_types => '{object,creation}')) + (select count(*) from public.search_posts(null, p_types => '{service,rental}')) = 5, 'the two groups split the posts';
+  assert (select count(*) from public.search_posts(null, null, 'creation', p_types => '{service,rental}')) = 0, 'type and group combine';
+  assert (select sum(n) from public.search_category_counts(p_types => '{creation}')) = 1, 'category counts per group';
+  assert (select n from public.search_trends(p_types => '{object,creation}') where tag = 'vintage') = 4
+     and (select count(*) from public.search_trends(p_types => '{service,rental}')) = 0, 'trends per group';
+  assert (select n from public.search_suggest('vestes', '{object,creation}') limit 1) = 3 and (select count(*) from public.search_suggest('vestes', '{service,rental}')) = 0, 'suggestions per group';
+  assert (select count(*) from public.find_shops(null, null, null, null, null, p_types => '{creation}')) = (select count(*) from public.find_shops(null, null, null, null, null, p_type => 'creation')), 'shops offering one of the types';
 end $$;
 select public.block_user('00000000-0000-0000-0000-000000000004');
 do $$ begin

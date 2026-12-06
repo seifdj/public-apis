@@ -4,6 +4,7 @@ import { useUserId } from '@/features/auth/AuthProvider';
 import { categoryCounts, createAlert, deleteAlert, fetchAlerts, findShops, SEARCH_PAGE_SIZE, searchPosts, searchTrends, setAlertActive, suggestCategories } from '@/features/search/api';
 import { placeKey, usePlaceStore } from '@/store/place';
 import type { PostType } from '@/lib/database.types';
+import type { OfferGroup } from '@/lib/offer';
 import type { SearchFilters } from '@/store/search';
 
 export function useSearchResults(filters: SearchFilters, enabled = true) {
@@ -21,12 +22,12 @@ export function useSearchResults(filters: SearchFilters, enabled = true) {
 }
 
 /** Category suggestions for what is being typed (2 letters or more), cached per text. */
-export function useCategorySuggestions(query: string) {
+export function useCategorySuggestions(query: string, group: OfferGroup | null = null) {
   const userId = useUserId();
   const q = query.trim();
   return useQuery({
-    queryKey: ['search-suggest', q.toLowerCase()],
-    queryFn: () => suggestCategories(q),
+    queryKey: ['search-suggest', q.toLowerCase(), group ?? 'all'],
+    queryFn: () => suggestCategories(q, group),
     enabled: !!userId && q.length >= 2,
     staleTime: 60_000,
     placeholderData: (previous) => previous,
@@ -34,38 +35,38 @@ export function useCategorySuggestions(query: string) {
 }
 
 /** Search home: posts per category around the place. */
-export function useCategoryCounts() {
+export function useCategoryCounts(group: OfferGroup | null) {
   const userId = useUserId();
   const place = usePlaceStore((s) => s.place);
   const radiusKm = usePlaceStore((s) => s.radiusKm);
   return useQuery({
-    queryKey: ['search-category-counts', placeKey(place), radiusKm],
-    queryFn: () => categoryCounts(place, radiusKm),
+    queryKey: ['search-category-counts', placeKey(place), radiusKm, group ?? 'all'],
+    queryFn: () => categoryCounts(place, radiusKm, group),
     enabled: !!userId,
     staleTime: 5 * 60_000,
   });
 }
 
 /** Search home: « Tendances près de toi ». */
-export function useSearchTrends() {
+export function useSearchTrends(group: OfferGroup | null) {
   const userId = useUserId();
   const place = usePlaceStore((s) => s.place);
   const radiusKm = usePlaceStore((s) => s.radiusKm);
   return useQuery({
-    queryKey: ['search-trends', placeKey(place), radiusKm],
-    queryFn: () => searchTrends(place, radiusKm),
+    queryKey: ['search-trends', placeKey(place), radiusKm, group ?? 'all'],
+    queryFn: () => searchTrends(place, radiusKm, group),
     enabled: !!userId,
     staleTime: 5 * 60_000,
   });
 }
 
 /** "Vendeurs près de toi" (no query) or shops matching a name (query). */
-export function useShops(options: { query?: string; categoryId?: number | null; type?: PostType | null; limit?: number; enabled?: boolean }) {
+export function useShops(options: { query?: string; categoryId?: number | null; type?: PostType | null; group?: OfferGroup | null; limit?: number; enabled?: boolean }) {
   const userId = useUserId();
   const place = usePlaceStore((s) => s.place);
   const radiusKm = usePlaceStore((s) => s.radiusKm);
   return useQuery({
-    queryKey: ['shops-directory', options.query ?? '', options.categoryId ?? 0, options.type ?? '', placeKey(place), radiusKm, options.limit ?? 20],
+    queryKey: ['shops-directory', options.query ?? '', options.categoryId ?? 0, options.type ?? '', options.group ?? '', placeKey(place), radiusKm, options.limit ?? 20],
     queryFn: () => findShops({ ...options, place, radiusKm }),
     enabled: !!userId && (options.enabled ?? true),
     staleTime: 60_000,

@@ -472,3 +472,11 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Recherches récentes : des pastilles grises avec une horloge et une croix pour en retirer une, et « Tout effacer ».
 - Tendances : les cinq hashtags les plus actifs autour du lieu (`search_trends`), classés, sans nombre d'annonces (la recherche par mot trouve aussi les titres, le nombre n'aurait pas correspondu). Un appui lance la recherche du mot autour du lieu. La liste fixe « Sneakers, Gâteaux… » est retirée. Sans tendance, la section n'apparaît pas.
 
+## Objets et prestations séparés dans la recherche (maquette D, 2026-12-06)
+
+- Choix du 2026-12-06 : un sélecteur « Tout / Objets / Prestations » sous la barre de recherche, dans la Recherche seulement (pas l'accueil ni le Top).
+- Objets = objets et créations (ce qu'on achète, gâteaux et fait-main compris) ; Prestations = services et locations (ce qu'on réserve).
+- Le côté choisi s'applique à tout l'écran : catégories (seules celles qui ont des annonces de ce côté, avec leur nombre), tendances, vendeurs (pastilles de type limitées au côté) et résultats. Une petite phrase rappelle ce que contient le côté, et l'exemple de la barre de recherche change.
+- Le choix est gardé tant que l'app reste ouverte. Dans les résultats, une pastille « Objets » ou « Prestations » avec une croix le retire, et la feuille « Filtres » a une section « Ce que tu cherches ».
+- Limite connue : une alerte créée depuis des résultats filtrés sur un côté ne garde pas ce côté (elle garde le mot, la catégorie et le type précis s'il y en a un).
+
