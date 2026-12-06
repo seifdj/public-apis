@@ -391,3 +391,9 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Personnaliser : la couleur principale est rangée en deux lignes titrées, « Gratuites » puis « Bizz+ », sans étoile sur chaque pastille. Les autres sections gardent leurs étoiles.
 - États vides (Mes publications, Favoris, Mes alertes) : un seul modèle, icône dans un disque, titre, phrase et bouton, centré dans l'écran, sans carte.
 - Thème : les tailles de texte hors `typography` passent par une échelle unique (`fontScale`, 12 tailles) et les couleurs écrites à la main deviennent des jetons de `theme.ts` (badges d'état, textes sur fond encre, voiles, bordures). Seule l'image « story » garde ses tailles proportionnelles à la largeur de l'image.
+
+### Audit, points 15 et 16 : contenu avant les stores (2026-12-06, demande du propriétaire)
+
+- La boutique « test » est masquée (statut `hidden`), pas supprimée : elle disparaît du fil, du Top et de la recherche, ses publications aussi ; son propriétaire la voit encore. Pour la remettre : `update public.shops set status = 'active' where slug = 'test';`.
+- Les visuels de démo de 31 types d'articles sur 42 (gâteaux, cookies, ongles, sneakers, sacs, lunettes, bougies, bijoux, lampes, fauteuils, téléphones, casques, jouets, vélos, enceintes, sport…) sont remplacés par de vraies photos libres de droits (CC0, répertoire de photos de WordPress, sans mention obligatoire). La liste et les liens sources sont dans `scripts/demo/real-photos.json`. Les 11 autres types gardent leur dessin, faute de bonne photo libre : cils, soins visage, tresses, lissage, veste en jean, calligraphie, cadres, poussette, photographe, tente, cartons.
+- Les fichiers gardent le même nom dans le stockage : aucune publication n'a changé. Pour revenir aux dessins, relancer `scripts/demo/make-demo-images.mjs` et renvoyer les images.
