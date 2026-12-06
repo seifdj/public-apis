@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { RegulatedReasons } from '@/features/moderation/RegulatedReasons';
 import { fr } from '@/i18n/fr';
 import { spacing } from '@/theme/theme';
 import { PillButton, Sheet, Text, TextField } from '@/ui';
@@ -16,13 +17,15 @@ export interface NoteSheetProps {
   tooShort: string;
   confirmLabel: string;
   danger?: boolean;
+  /** Shows the ready-made reasons for regulated goods and services (refusing a post). */
+  regulatedReasons?: boolean;
   onClose: () => void;
   /** Rejects with an Error whose message can be shown as is. */
   onConfirm: (text: string) => Promise<void>;
 }
 
 /** A sheet with one text to write and one button: lifting a decision, answering or sending an appeal. */
-export function NoteSheet({ visible, title, hint, label, placeholder, minLength, tooShort, confirmLabel, danger = false, onClose, onConfirm }: NoteSheetProps) {
+export function NoteSheet({ visible, title, hint, label, placeholder, minLength, tooShort, confirmLabel, danger = false, regulatedReasons = false, onClose, onConfirm }: NoteSheetProps) {
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -53,6 +56,15 @@ export function NoteSheet({ visible, title, hint, label, placeholder, minLength,
   return (
     <Sheet visible={visible} onClose={close} title={title}>
       <Text tone="secondary">{hint}</Text>
+      {regulatedReasons ? (
+        <RegulatedReasons
+          value={text}
+          onPick={(t) => {
+            setText(t);
+            setError(null);
+          }}
+        />
+      ) : null}
       <View style={styles.block}>
         <TextField
           label={label}

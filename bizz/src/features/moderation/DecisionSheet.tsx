@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import type { Decision } from '@/features/moderation/api';
+import { RegulatedReasons } from '@/features/moderation/RegulatedReasons';
 import { fr } from '@/i18n/fr';
 import { spacing } from '@/theme/theme';
 import { Chip, PillButton, Sheet, Text, TextField } from '@/ui';
@@ -64,6 +65,15 @@ export function DecisionSheet({ decision, onClose, onConfirm }: DecisionSheetPro
                 ))}
               </View>
             </View>
+          ) : null}
+          {decision === 'hide_post' || decision === 'warn' ? (
+            <RegulatedReasons
+              value={reason}
+              onPick={(t) => {
+                setReason(t);
+                setError(null);
+              }}
+            />
           ) : null}
           <View style={styles.block}>
             <TextField

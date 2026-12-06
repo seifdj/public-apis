@@ -126,6 +126,7 @@ export default function QueueScreen() {
         tooShort={fr.moderation.reasonTooShort}
         confirmLabel={fr.review.refuse}
         danger
+        regulatedReasons
         onClose={() => setRefusing(null)}
         onConfirm={async (reason) => {
           if (!refusing) return;

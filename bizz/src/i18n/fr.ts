@@ -374,6 +374,45 @@ export const fr = {
     reasonOptional: 'Facultatif pour un signalement ignoré.',
     reasonPlaceholder: 'Explique la règle qui n’est pas respectée.',
     reasonTooShort: 'Écris un motif d’au moins 5 caractères.',
+    /** Ready-made reasons for regulated goods and services (CGU section « Produits et services encadrés »). */
+    regulated: {
+      label: 'Produit ou service encadré',
+      hint: 'Choisis le cas : le motif est rempli, tu peux le compléter.',
+      items: {
+        food: {
+          label: 'Plat fait maison',
+          text: 'Plats et pâtisseries faits maison : la vente demande une déclaration à la DDPP (ou DDETSPP), le respect des règles d’hygiène et l’indication des allergènes. Ajoute les allergènes dans la description, puis renvoie ton annonce. Règle : « Produits et services encadrés » dans les conditions d’utilisation.',
+        },
+        cosmetics: {
+          label: 'Cosmétique',
+          text: 'Un cosmétique, même fait main, ne peut être vendu qu’avec un rapport de sécurité, une déclaration sur le portail européen CPNP et une étiquette complète (ingrédients, numéro de lot, responsable). Règle : « Produits et services encadrés » dans les conditions d’utilisation.',
+        },
+        toy: {
+          label: 'Jouet',
+          text: 'Un jouet neuf doit porter le marquage CE, et un article rappelé (rappel.conso.gouv.fr) ne peut pas être vendu. Ajoute une photo du marquage CE, puis renvoie ton annonce. Règle : « Produits et services encadrés » dans les conditions d’utilisation.',
+        },
+        animal: {
+          label: 'Animal',
+          text: 'La vente et le don d’animaux sont interdits sur Bizz. Tu peux proposer des accessoires, de la nourriture ou des services (garde, promenade, toilettage, éducation). Règle : « Produits et services encadrés » dans les conditions d’utilisation.',
+        },
+        trade: {
+          label: 'Métier qualifié',
+          text: 'Ce service demande une qualification (diplôme ou expérience) et, pour les travaux, les assurances obligatoires. Indique ta qualification dans l’annonce, puis renvoie-la. Règle : « Produits et services encadrés » dans les conditions d’utilisation.',
+        },
+        childcare: {
+          label: 'Garde d’enfants',
+          text: 'Garder des enfants chez toi contre paiement demande l’agrément d’assistant maternel. Indique ton agrément dans l’annonce, ou propose la garde au domicile des parents. Règle : « Produits et services encadrés » dans les conditions d’utilisation.',
+        },
+        transport: {
+          label: 'Transport',
+          text: 'Le transport de personnes contre paiement est interdit sur Bizz. Le transport de marchandises pour d’autres, à titre professionnel, demande une inscription au registre des transporteurs. Règle : « Produits et services encadrés » dans les conditions d’utilisation.',
+        },
+        tickets: {
+          label: 'Billets',
+          text: 'Revendre des billets de façon habituelle sans l’accord de l’organisateur est interdit. Seule une revente occasionnelle est acceptée. Règle : « Produits et services encadrés » dans les conditions d’utilisation.',
+        },
+      },
+    },
     duration: 'Durée',
     days: (n: number) => (n > 1 ? `${n} jours` : '1 jour'),
     confirm: 'Confirmer',
