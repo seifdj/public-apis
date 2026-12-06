@@ -13,14 +13,15 @@ function assertConfigured() {
   if (!isSupabaseConfigured) throw new Error('notConfigured');
 }
 
-export async function sendPhoneCode(phoneE164: string, flow: PhoneFlow): Promise<void> {
+/** `captchaToken`: required by Supabase for a sign-in code once captcha is on (not for `link`, already signed in). */
+export async function sendPhoneCode(phoneE164: string, flow: PhoneFlow, captchaToken?: string): Promise<void> {
   assertConfigured();
   if (flow === 'link') {
     const { error } = await supabase.auth.updateUser({ phone: phoneE164 });
     if (error) throw error;
     return;
   }
-  const { error } = await supabase.auth.signInWithOtp({ phone: phoneE164, options: { channel: 'sms' } });
+  const { error } = await supabase.auth.signInWithOtp({ phone: phoneE164, options: { channel: 'sms', captchaToken } });
   if (error) throw error;
 }
 

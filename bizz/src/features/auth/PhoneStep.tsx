@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { type PhoneFlow, sendPhoneCode } from '@/features/auth/api';
+import { useCaptcha } from '@/features/auth/captcha/useCaptcha';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { formatFrenchMobileInput, parseFrenchMobile } from '@/lib/phone';
@@ -19,6 +20,7 @@ export function PhoneStep({ flow, initialPhone = '', onCodeSent }: PhoneStepProp
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const parsed = parseFrenchMobile(value);
+  const { captchaElement, getCaptchaToken } = useCaptcha();
 
   const submit = async () => {
     if (!parsed.valid) {
@@ -28,7 +30,9 @@ export function PhoneStep({ flow, initialPhone = '', onCodeSent }: PhoneStepProp
     setError(null);
     setLoading(true);
     try {
-      await sendPhoneCode(parsed.e164, flow);
+      const captchaToken = flow === 'signin' ? await getCaptchaToken() : undefined;
+      if (captchaToken === null) return; // challenge closed
+      await sendPhoneCode(parsed.e164, flow, captchaToken);
       onCodeSent(parsed.e164);
     } catch (e) {
       setError(e instanceof Error && e.message === 'notConfigured' ? fr.errors.notConfigured : toUserMessage(e));
@@ -61,6 +65,7 @@ export function PhoneStep({ flow, initialPhone = '', onCodeSent }: PhoneStepProp
         />
       </View>
       <PillButton label={fr.auth.sendCode} size="lg" fullWidth loading={loading} disabled={value.trim().length === 0} onPress={submit} testID="phone-submit" />
+      {captchaElement}
     </View>
   );
 }

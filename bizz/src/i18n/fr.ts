@@ -1317,6 +1317,7 @@ export const fr = {
     phone_exists: 'Ce numéro est déjà utilisé par un autre compte.',
     user_banned: 'Ce compte est suspendu.',
     signup_disabled: 'Les inscriptions sont fermées pour le moment.',
+    captcha_failed: 'La vérification anti-robot n’a pas abouti. Réessaie.',
   },
   gallery: {
     title: 'Galerie des composants',

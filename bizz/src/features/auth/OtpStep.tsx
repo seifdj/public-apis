@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { type PhoneFlow, sendPhoneCode, verifyPhoneCode } from '@/features/auth/api';
+import { useCaptcha } from '@/features/auth/captcha/useCaptcha';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { formatE164ForDisplay } from '@/lib/phone';
@@ -22,6 +23,7 @@ export function OtpStep({ flow, phoneE164, onVerified, onChangeNumber }: OtpStep
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [seconds, setSeconds] = useState(RESEND_DELAY_S);
+  const { captchaElement, getCaptchaToken } = useCaptcha();
   const submitted = useRef<string | null>(null);
 
   useEffect(() => {
@@ -55,7 +57,9 @@ export function OtpStep({ flow, phoneE164, onVerified, onChangeNumber }: OtpStep
   const resend = async () => {
     setError(null);
     try {
-      await sendPhoneCode(phoneE164, flow);
+      const captchaToken = flow === 'signin' ? await getCaptchaToken() : undefined;
+      if (captchaToken === null) return; // challenge closed
+      await sendPhoneCode(phoneE164, flow, captchaToken);
       setSeconds(RESEND_DELAY_S);
     } catch (e) {
       setError(toUserMessage(e));
@@ -96,6 +100,7 @@ export function OtpStep({ flow, phoneE164, onVerified, onChangeNumber }: OtpStep
           </Text>
         </Pressable>
       </View>
+      {captchaElement}
     </View>
   );
 }
