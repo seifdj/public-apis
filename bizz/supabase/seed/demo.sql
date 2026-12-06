@@ -60,7 +60,7 @@ insert into _demo_arch values
   (19, 'handmade', 'creation', 'Tableau calligraphie sur mesure', null, 'Prénom, verset ou citation. Format et couleurs à définir ensemble.', array['calligraphie', 'tableau']::text[]),
   (20, 'handmade', 'creation', 'Bouquet de fleurs séchées', 2500, 'Composition durable, tons naturels. Livraison possible.', array['fleurs', 'deco']::text[]),
   (21, 'home', 'object', 'Lampe de chevet design', 3500, 'Comme neuve, ampoule fournie.', array['lampe', 'deco']::text[]),
-  (22, 'home', 'object', 'Fauteuil scandinave', 12000, 'Tissu gris, pieds en chêne. Très bon état, à venir chercher.', array['fauteuil', 'meuble']::text[]),
+  (22, 'home', 'object', 'Fauteuil scandinave', 12000, 'Tissu jaune moutarde, pieds en bois clair. Très bon état, à venir chercher.', array['fauteuil', 'meuble']::text[]),
   (23, 'home', 'creation', 'Cadres déco bois, lot de 3', 2000, 'Fabriqués à la main en chêne. Formats 13x18, 20x30 et 30x40.', array['cadre', 'bois', 'deco']::text[]),
   (24, 'tech', 'object', 'iPhone 13 128 Go très bon état', 38000, 'Batterie à 89 %, débloqué tout opérateur. Vendu avec coque et câble.', array['iphone', 'occasion']::text[]),
   (25, 'tech', 'object', 'Casque Bluetooth neuf sous blister', 4500, 'Réduction de bruit, 30 h d''autonomie. Cadeau en double.', array['casque', 'audio']::text[]),
@@ -78,7 +78,7 @@ insert into _demo_arch values
   (37, 'rental', 'rental', 'Location sono + 2 enceintes', 5000, 'Prix par week-end. Micro sans fil inclus, caution demandée.', array['location', 'sono']::text[]),
   (38, 'rental', 'rental', 'Location tente de réception 3x6', 6000, 'Prix par week-end. Montage possible en supplément.', array['location', 'barnum']::text[]),
   (39, 'rental', 'rental', 'Location vaisselle 50 couverts', 3500, 'Assiettes, verres et couverts. Rendue non lavée possible.', array['location', 'fete']::text[]),
-  (40, 'sport', 'object', 'Haltères réglables 20 kg', 6000, 'La paire, de 2 à 20 kg. Très peu servies.', array['musculation', 'sport']::text[]),
+  (40, 'sport', 'object', 'Haltères 10 kg, la paire', 6000, 'Deux haltères de 10 kg, poignée caoutchouc. Très peu servis.', array['musculation', 'sport']::text[]),
   (41, 'sport', 'service', 'Coaching sportif à domicile', 3500, 'Séance d''1 h, programme personnalisé. Première séance d''essai.', array['coach', 'sport']::text[]),
   (42, 'other', 'object', 'Lot de 20 cartons de déménagement', 1000, 'Double cannelure, servis une fois.', array['cartons', 'demenagement']::text[]);
 

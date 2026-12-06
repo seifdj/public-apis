@@ -20,7 +20,7 @@
   {"id": 19, "cat": "handmade", "type": "creation", "title": "Tableau calligraphie sur mesure", "price": null, "desc": "Prénom, verset ou citation. Format et couleurs à définir ensemble.", "tags": ["calligraphie", "tableau"], "icon": "palette"},
   {"id": 20, "cat": "handmade", "type": "creation", "title": "Bouquet de fleurs séchées", "price": 2500, "desc": "Composition durable, tons naturels. Livraison possible.", "tags": ["fleurs", "deco"], "icon": "flower-2"},
   {"id": 21, "cat": "home", "type": "object", "title": "Lampe de chevet design", "price": 3500, "desc": "Comme neuve, ampoule fournie.", "tags": ["lampe", "deco"], "icon": "lamp"},
-  {"id": 22, "cat": "home", "type": "object", "title": "Fauteuil scandinave", "price": 12000, "desc": "Tissu gris, pieds en chêne. Très bon état, à venir chercher.", "tags": ["fauteuil", "meuble"], "icon": "armchair"},
+  {"id": 22, "cat": "home", "type": "object", "title": "Fauteuil scandinave", "price": 12000, "desc": "Tissu jaune moutarde, pieds en bois clair. Très bon état, à venir chercher.", "tags": ["fauteuil", "meuble"], "icon": "armchair"},
   {"id": 23, "cat": "home", "type": "creation", "title": "Cadres déco bois, lot de 3", "price": 2000, "desc": "Fabriqués à la main en chêne. Formats 13x18, 20x30 et 30x40.", "tags": ["cadre", "bois", "deco"], "icon": "frame"},
   {"id": 24, "cat": "tech", "type": "object", "title": "iPhone 13 128 Go très bon état", "price": 38000, "desc": "Batterie à 89 %, débloqué tout opérateur. Vendu avec coque et câble.", "tags": ["iphone", "occasion"], "icon": "smartphone"},
   {"id": 25, "cat": "tech", "type": "object", "title": "Casque Bluetooth neuf sous blister", "price": 4500, "desc": "Réduction de bruit, 30 h d'autonomie. Cadeau en double.", "tags": ["casque", "audio"], "icon": "headphones"},
@@ -38,7 +38,7 @@
   {"id": 37, "cat": "rental", "type": "rental", "title": "Location sono + 2 enceintes", "price": 5000, "desc": "Prix par week-end. Micro sans fil inclus, caution demandée.", "tags": ["location", "sono"], "icon": "speaker"},
   {"id": 38, "cat": "rental", "type": "rental", "title": "Location tente de réception 3x6", "price": 6000, "desc": "Prix par week-end. Montage possible en supplément.", "tags": ["location", "barnum"], "icon": "tent"},
   {"id": 39, "cat": "rental", "type": "rental", "title": "Location vaisselle 50 couverts", "price": 3500, "desc": "Assiettes, verres et couverts. Rendue non lavée possible.", "tags": ["location", "fete"], "icon": "key-round"},
-  {"id": 40, "cat": "sport", "type": "object", "title": "Haltères réglables 20 kg", "price": 6000, "desc": "La paire, de 2 à 20 kg. Très peu servies.", "tags": ["musculation", "sport"], "icon": "dumbbell"},
+  {"id": 40, "cat": "sport", "type": "object", "title": "Haltères 10 kg, la paire", "price": 6000, "desc": "Deux haltères de 10 kg, poignée caoutchouc. Très peu servis.", "tags": ["musculation", "sport"], "icon": "dumbbell"},
   {"id": 41, "cat": "sport", "type": "service", "title": "Coaching sportif à domicile", "price": 3500, "desc": "Séance d'1 h, programme personnalisé. Première séance d'essai.", "tags": ["coach", "sport"], "icon": "timer"},
   {"id": 42, "cat": "other", "type": "object", "title": "Lot de 20 cartons de déménagement", "price": 1000, "desc": "Double cannelure, servis une fois.", "tags": ["cartons", "demenagement"], "icon": "package"}
 ]
