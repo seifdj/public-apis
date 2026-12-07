@@ -4,7 +4,7 @@ import { Download, FileText, Flag, LayoutDashboard, LayoutGrid, LogOut, ShieldCh
 import { ActivityIndicator, Alert } from 'react-native';
 
 import { exportMyData } from '@/features/account/api';
-import { useAccountDeletion } from '@/features/account/hooks';
+import { useAccountDeletion, useSmsEnabled } from '@/features/account/hooks';
 import { saveExport } from '@/features/account/saveExport';
 import { signOut } from '@/features/auth/api';
 import { useMyDecisions } from '@/features/moderation/hooks';
@@ -20,6 +20,9 @@ export function AccountMenu({ profile }: { profile: Profile }) {
   const { request } = useAccountDeletion();
   const decisions = useMyDecisions().data ?? [];
   const staff = profile.is_moderator || profile.is_admin;
+  // « Vérifier mon numéro » only while SMS are switched on (features.sms); a verified number is always shown.
+  const sms = useSmsEnabled();
+  const phoneRow = profile.phone_verified || sms === true;
   const [exporting, setExporting] = useState(false);
 
   const exportData = async () => {
@@ -53,13 +56,15 @@ export function AccountMenu({ profile }: { profile: Profile }) {
       </Text>
       {profile.phone_verified ? (
         <ListRow first icon={<Smartphone color={colors.primary} size={20} />} label={fr.profile.phoneVerified} right={<StatusBadge kind="available" label={fr.profile.phoneVerified} hideText />} />
-      ) : (
+      ) : phoneRow ? (
         <ListRow first icon={<Smartphone color={colors.primary} size={20} />} label={fr.profile.verifyPhone} onPress={() => router.push('/verify-phone')} />
-      )}
-      {profile.is_admin ? <ListRow icon={<LayoutDashboard color={colors.primary} size={20} />} label={fr.admin.space} onPress={() => router.push('/(admin)/overview')} /> : null}
-      {staff ? <ListRow icon={<Flag color={colors.primary} size={20} />} label={fr.moderation.space} onPress={() => router.push('/(moderation)/queue')} /> : null}
-      {decisions.length > 0 ? <ListRow icon={<ShieldCheck color={colors.primary} size={20} />} label={fr.decisions.menu} value={String(decisions.length)} onPress={() => router.push('/decisions')} /> : null}
-      <ListRow icon={<FileText color={colors.primary} size={20} />} label={fr.profile.terms} onPress={() => router.push('/legal/terms')} />
+      ) : null}
+      {profile.is_admin ? <ListRow first={!phoneRow} icon={<LayoutDashboard color={colors.primary} size={20} />} label={fr.admin.space} onPress={() => router.push('/(admin)/overview')} /> : null}
+      {staff ? <ListRow first={!phoneRow && !profile.is_admin} icon={<Flag color={colors.primary} size={20} />} label={fr.moderation.space} onPress={() => router.push('/(moderation)/queue')} /> : null}
+      {decisions.length > 0 ? (
+        <ListRow first={!phoneRow && !staff} icon={<ShieldCheck color={colors.primary} size={20} />} label={fr.decisions.menu} value={String(decisions.length)} onPress={() => router.push('/decisions')} />
+      ) : null}
+      <ListRow first={!phoneRow && !staff && decisions.length === 0} icon={<FileText color={colors.primary} size={20} />} label={fr.profile.terms} onPress={() => router.push('/legal/terms')} />
       <ListRow icon={<ShieldCheck color={colors.primary} size={20} />} label={fr.profile.privacy} onPress={() => router.push('/legal/privacy')} />
       {__DEV__ ? <ListRow icon={<LayoutGrid color={colors.primary} size={20} />} label={fr.profile.devGallery} onPress={() => router.push('/(gallery)/components')} /> : null}
       <ListRow icon={<LogOut color={colors.primary} size={20} />} label={fr.profile.signOut} onPress={() => void signOut().catch((e) => Alert.alert(toUserMessage(e)))} />

@@ -560,8 +560,20 @@ update public.profiles set phone_verified = false where id = '00000000-0000-0000
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000004","role":"authenticated","app_metadata":{}}', false);
 insert into storage.objects (bucket_id, name, owner) values ('post-media', '00000000-0000-0000-0000-000000000004/a.jpg', auth.uid());
+-- 0052: only while SMS are switched on (features.sms)
+reset role;
+update public.app_settings set value = 'true' where key = 'features.sms';
+set role authenticated;
 select public.test_expect_error($q$select public.create_post(public.test_post_payload('Veste vintage', array['00000000-0000-0000-0000-000000000004/a.jpg']))$q$, 'PHONE_NOT_VERIFIED');
 reset role;
+update public.app_settings set value = 'false' where key = 'features.sms';
+set role authenticated;
+do $$ declare v_id uuid; begin
+  v_id := public.create_post(public.test_post_payload('Veste vintage', array['00000000-0000-0000-0000-000000000004/a.jpg']));
+  assert v_id is not null, 'without SMS, a seller with no verified phone can publish';
+end $$;
+reset role;
+delete from public.posts where author_id = '00000000-0000-0000-0000-000000000004';
 
 -- 12. Step 4: follows, likes, saves, feed, drops, views, reports, blocking.
 -- user 2 = client (Lyon), user 3 = seller sweetcakes (posts p2, p3 in Lyon... p2 was moved? no: p2, p3 are in Lyon), user 4 = seller drip_vintage (Paris).

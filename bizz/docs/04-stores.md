@@ -11,7 +11,7 @@ Tout ce qu'il faut saisir dans App Store Connect et la Google Play Console, prê
 | Adresse e-mail de contact | Demandée par les deux stores et dans la politique de confidentialité. `contact@getbizz.fr` n'existe pas tant que le domaine n'est pas acheté. | Toi |
 | Identité de l'éditeur (nom, adresse) | Mentions obligatoires de la politique de confidentialité et des CGU, et fiche vendeur des stores. À écrire dans `src/config/legal.ts`. | Toi |
 | Projet EAS (`eas init`) | Sans lui, pas de notifications push ni de build. | Toi (gratuit) |
-| Vrais SMS (Twilio), sortir seif et test des numéros de test, captcha | Voir le rapport d'audit, points 4 à 7. | Toi |
+| Connexion Apple et Google activée dans Supabase | Sans SMS (décision du 2026-12-07), c'est la seule façon de s'inscrire. Google : identifiants OAuth à créer dans Google Cloud (gratuit). Apple : identifiant de l'app `fr.bizz.app`, demande le compte Apple Developer. | Toi |
 | Achats intégrés | Tant qu'ils ne sont pas branchés, la fiche ne doit pas parler de Bizz+ ni de crédits payants (Apple refuse une fonction annoncée mais absente). | Étape 9 |
 
 ## Fiche App Store (français)
@@ -102,10 +102,10 @@ Aucun suivi publicitaire (« Tracking » : **Non**), aucun SDK de statistiques o
 
 ## Compte de test pour la revue Apple et Google
 
-Les relecteurs doivent pouvoir se connecter sans recevoir de SMS. Garder dans Supabase **un seul** numéro de test réservé à la revue (par exemple 06 00 00 00 09, code fixe), relié à un compte vendeur avec une boutique de démo et une conversation. Texte à coller dans « Notes for review » (en anglais, comme le lisent les relecteurs) :
+Les relecteurs peuvent se connecter avec Apple ou Google. Pour leur donner un compte déjà rempli, on garde le formulaire par numéro, caché derrière un appui long sur le logo. Garder dans Supabase **un seul** numéro de test réservé à la revue (par exemple 06 00 00 00 09, code fixe), relié à un compte vendeur avec une boutique de démo et une conversation. Texte à coller dans « Notes for review » (en anglais, comme le lisent les relecteurs) :
 
 ```
-Sign in with the phone number +33 6 00 00 00 09 and the code shown in the "Sign-in information" fields: no SMS is sent to this test number.
+You can sign in with Apple or Google. To use the prepared demo account instead: on the sign-in screen, long press the logo at the top right (about one second) to show the phone number form, then sign in with +33 6 00 00 00 09 and the code shown in the "Sign-in information" fields: no SMS is sent to this test number.
 The account owns a demo shop, so both modes can be tested: "Je cherche" (browse, search, message a shop) and "Je propose" (shop, publish, dashboard).
 Account deletion: Profil > Compte > Supprimer mon compte. Data export: Profil > Compte > Exporter mes données.
 Users can report and block any shop or post from the "..." menu, and report a message with a long press. Every new post is reviewed by a moderator before it is shown.

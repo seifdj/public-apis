@@ -234,7 +234,7 @@ export function buildDeletion(f: LegalFacts): LegalDoc {
       {
         title: 'Sans l’app',
         paragraphs: [
-          `Écris à ${f.contactEmail ?? missing('adresse e-mail de contact')} depuis n’importe quelle adresse, en indiquant le numéro de téléphone du compte. Nous te demanderons de confirmer que le compte est bien le tien, puis nous le supprimons.`,
+          `Écris à ${f.contactEmail ?? missing('adresse e-mail de contact')} depuis n’importe quelle adresse, en indiquant l’adresse e-mail de ton compte Apple ou Google, ou son numéro de téléphone. Nous te demanderons de confirmer que le compte est bien le tien, puis nous le supprimons.`,
         ],
       },
       {

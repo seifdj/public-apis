@@ -154,6 +154,7 @@ create table app_settings (
 --  pricing.pack_3 = {"credits":3,"display":"0,99 €","rc_product":"bizz_pack_3"}
 --  pricing.pack_10, pricing.bizzplus_monthly, pricing.boost_bump, pricing.boost_featured
 --  features.comments = false, features.moderation_zones = true, features.video = false
+--  features.sms = false (0052 : tant qu'il est faux, publier ne demande pas de numéro vérifié)
 --  moderation.auto_hide_threshold = 5   (masquage automatique à 5 signalements distincts)
 ```
 

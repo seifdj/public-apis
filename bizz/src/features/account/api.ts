@@ -10,6 +10,13 @@ export async function fetchMyProfile(): Promise<Profile | null> {
   return data?.[0] ?? null;
 }
 
+/** `features.sms`: while false, publishing needs no verified phone and « Vérifier mon numéro » is hidden. */
+export async function fetchSmsEnabled(): Promise<boolean> {
+  const { data, error } = await supabase.from('app_settings').select('value').eq('key', 'features.sms').maybeSingle();
+  if (error) throw error;
+  return data?.value === true;
+}
+
 export async function fetchMyShop(userId: string): Promise<Shop | null> {
   const { data, error } = await supabase.from('shops').select('*').eq('owner_id', userId).maybeSingle();
   if (error) throw error;

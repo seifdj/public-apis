@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { cancelAccountDeletion, fetchCity, fetchMyProfile, fetchMyShop, requestAccountDeletion, setActiveMode } from '@/features/account/api';
+import { cancelAccountDeletion, fetchCity, fetchMyProfile, fetchMyShop, fetchSmsEnabled, requestAccountDeletion, setActiveMode } from '@/features/account/api';
 import { useSession, useUserId } from '@/features/auth/AuthProvider';
 import type { ActiveMode, Profile } from '@/lib/database.types';
 import { queryKeys } from '@/lib/queryClient';
@@ -24,6 +24,12 @@ export function useMyShop() {
     enabled: !!userId,
     staleTime: 60_000,
   });
+}
+
+/** Whether SMS are switched on (`features.sms`); undefined while loading. */
+export function useSmsEnabled(): boolean | undefined {
+  const userId = useUserId();
+  return useQuery({ queryKey: ['settings', 'features.sms'], queryFn: fetchSmsEnabled, enabled: !!userId, staleTime: 10 * 60_000 }).data;
 }
 
 export function useCity(cityId: number | null | undefined) {

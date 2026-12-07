@@ -500,3 +500,12 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Raccourcis : les 8 catégories qui ont le plus d'annonces dans le rayon, puis « Tout voir » (accueil de la recherche). Un appui ouvre les résultats de la catégorie, limités au rayon.
 - Logos des boutiques de démo (2026-12-07) : les 30 boutiques de démo ont un logo en photo de profil (nom de la boutique, ville, symbole du métier). Ce sont des dessins originaux faits par `scripts/demo/make-demo-logos.mjs`, aucune marque réelle n'est reprise (liste dans `scripts/demo/avatars.json`). Ils remplacent les recadrages de photos posés le même jour, mis à la corbeille. Les fichiers sont dans le dossier du compte technique « demo-assets », comme les photos des annonces de démo.
 - Le profil « demo-assets » n'est plus marqué supprimé : depuis l'effacement automatique des comptes supprimés (30 jours, migration 0044), il aurait été effacé le 2026-12-28 avec toutes les photos de démo. Il reste sans mot de passe, sans identité et banni : personne ne peut s'y connecter.
+
+## Connexion avec Apple et Google, sans SMS (2026-12-07)
+
+- Décision : pas de SMS, même pour les testeurs. On se connecte avec Apple ou Google, gratuitement. Les SMS (Twilio) restent possibles plus tard, sans réécrire l'app.
+- Écran de connexion : « Bienvenue sur Bizz », puis les boutons Apple (iPhone seulement) et Google. Tant qu'aucun des deux n'est activé dans Supabase, l'écran affiche « La connexion n'est pas encore ouverte ».
+- Accès équipe : un appui long (près d'une seconde) sur le logo en haut à droite affiche le formulaire par numéro. Il sert aux comptes de l'équipe (seif, test) et aux numéros de test Supabase. Le fournisseur Phone reste activé dans Supabase pour ça ; un vrai numéro ne reçoit aucun SMS.
+- Réglage `features.sms` (faux par défaut, migration 0052), dans les réglages de l'admin : tant qu'il est faux, publier ne demande plus de numéro vérifié (vérifié aussi côté serveur dans `create_post`) et « Vérifier mon numéro » n'apparaît plus dans le compte. Le passer à vrai remet le numéro obligatoire pour publier, une fois les SMS branchés.
+- Ce que ça change : un vendeur n'est plus identifié par son numéro. La modération avant publication et le signalement restent les protections contre les faux vendeurs.
+- Reste à faire par le propriétaire : activer Google (identifiants OAuth créés dans Google Cloud, gratuit) et Apple (compte Apple Developer) dans Supabase.

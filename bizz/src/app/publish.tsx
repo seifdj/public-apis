@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { useCity, useMyProfile, useMyShop } from '@/features/account/hooks';
+import { useCity, useMyProfile, useMyShop, useSmsEnabled } from '@/features/account/hooks';
 import { SuspensionBanner, useSuspendedUntil } from '@/features/moderation/SuspensionBanner';
 import { useAllowance, useCreatePost, useShowcaseAllowance } from '@/features/posts/hooks';
 import { PostForm } from '@/features/posts/PostForm';
@@ -23,6 +23,7 @@ export default function PublishScreen() {
   const { to } = useLocalSearchParams<{ to?: string }>();
   const [mode, setMode] = useState<PublishMode>(to === 'showcase' ? 'showcase' : 'feed');
   const profile = useMyProfile().data;
+  const sms = useSmsEnabled();
   const shop = useMyShop().data;
   const shopCity = useCity(shop?.city_id).data;
   const allowance = useAllowance();
@@ -32,12 +33,13 @@ export default function PublishScreen() {
   const suspended = useSuspendedUntil() !== null;
 
   let content;
-  if (!profile || !shop || allowance.isPending || showcase.isPending || (shop.city_id && shopCity === undefined)) {
+  if (!profile || !shop || sms === undefined || allowance.isPending || showcase.isPending || (shop.city_id && shopCity === undefined)) {
     content = <ActivityIndicator color={colors.primary} style={styles.loader} />;
   } else if (suspended) {
     // a suspended account cannot publish anywhere; the server refuses it too
     content = <SuspensionBanner />;
-  } else if (!profile.phone_verified) {
+  } else if (sms && !profile.phone_verified) {
+    // only while SMS are switched on (features.sms); the server checks the same
     content = (
       <GlassCard>
         <EmptyState
