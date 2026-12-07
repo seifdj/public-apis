@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useCanGoBack, useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -17,7 +17,8 @@ export interface ScreenHeaderProps {
 
 export function ScreenHeader({ title, onBack, right }: ScreenHeaderProps) {
   const router = useRouter();
-  const showBack = onBack !== null && (onBack !== undefined || router.canGoBack());
+  const canGoBack = useCanGoBack();
+  const showBack = onBack !== null && (onBack !== undefined || canGoBack);
   return (
     <View style={styles.root}>
       <View style={styles.side}>{showBack ? <IconButton label={fr.common.back} icon={<ChevronLeft color={colors.text} size={22} strokeWidth={2.4} />} onPress={onBack ?? (() => router.back())} /> : null}</View>

@@ -1,7 +1,7 @@
 import 'react-native-url-polyfill/auto';
 import '@/lib/cryptoPolyfill';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createClient, processLock } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 
 import { env, isSupabaseConfigured } from '@/lib/env';
@@ -19,7 +19,6 @@ export const supabase = createClient<Database>(isSupabaseConfigured ? env.supaba
     persistSession: true,
     detectSessionInUrl: false,
     flowType: 'pkce',
-    lock: processLock,
   },
 });
 

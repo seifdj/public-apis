@@ -1,7 +1,9 @@
 import { unregisterPush } from '@/features/notifications/usePushNotifications';
 import * as AppleAuthentication from 'expo-apple-authentication';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
+import { Platform } from 'react-native';
 
 import { env, isSupabaseConfigured } from '@/lib/env';
 import { supabase } from '@/lib/supabase';
@@ -76,10 +78,24 @@ export async function signInWithApple(): Promise<boolean> {
   }
 }
 
+/**
+ * Where Google sign-in comes back. In Expo Go the address holds the computer's IP (exp://192.168.x.x:8081/--/…),
+ * which Supabase always refuses (it then sends people to `bizz://`, which Expo Go cannot open). On iOS the
+ * sign-in sheet only watches the `exp` scheme, so a loopback address comes back to the app just as well, and
+ * Supabase accepts it. Real builds use `bizz://auth/callback`.
+ */
+function googleRedirectUrl(): string {
+  const url = Linking.createURL('auth/callback');
+  if (Platform.OS === 'ios' && Constants.executionEnvironment === ExecutionEnvironment.StoreClient) {
+    return url.replace(/^exp:\/\/[^/]+/, 'exp://127.0.0.1:8081');
+  }
+  return url;
+}
+
 /** OAuth in the system browser (PKCE). Returns false when the user closed the browser. */
 export async function signInWithGoogle(): Promise<boolean> {
   assertConfigured();
-  const redirectTo = Linking.createURL('auth/callback');
+  const redirectTo = googleRedirectUrl();
   const { data, error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo, skipBrowserRedirect: true } });
   if (error) throw error;
   if (!data.url) throw new Error('No OAuth URL returned');
