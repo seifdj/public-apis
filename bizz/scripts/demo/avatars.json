@@ -1,125 +1,125 @@
 {
-  "about": "Profile picture of each demo shop: a 512x512 centre crop of one photo of its main article type (a different file for each shop), uploaded to avatars/<demo-assets uid>/demo/<slug>.jpg; shops.avatar_url holds the public URL of that file. The source files are the demo post photos (post-media/<demo-assets uid>/demo/<file>, see real-photos.json and make-demo-images.mjs). Keep the demo-assets profile out of the deleted accounts (profiles.deleted_at must stay null): an account deleted for 30 days is erased with all its files, which would remove every demo photo.",
+  "about": "Profile picture of each demo shop: an original logo (the shop name, its city and a symbol of its trade; no real brand is copied), drawn by make-demo-logos.mjs as a 512x512 PNG and uploaded to avatars/<demo-assets uid>/demo/<file>; shops.avatar_url holds the public URL of that file. To redraw them: node scripts/demo/make-demo-logos.mjs <outDir>, then upload the files with the demo-assets account. Keep the demo-assets profile out of the deleted accounts (profiles.deleted_at must stay null): an account deleted for 30 days is erased with all its files, which would remove every demo photo and logo.",
   "avatars": [
     {
       "shop": "sweetcakes_lyon",
-      "source": "a01-1.jpg"
+      "file": "logo-sweetcakes_lyon.png"
     },
     {
       "shop": "nails_by_ken",
-      "source": "a06-1.jpg"
+      "file": "logo-nails_by_ken.png"
     },
     {
       "shop": "drip_vintage",
-      "source": "a13-1.jpg"
+      "file": "logo-drip_vintage.png"
     },
     {
       "shop": "mehdi_bricole",
-      "source": "a29-1.jpg"
+      "file": "logo-mehdi_bricole.png"
     },
     {
       "shop": "tresses_by_awa",
-      "source": "a10-1.jpg"
+      "file": "logo-tresses_by_awa.png"
     },
     {
       "shop": "la_fabrique_de_lina",
-      "source": "a17-1.jpg"
+      "file": "logo-la_fabrique_de_lina.png"
     },
     {
       "shop": "paris_sneakers",
-      "source": "a13-2.jpg"
+      "file": "logo-paris_sneakers.png"
     },
     {
       "shop": "gourmandises_de_sarah",
-      "source": "a01-2.jpg"
+      "file": "logo-gourmandises_de_sarah.png"
     },
     {
       "shop": "marseille_deco_events",
-      "source": "a32-1.jpg"
+      "file": "logo-marseille_deco_events.png"
     },
     {
       "shop": "barber_yanis",
-      "source": "a11-1.jpg"
+      "file": "logo-barber_yanis.png"
     },
     {
       "shop": "lille_occaz_tech",
-      "source": "a24-1.jpg"
+      "file": "logo-lille_occaz_tech.png"
     },
     {
       "shop": "atelier_bois_nord",
-      "source": "a23-1.jpg"
+      "file": "logo-atelier_bois_nord.png"
     },
     {
       "shop": "bordeaux_kids",
-      "source": "a27-1.jpg"
+      "file": "logo-bordeaux_kids.png"
     },
     {
       "shop": "glow_bordeaux",
-      "source": "a06-2.jpg"
+      "file": "logo-glow_bordeaux.png"
     },
     {
       "shop": "nantes_velo",
-      "source": "a36-1.jpg"
+      "file": "logo-nantes_velo.png"
     },
     {
       "shop": "cookies_nantais",
-      "source": "a03-1.jpg"
+      "file": "logo-cookies_nantais.png"
     },
     {
       "shop": "toulouse_events",
-      "source": "a34-1.jpg"
+      "file": "logo-toulouse_events.png"
     },
     {
       "shop": "coach_malik",
-      "source": "a41-1.jpg"
+      "file": "logo-coach_malik.png"
     },
     {
       "shop": "strasbourg_fait_main",
-      "source": "a18-1.jpg"
+      "file": "logo-strasbourg_fait_main.png"
     },
     {
       "shop": "montpellier_tech",
-      "source": "a26-1.jpg"
+      "file": "logo-montpellier_tech.png"
     },
     {
       "shop": "villeurbanne_services",
-      "source": "a31-1.jpg"
+      "file": "logo-villeurbanne_services.png"
     },
     {
       "shop": "lyon_location_fete",
-      "source": "a37-2.jpg"
+      "file": "logo-lyon_location_fete.png"
     },
     {
       "shop": "patisserie_amel",
-      "source": "a02-1.jpg"
+      "file": "logo-patisserie_amel.png"
     },
     {
       "shop": "saint_denis_coiffure",
-      "source": "a10-2.jpg"
+      "file": "logo-saint_denis_coiffure.png"
     },
     {
       "shop": "mode_by_ines",
-      "source": "a15-1.jpg"
+      "file": "logo-mode_by_ines.png"
     },
     {
       "shop": "deco_maison_lyon",
-      "source": "a21-1.jpg"
+      "file": "logo-deco_maison_lyon.png"
     },
     {
       "shop": "auto_clean_69",
-      "source": "a35-1.jpg"
+      "file": "logo-auto_clean_69.png"
     },
     {
       "shop": "mini_monde_lille",
-      "source": "a28-1.jpg"
+      "file": "logo-mini_monde_lille.png"
     },
     {
       "shop": "studio_photo_tlse",
-      "source": "a33-1.jpg"
+      "file": "logo-studio_photo_tlse.png"
     },
     {
       "shop": "fit_shop_marseille",
-      "source": "a40-1.jpg"
+      "file": "logo-fit_shop_marseille.png"
     }
   ]
 }
