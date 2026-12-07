@@ -95,4 +95,9 @@ Pour les prochaines versions, je pourrai lancer les builds moi-même si tu me do
 
 - `npx` ou `npm` « n'est pas reconnu » : ferme et rouvre le terminal après avoir installé Node.js.
 - « You don't have the required permissions » chez Apple : il faut être « Account Holder » ou « Admin » de l'équipe Apple Developer.
+- « Authentication with Apple Developer Portal failed! The first argument must be of type string… Received undefined » : Apple refuse la connexion sans dire pourquoi. Dans l'ordre :
+  1. Va sur [developer.apple.com/account](https://developer.apple.com/account) puis sur [appstoreconnect.apple.com](https://appstoreconnect.apple.com) (onglet « Accords, taxes et banques »), connecté avec le compte titulaire, et accepte les nouvelles conditions ou accords affichés. C'est la cause la plus fréquente.
+  2. Tape ton vrai mot de passe Apple, pas un « mot de passe pour app » (de la forme `abcd-efgh-ijkl`).
+  3. Relance sans le trousseau, qui a pu garder un ancien mot de passe. Sur Mac : `EXPO_NO_KEYCHAIN=1 npx eas-cli@latest build --platform ios --profile production --auto-submit`. Sur Windows (PowerShell) : d'abord `$env:EXPO_NO_KEYCHAIN=1`, puis la commande de l'étape 4.
+  4. Si ton compte Apple est un compte professionnel géré par une entreprise (connexion via Microsoft ou Google), il ne marche pas ici : utilise un identifiant Apple personnel ajouté comme « Admin » de l'équipe.
 - Le build échoue : copie-moi les dernières lignes rouges de la page du build sur expo.dev.
