@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bizz</title>
+    <meta name="description" content="Ton bizz, ta vitrine. Ouvre cette publication dans l'app Bizz." />
+    <style>
+      :root { --ink: #0a0a0a; --page: #f4f4f2; --accent: #ff5a1f; --soft: #5c5c5c; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--page); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      main { width: 100%; max-width: 380px; }
+      h1 { margin: 0 0 8px; font-size: 34px; line-height: 1; font-style: italic; font-weight: 800; text-transform: uppercase; }
+      p { margin: 0 0 24px; color: var(--soft); font-size: 16px; line-height: 1.5; }
+      a.button { display: block; padding: 16px 20px; margin-bottom: 12px; text-align: center; text-decoration: none; font-weight: 700; font-size: 13px; letter-spacing: 0.6px; text-transform: uppercase; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+      a.primary { background: var(--accent); color: var(--ink); }
+      a.secondary { background: var(--ink); color: #fff; }
+      a.button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Bizz</h1>
+      <p id="text">Cette page s'ouvre dans l'app Bizz.</p>
+      <a class="button primary" id="open" href="bizz://">Ouvrir dans Bizz</a>
+      <a class="button secondary" id="store" href="https://apps.apple.com/fr/app/id0000000000">Télécharger l'app</a>
+    </main>
+    <script>
+      // /p/<id> -> bizz://post/<id>, /s/<pseudo> -> bizz://shop/<pseudo>
+      var parts = location.pathname.split('/').filter(Boolean);
+      var kinds = { p: 'post', s: 'shop' };
+      var open = document.getElementById('open');
+      if (kinds[parts[0]] && /^[A-Za-z0-9_.-]{2,64}$/.test(parts[1] || '')) {
+        open.href = 'bizz://' + kinds[parts[0]] + '/' + parts[1];
+        document.getElementById('text').textContent = parts[0] === 'p' ? "Cette publication s'ouvre dans l'app Bizz." : "Cette boutique s'ouvre dans l'app Bizz.";
+      }
+      if (/android/i.test(navigator.userAgent)) document.getElementById('store').href = 'https://play.google.com/store/apps/details?id=fr.bizz.app';
+    </script>
+  </body>
+</html>
