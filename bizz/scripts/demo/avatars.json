@@ -1,0 +1,125 @@
+{
+  "about": "Profile picture of each demo shop: a 512x512 centre crop of one photo of its main article type (a different file for each shop), uploaded to avatars/<demo-assets uid>/demo/<slug>.jpg; shops.avatar_url holds the public URL of that file. The source files are the demo post photos (post-media/<demo-assets uid>/demo/<file>, see real-photos.json and make-demo-images.mjs). Keep the demo-assets profile out of the deleted accounts (profiles.deleted_at must stay null): an account deleted for 30 days is erased with all its files, which would remove every demo photo.",
+  "avatars": [
+    {
+      "shop": "sweetcakes_lyon",
+      "source": "a01-1.jpg"
+    },
+    {
+      "shop": "nails_by_ken",
+      "source": "a06-1.jpg"
+    },
+    {
+      "shop": "drip_vintage",
+      "source": "a13-1.jpg"
+    },
+    {
+      "shop": "mehdi_bricole",
+      "source": "a29-1.jpg"
+    },
+    {
+      "shop": "tresses_by_awa",
+      "source": "a10-1.jpg"
+    },
+    {
+      "shop": "la_fabrique_de_lina",
+      "source": "a17-1.jpg"
+    },
+    {
+      "shop": "paris_sneakers",
+      "source": "a13-2.jpg"
+    },
+    {
+      "shop": "gourmandises_de_sarah",
+      "source": "a01-2.jpg"
+    },
+    {
+      "shop": "marseille_deco_events",
+      "source": "a32-1.jpg"
+    },
+    {
+      "shop": "barber_yanis",
+      "source": "a11-1.jpg"
+    },
+    {
+      "shop": "lille_occaz_tech",
+      "source": "a24-1.jpg"
+    },
+    {
+      "shop": "atelier_bois_nord",
+      "source": "a23-1.jpg"
+    },
+    {
+      "shop": "bordeaux_kids",
+      "source": "a27-1.jpg"
+    },
+    {
+      "shop": "glow_bordeaux",
+      "source": "a06-2.jpg"
+    },
+    {
+      "shop": "nantes_velo",
+      "source": "a36-1.jpg"
+    },
+    {
+      "shop": "cookies_nantais",
+      "source": "a03-1.jpg"
+    },
+    {
+      "shop": "toulouse_events",
+      "source": "a34-1.jpg"
+    },
+    {
+      "shop": "coach_malik",
+      "source": "a41-1.jpg"
+    },
+    {
+      "shop": "strasbourg_fait_main",
+      "source": "a18-1.jpg"
+    },
+    {
+      "shop": "montpellier_tech",
+      "source": "a26-1.jpg"
+    },
+    {
+      "shop": "villeurbanne_services",
+      "source": "a31-1.jpg"
+    },
+    {
+      "shop": "lyon_location_fete",
+      "source": "a37-2.jpg"
+    },
+    {
+      "shop": "patisserie_amel",
+      "source": "a02-1.jpg"
+    },
+    {
+      "shop": "saint_denis_coiffure",
+      "source": "a10-2.jpg"
+    },
+    {
+      "shop": "mode_by_ines",
+      "source": "a15-1.jpg"
+    },
+    {
+      "shop": "deco_maison_lyon",
+      "source": "a21-1.jpg"
+    },
+    {
+      "shop": "auto_clean_69",
+      "source": "a35-1.jpg"
+    },
+    {
+      "shop": "mini_monde_lille",
+      "source": "a28-1.jpg"
+    },
+    {
+      "shop": "studio_photo_tlse",
+      "source": "a33-1.jpg"
+    },
+    {
+      "shop": "fit_shop_marseille",
+      "source": "a40-1.jpg"
+    }
+  ]
+}
