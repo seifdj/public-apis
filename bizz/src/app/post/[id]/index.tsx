@@ -10,7 +10,7 @@ import { formatCity } from '@/features/account/CityPicker';
 import { useCity, useGate } from '@/features/account/hooks';
 import { useUserId } from '@/features/auth/AuthProvider';
 import { effectiveStatus } from '@/features/posts/api';
-import { useCategories, useDeletePost, usePost, useSetPostStatus } from '@/features/posts/hooks';
+import { useCategories, useDeletePost, usePost, useSetPostStatus, useSubcategories } from '@/features/posts/hooks';
 import { useMyDecisions } from '@/features/moderation/hooks';
 import { ShopRating } from '@/features/reviews/ShopRating';
 import { VideoPlayer } from '@/features/video/VideoPlayer';
@@ -25,6 +25,7 @@ import { fr } from '@/i18n/fr';
 import type { PostStatus } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
 import { publicUrl } from '@/lib/media';
+import { describeCategory } from '@/lib/subcategories';
 import { colors, fonts, fontScale, gradients, media, radius, spacing } from '@/theme/theme';
 import { Appear, Avatar, Chip, EmptyState, formatPrice, GlassCard, IconButton, PillButton, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
 
@@ -44,6 +45,7 @@ export default function PostScreen() {
   const { width, height: windowHeight } = useWindowDimensions();
   const query = usePost(id);
   const categories = useCategories().data ?? [];
+  const subcategories = useSubcategories().data ?? [];
   const post = query.data;
   const stats = usePostStats(id, !!post && !!userId && post.author_id === userId).data;
   const city = useCity(post?.city_id).data;
@@ -88,6 +90,7 @@ export default function PostScreen() {
   const isOwner = post.author_id === userId;
   const status = effectiveStatus(post);
   const category = categories.find((c) => c.id === post.category_id);
+  const categoryText = describeCategory(category?.label, subcategories.find((c) => c.id === post.subcategory_id)?.label, post.audience ? fr.post.audiences[post.audience] : undefined);
   // edge to edge in the story format; capped so a tablet or a wide window does not get a giant image
   const imageWidth = Math.min(width, 520);
   // the photo keeps its story format but stops at two thirds of the screen, so the title and the price show on opening
@@ -267,7 +270,7 @@ export default function PostScreen() {
           {(
             [
               [fr.post.detailType, fr.post.types[post.type]],
-              [fr.post.detailCategory, category?.label],
+              [fr.post.detailCategory, categoryText],
               [fr.post.detailPlace, city ? formatCity(city) : undefined],
               [fr.post.detailPublished, dateFormat.format(new Date(post.published_at))],
             ] as const
@@ -277,7 +280,7 @@ export default function PostScreen() {
                 <Text variant="caption" tone="secondary" style={styles.detailLabel}>
                   {label}
                 </Text>
-                <Text variant="label" numberOfLines={1} style={styles.detailValue}>
+                <Text variant="label" numberOfLines={2} style={styles.detailValue}>
                   {value}
                 </Text>
               </View>

@@ -41,58 +41,58 @@ insert into _demo_shops values
   (33, 'petit_bouchon_sam', 'Le Petit Bouchon de Sam', 'Samuel', 'Cuisine de bistrot lyonnaise, plat du jour fait maison. Salle de 40 couverts à privatiser.', '69123', null, array[48, 47, 49, 50]::int[]),
   (34, 'saveurs_assia', 'Saveurs d''Assia', 'Assia', 'Cuisine maison du Maghreb : grillades, couscous le vendredi, plateaux pour vos événements.', '69123', null, array[48, 50, 47, 49]::int[]);
 
-create temp table _demo_arch (id int, cat text, type text, title text, price int, descr text, tags text[]) on commit drop;
+create temp table _demo_arch (id int, cat text, sub text, aud text, type text, title text, price int, descr text, tags text[]) on commit drop;
 insert into _demo_arch values
-  (1, 'food', 'creation', 'Layer cake personnalisé 8 parts', 3500, 'Sur commande, 48 h à l''avance. Parfums au choix, déco personnalisée.', array['layercake', 'anniversaire', 'gateau']::text[]),
-  (2, 'food', 'creation', 'Number cake 20 parts', 5500, 'Chiffre ou lettre au choix, crème mascarpone et fruits frais.', array['numbercake', 'anniversaire']::text[]),
-  (3, 'food', 'creation', 'Box de 12 cookies maison', 1500, 'Pépites de chocolat, praliné ou caramel beurre salé. Cuits le jour même.', array['cookies', 'faitmaison']::text[]),
-  (4, 'food', 'service', 'Brunch à domicile pour 6 personnes', null, 'Viennoiseries, salé, jus pressés. Livraison et installation comprises.', array['brunch', 'traiteur']::text[]),
-  (5, 'food', 'creation', 'Plateau de mignardises 30 pièces', 2800, 'Assortiment sucré pour vos fêtes et baby showers.', array['mignardises', 'fete']::text[]),
-  (6, 'beauty', 'service', 'Pose gel ongles + nail art', 3000, 'Pose complète avec nail art simple inclus. À mon domicile.', array['nails', 'nailart', 'ongles']::text[]),
-  (7, 'beauty', 'service', 'Extension de cils volume russe', 4500, 'Pose complète 2 h, remplissage possible à 3 semaines.', array['cils', 'beaute']::text[]),
-  (8, 'beauty', 'service', 'Maquillage soirée à domicile', 4000, 'Mariage, soirée, shooting. Je me déplace avec mon matériel.', array['makeup', 'maquillage']::text[]),
-  (9, 'beauty', 'object', 'Coffret soin visage naturel', 2200, 'Sérum, crème et huile. Fabrication artisanale, ingrédients bio.', array['skincare', 'naturel']::text[]),
-  (10, 'hair', 'service', 'Box braids longueur dos', 6000, 'Mèches fournies sur demande. Comptez 4 à 5 heures.', array['braids', 'tresses', 'coiffure']::text[]),
-  (11, 'hair', 'service', 'Coupe + barbe à domicile', 2000, 'Dégradé, contours, taille de barbe. Je me déplace le soir et le week-end.', array['barber', 'coupe']::text[]),
-  (12, 'hair', 'service', 'Lissage brésilien', 8000, 'Cheveux mi-longs. Tenue 3 à 4 mois, produit sans formol.', array['lissage', 'cheveux']::text[]),
-  (13, 'fashion', 'object', 'Nike Dunk Low taille 42', 9000, 'Portées deux fois, boîte d''origine. Remise en main propre.', array['sneakers', 'nike']::text[]),
-  (14, 'fashion', 'object', 'Veste en jean vintage années 90', 4500, 'Taille M, très bon état. Pièce unique chinée.', array['vintage', 'friperie']::text[]),
-  (15, 'fashion', 'creation', 'Sac à main en cuir fait main', 6500, 'Cuir pleine fleur, cousu main. Coloris au choix sur commande.', array['sac', 'cuir', 'faitmain']::text[]),
-  (16, 'fashion', 'object', 'Lunettes de soleil rétro', 1800, 'Neuves, plusieurs coloris disponibles.', array['lunettes', 'accessoires']::text[]),
-  (17, 'handmade', 'creation', 'Bougies parfumées artisanales', 1200, 'Cire de soja, mèche en coton. Vanille, fleur d''oranger ou figue.', array['bougie', 'faitmain', 'deco']::text[]),
-  (18, 'handmade', 'creation', 'Bracelet perles personnalisé', 900, 'Prénom ou mot au choix. Idéal cadeau.', array['bijoux', 'perso']::text[]),
-  (19, 'handmade', 'creation', 'Tableau calligraphie sur mesure', null, 'Prénom, verset ou citation. Format et couleurs à définir ensemble.', array['calligraphie', 'tableau']::text[]),
-  (20, 'handmade', 'creation', 'Bouquet de fleurs séchées', 2500, 'Composition durable, tons naturels. Livraison possible.', array['fleurs', 'deco']::text[]),
-  (21, 'home', 'object', 'Lampe de chevet design', 3500, 'Comme neuve, ampoule fournie.', array['lampe', 'deco']::text[]),
-  (22, 'home', 'object', 'Fauteuil scandinave', 12000, 'Tissu jaune moutarde, pieds en bois clair. Très bon état, à venir chercher.', array['fauteuil', 'meuble']::text[]),
-  (23, 'home', 'creation', 'Cadres déco bois, lot de 3', 2000, 'Fabriqués à la main en chêne. Formats 13x18, 20x30 et 30x40.', array['cadre', 'bois', 'deco']::text[]),
-  (24, 'tech', 'object', 'iPhone 13 128 Go très bon état', 38000, 'Batterie à 89 %, débloqué tout opérateur. Vendu avec coque et câble.', array['iphone', 'occasion']::text[]),
-  (25, 'tech', 'object', 'Casque Bluetooth neuf sous blister', 4500, 'Réduction de bruit, 30 h d''autonomie. Cadeau en double.', array['casque', 'audio']::text[]),
-  (26, 'tech', 'object', 'Console + 2 manettes', 35000, 'Très peu servie, avec 3 jeux. Facture disponible.', array['console', 'gaming']::text[]),
-  (27, 'kids', 'object', 'Poussette 3 en 1 comme neuve', 15000, 'Nacelle, cosy et hamac. Servie 6 mois.', array['poussette', 'bebe']::text[]),
-  (28, 'kids', 'object', 'Lot de jouets en bois', 2500, 'Cubes, puzzle et train. Dès 18 mois.', array['jouets', 'enfant']::text[]),
-  (29, 'services', 'service', 'Montage de meubles et petits travaux', 3000, 'Tarif à l''heure. Outillage fourni, intervention rapide.', array['bricolage', 'montage']::text[]),
-  (30, 'services', 'service', 'Peinture appartement', null, 'Murs et plafonds, finition soignée. Devis gratuit sur photos.', array['peinture', 'travaux']::text[]),
-  (31, 'services', 'service', 'Ménage à domicile 2 h', 4000, 'Produits fournis. Ponctuel ou régulier.', array['menage', 'service']::text[]),
-  (32, 'events', 'service', 'Décoration anniversaire ballons', 8000, 'Arche de ballons, fond photo et table déco. Installation comprise.', array['deco', 'anniversaire', 'ballons']::text[]),
-  (33, 'events', 'service', 'Photographe événement', null, 'Mariage, baptême, anniversaire. Photos retouchées sous 7 jours.', array['photo', 'evenement']::text[]),
-  (34, 'events', 'service', 'DJ soirée privée', 25000, 'Sono et lumières incluses. Playlist préparée avec vous.', array['dj', 'soiree']::text[]),
-  (35, 'vehicles', 'service', 'Nettoyage intérieur voiture', 5000, 'Sièges, moquettes, plastiques. Je me déplace chez vous.', array['lavage', 'voiture']::text[]),
-  (36, 'vehicles', 'object', 'Vélo de ville révisé', 12000, 'Freins et pneus neufs, 7 vitesses. Antivol offert.', array['velo', 'occasion']::text[]),
-  (37, 'rental', 'rental', 'Location sono + 2 enceintes', 5000, 'Prix par week-end. Micro sans fil inclus, caution demandée.', array['location', 'sono']::text[]),
-  (38, 'rental', 'rental', 'Location tente de réception 3x6', 6000, 'Prix par week-end. Montage possible en supplément.', array['location', 'barnum']::text[]),
-  (39, 'rental', 'rental', 'Location vaisselle 50 couverts', 3500, 'Assiettes, verres et couverts. Rendue non lavée possible.', array['location', 'fete']::text[]),
-  (40, 'sport', 'object', 'Haltères 10 kg, la paire', 6000, 'Deux haltères de 10 kg, poignée caoutchouc. Très peu servis.', array['musculation', 'sport']::text[]),
-  (41, 'sport', 'service', 'Coaching sportif à domicile', 3500, 'Séance d''1 h, programme personnalisé. Première séance d''essai.', array['coach', 'sport']::text[]),
-  (42, 'other', 'object', 'Lot de 20 cartons de déménagement', 1000, 'Double cannelure, servis une fois.', array['cartons', 'demenagement']::text[]),
-  (43, 'snack', 'creation', 'Menu smash burger, frites et boisson', 1150, 'Double steak smashé, cheddar, oignons caramélisés, sauce maison. Frites fraîches et boisson au choix. Sur place ou à emporter.', array['smashburger', 'menu', 'snack']::text[]),
-  (44, 'snack', 'creation', 'Wrap poulet grillé, sauce maison', 750, 'Galette chaude, poulet mariné grillé, crudités et sauce blanche ou samouraï. Supplément frites 1,50 €.', array['wrap', 'poulet', 'snack']::text[]),
-  (45, 'snack', 'creation', 'Box tenders, wings et frites pour 2', 1590, '8 tenders, 6 wings épicés, grande portion de frites et deux sauces. Commande par message, prête en 15 minutes.', array['tenders', 'wings', 'box']::text[]),
-  (46, 'snack', 'creation', 'Formule étudiant : sandwich, frites, boisson', 790, 'Du lundi au vendredi, de 11 h à 15 h, sur présentation de la carte étudiante.', array['etudiant', 'formule', 'midi']::text[]),
-  (47, 'restaurant', 'creation', 'Plat du jour fait maison', 1450, 'Un plat différent chaque midi, cuisiné le matin même. Le menu de la semaine est en story. Réservation conseillée.', array['platdujour', 'faitmaison', 'midi']::text[]),
-  (48, 'restaurant', 'creation', 'Assiette de brochettes grillées à emporter', 1290, 'Quatre brochettes poulet et bœuf marinées, légumes grillés, semoule ou frites. À commander avant 18 h pour le soir.', array['brochettes', 'grillades', 'aemporter']::text[]),
-  (49, 'restaurant', 'service', 'Privatisation de la salle, jusqu''à 40 personnes', null, 'Anniversaires, repas de famille, pots de départ. Menu sur mesure, devis gratuit en message.', array['privatisation', 'anniversaire', 'evenement']::text[]),
-  (50, 'restaurant', 'service', 'Plateaux repas pour les entreprises', 1400, 'Plateau complet par personne, livré au bureau dès 10 plateaux. Prix par plateau, devis pour les grandes commandes.', array['plateaurepas', 'entreprise', 'traiteur']::text[]);
+  (1, 'food', 'food-cakes', null, 'creation', 'Layer cake personnalisé 8 parts', 3500, 'Sur commande, 48 h à l''avance. Parfums au choix, déco personnalisée.', array['layercake', 'anniversaire', 'gateau']::text[]),
+  (2, 'food', 'food-cakes', null, 'creation', 'Number cake 20 parts', 5500, 'Chiffre ou lettre au choix, crème mascarpone et fruits frais.', array['numbercake', 'anniversaire']::text[]),
+  (3, 'food', 'food-cookies', null, 'creation', 'Box de 12 cookies maison', 1500, 'Pépites de chocolat, praliné ou caramel beurre salé. Cuits le jour même.', array['cookies', 'faitmaison']::text[]),
+  (4, 'food', null, null, 'service', 'Brunch à domicile pour 6 personnes', null, 'Viennoiseries, salé, jus pressés. Livraison et installation comprises.', array['brunch', 'traiteur']::text[]),
+  (5, 'food', 'food-sweet-table', null, 'creation', 'Plateau de mignardises 30 pièces', 2800, 'Assortiment sucré pour vos fêtes et baby showers.', array['mignardises', 'fete']::text[]),
+  (6, 'beauty', 'beauty-nails', null, 'service', 'Pose gel ongles + nail art', 3000, 'Pose complète avec nail art simple inclus. À mon domicile.', array['nails', 'nailart', 'ongles']::text[]),
+  (7, 'beauty', 'beauty-lashes', null, 'service', 'Extension de cils volume russe', 4500, 'Pose complète 2 h, remplissage possible à 3 semaines.', array['cils', 'beaute']::text[]),
+  (8, 'beauty', 'beauty-makeup', null, 'service', 'Maquillage soirée à domicile', 4000, 'Mariage, soirée, shooting. Je me déplace avec mon matériel.', array['makeup', 'maquillage']::text[]),
+  (9, 'beauty', 'beauty-products', null, 'object', 'Coffret soin visage naturel', 2200, 'Sérum, crème et huile. Fabrication artisanale, ingrédients bio.', array['skincare', 'naturel']::text[]),
+  (10, 'hair', 'hair-braids', null, 'service', 'Box braids longueur dos', 6000, 'Mèches fournies sur demande. Comptez 4 à 5 heures.', array['braids', 'tresses', 'coiffure']::text[]),
+  (11, 'hair', 'hair-men', null, 'service', 'Coupe + barbe à domicile', 2000, 'Dégradé, contours, taille de barbe. Je me déplace le soir et le week-end.', array['barber', 'coupe']::text[]),
+  (12, 'hair', null, null, 'service', 'Lissage brésilien', 8000, 'Cheveux mi-longs. Tenue 3 à 4 mois, produit sans formol.', array['lissage', 'cheveux']::text[]),
+  (13, 'fashion', 'fashion-sneakers', 'unisex', 'object', 'Nike Dunk Low taille 42', 9000, 'Portées deux fois, boîte d''origine. Remise en main propre.', array['sneakers', 'nike']::text[]),
+  (14, 'fashion', 'fashion-coats', 'unisex', 'object', 'Veste en jean vintage années 90', 4500, 'Taille M, très bon état. Pièce unique chinée.', array['vintage', 'friperie']::text[]),
+  (15, 'fashion', 'fashion-bags', 'women', 'creation', 'Sac à main en cuir fait main', 6500, 'Cuir pleine fleur, cousu main. Coloris au choix sur commande.', array['sac', 'cuir', 'faitmain']::text[]),
+  (16, 'fashion', null, 'unisex', 'object', 'Lunettes de soleil rétro', 1800, 'Neuves, plusieurs coloris disponibles.', array['lunettes', 'accessoires']::text[]),
+  (17, 'handmade', 'handmade-candles', null, 'creation', 'Bougies parfumées artisanales', 1200, 'Cire de soja, mèche en coton. Vanille, fleur d''oranger ou figue.', array['bougie', 'faitmain', 'deco']::text[]),
+  (18, 'handmade', 'handmade-custom', null, 'creation', 'Bracelet perles personnalisé', 900, 'Prénom ou mot au choix. Idéal cadeau.', array['bijoux', 'perso']::text[]),
+  (19, 'handmade', 'handmade-custom', null, 'creation', 'Tableau calligraphie sur mesure', null, 'Prénom, verset ou citation. Format et couleurs à définir ensemble.', array['calligraphie', 'tableau']::text[]),
+  (20, 'handmade', null, null, 'creation', 'Bouquet de fleurs séchées', 2500, 'Composition durable, tons naturels. Livraison possible.', array['fleurs', 'deco']::text[]),
+  (21, 'home', 'home-decor', null, 'object', 'Lampe de chevet design', 3500, 'Comme neuve, ampoule fournie.', array['lampe', 'deco']::text[]),
+  (22, 'home', 'home-furniture', null, 'object', 'Fauteuil scandinave', 12000, 'Tissu jaune moutarde, pieds en bois clair. Très bon état, à venir chercher.', array['fauteuil', 'meuble']::text[]),
+  (23, 'home', 'home-decor', null, 'creation', 'Cadres déco bois, lot de 3', 2000, 'Fabriqués à la main en chêne. Formats 13x18, 20x30 et 30x40.', array['cadre', 'bois', 'deco']::text[]),
+  (24, 'tech', 'tech-phones', null, 'object', 'iPhone 13 128 Go très bon état', 38000, 'Batterie à 89 %, débloqué tout opérateur. Vendu avec coque et câble.', array['iphone', 'occasion']::text[]),
+  (25, 'tech', 'tech-audio', null, 'object', 'Casque Bluetooth neuf sous blister', 4500, 'Réduction de bruit, 30 h d''autonomie. Cadeau en double.', array['casque', 'audio']::text[]),
+  (26, 'tech', 'tech-gaming', null, 'object', 'Console + 2 manettes', 35000, 'Très peu servie, avec 3 jeux. Facture disponible.', array['console', 'gaming']::text[]),
+  (27, 'kids', 'kids-gear', null, 'object', 'Poussette 3 en 1 comme neuve', 15000, 'Nacelle, cosy et hamac. Servie 6 mois.', array['poussette', 'bebe']::text[]),
+  (28, 'kids', 'kids-toys', null, 'object', 'Lot de jouets en bois', 2500, 'Cubes, puzzle et train. Dès 18 mois.', array['jouets', 'enfant']::text[]),
+  (29, 'services', 'services-assembly', null, 'service', 'Montage de meubles et petits travaux', 3000, 'Tarif à l''heure. Outillage fourni, intervention rapide.', array['bricolage', 'montage']::text[]),
+  (30, 'services', 'services-painting', null, 'service', 'Peinture appartement', null, 'Murs et plafonds, finition soignée. Devis gratuit sur photos.', array['peinture', 'travaux']::text[]),
+  (31, 'services', null, null, 'service', 'Ménage à domicile 2 h', 4000, 'Produits fournis. Ponctuel ou régulier.', array['menage', 'service']::text[]),
+  (32, 'events', 'events-decor', null, 'service', 'Décoration anniversaire ballons', 8000, 'Arche de ballons, fond photo et table déco. Installation comprise.', array['deco', 'anniversaire', 'ballons']::text[]),
+  (33, 'events', null, null, 'service', 'Photographe événement', null, 'Mariage, baptême, anniversaire. Photos retouchées sous 7 jours.', array['photo', 'evenement']::text[]),
+  (34, 'events', 'events-dj', null, 'service', 'DJ soirée privée', 25000, 'Sono et lumières incluses. Playlist préparée avec vous.', array['dj', 'soiree']::text[]),
+  (35, 'vehicles', 'vehicles-cleaning', null, 'service', 'Nettoyage intérieur voiture', 5000, 'Sièges, moquettes, plastiques. Je me déplace chez vous.', array['lavage', 'voiture']::text[]),
+  (36, 'vehicles', 'vehicles-bikes', null, 'object', 'Vélo de ville révisé', 12000, 'Freins et pneus neufs, 7 vitesses. Antivol offert.', array['velo', 'occasion']::text[]),
+  (37, 'rental', 'rental-sound', null, 'rental', 'Location sono + 2 enceintes', 5000, 'Prix par week-end. Micro sans fil inclus, caution demandée.', array['location', 'sono']::text[]),
+  (38, 'rental', 'rental-party', null, 'rental', 'Location tente de réception 3x6', 6000, 'Prix par week-end. Montage possible en supplément.', array['location', 'barnum']::text[]),
+  (39, 'rental', 'rental-party', null, 'rental', 'Location vaisselle 50 couverts', 3500, 'Assiettes, verres et couverts. Rendue non lavée possible.', array['location', 'fete']::text[]),
+  (40, 'sport', 'sport-fitness', null, 'object', 'Haltères 10 kg, la paire', 6000, 'Deux haltères de 10 kg, poignée caoutchouc. Très peu servis.', array['musculation', 'sport']::text[]),
+  (41, 'sport', 'sport-fitness', null, 'service', 'Coaching sportif à domicile', 3500, 'Séance d''1 h, programme personnalisé. Première séance d''essai.', array['coach', 'sport']::text[]),
+  (42, 'other', null, null, 'object', 'Lot de 20 cartons de déménagement', 1000, 'Double cannelure, servis une fois.', array['cartons', 'demenagement']::text[]),
+  (43, 'snack', 'snack-burgers', null, 'creation', 'Menu smash burger, frites et boisson', 1150, 'Double steak smashé, cheddar, oignons caramélisés, sauce maison. Frites fraîches et boisson au choix. Sur place ou à emporter.', array['smashburger', 'menu', 'snack']::text[]),
+  (44, 'snack', 'snack-tacos', null, 'creation', 'Wrap poulet grillé, sauce maison', 750, 'Galette chaude, poulet mariné grillé, crudités et sauce blanche ou samouraï. Supplément frites 1,50 €.', array['wrap', 'poulet', 'snack']::text[]),
+  (45, 'snack', 'snack-chicken', null, 'creation', 'Box tenders, wings et frites pour 2', 1590, '8 tenders, 6 wings épicés, grande portion de frites et deux sauces. Commande par message, prête en 15 minutes.', array['tenders', 'wings', 'box']::text[]),
+  (46, 'snack', 'snack-sandwich', null, 'creation', 'Formule étudiant : sandwich, frites, boisson', 790, 'Du lundi au vendredi, de 11 h à 15 h, sur présentation de la carte étudiante.', array['etudiant', 'formule', 'midi']::text[]),
+  (47, 'restaurant', 'restaurant-french', null, 'creation', 'Plat du jour fait maison', 1450, 'Un plat différent chaque midi, cuisiné le matin même. Le menu de la semaine est en story. Réservation conseillée.', array['platdujour', 'faitmaison', 'midi']::text[]),
+  (48, 'restaurant', 'restaurant-oriental', null, 'creation', 'Assiette de brochettes grillées à emporter', 1290, 'Quatre brochettes poulet et bœuf marinées, légumes grillés, semoule ou frites. À commander avant 18 h pour le soir.', array['brochettes', 'grillades', 'aemporter']::text[]),
+  (49, 'restaurant', 'restaurant-groups', null, 'service', 'Privatisation de la salle, jusqu''à 40 personnes', null, 'Anniversaires, repas de famille, pots de départ. Menu sur mesure, devis gratuit en message.', array['privatisation', 'anniversaire', 'evenement']::text[]),
+  (50, 'restaurant', null, null, 'service', 'Plateaux repas pour les entreprises', 1400, 'Plateau complet par personne, livré au bureau dès 10 plateaux. Prix par plateau, devis pour les grandes commandes.', array['plateaurepas', 'entreprise', 'traiteur']::text[]);
 
 do $$ begin
   if (select count(*) from _demo_shops s join public.cities c on c.insee_code = s.insee) <> (select count(*) from _demo_shops) then
@@ -123,23 +123,30 @@ on conflict (owner_id) do nothing;
 -- 3. Posts: 5 per shop, spread over the last 20 days, a few reserved and sold
 create temp table _demo_posts on commit drop as
 select md5('bizz-demo-post-' || s.slug || '-' || u.k)::uuid as id, md5('bizz-demo-shop-' || s.slug)::uuid as shop_id, md5('bizz-demo-' || s.slug)::uuid as author_id,
-       a.id as arch_id, ((s.idx - 1) * 5 + u.k)::int as n, a.type, a.title, a.descr, a.tags, a.price, cat.id as category_id, c.id as city_id, c.location
+       a.id as arch_id, ((s.idx - 1) * 5 + u.k)::int as n, a.type, a.title, a.descr, a.tags, a.price, cat.id as category_id,
+       sub.id as subcategory_id, a.aud::public.audience as audience, c.id as city_id, c.location
   from _demo_shops s
   cross join lateral unnest(s.arch) with ordinality as u(arch_id, k)
   join _demo_arch a on a.id = u.arch_id
   join public.categories cat on cat.slug = a.cat
+  left join public.categories sub on sub.slug = a.sub and sub.parent_id = cat.id
   join public.cities c on c.insee_code = s.insee;
 
-insert into public.posts (id, shop_id, author_id, type, title, description, hashtags, price_mode, price_cents, category_id, city_id, location, status, published_at, bumped_at, expires_at)
+insert into public.posts (id, shop_id, author_id, type, title, description, hashtags, price_mode, price_cents, category_id, subcategory_id, audience, city_id, location, status, published_at, bumped_at, expires_at)
 select id, shop_id, author_id, type::public.post_type, title, descr, tags,
        case when price is null then 'on_quote' else 'fixed' end::public.price_mode,
        case when price is null then null else (round(price * (0.9 + ((n * 7) % 26) / 100.0) / 50.0) * 50)::int end,
-       category_id, city_id, location,
+       category_id, subcategory_id, audience, city_id, location,
        (case when n % 15 = 7 then 'reserved' when n % 15 = 11 then 'sold' else 'available' end)::public.post_status,
        now() - make_interval(hours => (n * 37) % 480 + 1), now() - make_interval(hours => (n * 37) % 480 + 1),
        now() - make_interval(hours => (n * 37) % 480 + 1) + interval '60 days'
   from _demo_posts
 on conflict (id) do nothing;
+
+-- posts seeded before the sub-categories (0054) get theirs
+update public.posts p set subcategory_id = d.subcategory_id, audience = d.audience
+  from _demo_posts d
+ where p.id = d.id and p.subcategory_id is null and p.audience is null and (d.subcategory_id is not null or d.audience is not null);
 
 insert into public.post_media (post_id, kind, position, storage_path, width, height)
 select p.id, 'image', (v - 1)::smallint,

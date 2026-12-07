@@ -42,6 +42,8 @@ export default function EditPostScreen() {
             priceCents: post.price_cents,
             city: city.data ?? null,
             categoryId: post.category_id,
+            subcategoryId: post.subcategory_id,
+            audience: post.audience,
             description: post.description ?? '',
             hashtags: post.hashtags,
           }}

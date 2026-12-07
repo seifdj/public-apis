@@ -1,6 +1,6 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
-import type { Category, Json, Post, PostMedia, PostStatus, PostType, PriceMode, Shop } from '@/lib/database.types';
+import type { Audience, Category, Json, Post, PostMedia, PostStatus, PostType, PriceMode, Shop } from '@/lib/database.types';
 import type { DraftVideo } from '@/features/video/api';
 import { supabase } from '@/lib/supabase';
 
@@ -41,6 +41,13 @@ export async function fetchCategories(): Promise<Category[]> {
   return data ?? [];
 }
 
+/** Every active sub-category (0054), in their order; `parent_id` is their category. */
+export async function fetchSubcategories(): Promise<Category[]> {
+  const { data, error } = await supabase.from('categories').select('*').eq('is_active', true).not('parent_id', 'is', null).order('sort_order');
+  if (error) throw error;
+  return data ?? [];
+}
+
 /** A photo in the form: already uploaded (`storagePath`) or still a local file (`localUri`). */
 export interface DraftImage {
   key: string;
@@ -77,6 +84,10 @@ export interface PostInput {
   priceMode: PriceMode;
   priceCents: number | null;
   categoryId: number;
+  /** Optional detail of the category (« Baskets »), see 0054. */
+  subcategoryId?: number | null;
+  /** Who it is for, only where the category asks for it (clothes, jewellery). */
+  audience?: Audience | null;
   cityId: number;
   images: DraftImage[];
   /** One video already sent to Mux, instead of the photos. */
@@ -96,6 +107,8 @@ async function toPayload(userId: string, input: PostInput): Promise<Json> {
     price_mode: input.priceMode,
     price_cents: input.priceMode === 'fixed' ? input.priceCents : null,
     category_id: input.categoryId,
+    subcategory_id: input.subcategoryId ?? null,
+    audience: input.audience ?? null,
     city_id: input.cityId,
     media: video ? [{ kind: 'video', mux_upload_id: video.uploadId, width: video.width ?? null, height: video.height ?? null }] : media.map((m) => ({ kind: 'image', ...m })),
     showcase: input.showcase === true,

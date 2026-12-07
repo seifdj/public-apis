@@ -130,7 +130,8 @@ create table categories (
   parent_id   smallint references categories(id),
   icon        text not null,                   -- nom d'icône Lucide
   sort_order  smallint not null default 0,
-  is_active   boolean not null default true
+  is_active   boolean not null default true,
+  audience    boolean not null default false   -- 0054 : les annonces disent pour qui (Femme, Homme, Mixte)
 );
 
 create table banned_keywords (
@@ -1083,6 +1084,14 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 - `home_featured(p_lat, p_lng, p_city_id, p_radius_km, p_limit)` : les boutiques les plus actives des 7 derniers jours autour du lieu, pour la rangée « À la une » de l'accueil. Même score et mêmes départages que `top_shops` (vues + 3 × messages + 5 × nouveaux abonnés, lus dans `shop_stats_daily`) : « À la une » et le Top ne se contredisent jamais. Gratuit et automatique, aucune boutique ne paie pour y être.
 - Chaque ligne porte ce que la carte affiche : `rank`, nom, avatar, ville, distance, abonnés, note, `following`, la catégorie la plus fréquente de ses annonces visibles (`category_slug`, `category_label`) et `covers`, jusqu'à 3 annonces récentes : `[{post_id, kind, storage_path, playback_id}]`.
 - Écartées : ma propre boutique, les vendeurs bloqués, les boutiques sans annonce visible avec photo ou vidéo prête. `p_limit` borné de 1 à 10 (6 par défaut). Réservée aux comptes connectés.
+
+## 7.36 Sous-catégories et « Pour » (migration 0054)
+
+- 128 sous-catégories, de 3 à 10 par catégorie, les plus recherchées en premier (« Autre » n'en a pas). Ce sont des lignes de `categories` avec un `parent_id`, slug `<catégorie>-<sous-catégorie>` (`fashion-sneakers`, `hair-braids`…), et l'icône de leur catégorie. Deux niveaux seulement.
+- `posts.subcategory_id` (facultatif, une sous-catégorie de `posts.category_id`) et `posts.audience` (enum `audience` : `women`, `men`, `unisex` ; facultatif, seulement pour les catégories où `categories.audience` est vrai : `fashion` et `jewelry`). `posts.category_id` reste toujours une catégorie principale : tout ce qui compte ou filtre par catégorie est inchangé.
+- `create_post` et `update_post` lisent `subcategory_id` et `audience` dans le JSON. Erreurs : `INVALID_SUBCATEGORY` (pas une sous-catégorie active de la catégorie), `INVALID_POST_AUDIENCE`, et `INVALID_CATEGORY` si `category_id` est une sous-catégorie. Une app qui n'envoie pas ces deux clés garde les valeurs existantes tant que la catégorie ne change pas.
+- `search_posts` prend deux derniers paramètres facultatifs : `p_subcategory_id` et `p_audience` (`women` montre aussi les annonces `unisex`, comme `men`). La recherche par mots trouve aussi le nom de la sous-catégorie (« basket » trouve les annonces rangées dans « Baskets »).
+- Les alertes de recherche gardent seulement la catégorie : une alerte créée depuis « Baskets » prévient pour toute la catégorie Mode.
 
 ## 8. Données de démo (seed)
 

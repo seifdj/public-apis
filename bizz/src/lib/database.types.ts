@@ -297,6 +297,7 @@ export type Database = {
       }
       categories: {
         Row: {
+          audience: boolean
           icon: string
           id: number
           is_active: boolean
@@ -307,6 +308,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          audience?: boolean
           icon: string
           id?: number
           is_active?: boolean
@@ -316,6 +318,7 @@ export type Database = {
           sort_order?: number
         }
         Update: {
+          audience?: boolean
           icon?: string
           id?: number
           is_active?: boolean
@@ -1140,6 +1143,7 @@ export type Database = {
       posts: {
         Row: {
           approved_at: string | null
+          audience: Database["public"]["Enums"]["audience"] | null
           author_id: string
           bumped_at: string
           category_id: number
@@ -1165,6 +1169,7 @@ export type Database = {
           search_vector: unknown
           shop_id: string
           status: Database["public"]["Enums"]["post_status"]
+          subcategory_id: number | null
           submitted_at: string
           title: string
           type: Database["public"]["Enums"]["post_type"]
@@ -1175,6 +1180,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           approved_at?: string | null
+          audience?: Database["public"]["Enums"]["audience"] | null
           author_id: string
           bumped_at?: string
           category_id: number
@@ -1200,6 +1206,7 @@ export type Database = {
           search_vector?: never
           shop_id: string
           status?: Database["public"]["Enums"]["post_status"]
+          subcategory_id?: number | null
           submitted_at?: string
           title: string
           type: Database["public"]["Enums"]["post_type"]
@@ -1209,6 +1216,7 @@ export type Database = {
         }
         Update: {
           approved_at?: string | null
+          audience?: Database["public"]["Enums"]["audience"] | null
           author_id?: string
           bumped_at?: string
           category_id?: number
@@ -1234,6 +1242,7 @@ export type Database = {
           search_vector?: never
           shop_id?: string
           status?: Database["public"]["Enums"]["post_status"]
+          subcategory_id?: number | null
           submitted_at?: string
           title?: string
           type?: Database["public"]["Enums"]["post_type"]
@@ -1289,6 +1298,13 @@ export type Database = {
             columns: ["shop_id"]
             isOneToOne: false
             referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_subcategory_id_fkey"
+            columns: ["subcategory_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
             referencedColumns: ["id"]
           },
         ]
@@ -2105,6 +2121,37 @@ export type Database = {
           },
         ]
       }
+      storage_trash: {
+        Row: {
+          attempts: number
+          bucket: string
+          created_at: string
+          done_at: string | null
+          last_error: string | null
+          name: string
+          next_try_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          bucket: string
+          created_at?: string
+          done_at?: string | null
+          last_error?: string | null
+          name: string
+          next_try_at?: string
+        }
+        Update: {
+          attempts?: number
+          bucket?: string
+          created_at?: string
+          done_at?: string | null
+          last_error?: string | null
+          name?: string
+          next_try_at?: string
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           created_at: string
@@ -2167,6 +2214,37 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      video_trash: {
+        Row: {
+          asset_id: string
+          attempts: number
+          created_at: string
+          done_at: string | null
+          last_error: string | null
+          next_try_at: string
+          reason: string
+        }
+        ComputedFields: never
+        Insert: {
+          asset_id: string
+          attempts?: number
+          created_at?: string
+          done_at?: string | null
+          last_error?: string | null
+          next_try_at?: string
+          reason: string
+        }
+        Update: {
+          asset_id?: string
+          attempts?: number
+          created_at?: string
+          done_at?: string | null
+          last_error?: string | null
+          next_try_at?: string
+          reason?: string
+        }
+        Relationships: []
       }
       video_uploads: {
         Row: {
@@ -2775,6 +2853,19 @@ export type Database = {
         Args: { p_style: Json; p_theme: string }
         Returns: Json
       }
+      search_category_counts: {
+        Args: {
+          p_city_id?: number
+          p_lat?: number
+          p_lng?: number
+          p_radius_km?: number
+          p_types?: Database["public"]["Enums"]["post_type"][]
+        }
+        Returns: {
+          category_id: number
+          n: number
+        }[]
+      }
       search_cities: {
         Args: { max_results?: number; q: string }
         Returns: {
@@ -2799,6 +2890,7 @@ export type Database = {
       }
       search_posts: {
         Args: {
+          p_audience?: Database["public"]["Enums"]["audience"]
           p_category_id?: number
           p_city_id?: number
           p_delivery?: boolean
@@ -2813,6 +2905,7 @@ export type Database = {
           p_radius_km?: number
           p_since_hours?: number
           p_sort?: string
+          p_subcategory_id?: number
           p_type?: Database["public"]["Enums"]["post_type"]
           p_types?: Database["public"]["Enums"]["post_type"][]
         }
@@ -2849,21 +2942,11 @@ export type Database = {
           type: Database["public"]["Enums"]["post_type"]
         }[]
       }
-      search_category_counts: {
+      search_suggest: {
         Args: {
-          p_city_id?: number
-          p_lat?: number
-          p_lng?: number
-          p_radius_km?: number
+          p_query: string
           p_types?: Database["public"]["Enums"]["post_type"][]
         }
-        Returns: {
-          category_id: number
-          n: number
-        }[]
-      }
-      search_suggest: {
-        Args: { p_query: string; p_types?: Database["public"]["Enums"]["post_type"][] }
         Returns: {
           category_id: number
           label: string
@@ -2944,6 +3027,22 @@ export type Database = {
         }
         Returns: string
       }
+      storage_trash_claim: {
+        Args: { p_limit?: number }
+        Returns: {
+          bucket: string
+          name: string
+        }[]
+      }
+      storage_trash_done: {
+        Args: {
+          p_bucket: string
+          p_error?: string
+          p_name: string
+          p_ok: boolean
+        }
+        Returns: undefined
+      }
       top_shops: {
         Args: {
           p_city_id?: number
@@ -2994,11 +3093,18 @@ export type Database = {
         }
         Returns: boolean
       }
+      video_orphans_mark: { Args: { p_assets: Json }; Returns: number }
       video_settings: { Args: Record<PropertyKey, never>; Returns: Json }
+      video_trash_claim: { Args: { p_limit?: number }; Returns: string[] }
+      video_trash_done: {
+        Args: { p_asset_id: string; p_error?: string; p_ok: boolean }
+        Returns: undefined
+      }
     }
     Enums: {
       active_mode: "client" | "seller"
       appeal_status: "none" | "appealed" | "upheld" | "overturned"
+      audience: "women" | "men" | "unisex"
       boost_kind: "bump" | "featured_24h"
       boost_source: "paid" | "bizzplus_weekly"
       credit_source: "pack" | "referral" | "founder" | "admin" | "compensation"
@@ -3185,6 +3291,7 @@ export const Constants = {
     Enums: {
       active_mode: ["client", "seller"],
       appeal_status: ["none", "appealed", "upheld", "overturned"],
+      audience: ["women", "men", "unisex"],
       boost_kind: ["bump", "featured_24h"],
       boost_source: ["paid", "bizzplus_weekly"],
       credit_source: ["pack", "referral", "founder", "admin", "compensation"],
@@ -3269,3 +3376,4 @@ export type SearchAlert = Tables<"search_alerts">
 export type Message = Tables<"messages">
 export type AppNotification = Tables<"notifications">
 export type MessageKind = Enums<"message_kind">
+export type Audience = Enums<"audience">

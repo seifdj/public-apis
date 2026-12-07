@@ -6,10 +6,11 @@ import { CityPicker } from '@/features/account/CityPicker';
 import type { DraftImage, PostInput } from '@/features/posts/api';
 import { CategoryPicker } from '@/features/posts/CategoryPicker';
 import { MediaPicker } from '@/features/posts/MediaPicker';
+import { SubcategoryField } from '@/features/posts/SubcategoryField';
 import { type DraftVideo, uploadVideo } from '@/features/video/api';
 import { useVideoSettings } from '@/features/video/hooks';
 import { fr } from '@/i18n/fr';
-import type { PostType, PriceMode } from '@/lib/database.types';
+import type { Audience, PostType, PriceMode } from '@/lib/database.types';
 import { OFFER_TYPES } from '@/lib/offer';
 import { toUserMessage } from '@/lib/errors';
 import { hashtagsToInput, parseHashtags } from '@/lib/hashtags';
@@ -27,6 +28,8 @@ export interface PostFormValues {
   priceCents: number | null;
   city: CityLite | null;
   categoryId: number | null;
+  subcategoryId?: number | null;
+  audience?: Audience | null;
   description: string;
   hashtags: string[];
 }
@@ -57,6 +60,8 @@ export function PostForm({ initial, types = [...OFFER_TYPES], submitLabel, onSub
   const [price, setPrice] = useState(centsToInput(initial.priceCents));
   const [city, setCity] = useState(initial.city);
   const [categoryId, setCategoryId] = useState(initial.categoryId);
+  const [subcategoryId, setSubcategoryId] = useState(initial.subcategoryId ?? null);
+  const [audience, setAudience] = useState(initial.audience ?? null);
   const [description, setDescription] = useState(initial.description);
   const [hashtags, setHashtags] = useState(hashtagsToInput(initial.hashtags));
   const [errors, setErrors] = useState<Errors>({});
@@ -97,6 +102,8 @@ export function PostForm({ initial, types = [...OFFER_TYPES], submitLabel, onSub
         priceMode: onQuote ? 'on_quote' : 'fixed',
         priceCents,
         categoryId,
+        subcategoryId,
+        audience,
         cityId: city.id,
       });
     } catch (e) {
@@ -199,11 +206,17 @@ export function PostForm({ initial, types = [...OFFER_TYPES], submitLabel, onSub
       <CategoryPicker
         value={categoryId}
         onChange={(c) => {
+          // the details belong to the category: a new one starts without them
+          if (c.id !== categoryId) {
+            setSubcategoryId(null);
+            setAudience(null);
+          }
           setCategoryId(c.id);
           clear('category');
         }}
         error={errors.category}
       />
+      <SubcategoryField categoryId={categoryId} subcategoryId={subcategoryId} onSubcategoryChange={setSubcategoryId} audience={audience} onAudienceChange={setAudience} />
 
       <TextField
         label={fr.post.description}

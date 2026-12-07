@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMyProfile } from '@/features/account/hooks';
 import { SearchViewToggle } from '@/features/feed/ViewToggle';
-import { useCategories } from '@/features/posts/hooks';
+import { useCategories, useSubcategories } from '@/features/posts/hooks';
 import { FiltersSheet, SINCE_CHOICES } from '@/features/search/FiltersSheet';
 import { useAlertActions, useSearchResults, useShops } from '@/features/search/hooks';
 import { useShopRatings } from '@/features/reviews/hooks';
@@ -18,6 +18,7 @@ import { SortSheet } from '@/features/search/SortSheet';
 import type { FeedItem } from '@/features/social/api';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
+import { subcategoriesOf } from '@/lib/subcategories';
 import { countActiveFilters, emptyFilters, useSearchStore } from '@/store/search';
 import { useSearchHistory } from '@/store/searchHistory';
 import { useUiStore } from '@/store/ui';
@@ -48,6 +49,8 @@ export default function SearchResultsScreen() {
   const ratings = useShopRatings(items.map((i) => i.shop_id)).data ?? {};
   const categoryLabels = useMemo(() => new Map(categories.map((c) => [c.id, c.label])), [categories]);
   const category = categories.find((c) => c.id === filters.categoryId);
+  const subcategories = subcategoriesOf(useSubcategories().data ?? [], filters.categoryId);
+  const showDetails = !!category && (subcategories.length > 0 || category.audience);
   const since = SINCE_CHOICES.find((c) => c.hours !== null && c.hours === filters.sinceHours);
   const activeCount = countActiveFilters(filters);
   const matchingShops = filters.query.trim().length >= 2 ? (shops.data ?? []) : [];
@@ -167,6 +170,34 @@ export default function SearchResultsScreen() {
             <Chip label={fr.search.clearFilters} onPress={() => setFilters({ ...emptyFilters, query: filters.query, sort: filters.sort === 'distance' ? 'relevance' : filters.sort })} testID="clear-filters" />
           ) : null}
         </ScrollView>
+        {showDetails ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.chips}
+            style={styles.subBar}
+            keyboardShouldPersistTaps="handled"
+            accessibilityLabel={fr.search.subcategoriesLabel(category.label)}
+            testID="subcategory-row"
+          >
+            {subcategories.length > 0 ? (
+              <>
+                <Chip label={fr.search.allOfCategory} selected={filters.subcategoryId === null} onPress={() => setFilters({ subcategoryId: null })} testID="sub-all" />
+                {subcategories.map((s) => (
+                  <Chip key={s.id} label={s.label} selected={filters.subcategoryId === s.id} onPress={() => setFilters({ subcategoryId: filters.subcategoryId === s.id ? null : s.id })} testID={`sub-${s.slug}`} />
+                ))}
+              </>
+            ) : null}
+            {category.audience ? (
+              <>
+                {subcategories.length > 0 ? <View style={styles.subSeparator} /> : null}
+                {(['women', 'men'] as const).map((a) => (
+                  <Chip key={a} label={fr.post.audiences[a]} selected={filters.audience === a} onPress={() => setFilters({ audience: filters.audience === a ? null : a })} testID={`audience-${a}`} />
+                ))}
+              </>
+            ) : null}
+          </ScrollView>
+        ) : null}
       </View>
 
       {results.isPending ? (
@@ -231,7 +262,9 @@ const styles = StyleSheet.create({
   top: { paddingHorizontal: spacing.screen },
   bar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   chipsBar: { flexGrow: 0, marginTop: spacing.md, marginHorizontal: -spacing.screen },
-  chips: { gap: spacing.sm, paddingHorizontal: spacing.screen },
+  chips: { gap: spacing.sm, paddingHorizontal: spacing.screen, alignItems: 'center' },
+  subBar: { flexGrow: 0, marginTop: spacing.sm, marginHorizontal: -spacing.screen },
+  subSeparator: { width: 1, height: 20, backgroundColor: colors.border, marginHorizontal: spacing.xs },
   list: { paddingHorizontal: spacing.screen, paddingTop: spacing.md },
   row: { gap: spacing.md },
   cell: { flex: 1, maxWidth: '50%', marginBottom: spacing.lg, paddingRight: 0 },

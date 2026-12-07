@@ -1,7 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useUserId } from '@/features/auth/AuthProvider';
-import { createPost, deletePost, fetchAllowance, fetchCategories, fetchMyPosts, fetchPost, fetchShopBySlug, fetchShopPosts, fetchShowcaseAllowance, type PostInput, setPostStatus, updatePost } from '@/features/posts/api';
+import {
+  createPost,
+  deletePost,
+  fetchAllowance,
+  fetchCategories,
+  fetchMyPosts,
+  fetchSubcategories,
+  fetchPost,
+  fetchShopBySlug,
+  fetchShopPosts,
+  fetchShowcaseAllowance,
+  type PostInput,
+  setPostStatus,
+  updatePost,
+} from '@/features/posts/api';
 import type { PostStatus } from '@/lib/database.types';
 import { queryKeys } from '@/lib/queryClient';
 
@@ -17,6 +31,11 @@ export function useShowcaseAllowance() {
 
 export function useCategories() {
   return useQuery({ queryKey: queryKeys.categories, queryFn: fetchCategories, staleTime: 60 * 60_000 });
+}
+
+/** All the sub-categories, loaded once; `subcategoriesOf` picks those of one category. */
+export function useSubcategories() {
+  return useQuery({ queryKey: queryKeys.subcategories, queryFn: fetchSubcategories, staleTime: 60 * 60_000 });
 }
 
 export function useMyPosts() {

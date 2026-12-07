@@ -17,6 +17,8 @@ export async function searchPosts(filters: SearchFilters, place: Place, radiusKm
   const { data, error } = await supabase.rpc('search_posts', {
     ...(filters.query.trim() ? { p_query: filters.query.trim() } : {}),
     ...(filters.categoryId !== null ? { p_category_id: filters.categoryId } : {}),
+    ...(filters.subcategoryId !== null ? { p_subcategory_id: filters.subcategoryId } : {}),
+    ...(filters.audience ? { p_audience: filters.audience } : {}),
     ...(filters.type ? { p_type: filters.type } : {}),
     ...(filters.group ? { p_types: groupTypes(filters.group)! } : {}),
     ...(filters.priceMinCents !== null ? { p_price_min: filters.priceMinCents } : {}),

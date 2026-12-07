@@ -511,6 +511,17 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Google dans Expo Go : sur le réseau local, l'adresse de retour d'Expo Go contient une adresse IP (`exp://192.168.x.x:8081/...`), que Supabase refuse toujours, même avec `exp://**` dans la liste ; il renvoie alors vers `bizz://`, qu'Expo Go ne sait pas ouvrir (« Safari ne peut pas ouvrir la page », ou une page Google qui charge sans fin). Sur iPhone, l'app utilise donc `exp://127.0.0.1:8081/--/auth/callback` dans Expo Go : Supabase accepte cette adresse locale, et la fenêtre de connexion d'iOS ne regarde que le début `exp://`. Sur Android dans Expo Go, lancer `npm run go:tunnel`. Les vraies versions de l'app (TestFlight, stores) utilisent `bizz://auth/callback` et ne sont pas concernées.
 - Reste à faire par le propriétaire : activer Google (identifiants OAuth créés dans Google Cloud, gratuit) et Apple (compte Apple Developer) dans Supabase.
 
+## Sous-catégories (2026-12-07)
+
+- Demande : des sous-catégories utiles et parmi les plus recherchées, par exemple dans la mode « Baskets », « Survêtements », et homme ou femme. 128 sous-catégories au total, de 3 à 10 par catégorie, choisies d'après ce que proposent Leboncoin, Vinted, Planity et les sites de services entre particuliers, et rangées des plus recherchées aux moins recherchées. « Autre » n'en a pas (migration 0054).
+- Homme et femme ne sont pas des sous-catégories : c'est un choix à part, « Pour : Femme, Homme, Mixte », proposé seulement pour la mode et les bijoux. Sinon il aurait fallu doubler chaque sous-catégorie (« Baskets homme », « Baskets femme »).
+- Les deux choix sont facultatifs, pour ne pas ralentir la publication. Une annonce sans sous-catégorie reste trouvable par sa catégorie et par ses mots.
+- À la publication, ils apparaissent sous la catégorie une fois celle-ci choisie (« Précise », « Pour »). Changer de catégorie les efface.
+- Dans les résultats d'une catégorie, une rangée « Tout, Baskets, Chaussures… » puis « Femme, Homme » filtre les annonces. « Femme » montre aussi les annonces mixtes, « Homme » aussi.
+- Sur la page d'une annonce, la ligne Catégorie devient « Mode et sneakers · Baskets · Mixte ».
+- Les annonces de démo sont rangées dans leur sous-catégorie quand il y en a une évidente (`sub` et `aud` dans `scripts/demo/archetypes.json`).
+- Une app installée avant cette version publie sans sous-catégorie et garde celle d'une annonce qu'elle modifie.
+
 ## Catégories Snack et Restaurants (2026-12-07)
 
 - Deux catégories ajoutées juste après « Plats et traiteur » : « Snack et fast-food » (icône burger) et « Restaurants » (icône fourchette et couteau), migration 0053. Quatre boutiques de démo y publient (16 annonces, photos libres de droits CC0, logos dessinés pour Bizz) : Chez Nabil Snack (Vénissieux) et Le Wrap du Quartier (Villeurbanne) en snack, Le Petit Bouchon de Sam et Saveurs d'Assia (Lyon) en restaurant. Elles n'ont pas de compte Instagram renseigné, pour ne pas pointer vers un vrai compte.

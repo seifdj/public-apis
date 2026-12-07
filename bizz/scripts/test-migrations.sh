@@ -202,7 +202,7 @@ do $$ begin
   assert (select count(*) from public.get_my_profile()) = 1, 'get_my_profile returns exactly one row';
   assert (select count(*) from public.cities) = 48, 'cities readable (3 communes + 45 arrondissements)';
   assert (select count(*) from public.categories) >= 10, 'categories readable';
-  assert (select count(*) from public.categories where is_active) = 25, 'categories of 0049 and 0053';
+  assert (select count(*) from public.categories where is_active and parent_id is null) = 25, 'categories of 0049 and 0053';
   assert not exists (select 1 from public.categories where is_active and icon not in ('cupcake', 'pot', 'burger', 'cutlery', 'nail-polish', 'hair-dryer', 'stones', 'sneaker', 'ring', 'yarn', 'plant', 'headphones', 'book', 'baby-bottle', 'paw', 'spray', 'drill', 'truck', 'board', 'camera', 'balloons', 'car', 'ball', 'key', 'box')), 'every category icon is drawn in src/ui/categoryIcons.tsx';
   assert (select count(*) from public.app_settings where key like 'pricing.%') = 5, 'pricing settings readable';
   assert (select count(*) from public.app_settings where key like 'moderation.%') = 0, 'moderation settings hidden';
@@ -572,7 +572,71 @@ do $$ declare v_id uuid; begin
   v_id := public.create_post(public.test_post_payload('Veste vintage', array['00000000-0000-0000-0000-000000000004/a.jpg']));
   assert v_id is not null, 'without SMS, a seller with no verified phone can publish';
 end $$;
+-- 0054: sub-categories and « pour qui »
 reset role;
+delete from public.posts where author_id = '00000000-0000-0000-0000-000000000004';
+delete from public.daily_post_usage where user_id = '00000000-0000-0000-0000-000000000004';
+do $$ begin
+  assert (select count(*) from public.categories c join public.categories p on p.id = c.parent_id where p.slug = 'fashion') >= 8, 'fashion has sub-categories';
+  assert not exists (select 1 from public.categories c join public.categories p on p.id = c.parent_id where p.slug = 'other'), '« Autre » has none';
+  assert not exists (select 1 from public.categories c join public.categories p on p.id = c.parent_id where p.parent_id is not null), 'two levels only';
+  assert (select audience from public.categories where slug = 'fashion') and not (select audience from public.categories where slug = 'food'), 'audience on fashion only (and jewelry)';
+end $$;
+create function public.test_cat(p_slug text) returns smallint language sql stable as $f$ select id from public.categories where slug = p_slug $f$;
+grant execute on function public.test_cat(text) to authenticated;
+set role authenticated;
+select public.test_expect_error($q$select public.create_post(public.test_post_payload('Air Force 1', array['00000000-0000-0000-0000-000000000004/a.jpg'],
+  jsonb_build_object('category_id', public.test_cat('fashion-sneakers'))))$q$, 'INVALID_CATEGORY');
+select public.test_expect_error($q$select public.create_post(public.test_post_payload('Air Force 1', array['00000000-0000-0000-0000-000000000004/a.jpg'],
+  jsonb_build_object('category_id', public.test_cat('fashion'), 'subcategory_id', public.test_cat('hair-braids'))))$q$, 'INVALID_SUBCATEGORY');
+select public.test_expect_error($q$select public.create_post(public.test_post_payload('Layer cake', array['00000000-0000-0000-0000-000000000004/a.jpg'],
+  '{"audience": "women"}'))$q$, 'INVALID_POST_AUDIENCE');
+select public.test_expect_error($q$select public.create_post(public.test_post_payload('Air Force 1', array['00000000-0000-0000-0000-000000000004/a.jpg'],
+  jsonb_build_object('category_id', public.test_cat('fashion'), 'audience', 'kids')))$q$, 'INVALID_POST_AUDIENCE');
+do $$ declare v_id uuid; v public.posts; begin
+  v_id := public.create_post(public.test_post_payload('Air Force 1 blanches', array['00000000-0000-0000-0000-000000000004/a.jpg'],
+            jsonb_build_object('category_id', public.test_cat('fashion'), 'subcategory_id', public.test_cat('fashion-sneakers'), 'audience', 'men')));
+  select * into v from public.posts where id = v_id;
+  assert v.subcategory_id = public.test_cat('fashion-sneakers') and v.audience = 'men', 'sub-category and audience saved';
+  -- an older app that does not send them keeps them
+  perform public.update_post(v_id, public.test_post_payload('Air Force 1 blanches T43', array['00000000-0000-0000-0000-000000000004/a.jpg'],
+            jsonb_build_object('category_id', public.test_cat('fashion'))));
+  select * into v from public.posts where id = v_id;
+  assert v.subcategory_id = public.test_cat('fashion-sneakers') and v.audience = 'men', 'kept when not sent';
+  -- explicitly cleared
+  perform public.update_post(v_id, public.test_post_payload('Air Force 1 blanches T43', array['00000000-0000-0000-0000-000000000004/a.jpg'],
+            jsonb_build_object('category_id', public.test_cat('fashion'), 'subcategory_id', null, 'audience', null)));
+  select * into v from public.posts where id = v_id;
+  assert v.subcategory_id is null and v.audience is null, 'cleared when sent empty';
+  perform public.update_post(v_id, public.test_post_payload('Air Force 1 blanches T43', array['00000000-0000-0000-0000-000000000004/a.jpg'],
+            jsonb_build_object('category_id', public.test_cat('fashion'), 'subcategory_id', public.test_cat('fashion-sneakers'), 'audience', 'unisex')));
+  -- a new category drops them when the app does not send them
+  perform public.update_post(v_id, public.test_post_payload('Air Force 1 blanches T43', array['00000000-0000-0000-0000-000000000004/a.jpg'],
+            jsonb_build_object('category_id', public.test_cat('sport'))));
+  select * into v from public.posts where id = v_id;
+  assert v.subcategory_id is null and v.audience is null, 'dropped with a new category';
+  perform public.update_post(v_id, public.test_post_payload('Air Force 1 blanches T43', array['00000000-0000-0000-0000-000000000004/a.jpg'],
+            jsonb_build_object('category_id', public.test_cat('fashion'), 'subcategory_id', public.test_cat('fashion-sneakers'), 'audience', 'unisex')));
+  insert into public.test_ids values ('sneakers', v_id);
+end $$;
+reset role;
+update public.posts set visibility = 'visible', status = 'available', expires_at = now() + interval '7 days' where id = (select v from public.test_ids where k = 'sneakers');
+set role authenticated;
+do $$ declare v_id uuid := (select v from public.test_ids where k = 'sneakers'); begin
+  assert exists (select 1 from public.search_posts(p_subcategory_id => public.test_cat('fashion-sneakers')) r where r.id = v_id), 'sub-category filter';
+  assert not exists (select 1 from public.search_posts(p_subcategory_id => public.test_cat('fashion-tracksuits')) r where r.id = v_id), 'other sub-category';
+  assert exists (select 1 from public.search_posts(p_audience => 'women') r where r.id = v_id), 'unisex shows for women';
+  assert exists (select 1 from public.search_posts(p_query => 'basket') r where r.id = v_id), 'found by its sub-category name';
+end $$;
+reset role;
+update public.posts set audience = 'men' where id = (select v from public.test_ids where k = 'sneakers');
+set role authenticated;
+do $$ begin
+  assert not exists (select 1 from public.search_posts(p_audience => 'women') r where r.id = (select v from public.test_ids where k = 'sneakers')), 'men only: not for women';
+end $$;
+reset role;
+delete from public.test_ids where k = 'sneakers';
+drop function public.test_cat(text);
 delete from public.posts where author_id = '00000000-0000-0000-0000-000000000004';
 
 -- 12. Step 4: follows, likes, saves, feed, drops, views, reports, blocking.

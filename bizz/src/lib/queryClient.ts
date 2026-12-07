@@ -31,4 +31,5 @@ export const queryKeys = {
   notifications: ['notifications'] as const,
   settings: ['settings'] as const,
   categories: ['categories'] as const,
+  subcategories: ['subcategories'] as const,
 } as const;

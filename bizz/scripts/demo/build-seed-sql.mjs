@@ -20,9 +20,9 @@ create temp table _demo_shops (idx int, slug text, name text, owner_name text, b
 insert into _demo_shops values
 ${shops.map((s, i) => `  (${i + 1}, ${q(s.slug)}, ${q(s.name)}, ${q(s.owner)}, ${q(s.bio)}, ${q(s.insee)}, ${q(s.instagram)}, ${arr(s.arch, 'int[]')})`).join(',\n')};
 
-create temp table _demo_arch (id int, cat text, type text, title text, price int, descr text, tags text[]) on commit drop;
+create temp table _demo_arch (id int, cat text, sub text, aud text, type text, title text, price int, descr text, tags text[]) on commit drop;
 insert into _demo_arch values
-${archetypes.map((a) => `  (${a.id}, ${q(a.cat)}, ${q(a.type)}, ${q(a.title)}, ${a.price ?? 'null'}, ${q(a.desc)}, ${arr(a.tags, 'text[]')})`).join(',\n')};
+${archetypes.map((a) => `  (${a.id}, ${q(a.cat)}, ${q(a.sub)}, ${q(a.aud)}, ${q(a.type)}, ${q(a.title)}, ${a.price ?? 'null'}, ${q(a.desc)}, ${arr(a.tags, 'text[]')})`).join(',\n')};
 
 do $$ begin
   if (select count(*) from _demo_shops s join public.cities c on c.insee_code = s.insee) <> (select count(*) from _demo_shops) then
@@ -53,23 +53,30 @@ on conflict (owner_id) do nothing;
 -- 3. Posts: 5 per shop, spread over the last 20 days, a few reserved and sold
 create temp table _demo_posts on commit drop as
 select md5('bizz-demo-post-' || s.slug || '-' || u.k)::uuid as id, md5('bizz-demo-shop-' || s.slug)::uuid as shop_id, md5('bizz-demo-' || s.slug)::uuid as author_id,
-       a.id as arch_id, ((s.idx - 1) * 5 + u.k)::int as n, a.type, a.title, a.descr, a.tags, a.price, cat.id as category_id, c.id as city_id, c.location
+       a.id as arch_id, ((s.idx - 1) * 5 + u.k)::int as n, a.type, a.title, a.descr, a.tags, a.price, cat.id as category_id,
+       sub.id as subcategory_id, a.aud::public.audience as audience, c.id as city_id, c.location
   from _demo_shops s
   cross join lateral unnest(s.arch) with ordinality as u(arch_id, k)
   join _demo_arch a on a.id = u.arch_id
   join public.categories cat on cat.slug = a.cat
+  left join public.categories sub on sub.slug = a.sub and sub.parent_id = cat.id
   join public.cities c on c.insee_code = s.insee;
 
-insert into public.posts (id, shop_id, author_id, type, title, description, hashtags, price_mode, price_cents, category_id, city_id, location, status, published_at, bumped_at, expires_at)
+insert into public.posts (id, shop_id, author_id, type, title, description, hashtags, price_mode, price_cents, category_id, subcategory_id, audience, city_id, location, status, published_at, bumped_at, expires_at)
 select id, shop_id, author_id, type::public.post_type, title, descr, tags,
        case when price is null then 'on_quote' else 'fixed' end::public.price_mode,
        case when price is null then null else (round(price * (0.9 + ((n * 7) % 26) / 100.0) / 50.0) * 50)::int end,
-       category_id, city_id, location,
+       category_id, subcategory_id, audience, city_id, location,
        (case when n % 15 = 7 then 'reserved' when n % 15 = 11 then 'sold' else 'available' end)::public.post_status,
        now() - make_interval(hours => (n * 37) % 480 + 1), now() - make_interval(hours => (n * 37) % 480 + 1),
        now() - make_interval(hours => (n * 37) % 480 + 1) + interval '60 days'
   from _demo_posts
 on conflict (id) do nothing;
+
+-- posts seeded before the sub-categories (0054) get theirs
+update public.posts p set subcategory_id = d.subcategory_id, audience = d.audience
+  from _demo_posts d
+ where p.id = d.id and p.subcategory_id is null and p.audience is null and (d.subcategory_id is not null or d.audience is not null);
 
 insert into public.post_media (post_id, kind, position, storage_path, width, height)
 select p.id, 'image', (v - 1)::smallint,
