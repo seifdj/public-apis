@@ -117,6 +117,8 @@ export const tintAt = (index: number): string => tints[((index % tints.length) +
 export const categoryTints: Record<string, string> = {
   food: '#FFE4D8',
   traiteur: '#FFEBC7',
+  snack: '#FFE6B3',
+  restaurant: '#F3E6DA',
   hair: '#EDE6FF',
   beauty: '#FBD5EA',
   wellness: '#DDF2E6',

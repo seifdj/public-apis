@@ -1074,6 +1074,7 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 ## 7.34 Catégories refaites (migrations 0049 et 0050)
 
 - 23 catégories actives, construites à partir des catégories de Leboncoin, Vinted, Etsy, Planity, Treatwell, Yoojo, AlloVoisins, StarOfService et Superprof. Ajoutées : `traiteur`, `wellness`, `jewelry`, `culture`, `pets`, `cleaning`, `moving`, `lessons`, `creative`. Renommées : `food` (Pâtisserie et douceurs), `hair`, `home`, `tech`, `services` (Bricolage et travaux), `events`, `vehicles`.
+- 0053 (2026-12-07) : 25 catégories actives. Ajoutées juste après `traiteur` : `snack` (Snack et fast-food, icône `burger`) et `restaurant` (Restaurants, icône `cutlery`) ; les suivantes descendent de deux places.
 - Les lignes existantes gardent leur id : aucune annonce ne change de catégorie, sauf quelques annonces de démo (comptes `demo…@bizz.test`) déplacées vers une catégorie plus juste.
 - `categories.icon` contient désormais une clé de `src/ui/categoryIcons.tsx` (`cupcake`, `pot`, `nail-polish`…). Les anciens noms Lucide restent compris par l'app.
 

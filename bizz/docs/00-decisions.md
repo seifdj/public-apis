@@ -510,3 +510,9 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Ce que ça change : un vendeur n'est plus identifié par son numéro. La modération avant publication et le signalement restent les protections contre les faux vendeurs.
 - Google dans Expo Go : sur le réseau local, l'adresse de retour d'Expo Go contient une adresse IP (`exp://192.168.x.x:8081/...`), que Supabase refuse toujours, même avec `exp://**` dans la liste ; il renvoie alors vers `bizz://`, qu'Expo Go ne sait pas ouvrir (« Safari ne peut pas ouvrir la page », ou une page Google qui charge sans fin). Sur iPhone, l'app utilise donc `exp://127.0.0.1:8081/--/auth/callback` dans Expo Go : Supabase accepte cette adresse locale, et la fenêtre de connexion d'iOS ne regarde que le début `exp://`. Sur Android dans Expo Go, lancer `npm run go:tunnel`. Les vraies versions de l'app (TestFlight, stores) utilisent `bizz://auth/callback` et ne sont pas concernées.
 - Reste à faire par le propriétaire : activer Google (identifiants OAuth créés dans Google Cloud, gratuit) et Apple (compte Apple Developer) dans Supabase.
+
+## Catégories Snack et Restaurants (2026-12-07)
+
+- Deux catégories ajoutées juste après « Plats et traiteur » : « Snack et fast-food » (icône burger) et « Restaurants » (icône fourchette et couteau), migration 0053. Elles sont vides au départ : aucune boutique de démo n'y publie.
+- Les règles des « Produits et services encadrés » des conditions d'utilisation (hygiène alimentaire) s'appliquent à ces annonces comme aux plats faits maison.
+- Une app déjà installée avant cette version affiche une boîte à la place des deux nouvelles icônes, jusqu'à sa mise à jour.

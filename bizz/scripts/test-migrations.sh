@@ -202,8 +202,8 @@ do $$ begin
   assert (select count(*) from public.get_my_profile()) = 1, 'get_my_profile returns exactly one row';
   assert (select count(*) from public.cities) = 48, 'cities readable (3 communes + 45 arrondissements)';
   assert (select count(*) from public.categories) >= 10, 'categories readable';
-  assert (select count(*) from public.categories where is_active) = 23, 'categories of 0049';
-  assert not exists (select 1 from public.categories where is_active and icon not in ('cupcake', 'pot', 'nail-polish', 'hair-dryer', 'stones', 'sneaker', 'ring', 'yarn', 'plant', 'headphones', 'book', 'baby-bottle', 'paw', 'spray', 'drill', 'truck', 'board', 'camera', 'balloons', 'car', 'ball', 'key', 'box')), 'every category icon is drawn in src/ui/categoryIcons.tsx';
+  assert (select count(*) from public.categories where is_active) = 25, 'categories of 0049 and 0053';
+  assert not exists (select 1 from public.categories where is_active and icon not in ('cupcake', 'pot', 'burger', 'cutlery', 'nail-polish', 'hair-dryer', 'stones', 'sneaker', 'ring', 'yarn', 'plant', 'headphones', 'book', 'baby-bottle', 'paw', 'spray', 'drill', 'truck', 'board', 'camera', 'balloons', 'car', 'ball', 'key', 'box')), 'every category icon is drawn in src/ui/categoryIcons.tsx';
   assert (select count(*) from public.app_settings where key like 'pricing.%') = 5, 'pricing settings readable';
   assert (select count(*) from public.app_settings where key like 'moderation.%') = 0, 'moderation settings hidden';
   assert (select count(*) from public.banned_keywords) = 0, 'banned keywords must be hidden from clients';
