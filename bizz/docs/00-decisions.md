@@ -346,7 +346,7 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Une publication validée reste en ligne 7 jours, puis expire (elle était en ligne 60 jours). Le réglage admin « Durée de vie d'une publication » accepte de 1 à 7 jours : la base refuse plus long, quel que soit l'écran.
 - Les publications déjà en ligne gardent au plus 7 jours à partir du 2026-12-05 : aucune n'a disparu d'un coup. Les articles de vitrine n'expirent toujours pas.
 - Une publication expirée garde sa vidéo 30 jours, comme avant.
-- Les 150 publications de démo sont renouvelées pour 7 jours chaque nuit (pg_cron `bizz-renew-demo-posts`, 3 h 17 UTC, migration 0040), pour que le fil reste rempli pendant les tests. Seuls les comptes de démo (`demo…@bizz.test`) sont concernés ; une fois supprimés avant le lancement, la tâche ne fait plus rien.
+- Les publications de démo sont renouvelées pour 7 jours chaque nuit (pg_cron `bizz-renew-demo-posts`, 3 h 17 UTC, migration 0040), pour que le fil reste rempli pendant les tests. Seuls les comptes de démo (`demo…@bizz.test`) sont concernés ; une fois supprimés avant le lancement, la tâche ne fait plus rien.
 
 ### Design, deuxième passe (2026-12-05)
 
@@ -513,6 +513,6 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 
 ## Catégories Snack et Restaurants (2026-12-07)
 
-- Deux catégories ajoutées juste après « Plats et traiteur » : « Snack et fast-food » (icône burger) et « Restaurants » (icône fourchette et couteau), migration 0053. Elles sont vides au départ : aucune boutique de démo n'y publie.
+- Deux catégories ajoutées juste après « Plats et traiteur » : « Snack et fast-food » (icône burger) et « Restaurants » (icône fourchette et couteau), migration 0053. Quatre boutiques de démo y publient (16 annonces, photos libres de droits CC0, logos dessinés pour Bizz) : Chez Nabil Snack (Vénissieux) et Le Wrap du Quartier (Villeurbanne) en snack, Le Petit Bouchon de Sam et Saveurs d'Assia (Lyon) en restaurant. Elles n'ont pas de compte Instagram renseigné, pour ne pas pointer vers un vrai compte.
 - Les règles des « Produits et services encadrés » des conditions d'utilisation (hygiène alimentaire) s'appliquent à ces annonces comme aux plats faits maison.
 - Une app déjà installée avant cette version affiche une boîte à la place des deux nouvelles icônes, jusqu'à sa mise à jour.

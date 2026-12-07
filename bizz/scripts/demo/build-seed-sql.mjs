@@ -1,5 +1,5 @@
 // Builds supabase/seed/demo.sql from shops.json and archetypes.json:
-// 30 demo shops and 150 posts in several cities. Usage: node scripts/demo/build-seed-sql.mjs
+// 34 demo shops and 166 posts in several cities. Usage: node scripts/demo/build-seed-sql.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -44,8 +44,9 @@ update public.profiles p
  where p.id = md5('bizz-demo-' || s.slug)::uuid;
 
 -- 2. Shops (no Founder badge: it is kept for real sellers)
-insert into public.shops (id, owner_id, slug, name, bio, city_id, location, instagram, created_at)
-select md5('bizz-demo-shop-' || s.slug)::uuid, md5('bizz-demo-' || s.slug)::uuid, s.slug, s.name, s.bio, c.id, c.location, s.instagram, now() - interval '30 days'
+insert into public.shops (id, owner_id, slug, name, bio, city_id, location, instagram, offer_types, created_at)
+select md5('bizz-demo-shop-' || s.slug)::uuid, md5('bizz-demo-' || s.slug)::uuid, s.slug, s.name, s.bio, c.id, c.location, s.instagram,
+       (select private.clean_offer_types(array_agg(a.type::public.post_type)) from _demo_arch a where a.id = any(s.arch)), now() - interval '30 days'
   from _demo_shops s join public.cities c on c.insee_code = s.insee
 on conflict (owner_id) do nothing;
 

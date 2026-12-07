@@ -28,5 +28,9 @@
   {"slug": "auto_clean_69", "name": "Auto Clean 69", "owner": "Rayan", "bio": "Nettoyage auto à domicile, intérieur et extérieur.", "insee": "69259", "instagram": "autoclean69", "arch": [35, 36, 29, 31, 42]},
   {"slug": "mini_monde_lille", "name": "Mini Monde", "owner": "Pauline", "bio": "Jouets en bois et puériculture d'occasion.", "insee": "59350", "instagram": "minimonde.lille", "arch": [28, 27, 42, 3, 20]},
   {"slug": "studio_photo_tlse", "name": "Studio Photo Tlse", "owner": "Nassim", "bio": "Photographe événementiel. Mariages, baptêmes, portraits.", "insee": "31555", "instagram": "studio.photo.tlse", "arch": [33, 34, 32, 19, 8]},
-  {"slug": "fit_shop_marseille", "name": "Fit Shop Marseille", "owner": "Samir", "bio": "Matériel de sport d'occasion et coaching.", "insee": "13055", "instagram": "fitshop.marseille", "arch": [40, 41, 36, 25, 14]}
+  {"slug": "fit_shop_marseille", "name": "Fit Shop Marseille", "owner": "Samir", "bio": "Matériel de sport d'occasion et coaching.", "insee": "13055", "instagram": "fitshop.marseille", "arch": [40, 41, 36, 25, 14]},
+  {"slug": "chez_nabil_snack", "name": "Chez Nabil Snack", "owner": "Nabil", "bio": "Burgers smashés, wraps et box à partager. Ouvert tous les jours de 11 h à 23 h, commande par message.", "insee": "69259", "instagram": null, "arch": [43, 45, 46, 44]},
+  {"slug": "wrap_du_quartier", "name": "Le Wrap du Quartier", "owner": "Inès", "bio": "Wraps et burgers faits minute près du métro. Formule étudiant le midi.", "insee": "69266", "instagram": null, "arch": [44, 45, 43, 46]},
+  {"slug": "petit_bouchon_sam", "name": "Le Petit Bouchon de Sam", "owner": "Samuel", "bio": "Cuisine de bistrot lyonnaise, plat du jour fait maison. Salle de 40 couverts à privatiser.", "insee": "69123", "instagram": null, "arch": [48, 47, 49, 50]},
+  {"slug": "saveurs_assia", "name": "Saveurs d'Assia", "owner": "Assia", "bio": "Cuisine maison du Maghreb : grillades, couscous le vendredi, plateaux pour vos événements.", "insee": "69123", "instagram": null, "arch": [48, 50, 47, 49]}
 ]

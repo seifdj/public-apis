@@ -57,7 +57,7 @@ Reste à faire dans le dashboard :
 
 ### Données de démo
 
-30 boutiques et 150 publications dans 12 villes sont chargées sur le projet (`supabase/seed/demo.sql`). Les comptes de démo ne peuvent pas se connecter. Les visuels sont des illustrations générées, à remplacer par de vraies photos si besoin.
+34 boutiques et 166 publications dans 12 villes sont chargées sur le projet (`supabase/seed/demo.sql`). Les comptes de démo ne peuvent pas se connecter. Les visuels sont surtout de vraies photos libres de droits (CC0, liste dans `scripts/demo/real-photos.json`), les autres des illustrations générées.
 
 ```bash
 node scripts/demo/build-seed-sql.mjs                      # régénère supabase/seed/demo.sql depuis shops.json et archetypes.json

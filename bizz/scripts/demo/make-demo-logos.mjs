@@ -96,6 +96,23 @@ const planet = (c, orbit) =>
   `<g transform="rotate(-20 50 50)"><ellipse cx="50" cy="50" rx="48" ry="14" fill="none" stroke="${orbit}" stroke-width="6"/><circle cx="50" cy="50" r="29" fill="${c}"/><path d="M2 50A48 14 0 0 0 98 50" fill="none" stroke="${orbit}" stroke-width="6"/></g>`;
 const lens = (c, cut, glint) =>
   `<circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="36" fill="${cut}"/><circle cx="50" cy="50" r="26" fill="${c}"/><circle cx="50" cy="50" r="11" fill="${cut}"/><circle cx="62" cy="38" r="5" fill="${glint}"/>`;
+const burger = (bun, leaf, patty, seed) =>
+  `<path d="M8 44C8 20 28 8 50 8S92 20 92 44Z" fill="${bun}"/>` +
+  [
+    [32, 22],
+    [50, 17],
+    [68, 22],
+    [40, 33],
+    [60, 33],
+  ]
+    .map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="3.500" ry="2" fill="${seed}"/>`)
+    .join('') +
+  `<path d="M6 48H94V54L86 58L77 53L68 58L59 53L50 58L41 53L32 58L23 53L14 58L6 54Z" fill="${leaf}"/><rect x="6" y="60" width="88" height="14" rx="7" fill="${patty}"/><path d="M8 78H92V80A12 12 0 0 1 80 92H20A12 12 0 0 1 8 80Z" fill="${bun}"/>`;
+const wrapRoll = (c, leaf, tomato, paper) =>
+  `<g transform="rotate(-24 50 50)"><path d="M22 30Q30 6 38 22Q44 2 52 20Q60 0 66 22Q74 6 78 30Z" fill="${leaf}"/><circle cx="40" cy="26" r="6" fill="${tomato}"/><circle cx="62" cy="25" r="5" fill="${tomato}"/><rect x="22" y="24" width="56" height="72" rx="10" fill="${c}"/><path d="M22 54L36 60L50 54L64 60L78 54V86A10 10 0 0 1 68 96H32A10 10 0 0 1 22 86Z" fill="${paper}"/></g>`;
+const cloche = (c) => `<circle cx="50" cy="20" r="6" fill="${c}"/><path d="M12 72A38 38 0 0 1 88 72Z" fill="${c}"/><rect x="4" y="76" width="92" height="9" rx="4.500" fill="${c}"/>`;
+const tajine = (lid, base, line) =>
+  `<circle cx="50" cy="9" r="7" fill="${lid}"/><path d="M45 14H55C58 40 72 58 88 70H12C28 58 42 40 45 14Z" fill="${lid}"/><path d="M30 56H70M38 42H62" stroke="${line}" stroke-width="3" stroke-linecap="round"/><path d="M4 74H96C94 86 78 94 50 94S6 86 4 74Z" fill="${base}"/>`;
 const confetti = (colors) =>
   [
     [96, 150, 20],
@@ -112,7 +129,7 @@ const confetti = (colors) =>
     .map(([x, y, r], i) => `<rect x="${x - 8}" y="${y - 4}" width="16" height="8" rx="2" fill="${colors[i % colors.length]}" transform="rotate(${r} ${x} ${y})"/>`)
     .join('');
 
-// ---- the 30 logos ----
+// ---- the 34 logos ----
 const logos = {
   sweetcakes_lyon: () =>
     bg('#FBD9E0') + ring(214, '#C2185B', 3) + at(cupcake('#C2185B', '#E8507F', '#FBD9E0'), 256, 142, 112) + t('Sweet Cakes', 322, F.pacifico, 74, '#C2185B') + t('LYON', 376, F.mont, 26, '#7A1239', { w: 700, ls: 14 }),
@@ -276,6 +293,34 @@ const logos = {
     at(star('#FFFFFF'), 396, 110, 20),
   studio_photo_tlse: () =>
     bg('#111111') + at(lens('#FFFFFF', '#111111', '#FFC83D'), 256, 172, 172) + t('STUDIO PHOTO', 334, F.mont, 39, '#FFFFFF', { w: 800, ls: 5 }) + t('TLSE', 388, F.grotesk, 34, '#FFC83D', { w: 700, ls: 18, x: 265 }),
+  chez_nabil_snack: () =>
+    bg('#FFC233') +
+    ring(214, '#111111', 3) +
+    at(burger('#C8691E', '#3FA34D', '#4A2412', '#FFE7B8'), 256, 150, 150) +
+    t('CHEZ NABIL', 324, F.anton, 76, '#111111', { ls: 3 }) +
+    t('SNACK · VÉNISSIEUX', 368, F.mont, 20, '#111111', { w: 800, ls: 6 }),
+  wrap_du_quartier: () =>
+    bg('#1F6B45') +
+    at(wrapRoll('#F2D29B', '#7BC043', '#E5484D', '#FFFFFF'), 256, 150, 140) +
+    t('Le Wrap', 298, F.lobster, 84, '#FFFFFF') +
+    t('DU QUARTIER', 344, F.mont, 26, '#D7FF3E', { w: 800, ls: 8 }) +
+    t('VILLEURBANNE', 384, F.mont, 18, '#FFFFFF', { w: 600, ls: 8 }),
+  petit_bouchon_sam: () =>
+    bg('#F6EFE4') +
+    ring(214, '#A3242F', 3) +
+    ring(204, '#A3242F', 1) +
+    at(cloche('#A3242F'), 256, 140, 110) +
+    t('Le Petit Bouchon', 266, F.playfair, 46, '#2B1A14', { w: 700, i: true }) +
+    t('de Sam', 330, F.playfair, 56, '#A3242F', { w: 700, i: true }) +
+    line(206, 356, 306, '#2B1A14', 1.5) +
+    t('LYON', 392, F.mont, 20, '#2B1A14', { w: 600, ls: 14 }),
+  saveurs_assia: () =>
+    bg('#0F4C5C') +
+    ring(214, '#E9B949', 2) +
+    at(tajine('#E07A3F', '#E9B949', '#0F4C5C'), 256, 146, 126) +
+    t('Saveurs', 288, F.dmserif, 70, '#FFFFFF') +
+    t('d’Assia', 350, F.dmserif, 58, '#E9B949') +
+    t('CUISINE MAISON · LYON', 394, F.mont, 17, '#FFFFFF', { w: 600, ls: 5 }),
   fit_shop_marseille: () =>
     bg('#E5202B') +
     at(dumbbell('#FFFFFF'), 256, 96, 78) +

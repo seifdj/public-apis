@@ -120,6 +120,22 @@
     {
       "shop": "fit_shop_marseille",
       "file": "logo-fit_shop_marseille.png"
+    },
+    {
+      "shop": "chez_nabil_snack",
+      "file": "logo-chez_nabil_snack.png"
+    },
+    {
+      "shop": "wrap_du_quartier",
+      "file": "logo-wrap_du_quartier.png"
+    },
+    {
+      "shop": "petit_bouchon_sam",
+      "file": "logo-petit_bouchon_sam.png"
+    },
+    {
+      "shop": "saveurs_assia",
+      "file": "logo-saveurs_assia.png"
     }
   ]
 }

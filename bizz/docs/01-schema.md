@@ -1088,7 +1088,7 @@ Les migrations font foi. Différences avec le texte ci-dessus :
 
 `supabase/seed.sql` + script `scripts/seed-demo.ts` (images libres de droits via Unsplash, téléchargées une fois dans Storage) :
 - 4 comptes de test : client, prestataire, modérateur (zone : département 69), admin. Connexion par numéros de test Supabase (`+33600000001` à `04`), avec un code choisi dans le dashboard et jamais écrit dans le dépôt. Le code `123456` ne sert qu'en local (`supabase/config.toml`). Les comptes modérateur et admin de test sont supprimés avant le lancement.
-- 30 boutiques réparties sur Lyon, Paris, Marseille, Lille, Bordeaux, Nantes, Toulouse, Villeurbanne.
-- 150 publications sur 20 catégories, prix réalistes, 10 en `reserved`, 10 en `sold`, 5 avec boost `featured_24h`.
+- 34 boutiques réparties sur Lyon, Paris, Marseille, Lille, Bordeaux, Nantes, Toulouse, Villeurbanne, dont 2 snacks (Vénissieux, Villeurbanne) et 2 restaurants (Lyon) ajoutés le 2026-12-07.
+- 166 publications sur 16 catégories, prix réalistes, 10 en `reserved`, 10 en `sold`, 5 avec boost `featured_24h`.
 - 20 conversations, 40 messages, 15 avis, 8 signalements ouverts, 3 actions de modération.
 - `cities` : les ~35 000 communes depuis le fichier officiel (un script de chargement, pas un seed à la main).
