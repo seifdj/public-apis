@@ -10,7 +10,7 @@ Tout ce qu'il faut saisir dans App Store Connect et la Google Play Console, prê
 | Adresse web de la politique de confidentialité et de la suppression de compte | Apple et Google exigent une URL publique. Les pages sont prêtes dans `web-links/public/` (`confidentialite.html`, `cgu.html`, `suppression-compte.html`) : il reste à les mettre en ligne (le site `web-links` sur Vercel, gratuit). Elles restent marquées « Version provisoire » tant que l'identité de l'éditeur manque. | Toi pour l'hébergement |
 | Adresse e-mail de contact | Demandée par les deux stores et dans la politique de confidentialité. `contact@getbizz.fr` n'existe pas tant que le domaine n'est pas acheté. | Toi |
 | Identité de l'éditeur (nom, adresse) | Mentions obligatoires de la politique de confidentialité et des CGU, et fiche vendeur des stores. À écrire dans `src/config/legal.ts`. | Toi |
-| Projet EAS (`eas init`) | Sans lui, pas de notifications push ni de build. | Toi (gratuit) |
+| Projet EAS (`eas init`) | Sans lui, pas de notifications push ni de build. Marche à suivre complète, jusqu'à TestFlight : `docs/07-testflight.md`. | Toi (gratuit) |
 | Connexion Apple et Google activée dans Supabase | Sans SMS (décision du 2026-12-07), c'est la seule façon de s'inscrire. Google : identifiants OAuth à créer dans Google Cloud (gratuit). Apple : identifiant de l'app `fr.bizz.app`, demande le compte Apple Developer. | Toi |
 | Achats intégrés | Tant qu'ils ne sont pas branchés, la fiche ne doit pas parler de Bizz+ ni de crédits payants (Apple refuse une fonction annoncée mais absente). | Étape 9 |
 
