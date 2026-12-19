@@ -197,7 +197,8 @@ export const fr = {
   },
   openShop: {
     title: 'Ouvre ta boutique',
-    subtitle: 'Ta vitrine sur Bizz. Tu pourras tout modifier ensuite.'.replace('Bizz', APP_NAME),
+    subtitle: 'Deux infos suffisent pour commencer.',
+    laterNote: 'Photo, bio, livraison, paiement et réseaux : tu les ajouteras ensuite depuis l’onglet Boutique.',
     name: 'Nom de la boutique',
     namePlaceholder: 'Sweet Cakes Lyon',
     bio: 'Bio',
