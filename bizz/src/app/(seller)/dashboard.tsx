@@ -13,13 +13,14 @@ import { useDashboard } from '@/features/seller/hooks';
 import { ViewsChart } from '@/features/seller/ViewsChart';
 import { fr } from '@/i18n/fr';
 import { publicUrl } from '@/lib/media';
-import { colors, fontScale, radius, spacing } from '@/theme/theme';
-import { Avatar, CutShape, EmptyState, formatPrice, GlassCard, IconButton, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
-import { LayoutGrid, Search } from '@/ui/icons';
+import { colors, fontScale, radius, spacing, washes } from '@/theme/theme';
+import { Appear, Avatar, CutShape, EmptyState, formatPrice, GlassCard, IconButton, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
+import { Eye, type Icon, LayoutGrid, MessageCircle, Search, Users } from '@/ui/icons';
 
-function Stat({ value, label, hint, testID }: { value: string; label: string; hint?: string | null; testID?: string }) {
+function Stat({ icon: StatIcon, tint, value, label, hint, testID }: { icon: Icon; tint: string; value: string; label: string; hint?: string | null; testID?: string }) {
   return (
-    <GlassCard style={styles.stat} padding={spacing.md} color={colors.soft} testID={testID}>
+    <GlassCard style={styles.stat} padding={spacing.md} color={tint} testID={testID}>
+      <StatIcon color={colors.text} size={20} strokeWidth={2.2} />
       <Text variant="h1">{value}</Text>
       <Text variant="label">{label}</Text>
       {hint ? (
@@ -131,16 +132,18 @@ export default function DashboardScreen() {
         </PressableScale>
       ) : null}
 
-      <View style={styles.stats}>
-        <Stat testID="stat-views" value={String(stats?.views_7d ?? 0)} label={fr.seller.statsViews} hint={viewsTrend ? fr.seller.vsLastWeek(viewsTrend) : null} />
-        <Stat testID="stat-messages" value={String(stats?.messages_7d ?? 0)} label={fr.seller.statsMessages} />
+      <Appear index={1} style={styles.stats}>
+        <Stat icon={Eye} tint={washes.peach} testID="stat-views" value={String(stats?.views_7d ?? 0)} label={fr.seller.statsViews} hint={viewsTrend ? fr.seller.vsLastWeek(viewsTrend) : null} />
+        <Stat icon={MessageCircle} tint={washes.lilac} testID="stat-messages" value={String(stats?.messages_7d ?? 0)} label={fr.seller.statsMessages} />
         <Stat
+          icon={Users}
+          tint={washes.lime}
           testID="stat-followers"
           value={String(stats?.followers ?? shop?.followers_count ?? 0)}
           label={fr.seller.statsFollowers}
           hint={stats && stats.new_followers_7d > 0 ? fr.seller.gained(stats.new_followers_7d) : null}
         />
-      </View>
+      </Appear>
 
       {stats ? (
         <GlassCard style={styles.block}>
@@ -173,7 +176,7 @@ export default function DashboardScreen() {
         </GlassCard>
       ) : stats ? (
         // no extra "Publier" here: the quota card above and the + of the tab bar already offer it
-        <EmptyState icon={<LayoutGrid color={colors.primary} size={28} />} title={fr.seller.noPosts.title} description={fr.seller.noPosts.body} />
+        <EmptyState icon={<LayoutGrid color={colors.primary} size={28} />} tint={washes.sun} title={fr.seller.noPosts.title} description={fr.seller.noPosts.body} />
       ) : null}
     </Screen>
   );

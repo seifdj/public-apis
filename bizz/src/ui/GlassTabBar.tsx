@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
   labelOn: { fontFamily: fonts.bodyBold },
   iconWrap: { width: 52, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   // open tab: a soft pill behind its icon
-  iconOn: { backgroundColor: colors.soft },
+  iconOn: { backgroundColor: colors.highlight },
   iconOnDark: { backgroundColor: colors.onInkFill },
   center: { width: 76, alignItems: 'center', justifyContent: 'center' },
   // the one filled button of the bar: an orange disc

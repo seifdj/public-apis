@@ -9,6 +9,10 @@
  * Refined on 2026-12-05 ("glow up"), same identity: extra-bold titles with tight tracking, round pill
  * buttons, softer and larger corners, layered soft shadows instead of hairlines alone, a floating
  * tab bar look, and the orange main action lit by its own glow.
+ *
+ * Livened up on 2026-12-19 ("plus vivant"), same identity: the places that have no photo (stat tiles,
+ * icon badges, empty screens, initials) take a soft wash of colour instead of grey, the open tab sits on
+ * lime, and blocks come in one after the other.
  */
 export const colors = {
   /** Ink: main action colour (buttons, selected chips, active icons). */
@@ -106,8 +110,23 @@ export const shopThemes = {
 export type ShopTheme = keyof typeof shopThemes;
 export const shopThemeColor = (key: string | null | undefined): string => shopThemes[(key ?? 'orange') as ShopTheme] ?? shopThemes.orange;
 
-/** Neutral backdrops for empty photos, initials and category tiles. The pastel tints of the previous look are gone: colour comes from photos. */
-export const tints = ['#ECECE9', '#E4E4E0', '#F3F3F1', '#ECECE9', '#E4E4E0', '#F3F3F1'] as const;
+/**
+ * Soft washes: the colour of the places that have no photo. Pale versions of the shop colours, ink text and
+ * icons on all of them (13:1 or more).
+ */
+export const washes = {
+  peach: '#FFE4D8',
+  sun: '#FFF1C2',
+  lime: '#EEFBB8',
+  mint: '#D9F7EC',
+  sky: '#DDF3FF',
+  lilac: '#EDE6FF',
+  pink: '#FBD5EA',
+} as const;
+export type Wash = keyof typeof washes;
+
+/** Backdrops for initials and tiles that come in a row: one wash after the other. */
+export const tints = [washes.peach, washes.lilac, washes.mint, washes.sun, washes.sky, washes.pink] as const;
 export const tintAt = (index: number): string => tints[((index % tints.length) + tints.length) % tints.length]!;
 
 /**
@@ -296,5 +315,5 @@ export const motion = {
   appear: { duration: 420, stagger: 60, distance: 16 },
 } as const;
 
-export const theme = { colors, tints, categoryTints, fonts, typography, fontScale, spacing, radius, cut, sizes, shadows, gradients, blur, motion } as const;
+export const theme = { colors, tints, washes, categoryTints, fonts, typography, fontScale, spacing, radius, cut, sizes, shadows, gradients, blur, motion } as const;
 export type Theme = typeof theme;

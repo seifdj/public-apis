@@ -10,7 +10,7 @@ import { useNotifications } from '@/features/notifications/hooks';
 import { useAlerts } from '@/features/search/hooks';
 import { useFollowedShops, useSavedPosts } from '@/features/social/hooks';
 import { fr } from '@/i18n/fr';
-import { colors, tints, sizes, spacing } from '@/theme/theme';
+import { colors, tintAt, tints, sizes, spacing, washes } from '@/theme/theme';
 import { Appear, Avatar, CutShape, Ember, GlassCard, ListRow, PillButton, PressableScale, Screen, Text } from '@/ui';
 import { Ban, Bell, Bookmark, type Icon, Inbox, MapPin, Store } from '@/ui/icons';
 
@@ -18,7 +18,7 @@ import { Ban, Bell, Bookmark, type Icon, Inbox, MapPin, Store } from '@/ui/icons
 function Tile({ index, icon: TileIcon, value, label, onPress, testID }: { index: number; icon: Icon; value: number | undefined; label: string; onPress: () => void; testID: string }) {
   return (
     <PressableScale accessibilityRole="button" accessibilityLabel={`${label}, ${value ?? 0}`} onPress={onPress} pressedScale={0.95} style={styles.tile} testID={testID}>
-      <CutShape color={colors.soft} cut="md" />
+      <CutShape color={tintAt(index)} cut="md" />
       <TileIcon color={colors.text} size={20} strokeWidth={2.2} />
       <Text variant="h1">{value ?? '–'}</Text>
       <Text variant="label" numberOfLines={1}>
@@ -103,11 +103,12 @@ export default function ProfileScreen() {
           <ListRow
             first
             icon={<Inbox color={colors.primary} size={20} />}
+            tint={washes.sky}
             label={fr.notifications.title}
             value={unreadNotifications > 0 ? String(unreadNotifications) : undefined}
             onPress={() => router.push('/notifications')}
           />
-          <ListRow icon={<Ban color={colors.primary} size={20} />} label={fr.library.blocked} onPress={() => router.push('/blocked')} />
+          <ListRow icon={<Ban color={colors.primary} size={20} />} tint={washes.pink} label={fr.library.blocked} onPress={() => router.push('/blocked')} />
         </GlassCard>
 
         <View style={styles.block}>

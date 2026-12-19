@@ -1,5 +1,7 @@
 import { type Href, useRouter } from 'expo-router';
+import { useEffect } from 'react';
 import { Pressable, Share, StyleSheet, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { AccountMenu } from '@/features/account/AccountMenu';
 import { formatCity } from '@/features/account/CityPicker';
@@ -10,12 +12,27 @@ import { useShowcaseAllowance } from '@/features/posts/hooks';
 import { fr } from '@/i18n/fr';
 import { shopLink } from '@/lib/links';
 import { type ShopGap, shopCompletion } from '@/lib/shopCompletion';
-import { colors, radius, spacing } from '@/theme/theme';
-import { Avatar, GlassCard, ListRow, PillButton, Screen, StatusBadge, Text } from '@/ui';
+import { colors, cut, radius, shopThemeColor, spacing, washes } from '@/theme/theme';
+import { Appear, Avatar, GlassCard, ListRow, PillButton, Screen, StatusBadge, Text } from '@/ui';
 import { Eye, Gift, LayoutGrid, Pencil, Share2, Sparkles, Star, Truck } from '@/ui/icons';
 
 /** Where the seller fills in what the shop page still misses. */
 const GAP_ROUTE: Record<ShopGap, Href> = { avatar: '/shop-edit', bio: '/shop-edit', links: '/shop-edit', cover: '/shop-studio', payment: '/shop-delivery' };
+
+/** How complete the shop page is: an orange bar that fills up once, when the screen opens. */
+function CompletionBar({ percent }: { percent: number }) {
+  const still = useReducedMotion();
+  const shown = useSharedValue(still ? percent : 0);
+  useEffect(() => {
+    shown.set(withDelay(250, withTiming(percent, { duration: 700, easing: Easing.out(Easing.cubic) })));
+  }, [percent, shown]);
+  const animated = useAnimatedStyle(() => ({ width: `${shown.get()}%` }));
+  return (
+    <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: percent }}>
+      <Animated.View style={[styles.fill, animated]} />
+    </View>
+  );
+}
 
 /**
  * Onglet « Boutique » du vendeur : la carte de la boutique (voir ma page, partager), ce qu'il lui manque
@@ -42,14 +59,16 @@ export default function ShopScreen() {
     <Screen withTabBar>
       <Text variant="h1">{fr.nav.shop}</Text>
 
-      <GlassCard size="xl" style={styles.block} color={colors.soft}>
+      <Appear style={[styles.block, styles.card, { backgroundColor: shopThemeColor(shop.theme) }]}>
+        <View style={[styles.disc, styles.discTop]} />
+        <View style={[styles.disc, styles.discBottom]} />
         <View style={styles.identity}>
           <Avatar name={shop.name} uri={shop.avatar_url} size={64} />
           <View style={styles.flex}>
             <Text variant="h2" numberOfLines={2}>
               {shop.name}
             </Text>
-            <Text variant="caption" tone="secondary" numberOfLines={1}>
+            <Text variant="caption" numberOfLines={1}>
               {[`@${shop.slug}`, city ? formatCity(city) : null].filter(Boolean).join(' · ')}
             </Text>
             <View style={styles.badges}>
@@ -67,7 +86,7 @@ export default function ShopScreen() {
           <PillButton label={fr.shop.viewPage} icon={<Eye color={colors.textOnPrimary} size={16} />} onPress={() => openPage()} style={styles.flex} testID="shop-view" />
           <PillButton label={fr.shop.shareShort} variant="light" icon={<Share2 color={colors.text} size={16} />} onPress={share} style={styles.flex} testID="shop-share" />
         </View>
-      </GlassCard>
+      </Appear>
 
       {gap ? (
         <GlassCard style={styles.block} testID="shop-completion">
@@ -81,9 +100,7 @@ export default function ShopScreen() {
               </Text>
             </Pressable>
           </View>
-          <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: percent }}>
-            <View style={[styles.fill, { width: `${percent}%` }]} />
-          </View>
+          <CompletionBar percent={percent} />
           <Text variant="caption" tone="secondary">
             {fr.shop.missing(fr.shop.missingItems[gap])}
           </Text>
@@ -94,11 +111,12 @@ export default function ShopScreen() {
         <Text variant="label" tone="secondary">
           {fr.shop.manage}
         </Text>
-        <ListRow first icon={<Pencil color={colors.primary} size={20} />} label={fr.shop.editTitle} hint={fr.shop.infoHint} onPress={() => router.push('/shop-edit')} testID="shop-edit" />
-        <ListRow icon={<Truck color={colors.primary} size={20} />} label={fr.shop.deliveryTitle} hint={fr.shop.deliveryHint} onPress={() => router.push('/shop-delivery')} testID="shop-delivery" />
-        <ListRow icon={<Sparkles color={colors.primary} size={20} />} label={fr.studio.entry} hint={fr.studio.entryHint} onPress={() => router.push('/shop-studio')} testID="shop-studio-entry" />
+        <ListRow first icon={<Pencil color={colors.primary} size={20} />} tint={washes.peach} label={fr.shop.editTitle} hint={fr.shop.infoHint} onPress={() => router.push('/shop-edit')} testID="shop-edit" />
+        <ListRow icon={<Truck color={colors.primary} size={20} />} tint={washes.sky} label={fr.shop.deliveryTitle} hint={fr.shop.deliveryHint} onPress={() => router.push('/shop-delivery')} testID="shop-delivery" />
+        <ListRow icon={<Sparkles color={colors.primary} size={20} />} tint={washes.lilac} label={fr.studio.entry} hint={fr.studio.entryHint} onPress={() => router.push('/shop-studio')} testID="shop-studio-entry" />
         <ListRow
           icon={<LayoutGrid color={colors.primary} size={20} />}
+          tint={washes.lime}
           label={fr.showcase.mine}
           hint={allowance ? fr.showcase.count(allowance.used, allowance.max) : undefined}
           onPress={() => router.push('/(seller)/posts')}
@@ -106,12 +124,13 @@ export default function ShopScreen() {
         />
         <ListRow
           icon={<Star color={colors.primary} size={20} />}
+          tint={washes.sun}
           label={fr.shop.reviewsRow}
           hint={rated ? fr.shop.reviewsHint(shop.rating_count, average) : fr.shop.noReviews}
           onPress={() => openPage('reviews')}
           testID="shop-reviews"
         />
-        <ListRow icon={<Gift color={colors.primary} size={20} />} label={fr.referral.title} hint={fr.shop.referralHint} onPress={() => router.push('/referral')} testID="referral-open" />
+        <ListRow icon={<Gift color={colors.primary} size={20} />} tint={washes.pink} label={fr.referral.title} hint={fr.shop.referralHint} onPress={() => router.push('/referral')} testID="referral-open" />
       </GlassCard>
 
       <View style={styles.block}>
@@ -133,6 +152,11 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
   completeHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   link: { textDecorationLine: 'underline' },
-  track: { height: 6, borderRadius: 3, backgroundColor: colors.tile, marginVertical: spacing.sm, overflow: 'hidden' },
-  fill: { height: 6, borderRadius: 3, backgroundColor: colors.text },
+  track: { height: 8, borderRadius: 4, backgroundColor: colors.tile, marginVertical: spacing.sm, overflow: 'hidden' },
+  fill: { height: 8, borderRadius: 4, backgroundColor: colors.accent },
+  card: { borderRadius: cut.xl, padding: spacing.lg, overflow: 'hidden' },
+  // the same soft light discs as the cover of the shop page
+  disc: { position: 'absolute', borderRadius: 999, backgroundColor: colors.discStrong },
+  discTop: { width: 180, height: 180, right: -50, top: -60 },
+  discBottom: { width: 140, height: 140, left: -30, bottom: -70, backgroundColor: colors.discSoft },
 });
