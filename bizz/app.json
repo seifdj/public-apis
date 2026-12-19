@@ -80,6 +80,12 @@
       "output": "single",
       "bundler": "metro",
       "favicon": "./assets/images/favicon.png"
+    },
+    "owner": "seifdj",
+    "extra": {
+      "eas": {
+        "projectId": "c246db9e-5111-4339-ae95-e2a76caff91b"
+      }
     }
   }
 }
