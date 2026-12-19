@@ -15,7 +15,7 @@ export function resetCountdown(nextReset: string, now = Date.now()): string {
 export function quotaHeadline(a: PostAllowance): { title: string; body: string } {
   const freeLeft = Math.max(0, a.freeDaily - a.usedToday);
   if (freeLeft > 0) return { title: fr.quota.freeLeft(freeLeft), body: fr.quota.resetsAtMidnight };
-  if (a.credits > 0) return { title: fr.quota.credits(a.credits), body: fr.quota.creditsLeft(a.credits) };
+  if (a.credits > 0) return { title: fr.quota.credits(a.credits), body: fr.quota.creditsLeft };
   return { title: fr.quota.freeUsed, body: resetCountdown(a.nextReset) };
 }
 

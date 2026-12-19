@@ -30,7 +30,7 @@ import { useSearchStore } from '@/store/search';
 import { useUiStore } from '@/store/ui';
 import { colors, fontScale, spacing } from '@/theme/theme';
 import { EmptyState, IconButton, Text, Wordmark } from '@/ui';
-import { Bell, Compass, Heart } from '@/ui/icons';
+import { Bell, Bookmark, Compass } from '@/ui/icons';
 
 const TABS: FeedTab[] = ['for_you', 'following', 'nearby'];
 /** How many category shortcuts the home shows before « Tout voir ». */
@@ -129,7 +129,7 @@ export default function HomeScreen() {
       <View style={styles.top}>
         <Wordmark size={26} />
         <View style={styles.topActions}>
-          <IconButton variant="plain" size={44} label={fr.feed.favorites} icon={<Heart color={colors.text} size={24} />} onPress={() => router.push('/favorites')} testID="home-favorites" />
+          <IconButton variant="plain" size={44} label={fr.feed.favorites} icon={<Bookmark color={colors.text} size={24} />} onPress={() => router.push('/favorites')} testID="home-favorites" />
           <View>
             <IconButton variant="plain" size={44} label={fr.feed.notifications(unread)} icon={<Bell color={colors.text} size={24} />} onPress={() => router.push('/notifications')} testID="home-notifications" />
             {unread > 0 ? <View pointerEvents="none" style={styles.unread} /> : null}

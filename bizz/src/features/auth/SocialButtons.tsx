@@ -76,7 +76,18 @@ export function SocialButtons({ main = false }: { main?: boolean }) {
           onPress={() => run('apple')}
         />
       ) : null}
-      {showGoogle ? <PillButton label={fr.auth.google} variant="ghost" size="lg" fullWidth loading={busy === 'google'} disabled={busy !== null} onPress={() => run('google')} testID="auth-google" /> : null}
+      {showGoogle ? (
+        <PillButton
+          label={fr.auth.google}
+          variant={main ? (showApple ? 'secondary' : 'primary') : 'ghost'}
+          size="lg"
+          fullWidth
+          loading={busy === 'google'}
+          disabled={busy !== null}
+          onPress={() => run('google')}
+          testID="auth-google"
+        />
+      ) : null}
       {error ? (
         <Text variant="caption" tone="danger" align="center" accessibilityLiveRegion="polite">
           {error}

@@ -12,7 +12,7 @@ import { useFollowedShops, useSavedPosts } from '@/features/social/hooks';
 import { fr } from '@/i18n/fr';
 import { colors, tints, sizes, spacing } from '@/theme/theme';
 import { Appear, Avatar, CutShape, Ember, GlassCard, ListRow, PillButton, PressableScale, Screen, Text } from '@/ui';
-import { Ban, Bell, Bookmark, Heart, type Icon, Inbox, MapPin, Store } from '@/ui/icons';
+import { Ban, Bell, Bookmark, type Icon, Inbox, MapPin, Store } from '@/ui/icons';
 
 /** One of the three shortcuts under the header: a number, what it counts, and where it leads. */
 function Tile({ index, icon: TileIcon, value, label, onPress, testID }: { index: number; icon: Icon; value: number | undefined; label: string; onPress: () => void; testID: string }) {
@@ -67,7 +67,7 @@ export default function ProfileScreen() {
         </View>
         <View style={styles.tiles}>
           <Tile index={0} icon={Bookmark} value={saved?.length} label={fr.profile.tiles.saved} onPress={() => router.push('/favorites')} testID="profile-saved" />
-          <Tile index={2} icon={Heart} value={followed?.length} label={fr.profile.tiles.following} onPress={() => router.push('/favorites?section=shops')} testID="profile-following" />
+          <Tile index={2} icon={Store} value={followed?.length} label={fr.profile.tiles.following} onPress={() => router.push('/favorites?section=shops')} testID="profile-following" />
           <Tile index={4} icon={Bell} value={alerts?.length} label={fr.profile.tiles.alerts} onPress={() => router.push('/alerts')} testID="profile-alerts" />
         </View>
       </Appear>

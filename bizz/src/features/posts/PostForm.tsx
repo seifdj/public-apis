@@ -180,7 +180,7 @@ export function PostForm({ initial, types = [...OFFER_TYPES], submitLabel, onSub
         />
         <View style={styles.quote}>
           <Text variant="body" tone="secondary">
-            {fr.post.onQuote}
+            {fr.post.onQuoteToggle}
           </Text>
           <Toggle
             accessibilityLabel={fr.post.onQuote}

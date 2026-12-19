@@ -131,7 +131,14 @@ export function ConversationList({ side }: { side: Side }) {
       ) : all.length > 0 && list.length === 0 ? (
         <EmptyState icon={<MessageCircle color={colors.primary} size={28} />} title={filter === 'toReply' ? fr.messages.emptyToReply : fr.messages.emptyReplied} />
       ) : list.length === 0 ? (
-        <EmptyState icon={<MessageCircle color={colors.primary} size={28} />} title={query.isError ? fr.errors.network : empty.title} description={query.isError ? undefined : empty.body} />
+        <EmptyState
+          icon={<MessageCircle color={colors.primary} size={28} />}
+          title={query.isError ? fr.errors.network : empty.title}
+          description={query.isError ? undefined : empty.body}
+          // a client with no message yet: one tap back to the publications
+          actionLabel={side === 'client' && !query.isError ? fr.library.explore : undefined}
+          onAction={() => router.push('/feed')}
+        />
       ) : (
         <GlassCard padding={spacing.md} testID="conversation-list">
           {list.map((c, i) => (
