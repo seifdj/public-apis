@@ -70,6 +70,7 @@ function Navigator({ state, staff, isAdmin }: { state: ReturnType<typeof useGate
         <Stack.Screen name="post/[id]/edit" />
         <Stack.Screen name="shop/[slug]" />
         <Stack.Screen name="shop-edit" />
+        <Stack.Screen name="shop-delivery" />
         <Stack.Screen name="shop-studio" />
         <Stack.Screen name="blocked" />
         <Stack.Screen name="search-results" />

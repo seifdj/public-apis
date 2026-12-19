@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { AtSign, Sparkles } from '@/ui/icons';
+import { AtSign, Sparkles, Truck } from '@/ui/icons';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
@@ -7,8 +7,6 @@ import { AvatarPicker } from '@/features/account/AvatarPicker';
 import { type CityLite, uploadAvatar } from '@/features/account/api';
 import { CityPicker } from '@/features/account/CityPicker';
 import { OfferTypesField } from '@/features/account/OfferTypesField';
-import { DeliveryFields } from '@/features/delivery/DeliveryFields';
-import { PaymentFields } from '@/features/delivery/PaymentFields';
 import { useCity, useInvalidateAccount, useMyShop } from '@/features/account/hooks';
 import { useUserId } from '@/features/auth/AuthProvider';
 import type { ShopLinkRow } from '@/features/links/api';
@@ -17,7 +15,6 @@ import { linkFieldError, ShopLinkField } from '@/features/links/ShopLinkField';
 import { updateShop } from '@/features/posts/api';
 import { fr } from '@/i18n/fr';
 import type { Shop } from '@/lib/database.types';
-import { cleanPaymentMethods, draftFromShop, hasHandover, toDeliveryPatch } from '@/lib/delivery';
 import { toUserMessage } from '@/lib/errors';
 import { cleanOfferTypes } from '@/lib/offer';
 import { normalizeLink } from '@/lib/shopLink';
@@ -40,13 +37,11 @@ function ShopEditForm({ shop, shopCity, savedLink }: { shop: Shop; shopCity: Cit
   const [site, setSite] = useState(savedLink?.url ?? '');
   const setLink = useSetShopLink(shop.id);
   const [offerTypes, setOfferTypes] = useState(() => cleanOfferTypes(shop.offer_types));
-  const [delivery, setDelivery] = useState(() => draftFromShop(shop));
-  const [payments, setPayments] = useState(() => cleanPaymentMethods(shop.payment_methods));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handle = (set: (v: string) => void) => (t: string) => set(t.replace(/\s/g, '').replace(/^@+/, '').slice(0, 30));
-  const canSave = name.trim().length >= 2 && !!city && offerTypes.length > 0 && hasHandover(delivery) && linkFieldError(site) === null && !saving;
+  const canSave = name.trim().length >= 2 && !!city && offerTypes.length > 0 && linkFieldError(site) === null && !saving;
 
   const save = async () => {
     if (!canSave || !city || !userId) return;
@@ -64,8 +59,6 @@ function ShopEditForm({ shop, shopCity, savedLink }: { shop: Shop; shopCity: Cit
         snapchat: snapchat || null,
         tiktok: tiktok || null,
         whatsapp: whatsapp.replace(/[^\d+]/g, '') || null,
-        ...toDeliveryPatch(delivery),
-        payment_methods: payments,
         offer_types: offerTypes,
       });
       // the link goes through the server, which checks it before showing it
@@ -87,14 +80,6 @@ function ShopEditForm({ shop, shopCity, savedLink }: { shop: Shop; shopCity: Cit
       <TextField label={fr.openShop.bio} optional={fr.common.optional} value={bio} onChangeText={setBio} placeholder={fr.openShop.bioPlaceholder} maxLength={300} multiline testID="shop-bio" />
       <OfferTypesField value={offerTypes} onChange={setOfferTypes} error />
       <CityPicker label={fr.openShop.city} value={city} onChange={setCity} />
-      <DeliveryFields value={delivery} onChange={setDelivery} />
-      <PaymentFields value={payments} onChange={setPayments} />
-      <Text variant="h3" style={styles.links}>
-        {fr.shop.personalize}
-      </Text>
-      <GlassCard padding={spacing.md}>
-        <ListRow first icon={<Sparkles color={colors.primary} size={20} />} label={fr.studio.entry} hint={fr.studio.entryHint} onPress={() => router.push('/shop-studio')} testID="shop-studio-entry" />
-      </GlassCard>
       <Text variant="h3" style={styles.links}>
         {fr.openShop.links}
       </Text>
@@ -137,17 +122,21 @@ function ShopEditForm({ shop, shopCity, savedLink }: { shop: Shop; shopCity: Cit
         keyboardType="phone-pad"
       />
       <ShopLinkField value={site} onChange={setSite} saved={savedLink} />
+      <GlassCard padding={spacing.md}>
+        <ListRow first icon={<Truck color={colors.primary} size={20} />} label={fr.shop.deliveryTitle} hint={fr.shop.deliveryHint} onPress={() => router.push('/shop-delivery')} testID="shop-delivery-entry" />
+        <ListRow icon={<Sparkles color={colors.primary} size={20} />} label={fr.studio.entry} hint={fr.studio.entryHint} onPress={() => router.push('/shop-studio')} testID="shop-studio-entry" />
+      </GlassCard>
       {error ? (
         <Text variant="caption" tone="danger" align="center">
           {error}
         </Text>
       ) : null}
-      <PillButton label={fr.common.save} size="lg" fullWidth loading={saving} disabled={!canSave} onPress={save} testID="shop-save" />
+      <PillButton label={fr.common.save} variant="accent" size="lg" fullWidth loading={saving} disabled={!canSave} onPress={save} testID="shop-save" />
     </View>
   );
 }
 
-/** Modifier la boutique : nom, bio, photo, ville, livraison, réseaux. La page elle-même se personnalise dans le studio. */
+/** Infos et réseaux : nom, photo, bio, ce que la boutique propose, ville, réseaux et site. La remise et le paiement ont leur écran (« Remise et paiement »), la page se personnalise dans le studio. */
 export default function ShopEditScreen() {
   const shop = useMyShop();
   const city = useCity(shop.data?.city_id);

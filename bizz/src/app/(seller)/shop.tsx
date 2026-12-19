@@ -1,121 +1,119 @@
-import { useRouter } from 'expo-router';
-import { Image } from 'expo-image';
-import { Eye, MapPin, Pencil, Plus } from '@/ui/icons';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { type Href, useRouter } from 'expo-router';
+import { Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { AccountMenu } from '@/features/account/AccountMenu';
 import { formatCity } from '@/features/account/CityPicker';
 import { useCity, useMyProfile, useMyShop } from '@/features/account/hooks';
 import { ModeSwitchCard } from '@/features/account/ModeSwitchCard';
-import { useMyPosts, useShowcaseAllowance } from '@/features/posts/hooks';
-import { ReferralCard } from '@/features/referral/ReferralCard';
-import { coverUrl } from '@/features/posts/PostTile';
+import { useShopLink } from '@/features/links/hooks';
+import { useShowcaseAllowance } from '@/features/posts/hooks';
 import { fr } from '@/i18n/fr';
-import { colors, media, radius, sizes, spacing } from '@/theme/theme';
-import { Avatar, Chip, GlassCard, PillButton, Screen, StatusBadge, Text } from '@/ui';
+import { shopLink } from '@/lib/links';
+import { type ShopGap, shopCompletion } from '@/lib/shopCompletion';
+import { colors, radius, spacing } from '@/theme/theme';
+import { Avatar, GlassCard, ListRow, PillButton, Screen, StatusBadge, Text } from '@/ui';
+import { Eye, Gift, LayoutGrid, Pencil, Share2, Sparkles, Star, Truck } from '@/ui/icons';
 
-/** Seller "Boutique" tab: shop summary, public page and edit, the showcase (articles added without a publication), then the account settings. */
+/** Where the seller fills in what the shop page still misses. */
+const GAP_ROUTE: Record<ShopGap, Href> = { avatar: '/shop-edit', bio: '/shop-edit', links: '/shop-edit', cover: '/shop-studio', payment: '/shop-delivery' };
+
+/**
+ * Onglet « Boutique » du vendeur : la carte de la boutique (voir ma page, partager), ce qu'il lui manque
+ * pour être complète, le menu « Gérer ma boutique » (infos et réseaux, remise et paiement, personnaliser,
+ * vitrine, avis, parrainage), puis le compte.
+ */
 export default function ShopScreen() {
   const router = useRouter();
   const profile = useMyProfile().data;
   const shop = useMyShop().data;
   const city = useCity(shop?.city_id).data;
   const allowance = useShowcaseAllowance().data;
-  const showcase = (useMyPosts().data ?? []).filter((p) => p.is_showcase);
+  const site = useShopLink(shop?.id).data;
   if (!profile || !shop) return <Screen withTabBar>{null}</Screen>;
 
-  const links = [
-    shop.instagram ? `${fr.openShop.instagram} @${shop.instagram}` : null,
-    shop.snapchat ? `${fr.openShop.snapchat} @${shop.snapchat}` : null,
-    shop.tiktok ? `${fr.openShop.tiktok} @${shop.tiktok}` : null,
-    shop.whatsapp ? fr.openShop.whatsapp : null,
-  ].filter((l): l is string => l !== null);
+  const { percent, missing } = shopCompletion(shop, !!site?.url);
+  const gap = missing[0];
+  const rated = shop.rating_count > 0 && shop.rating_avg !== null;
+  const average = rated ? shop.rating_avg!.toFixed(1).replace('.', ',') : '';
+  const share = () => void Share.share({ message: `${fr.shop.shareText(shop.name, shop.slug, fr.common.appName)}\n${shopLink(shop.slug)}` }).catch(() => {});
+  const openPage = (tab?: 'reviews') => router.push({ pathname: '/shop/[slug]', params: tab ? { slug: shop.slug, tab } : { slug: shop.slug } });
 
   return (
     <Screen withTabBar>
       <Text variant="h1">{fr.nav.shop}</Text>
-      <GlassCard size="xl" style={styles.block}>
-        <View style={styles.center}>
-          <Avatar name={shop.name} uri={shop.avatar_url} size={sizes.avatarLg} />
-          <Text variant="h2" align="center">
-            {shop.name}
-          </Text>
-          <Text tone="secondary">@{shop.slug}</Text>
-          <View style={styles.row}>
-            {shop.is_founder ? <StatusBadge kind="founder" /> : null}
-            {city ? (
-              <View style={styles.city}>
-                <MapPin color={colors.textSecondary} size={14} />
-                <Text variant="caption" tone="secondary">
-                  {formatCity(city)}
-                </Text>
-              </View>
-            ) : null}
-          </View>
-          {shop.bio ? (
-            <Text align="center" tone="secondary">
-              {shop.bio}
+
+      <GlassCard size="xl" style={styles.block} color={colors.soft}>
+        <View style={styles.identity}>
+          <Avatar name={shop.name} uri={shop.avatar_url} size={64} />
+          <View style={styles.flex}>
+            <Text variant="h2" numberOfLines={2}>
+              {shop.name}
             </Text>
-          ) : null}
-        </View>
-        {links.length > 0 ? (
-          <View style={styles.links}>
-            {links.map((l) => (
-              <Chip key={l} label={l} />
-            ))}
+            <Text variant="caption" tone="secondary" numberOfLines={1}>
+              {[`@${shop.slug}`, city ? formatCity(city) : null].filter(Boolean).join(' · ')}
+            </Text>
+            <View style={styles.badges}>
+              {shop.is_founder ? <StatusBadge kind="founder" /> : null}
+              {rated ? (
+                <View style={styles.rating} testID="shop-rating">
+                  <Star color={colors.accent} fill={colors.accent} size={13} />
+                  <Text variant="label">{fr.shop.ratingShort(average, shop.rating_count)}</Text>
+                </View>
+              ) : null}
+            </View>
           </View>
-        ) : null}
+        </View>
         <View style={styles.actions}>
-          <PillButton
-            label={fr.shop.view}
-            variant="secondary"
-            icon={<Eye color={colors.primary} size={16} />}
-            onPress={() => router.push({ pathname: '/shop/[slug]', params: { slug: shop.slug } })}
-            style={styles.flex}
-            testID="shop-view"
-          />
-          <PillButton label={fr.post.edit} variant="secondary" icon={<Pencil color={colors.primary} size={16} />} onPress={() => router.push('/shop-edit')} style={styles.flex} testID="shop-edit" />
+          <PillButton label={fr.shop.viewPage} icon={<Eye color={colors.textOnPrimary} size={16} />} onPress={() => openPage()} style={styles.flex} testID="shop-view" />
+          <PillButton label={fr.shop.shareShort} variant="light" icon={<Share2 color={colors.text} size={16} />} onPress={share} style={styles.flex} testID="shop-share" />
         </View>
       </GlassCard>
-      <GlassCard style={styles.block} testID="my-showcase">
-        <View style={styles.showcaseHead}>
-          <Text variant="h3" style={styles.flex}>
-            {fr.showcase.mine}
-          </Text>
-          {allowance ? (
-            <Text variant="caption" tone="secondary" testID="my-showcase-count">
-              {fr.showcase.count(allowance.used, allowance.max)}
+
+      {gap ? (
+        <GlassCard style={styles.block} testID="shop-completion">
+          <View style={styles.completeHead}>
+            <Text variant="bodyStrong" style={styles.flex}>
+              {fr.shop.complete(percent)}
             </Text>
-          ) : null}
-        </View>
-        <Text variant="caption" tone="secondary">
-          {fr.showcase.explain}
+            <Pressable accessibilityRole="button" accessibilityLabel={`${fr.shop.add} ${fr.shop.missingItems[gap]}`} onPress={() => router.push(GAP_ROUTE[gap])} hitSlop={12} testID="shop-completion-add">
+              <Text variant="button" style={styles.link}>
+                {fr.shop.add}
+              </Text>
+            </Pressable>
+          </View>
+          <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: percent }}>
+            <View style={[styles.fill, { width: `${percent}%` }]} />
+          </View>
+          <Text variant="caption" tone="secondary">
+            {fr.shop.missing(fr.shop.missingItems[gap])}
+          </Text>
+        </GlassCard>
+      ) : null}
+
+      <GlassCard padding={spacing.lg} style={styles.block} testID="shop-menu">
+        <Text variant="label" tone="secondary">
+          {fr.shop.manage}
         </Text>
-        {showcase.length > 0 ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.thumbs} style={styles.thumbRow}>
-            {showcase.map((post) => {
-              const uri = coverUrl(post);
-              return (
-                <Pressable key={post.id} accessibilityRole="button" accessibilityLabel={post.title} onPress={() => router.push({ pathname: '/post/[id]', params: { id: post.id } })}>
-                  {uri ? <Image source={{ uri }} style={styles.thumb} contentFit="cover" transition={150} /> : <View style={styles.thumb} />}
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-        ) : null}
-        <PillButton
-          label={fr.showcase.addShort}
-          variant="accent"
-          fullWidth
-          icon={<Plus color={colors.textOnAccent} size={16} strokeWidth={2.8} />}
-          onPress={() => router.push({ pathname: '/publish', params: { to: 'showcase' } })}
-          style={styles.showcaseAdd}
-          testID="my-showcase-add"
+        <ListRow first icon={<Pencil color={colors.primary} size={20} />} label={fr.shop.editTitle} hint={fr.shop.infoHint} onPress={() => router.push('/shop-edit')} testID="shop-edit" />
+        <ListRow icon={<Truck color={colors.primary} size={20} />} label={fr.shop.deliveryTitle} hint={fr.shop.deliveryHint} onPress={() => router.push('/shop-delivery')} testID="shop-delivery" />
+        <ListRow icon={<Sparkles color={colors.primary} size={20} />} label={fr.studio.entry} hint={fr.studio.entryHint} onPress={() => router.push('/shop-studio')} testID="shop-studio-entry" />
+        <ListRow
+          icon={<LayoutGrid color={colors.primary} size={20} />}
+          label={fr.showcase.mine}
+          hint={allowance ? fr.showcase.count(allowance.used, allowance.max) : undefined}
+          onPress={() => router.push('/(seller)/posts')}
+          testID="shop-showcase"
         />
+        <ListRow
+          icon={<Star color={colors.primary} size={20} />}
+          label={fr.shop.reviewsRow}
+          hint={rated ? fr.shop.reviewsHint(shop.rating_count, average) : fr.shop.noReviews}
+          onPress={() => openPage('reviews')}
+          testID="shop-reviews"
+        />
+        <ListRow icon={<Gift color={colors.primary} size={20} />} label={fr.referral.title} hint={fr.shop.referralHint} onPress={() => router.push('/referral')} testID="referral-open" />
       </GlassCard>
-      <View style={styles.block}>
-        <ReferralCard />
-      </View>
+
       <View style={styles.block}>
         <ModeSwitchCard current="seller" />
       </View>
@@ -128,15 +126,13 @@ export default function ShopScreen() {
 
 const styles = StyleSheet.create({
   block: { marginTop: spacing.lg },
-  center: { alignItems: 'center', gap: spacing.xs },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginVertical: spacing.xs },
-  city: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm, marginTop: spacing.lg },
-  actions: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
   flex: { flex: 1 },
-  showcaseHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.xs },
-  thumbRow: { marginTop: spacing.md, flexGrow: 0 },
-  thumbs: { gap: spacing.sm },
-  thumb: { width: 54, height: 54 / media.aspect, borderRadius: radius.sm + 2, backgroundColor: colors.mutedSoft },
-  showcaseAdd: { marginTop: spacing.md },
+  identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  badges: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.xs },
+  rating: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.pill, backgroundColor: colors.surface },
+  actions: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
+  completeHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  link: { textDecorationLine: 'underline' },
+  track: { height: 6, borderRadius: 3, backgroundColor: colors.tile, marginVertical: spacing.sm, overflow: 'hidden' },
+  fill: { height: 6, borderRadius: 3, backgroundColor: colors.text },
 });

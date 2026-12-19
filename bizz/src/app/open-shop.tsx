@@ -82,7 +82,7 @@ export default function OpenShopScreen() {
               {fr.offer.needOne}
             </Text>
           ) : null}
-          <PillButton label={fr.openShop.submit} size="lg" fullWidth loading={submitting} disabled={!canSubmit} onPress={submit} testID="shop-submit" />
+          <PillButton label={fr.openShop.submit} variant="accent" size="lg" fullWidth loading={submitting} disabled={!canSubmit} onPress={submit} testID="shop-submit" />
           {fromSignUp ? <PillButton label={fr.common.later} variant="secondary" fullWidth onPress={later} testID="shop-later" /> : null}
         </>
       }

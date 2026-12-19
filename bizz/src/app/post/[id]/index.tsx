@@ -10,7 +10,7 @@ import { formatCity } from '@/features/account/CityPicker';
 import { useCity, useGate } from '@/features/account/hooks';
 import { useUserId } from '@/features/auth/AuthProvider';
 import { effectiveStatus } from '@/features/posts/api';
-import { useCategories, useDeletePost, usePost, useSetPostStatus, useSubcategories } from '@/features/posts/hooks';
+import { useCategories, useDeletePost, usePost, useRenewPost, useSetPostStatus, useSubcategories } from '@/features/posts/hooks';
 import { useMyDecisions } from '@/features/moderation/hooks';
 import { ShopRating } from '@/features/reviews/ShopRating';
 import { VideoPlayer } from '@/features/video/VideoPlayer';
@@ -61,6 +61,7 @@ export default function PostScreen() {
     : [];
   const setStatus = useSetPostStatus(id);
   const remove = useDeletePost(id);
+  const renew = useRenewPost();
   const [page, setPage] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -106,6 +107,12 @@ export default function PostScreen() {
     Alert.alert(post.is_showcase ? fr.showcase.deleteTitle : fr.post.deleteTitle, post.is_showcase ? fr.showcase.deleteBody : fr.post.deleteBody, [
       { text: fr.common.cancel, style: 'cancel' },
       { text: fr.post.delete, style: 'destructive', onPress: () => remove.mutate(undefined, { onSuccess: () => router.back(), onError: (e) => setError(toUserMessage(e)) }) },
+    ]);
+  // back online for a publication of the quota: the server checks and consumes it
+  const confirmRenew = () =>
+    Alert.alert(fr.myPosts.renewTitle, fr.myPosts.renewBody, [
+      { text: fr.common.cancel, style: 'cancel' },
+      { text: fr.myPosts.renewLong, onPress: () => renew.mutate(post.id, { onError: (e) => setError(toUserMessage(e)) }) },
     ]);
 
   return (
@@ -368,12 +375,15 @@ export default function PostScreen() {
           <Text variant="caption" tone="secondary">
             {post.is_showcase
               ? `${fr.showcase.addedOn(dateFormat.format(new Date(post.published_at)))} · ${fr.showcase.noExpiry}`
-              : `${fr.post.publishedOn(dateFormat.format(new Date(post.published_at)))} · ${fr.post.expiresOn(dateFormat.format(new Date(post.expires_at)))}`}
+              : `${fr.post.publishedOn(dateFormat.format(new Date(post.published_at)))} · ${(effectiveStatus(post) === 'expired' ? fr.myPosts.expiredOn : fr.post.expiresOn)(dateFormat.format(new Date(post.expires_at)))}`}
           </Text>
           {error ? (
             <Text variant="caption" tone="danger">
               {error}
             </Text>
+          ) : null}
+          {status === 'expired' && !post.is_showcase ? (
+            <PillButton label={fr.myPosts.renewLong} variant="accent" fullWidth loading={renew.isPending} onPress={confirmRenew} style={styles.renew} testID="post-renew" />
           ) : null}
           <View style={styles.actions}>
             <PillButton
@@ -449,4 +459,5 @@ const styles = StyleSheet.create({
   statLabel: { ...fontScale.s10 },
   statusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginVertical: spacing.md },
   actions: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
+  renew: { marginTop: spacing.md },
 });

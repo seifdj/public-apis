@@ -52,7 +52,7 @@ function AddTile({ onPress }: { onPress: () => void }) {
  * deux grandes cartes avec titre et prix (Bizz+). Le visiteur garde « Écrire » en bas de l'écran.
  */
 export default function ShopScreen() {
-  const { slug } = useLocalSearchParams<{ slug: string }>();
+  const { slug, tab: openTab } = useLocalSearchParams<{ slug: string; tab?: string }>();
   const router = useRouter();
   const userId = useUserId();
   const shopQuery = useShopBySlug(slug);
@@ -62,7 +62,8 @@ export default function ShopScreen() {
     .map((t) => fr.offer.types[t])
     .join(' · ');
   const posts = useShopPosts(shop?.id);
-  const [chosenTab, setChosenTab] = useState<Tab | null>(null);
+  // `?tab=reviews` opens the page on a tab (the seller's « Avis clients » row)
+  const [chosenTab, setChosenTab] = useState<Tab | null>(openTab === 'reviews' || openTab === 'posts' || openTab === 'showcase' ? openTab : null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [category, setCategory] = useState<number | null>(null);
   const categories = useCategories().data ?? [];

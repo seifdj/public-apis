@@ -1,13 +1,17 @@
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+
+import { useMyShop } from '@/features/account/hooks';
 
 import { useUserId } from '@/features/auth/AuthProvider';
 import type { Conversation, Side } from '@/features/messages/api';
 import { useConversations } from '@/features/messages/hooks';
 import { fr } from '@/i18n/fr';
-import { colors, spacing } from '@/theme/theme';
-import { Avatar, CutShape, EmptyState, GlassCard, PressableScale, Screen, Text } from '@/ui';
-import { MessageCircle } from '@/ui/icons';
+import { replySpeed } from '@/lib/replyTime';
+import { colors, fonts, radius, spacing } from '@/theme/theme';
+import { Avatar, Chip, CutShape, EmptyState, GlassCard, PressableScale, Screen, Text } from '@/ui';
+import { Clock, MessageCircle } from '@/ui/icons';
 
 const timeFormat = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
 const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
@@ -26,11 +30,20 @@ function preview(c: Conversation, mine: boolean): string {
   return mine ? `${fr.messages.you}${text}` : text;
 }
 
+/** Seller side: the client wrote last (or asked if it is available) and I have not answered yet. */
+export function needsReply(c: Pick<Conversation, 'is_request_pending' | 'last_sender_id' | 'client_id' | 'unread'>): boolean {
+  return c.is_request_pending || c.unread > 0 || (!!c.last_sender_id && c.last_sender_id === c.client_id);
+}
+
+type SellerFilter = 'all' | 'toReply' | 'replied';
+const SELLER_FILTERS: SellerFilter[] = ['all', 'toReply', 'replied'];
+
 function Row({ conversation: c, side, first, onPress }: { conversation: Conversation; side: Side; first: boolean; onPress: () => void }) {
   const userId = useUserId();
   const name = side === 'client' ? (c.shop_name ?? fr.messages.shopGone) : (c.client_name ?? (c.client_username ? `@${c.client_username}` : fr.messages.clientGone));
   const avatar = side === 'client' ? c.shop_avatar_url : c.client_avatar_url;
   const unread = c.unread > 0;
+  const toReply = side === 'seller' && needsReply(c);
   return (
     <PressableScale
       accessibilityRole="button"
@@ -57,13 +70,14 @@ function Row({ conversation: c, side, first, onPress }: { conversation: Conversa
           <Text variant={unread ? 'bodyStrong' : 'body'} tone={unread ? 'default' : 'secondary'} numberOfLines={1} style={styles.flex}>
             {preview(c, c.last_sender_id === userId)}
           </Text>
-          {side === 'seller' && c.is_request_pending && !unread ? (
-            <View style={styles.tag}>
-              <CutShape color={colors.tile} cut="xs" radius={2} />
-              <Text variant="label">{fr.messages.pending}</Text>
+          {toReply ? (
+            <View style={styles.tag} testID="conversation-to-reply">
+              <CutShape color={colors.accent} cut="xs" radius={2} />
+              <Text variant="label" style={styles.count}>
+                {fr.messages.toReply}
+              </Text>
             </View>
-          ) : null}
-          {unread ? (
+          ) : unread ? (
             <View style={styles.tag} testID="conversation-unread">
               <CutShape color={colors.accent} cut="xs" radius={2} />
               <Text variant="label" style={styles.count}>
@@ -81,15 +95,41 @@ function Row({ conversation: c, side, first, onPress }: { conversation: Conversa
 export function ConversationList({ side }: { side: Side }) {
   const router = useRouter();
   const query = useConversations(side);
-  const list = query.data ?? [];
+  const all = query.data ?? [];
+  const [filter, setFilter] = useState<SellerFilter>('all');
+  const waiting = side === 'seller' ? all.filter(needsReply) : [];
+  const list = side === 'client' || filter === 'all' ? all : filter === 'toReply' ? waiting : all.filter((c) => !needsReply(c));
   const empty = side === 'client' ? fr.messages.emptyClient : fr.messages.emptySeller;
+  // how fast I answer, as my clients see it on the shop page
+  const shop = useMyShop().data;
+  const speed = side === 'seller' ? replySpeed(shop?.reply_minutes) : null;
   return (
     <Screen withTabBar>
       <Text variant="h1" style={styles.heading}>
         {fr.messages.title}
       </Text>
+      {side === 'seller' && all.length > 0 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters} style={styles.filterBar}>
+          {SELLER_FILTERS.map((f) => (
+            <Chip key={f} label={f === 'toReply' ? fr.messages.filters.toReply(waiting.length) : fr.messages.filters[f]} selected={filter === f} onPress={() => setFilter(f)} testID={`messages-filter-${f}`} />
+          ))}
+        </ScrollView>
+      ) : null}
+      {speed && all.length > 0 ? (
+        <View style={styles.speed} testID="my-reply-speed">
+          <Clock color={colors.text} size={16} />
+          <Text variant="caption" style={styles.flex}>
+            <Text variant="caption" style={styles.strong}>
+              {fr.messages.yourSpeed[speed]}
+            </Text>{' '}
+            {fr.messages.speedShown}
+          </Text>
+        </View>
+      ) : null}
       {query.isPending ? (
         <ActivityIndicator color={colors.primary} style={styles.loader} />
+      ) : all.length > 0 && list.length === 0 ? (
+        <EmptyState icon={<MessageCircle color={colors.primary} size={28} />} title={filter === 'toReply' ? fr.messages.emptyToReply : fr.messages.emptyReplied} />
       ) : list.length === 0 ? (
         <EmptyState icon={<MessageCircle color={colors.primary} size={28} />} title={query.isError ? fr.errors.network : empty.title} description={query.isError ? undefined : empty.body} />
       ) : (
@@ -113,4 +153,8 @@ const styles = StyleSheet.create({
   name: { flex: 1 },
   tag: { paddingLeft: 7, paddingRight: 11, paddingVertical: 2, minWidth: 24, alignItems: 'center' },
   count: { color: colors.textOnAccent },
+  filterBar: { flexGrow: 0, marginBottom: spacing.md },
+  filters: { gap: spacing.sm },
+  speed: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, marginBottom: spacing.md, borderRadius: radius.md, backgroundColor: colors.soft },
+  strong: { fontFamily: fonts.bodyBold, color: colors.text },
 });

@@ -132,6 +132,12 @@ export async function setPostStatus(postId: string, status: Exclude<PostStatus, 
   if (error) throw error;
 }
 
+/** Puts an expired publication back online. The server checks that it is expired and consumes one publication of the quota. */
+export async function renewPost(postId: string): Promise<void> {
+  const { error } = await supabase.rpc('renew_post', { p_post_id: postId });
+  if (error) throw error;
+}
+
 export async function deletePost(postId: string): Promise<void> {
   const { error } = await supabase.rpc('delete_post', { p_post_id: postId });
   if (error) throw error;

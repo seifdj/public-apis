@@ -2815,6 +2815,7 @@ export type Database = {
         Args: { p_platform: string; p_token: string }
         Returns: undefined
       }
+      renew_post: { Args: { p_post_id: string }; Returns: undefined }
       report_shop_link: {
         Args: { p_details?: string; p_shop_id: string }
         Returns: undefined

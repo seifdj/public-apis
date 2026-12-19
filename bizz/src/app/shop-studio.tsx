@@ -351,7 +351,7 @@ function StudioForm({ shop }: { shop: Shop }) {
           {error}
         </Text>
       ) : null}
-      <PillButton label={fr.common.save} size="lg" fullWidth loading={saving} onPress={save} style={styles.save} testID="studio-save" />
+      <PillButton label={fr.common.save} variant="accent" size="lg" fullWidth loading={saving} onPress={save} style={styles.save} testID="studio-save" />
 
       <Sheet visible={lockOpen} onClose={() => setLockOpen(false)} title={fr.studio.lockTitle}>
         <Text tone="secondary" testID="studio-lock">

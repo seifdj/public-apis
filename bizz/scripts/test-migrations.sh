@@ -107,7 +107,7 @@ do $$ declare leaked text; begin
        'public.set_active_mode', 'public.search_cities', 'public.get_my_profile',
        'public.is_username_available', 'public.complete_profile', 'public.open_shop',
        'public.request_account_deletion', 'public.cancel_account_deletion', 'public.export_my_data',
-       'public.get_post_allowance', 'public.create_post', 'public.update_post', 'public.delete_post',
+       'public.get_post_allowance', 'public.create_post', 'public.update_post', 'public.delete_post', 'public.renew_post',
        'public.block_user', 'public.unblock_user', 'public.my_blocked_users', 'public.report_target',
        'public.record_views', 'public.feed', 'public.drops_today',
        'public.search_posts', 'public.search_suggest', 'public.find_shops', 'private.search_origin',
@@ -485,6 +485,37 @@ do $$ begin
   assert (select remaining from public.post_credits where note = 'expired') = 5, 'expired credit untouched';
   assert (select count from public.daily_post_usage where user_id = '00000000-0000-0000-0000-000000000003') = 1, 'daily counter unchanged when a credit is used';
 end $$;
+
+-- « Remettre en ligne » (0055): only an expired publication, and it costs one publication like a new one
+insert into public.post_credits (user_id, source, amount, remaining, expires_at, note) values
+  ('00000000-0000-0000-0000-000000000003', 'admin', 1, 1, now() + interval '1 day', 'renew');
+set role authenticated;
+select public.test_expect_error($q$select public.renew_post((select v from public.test_ids where k = 'p1'))$q$, 'POST_NOT_EXPIRED');
+select public.test_expect_error($q$select public.renew_post(gen_random_uuid())$q$, 'POST_NOT_FOUND');
+reset role;
+update public.posts set expires_at = now() - interval '1 hour' where id = (select v from public.test_ids where k = 'p1');
+set role authenticated;
+select public.test_expect_error($q$update public.posts set status = 'available' where id = (select v from public.test_ids where k = 'p1')$q$, 'POST_EXPIRED');
+select public.renew_post((select v from public.test_ids where k = 'p1'));
+do $$ declare p public.posts; begin
+  select * into p from public.posts where id = (select v from public.test_ids where k = 'p1');
+  assert p.status = 'available' and p.expires_at > now() + interval '1 day', 'expired post back online';
+  assert p.bumped_at > now() - interval '1 minute' and p.published_at > now() - interval '1 minute', 'renewed post is back on top of the feed';
+end $$;
+select public.test_expect_error($q$select public.renew_post((select v from public.test_ids where k = 'p1'))$q$, 'POST_NOT_EXPIRED');
+reset role;
+do $$ begin
+  assert (select remaining from public.post_credits where note = 'renew') = 0, 'renewing costs one publication';
+  assert (select remaining from public.post_credits where note = 'late') = 2, 'and only one';
+end $$;
+-- without quota left, nothing changes
+update public.posts set expires_at = now() - interval '1 hour' where id = (select v from public.test_ids where k = 'p1');
+update public.post_credits set remaining = 0 where note = 'late';
+set role authenticated;
+select public.test_expect_error($q$select public.renew_post((select v from public.test_ids where k = 'p1'))$q$, 'QUOTA_EXCEEDED');
+reset role;
+update public.post_credits set remaining = 2 where note = 'late';
+update public.posts set expires_at = now() + interval '30 days', status = 'reserved' where id = (select v from public.test_ids where k = 'p1');
 
 -- "flag" keywords publish but queue a moderation job
 set role authenticated;

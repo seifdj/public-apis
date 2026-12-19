@@ -1,39 +1,47 @@
 import { Image } from 'expo-image';
-import { ChevronRight, Eye } from '@/ui/icons';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { effectiveStatus, type PostWithMedia } from '@/features/posts/api';
 import { coverUrl } from '@/features/posts/PostTile';
-import { colors, fonts, media, radius, spacing } from '@/theme/theme';
+import { fr } from '@/i18n/fr';
+import { colors, media, radius, spacing } from '@/theme/theme';
 import { formatPrice, StatusBadge, Text } from '@/ui';
 
-/** List row of "Mes publications": thumbnail, title, price, status, and a tag when the article is in the showcase. */
-export function PostRow({ post, onPress, first = false }: { post: PostWithMedia; onPress: () => void; first?: boolean }) {
+const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
+
+/** Third line of a row: how long the post stays online, when it expired, or what it is waiting for. */
+export function postLifeLine(post: Pick<PostWithMedia, 'status' | 'expires_at' | 'visibility' | 'is_showcase'>, now = Date.now()): string | null {
+  const status = effectiveStatus(post);
+  if (status === 'pending') return fr.myPosts.pendingHint;
+  if (post.is_showcase) return null;
+  if (status === 'expired') return fr.myPosts.expiredOn(dayFormat.format(new Date(post.expires_at)));
+  if (status === 'available' || status === 'reserved') return fr.myPosts.daysLeft(Math.ceil((new Date(post.expires_at).getTime() - now) / 86_400_000));
+  return null;
+}
+
+/** List row of "Mes publications": thumbnail, title, price and views, how long it stays online, and its status (or `action`, e.g. « Remettre » on an expired post). */
+export function PostRow({ post, onPress, first = false, action }: { post: PostWithMedia; onPress: () => void; first?: boolean; action?: ReactNode }) {
   const uri = coverUrl(post);
+  const life = postLifeLine(post);
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.root, !first && styles.divider, pressed && styles.pressed]} testID="post-row">
       {uri ? <Image source={{ uri }} style={styles.thumb} contentFit="cover" transition={150} /> : <View style={styles.thumb} />}
       <View style={styles.body}>
-        <Text variant="bodyStrong" numberOfLines={1}>
+        <Text variant="bodyStrong" numberOfLines={2}>
           {post.title}
         </Text>
-        <View style={styles.meta}>
-          <Text variant="caption" tone="accent" style={styles.price}>
-            {formatPrice(post.price_cents, post.price_mode)}
+        <Text variant="caption" tone="secondary" numberOfLines={1}>
+          {formatPrice(post.price_cents, post.price_mode)}
+          {post.views_count > 0 ? ` · ${fr.seller.views(post.views_count)}` : ''}
+        </Text>
+        {life ? (
+          <Text variant="caption" tone="secondary" numberOfLines={1}>
+            {life}
           </Text>
-          {post.is_showcase ? <StatusBadge kind="showcase" /> : null}
-          <StatusBadge kind={effectiveStatus(post)} />
-          {post.views_count > 0 ? (
-            <View style={styles.views}>
-              <Eye color={colors.textSecondary} size={14} />
-              <Text variant="caption" tone="secondary">
-                {post.views_count}
-              </Text>
-            </View>
-          ) : null}
-        </View>
+        ) : null}
       </View>
-      <ChevronRight color={colors.muted} size={18} />
+      {action ?? <StatusBadge kind={effectiveStatus(post)} />}
     </Pressable>
   );
 }
@@ -43,8 +51,5 @@ const styles = StyleSheet.create({
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   pressed: { opacity: 0.6 },
   thumb: { width: 54, height: 54 / media.aspect, borderRadius: radius.sm + 2, backgroundColor: colors.mutedSoft },
-  body: { flex: 1, gap: 6 },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  price: { fontFamily: fonts.bodyBold },
-  views: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  body: { flex: 1, gap: 2 },
 });

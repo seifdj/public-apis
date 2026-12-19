@@ -13,6 +13,7 @@ import {
   fetchShopPosts,
   fetchShowcaseAllowance,
   type PostInput,
+  renewPost,
   setPostStatus,
   updatePost,
 } from '@/features/posts/api';
@@ -91,6 +92,21 @@ export function useUpdatePost(postId: string) {
 export function useSetPostStatus(postId: string) {
   const invalidate = useInvalidatePosts();
   return useMutation({ mutationFn: (status: Exclude<PostStatus, 'expired'>) => setPostStatus(postId, status), onSuccess: () => invalidate(postId) });
+}
+
+/** « Remettre en ligne » an expired publication (costs one publication). The post id is the mutation variable, so one hook serves a whole list. */
+export function useRenewPost() {
+  const invalidate = useInvalidatePosts();
+  return useMutation({ mutationFn: (postId: string) => renewPost(postId), onSuccess: (_, postId) => invalidate(postId) });
+}
+
+/** Status change from a list or a conversation, where the post is not known when the hook is created. */
+export function useSetAnyPostStatus() {
+  const invalidate = useInvalidatePosts();
+  return useMutation({
+    mutationFn: ({ postId, status }: { postId: string; status: Exclude<PostStatus, 'expired'> }) => setPostStatus(postId, status),
+    onSuccess: (_, { postId }) => invalidate(postId),
+  });
 }
 
 export function useDeletePost(postId: string) {

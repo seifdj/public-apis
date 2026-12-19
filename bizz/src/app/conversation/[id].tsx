@@ -3,23 +3,26 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
+import { useMyShop } from '@/features/account/hooks';
 import { useUserId } from '@/features/auth/AuthProvider';
 import { markConversationRead, sendMessage, type Side, uploadMessagePhoto } from '@/features/messages/api';
 import { shortWhen } from '@/features/messages/ConversationList';
 import { useConversation, useMessages, useShopReplyMinutes, useSignedPhoto } from '@/features/messages/hooks';
 import { ReplySpeedLine } from '@/features/messages/ReplySpeedLine';
-import { usePost } from '@/features/posts/hooks';
+import { effectiveStatus } from '@/features/posts/api';
+import { usePost, useSetAnyPostStatus } from '@/features/posts/hooks';
 import { coverUrl } from '@/features/posts/PostTile';
 import { ContentMenu } from '@/features/social/ContentMenu';
 import { fr } from '@/i18n/fr';
 import type { Message } from '@/lib/database.types';
+import { cleanPaymentMethods } from '@/lib/delivery';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/queryClient';
 import { RateInConversation } from '@/features/reviews/RateInConversation';
 import { colors, fonts, fontScale, media, radius, shadows, spacing } from '@/theme/theme';
-import { Avatar, EmptyState, formatPrice, IconButton, PressableScale, Screen, Text } from '@/ui';
+import { Avatar, Chip, EmptyState, formatPrice, IconButton, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
 import { ArrowRight, Camera, ChevronLeft, Ellipsis } from '@/ui/icons';
 
 /** The post a message is about: small card, tap to open it. */
@@ -48,6 +51,51 @@ function PostCard({ postId, mine, request }: { postId: string; mine: boolean; re
         </Text>
       </View>
     </Pressable>
+  );
+}
+
+/**
+ * Seller side, under the header: the publication the client is writing about, with « Réserver » so the
+ * seller holds it for this client without leaving the conversation (and « Remettre dispo » to undo).
+ */
+function AboutPost({ postId, onError }: { postId: string; onError: (message: string | null) => void }) {
+  const router = useRouter();
+  const userId = useUserId();
+  const post = usePost(postId).data;
+  const setStatus = useSetAnyPostStatus();
+  if (!post || post.author_id !== userId) return null;
+  const status = effectiveStatus(post);
+  const uri = coverUrl(post);
+  const toggle = () => {
+    onError(null);
+    setStatus.mutate({ postId: post.id, status: status === 'available' ? 'reserved' : 'available' }, { onError: (e) => onError(toUserMessage(e)) });
+  };
+  return (
+    <View style={styles.about} testID="conversation-post">
+      <Pressable accessibilityRole="button" accessibilityLabel={`${fr.messages.seePost} ${post.title}`} onPress={() => router.push({ pathname: '/post/[id]', params: { id: post.id } })} style={styles.aboutMain}>
+        {uri ? <Image source={{ uri }} style={styles.aboutImage} contentFit="cover" /> : <View style={styles.aboutImage} />}
+        <View style={styles.flex}>
+          <Text variant="bodyStrong" numberOfLines={1}>
+            {post.title}
+          </Text>
+          <Text variant="caption" tone="secondary" numberOfLines={1}>
+            {formatPrice(post.price_cents, post.price_mode)} · {fr.status[status]}
+          </Text>
+        </View>
+      </Pressable>
+      {status === 'available' || status === 'reserved' ? (
+        <PillButton
+          label={status === 'available' ? fr.messages.reserve : fr.messages.unreserve}
+          variant={status === 'available' ? 'primary' : 'secondary'}
+          size="sm"
+          loading={setStatus.isPending}
+          onPress={toggle}
+          testID="conversation-reserve"
+        />
+      ) : (
+        <StatusBadge kind={status} />
+      )}
+    </View>
   );
 }
 
@@ -103,6 +151,7 @@ export default function ConversationScreen() {
   const [menu, setMenu] = useState<string | null>(null);
 
   const c = conversation.data;
+  const myShop = useMyShop().data;
   const replyMinutes = useShopReplyMinutes(side === 'client' ? c?.shop_id : null).data;
   const list = messages.data ?? [];
   const newestId = list[0]?.id;
@@ -176,8 +225,32 @@ export default function ConversationScreen() {
     }
   };
 
+  // seller side: ready-made answers. A tap fills the field; the seller can still change it before sending.
+  const payments = cleanPaymentMethods(myShop?.payment_methods).map((m) => fr.payment.methods[m]);
+  const quickReplies =
+    side === 'seller'
+      ? [
+          fr.messages.quick.available,
+          fr.messages.quick.reserve,
+          ...(payments.length > 0 ? [{ label: fr.messages.quick.payment.label, text: fr.messages.quick.payment.text(payments.join(', ')) }] : []),
+          fr.messages.quick.gone,
+        ]
+      : [];
+
   const composer = (
     <View>
+      {quickReplies.length > 0 ? (
+        <View style={styles.quick} testID="quick-replies">
+          <Text variant="label" tone="secondary">
+            {fr.messages.quickTitle}
+          </Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.quickChips}>
+            {quickReplies.map((q) => (
+              <Chip key={q.label} label={q.label} onPress={() => setDraft((d) => (d.trim() ? `${d.trimEnd()} ${q.text}` : q.text))} testID="quick-reply" />
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
       {error ? (
         <Text variant="caption" tone="danger" style={styles.error} accessibilityLiveRegion="polite">
           {error}
@@ -227,7 +300,7 @@ export default function ConversationScreen() {
               {otherName}
             </Text>
             {side === 'client' ? <ReplySpeedLine minutes={replyMinutes} testID="conversation-reply" /> : null}
-            {c.last_post_title ? (
+            {side === 'client' && c.last_post_title ? (
               <Text variant="caption" tone="secondary" numberOfLines={1}>
                 {fr.messages.aboutPost} {c.last_post_title}
               </Text>
@@ -236,6 +309,8 @@ export default function ConversationScreen() {
         </Pressable>
         {lastTheirs ? <IconButton label={fr.feed.more} icon={<Ellipsis color={colors.text} size={20} />} onPress={() => setMenu(lastTheirs.id)} testID="conversation-more" /> : null}
       </View>
+
+      {side === 'seller' && c.last_post_id ? <AboutPost postId={c.last_post_id} onError={setError} /> : null}
 
       <FlatList
         data={list}
@@ -284,6 +359,21 @@ const styles = StyleSheet.create({
   photo: { width: 210, height: 210, borderRadius: radius.md },
   photoLoading: { backgroundColor: colors.tile },
   footer: { paddingHorizontal: spacing.screen },
+  about: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginHorizontal: spacing.screen,
+    marginTop: spacing.md,
+    padding: spacing.sm,
+    paddingRight: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.soft,
+  },
+  aboutMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  aboutImage: { width: 40, height: 50, borderRadius: radius.sm, backgroundColor: colors.tile },
+  quick: { gap: spacing.xs, marginBottom: spacing.sm },
+  quickChips: { gap: spacing.sm },
   error: { marginBottom: spacing.sm },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
   // a soft pill, the send button a round orange disc beside it
