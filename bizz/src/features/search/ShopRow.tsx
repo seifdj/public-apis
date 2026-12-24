@@ -2,6 +2,7 @@ import { ChevronRight } from '@/ui/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { DeliveryTag, toReach } from '@/features/delivery/DeliveryTag';
+import { useCategories } from '@/features/posts/hooks';
 import { ShopRating } from '@/features/reviews/ShopRating';
 import type { DirectoryShop } from '@/features/search/api';
 import { fr } from '@/i18n/fr';
@@ -11,9 +12,14 @@ import { Avatar, StatusBadge, Text } from '@/ui';
 
 /** Directory row: avatar, name, star rating, place and distance, number of posts. */
 export function ShopRow({ shop, onPress, first = false }: { shop: DirectoryShop; onPress: () => void; first?: boolean }) {
-  const offers = cleanOfferTypes(shop.offer_types)
-    .map((t) => fr.offer.types[t])
-    .join(', ');
+  const categories = useCategories().data ?? [];
+  const specialties = shop.specialties.map((id) => categories.find((c) => c.id === id)?.label).filter((l): l is string => !!l);
+  const offers =
+    specialties.length > 0
+      ? specialties.join(', ')
+      : cleanOfferTypes(shop.offer_types)
+          .map((t) => fr.offer.types[t])
+          .join(', ');
   const where = shop.distance_km !== null && shop.distance_km > 0 ? `${shop.city_name} · ${fr.feed.kmAway(shop.distance_km)}` : shop.city_name;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${shop.name}, ${where}`} onPress={onPress} style={({ pressed }) => [styles.root, !first && styles.divider, pressed && styles.pressed]} testID="shop-row">

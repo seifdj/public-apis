@@ -1,5 +1,5 @@
 /** What a shop page can still gain, in the order it is suggested to the seller. */
-export const SHOP_GAPS = ['avatar', 'bio', 'cover', 'links', 'payment'] as const;
+export const SHOP_GAPS = ['avatar', 'specialties', 'bio', 'cover', 'links', 'payment'] as const;
 export type ShopGap = (typeof SHOP_GAPS)[number];
 
 export interface ShopCompletionInput {
@@ -11,18 +11,20 @@ export interface ShopCompletionInput {
   tiktok: string | null;
   whatsapp: string | null;
   payment_methods: readonly string[] | null;
+  specialties?: readonly number[] | null;
 }
 
 const filled = (value: string | null | undefined) => !!value && value.trim().length > 0;
 
 /**
  * How complete a shop page is, for the « Ta boutique est complète à 80 % » bar of the Boutique tab:
- * a photo, a bio, a cover, at least one network and the accepted payments. `hasSite` counts the
+ * a photo, its specialties (what makes it findable in the directory, 0057), a bio, a cover, at least one network and the accepted payments. `hasSite` counts the
  * website link (kept in another table) as a network.
  */
 export function shopCompletion(shop: ShopCompletionInput, hasSite = false): { percent: number; missing: ShopGap[] } {
   const done: Record<ShopGap, boolean> = {
     avatar: filled(shop.avatar_url),
+    specialties: (shop.specialties ?? []).length > 0,
     bio: filled(shop.bio),
     cover: filled(shop.cover_url),
     links: hasSite || filled(shop.instagram) || filled(shop.snapchat) || filled(shop.tiktok) || filled(shop.whatsapp),

@@ -17,7 +17,7 @@ import { Appear, Avatar, GlassCard, ListRow, PillButton, Screen, StatusBadge, Te
 import { Eye, Gift, LayoutGrid, Pencil, Share2, Sparkles, Star, Truck } from '@/ui/icons';
 
 /** Where the seller fills in what the shop page still misses. */
-const GAP_ROUTE: Record<ShopGap, Href> = { avatar: '/shop-edit', bio: '/shop-edit', links: '/shop-edit', cover: '/shop-studio', payment: '/shop-delivery' };
+const GAP_ROUTE: Record<ShopGap, Href> = { avatar: '/shop-edit', specialties: '/shop-edit', bio: '/shop-edit', links: '/shop-edit', cover: '/shop-studio', payment: '/shop-delivery' };
 
 /** How complete the shop page is: an orange bar that fills up once, when the screen opens. */
 function CompletionBar({ percent }: { percent: number }) {

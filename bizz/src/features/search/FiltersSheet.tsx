@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useCategories } from '@/features/posts/hooks';
 import { usePlaceLabel } from '@/features/search/usePlaceLabel';
 import { fr } from '@/i18n/fr';
+import { SHOP_KINDS, SHOP_NETWORKS } from '@/lib/shopKinds';
 import type { PostType } from '@/lib/database.types';
 import { OFFER_GROUPS, type OfferGroup } from '@/lib/offer';
 import { centsToInput, parsePriceInput, sanitizePriceInput } from '@/lib/price';
@@ -157,6 +158,24 @@ function FiltersForm({ filters, onApply }: Pick<FiltersSheetProps, 'filters' | '
           <View style={styles.chips}>
             {SINCE_CHOICES.map((c) => (
               <Chip key={c.hours ?? 0} label={c.label} selected={draft.sinceHours === c.hours} onPress={() => patch({ sinceHours: c.hours })} testID={`filter-since-${c.hours ?? 'any'}`} />
+            ))}
+          </View>
+        </Section>
+
+        <Section title={fr.shopKinds.filterNetwork}>
+          <View style={styles.chips}>
+            <Chip label={fr.shopKinds.anyNetwork} selected={draft.network === null} onPress={() => patch({ network: null })} />
+            {SHOP_NETWORKS.map((n) => (
+              <Chip key={n} label={fr.shopKinds.networks[n]} selected={draft.network === n} onPress={() => patch({ network: n })} testID={`filter-network-${n}`} />
+            ))}
+          </View>
+        </Section>
+
+        <Section title={fr.shopKinds.filterKind}>
+          <View style={styles.chips}>
+            <Chip label={fr.shopKinds.anyKind} selected={draft.shopKind === null} onPress={() => patch({ shopKind: null })} />
+            {SHOP_KINDS.map((k) => (
+              <Chip key={k} label={fr.shopKinds.kinds[k]} selected={draft.shopKind === k} onPress={() => patch({ shopKind: k })} testID={`filter-kind-${k}`} />
             ))}
           </View>
         </Section>

@@ -228,6 +228,9 @@ export interface ShopUpdate {
   delivery_delay?: string | null;
   payment_methods?: string[];
   offer_types?: PostType[];
+  specialties?: number[];
+  kinds?: string[];
+  address?: string | null;
 }
 
 export async function updateShop(shopId: string, patch: Partial<ShopUpdate>): Promise<void> {

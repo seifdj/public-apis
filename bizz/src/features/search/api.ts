@@ -27,6 +27,8 @@ export async function searchPosts(filters: SearchFilters, place: Place, radiusKm
     ...(filters.nearbyOnly ? { p_radius_km: radiusKm } : {}),
     ...(filters.deliveryOnly ? { p_delivery: true } : {}),
     ...(filters.sinceHours !== null ? { p_since_hours: filters.sinceHours } : {}),
+    ...(filters.network ? { p_network: filters.network } : {}),
+    ...(filters.shopKind ? { p_kind: filters.shopKind } : {}),
     ...placeParams(place),
     p_sort: filters.sort,
     p_limit: SEARCH_PAGE_SIZE,
@@ -86,7 +88,17 @@ export async function logSearch(query: string, categoryId: number | null, cityId
 }
 
 /** Without a query: shops around the place. With a query: shops matching the name anywhere, or what they say and sell around the place. */
-export async function findShops(options: { query?: string; place: Place; radiusKm: number; categoryId?: number | null; type?: PostType | null; group?: OfferGroup | null; limit?: number }): Promise<DirectoryShop[]> {
+export async function findShops(options: {
+  query?: string;
+  place: Place;
+  radiusKm: number;
+  categoryId?: number | null;
+  type?: PostType | null;
+  group?: OfferGroup | null;
+  network?: string | null;
+  kind?: string | null;
+  limit?: number;
+}): Promise<DirectoryShop[]> {
   const { data, error } = await supabase.rpc('find_shops', {
     ...(options.query?.trim() ? { p_query: options.query.trim() } : {}),
     ...placeParams(options.place),
@@ -94,6 +106,8 @@ export async function findShops(options: { query?: string; place: Place; radiusK
     ...(options.categoryId ? { p_category_id: options.categoryId } : {}),
     ...(options.type ? { p_type: options.type } : {}),
     ...(options.group ? { p_types: groupTypes(options.group)! } : {}),
+    ...(options.network ? { p_network: options.network } : {}),
+    ...(options.kind ? { p_kind: options.kind } : {}),
     p_limit: options.limit ?? 20,
   });
   if (error) throw error;

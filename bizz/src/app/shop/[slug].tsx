@@ -19,12 +19,13 @@ import { useIsFollowing, useSocialActions } from '@/features/social/hooks';
 import { PinnedRow } from '@/features/studio/PinnedRow';
 import { ShopHero } from '@/features/studio/ShopHero';
 import { fr } from '@/i18n/fr';
+import { cleanKinds } from '@/lib/shopKinds';
 import { shopLink } from '@/lib/links';
 import { cleanOfferTypes } from '@/lib/offer';
 import { effectiveLook } from '@/lib/shopStyle';
 import { colors, fonts, fontScale, radius, shopThemes, spacing } from '@/theme/theme';
 import { Chip, EmptyState, IconButton, PillButton, PressableScale, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
-import { ChevronLeft, Ellipsis, Pencil, Plus, Share2, Sparkles, Star } from '@/ui/icons';
+import { ChevronLeft, Ellipsis, MapPin, Pencil, Plus, Share2, Sparkles, Star } from '@/ui/icons';
 
 type Tab = 'showcase' | 'posts' | 'reviews';
 const tabLabels: Record<Tab, string> = { showcase: fr.shop.tabShowcase, posts: fr.shop.tabPosts, reviews: fr.shop.tabReviews };
@@ -67,6 +68,12 @@ export default function ShopScreen() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [category, setCategory] = useState<number | null>(null);
   const categories = useCategories().data ?? [];
+  // what the shop says it is (0057): its specialties rather than the broad « objets, services… », and its kind
+  const specialtyLabels = (shop?.specialties ?? []).map((id) => categories.find((c) => c.id === id)?.label).filter((l): l is string => !!l);
+  const headline = specialtyLabels.length > 0 ? specialtyLabels.join(' · ') : offers;
+  const kindsLine = cleanKinds(shop?.kinds)
+    .map((k) => fr.shopKinds.kinds[k])
+    .join(' · ');
   const following = useIsFollowing(shop?.id).data ?? false;
   const { follow } = useSocialActions();
   const contact = useContactSeller();
@@ -196,10 +203,23 @@ export default function ShopScreen() {
           </Text>
         </View>
         <ReplySpeedLine minutes={shop.reply_minutes} style={styles.reply} testID="shop-reply" />
-        {offers ? (
+        {headline ? (
           <Text variant="caption" style={styles.offers} testID="shop-offers">
-            {offers}
+            {headline}
           </Text>
+        ) : null}
+        {kindsLine ? (
+          <Text variant="caption" tone="secondary" testID="shop-kinds-line">
+            {kindsLine}
+          </Text>
+        ) : null}
+        {shop.address && shop.kinds.includes('store') ? (
+          <View style={styles.address} testID="shop-address-line">
+            <MapPin color={colors.accentText} size={14} />
+            <Text variant="caption" style={styles.flexShrink}>
+              {shop.address}
+            </Text>
+          </View>
         ) : null}
         {shop.bio ? <Text style={styles.bio}>{shop.bio}</Text> : null}
         <ShopLinksRow shop={shop} isOwner={isOwner} />
@@ -301,6 +321,7 @@ const styles = StyleSheet.create({
   ratingValue: { fontFamily: fonts.bodySemibold, color: colors.text },
   reply: { marginTop: 2 },
   offers: { fontFamily: fonts.bodySemibold, marginTop: 2 },
+  address: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
   bio: { marginTop: spacing.sm },
   // underline tabs: the open one in ink (in the shop colour with Bizz+)
   tabs: { flexDirection: 'row', marginHorizontal: spacing.screen, borderBottomWidth: 1, borderBottomColor: colors.hairline },

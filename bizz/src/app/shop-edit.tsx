@@ -7,6 +7,7 @@ import { AvatarPicker } from '@/features/account/AvatarPicker';
 import { type CityLite, uploadAvatar } from '@/features/account/api';
 import { CityPicker } from '@/features/account/CityPicker';
 import { OfferTypesField } from '@/features/account/OfferTypesField';
+import { ShopKindsField, SpecialtiesField } from '@/features/account/ShopIdentityFields';
 import { useCity, useInvalidateAccount, useMyShop } from '@/features/account/hooks';
 import { useUserId } from '@/features/auth/AuthProvider';
 import type { ShopLinkRow } from '@/features/links/api';
@@ -17,6 +18,7 @@ import { fr } from '@/i18n/fr';
 import type { Shop } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
 import { cleanOfferTypes } from '@/lib/offer';
+import { cleanKinds } from '@/lib/shopKinds';
 import { normalizeLink } from '@/lib/shopLink';
 import { formatFrenchMobileInput } from '@/lib/phone';
 import { colors, spacing } from '@/theme/theme';
@@ -37,11 +39,16 @@ function ShopEditForm({ shop, shopCity, savedLink }: { shop: Shop; shopCity: Cit
   const [site, setSite] = useState(savedLink?.url ?? '');
   const setLink = useSetShopLink(shop.id);
   const [offerTypes, setOfferTypes] = useState(() => cleanOfferTypes(shop.offer_types));
+  const [specialties, setSpecialties] = useState<number[]>(shop.specialties ?? []);
+  const [kinds, setKinds] = useState(() => cleanKinds(shop.kinds));
+  const [address, setAddress] = useState(shop.address ?? '');
+  // an address is optional, but two letters are not one
+  const addressBad = kinds.includes('store') && address.trim().length > 0 && address.trim().length < 3;
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handle = (set: (v: string) => void) => (t: string) => set(t.replace(/\s/g, '').replace(/^@+/, '').slice(0, 30));
-  const canSave = name.trim().length >= 2 && !!city && offerTypes.length > 0 && linkFieldError(site) === null && !saving;
+  const canSave = name.trim().length >= 2 && !!city && offerTypes.length > 0 && linkFieldError(site) === null && !addressBad && !saving;
 
   const save = async () => {
     if (!canSave || !city || !userId) return;
@@ -60,6 +67,9 @@ function ShopEditForm({ shop, shopCity, savedLink }: { shop: Shop; shopCity: Cit
         tiktok: tiktok || null,
         whatsapp: whatsapp.replace(/[^\d+]/g, '') || null,
         offer_types: offerTypes,
+        specialties,
+        kinds,
+        address: kinds.includes('store') ? address.trim() || null : null,
       });
       // the link goes through the server, which checks it before showing it
       const typed = normalizeLink(site);
@@ -79,6 +89,8 @@ function ShopEditForm({ shop, shopCity, savedLink }: { shop: Shop; shopCity: Cit
       <TextField label={fr.openShop.name} value={name} onChangeText={setName} maxLength={40} autoCapitalize="words" hint={fr.openShop.slug(shop.slug)} testID="shop-name" />
       <TextField label={fr.openShop.bio} optional={fr.common.optional} value={bio} onChangeText={setBio} placeholder={fr.openShop.bioPlaceholder} maxLength={300} multiline testID="shop-bio" />
       <OfferTypesField value={offerTypes} onChange={setOfferTypes} error />
+      <SpecialtiesField value={specialties} onChange={setSpecialties} />
+      <ShopKindsField kinds={kinds} onKinds={setKinds} address={address} onAddress={setAddress} addressError={addressBad ? fr.shopKinds.addressError : undefined} />
       <CityPicker label={fr.openShop.city} value={city} onChange={setCity} />
       <Text variant="h3" style={styles.links}>
         {fr.openShop.links}

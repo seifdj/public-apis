@@ -2008,6 +2008,9 @@ export type Database = {
           rating_count: number
           reply_minutes: number | null
           ships: boolean
+          specialties: number[]
+          kinds: string[]
+          address: string | null
           slug: string
           snapchat: string | null
           status: Database["public"]["Enums"]["shop_status"]
@@ -2048,6 +2051,9 @@ export type Database = {
           rating_count?: number
           reply_minutes?: number | null
           ships?: boolean
+          specialties?: number[]
+          kinds?: string[]
+          address?: string | null
           slug: string
           snapchat?: string | null
           status?: Database["public"]["Enums"]["shop_status"]
@@ -2087,6 +2093,9 @@ export type Database = {
           rating_count?: number
           reply_minutes?: number | null
           ships?: boolean
+          specialties?: number[]
+          kinds?: string[]
+          address?: string | null
           slug?: string
           snapchat?: string | null
           status?: Database["public"]["Enums"]["shop_status"]
@@ -2615,6 +2624,8 @@ export type Database = {
           p_radius_km?: number
           p_type?: Database["public"]["Enums"]["post_type"]
           p_types?: Database["public"]["Enums"]["post_type"][]
+          p_network?: string
+          p_kind?: string
         }
         Returns: {
           avatar_url: string
@@ -2635,6 +2646,10 @@ export type Database = {
           rating_avg: number
           rating_count: number
           slug: string
+          specialties: number[]
+          kinds: string[]
+          networks: string[]
+          previews: string[]
         }[]
       }
       get_my_profile: {
@@ -2900,6 +2915,8 @@ export type Database = {
       search_posts: {
         Args: {
           p_audience?: Database["public"]["Enums"]["audience"]
+          p_network?: string
+          p_kind?: string
           p_category_id?: number
           p_city_id?: number
           p_delivery?: boolean

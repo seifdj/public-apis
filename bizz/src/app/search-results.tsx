@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { ArrowUpDown, BellPlus, ChevronLeft, Clock, Search, SearchX, SlidersHorizontal, Truck, X } from '@/ui/icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,6 +15,7 @@ import { useShopRatings } from '@/features/reviews/hooks';
 import { PlaceChip } from '@/features/search/PlaceChip';
 import { ResultRow } from '@/features/search/ResultRow';
 import { ResultTile } from '@/features/search/ResultTile';
+import { ShopCard } from '@/features/search/ShopCard';
 import { SortSheet } from '@/features/search/SortSheet';
 import type { FeedItem } from '@/features/social/api';
 import { fr } from '@/i18n/fr';
@@ -24,8 +25,8 @@ import { usePlaceStore } from '@/store/place';
 import { countActiveFilters, emptyFilters, useSearchStore } from '@/store/search';
 import { useSearchHistory } from '@/store/searchHistory';
 import { useUiStore } from '@/store/ui';
-import { colors, fontScale, spacing } from '@/theme/theme';
-import { Avatar, Chip, EmptyState, Halos, IconButton, PillButton, Text, TextField } from '@/ui';
+import { colors, spacing } from '@/theme/theme';
+import { Chip, EmptyState, Halos, IconButton, PillButton, Text, TextField } from '@/ui';
 
 /** Résultats de recherche : barre, filtres et tri, boutiques correspondantes, nombre d'annonces, mosaïque ou liste, alerte. */
 export default function SearchResultsScreen() {
@@ -45,7 +46,7 @@ export default function SearchResultsScreen() {
   const results = useSearchResults(filters);
   // shops come with the words typed, or with the category chosen: the directory side of the search
   const wantsShops = filters.query.trim().length >= 2 || filters.categoryId !== null;
-  const shops = useShops({ query: filters.query, categoryId: filters.categoryId, type: filters.type, group: filters.group, limit: 8, enabled: wantsShops });
+  const shops = useShops({ query: filters.query, categoryId: filters.categoryId, type: filters.type, group: filters.group, network: filters.network, kind: filters.shopKind, limit: 8, enabled: wantsShops });
   const place = usePlaceStore((s) => s.place);
   const { create } = useAlertActions();
 
@@ -95,24 +96,12 @@ export default function SearchResultsScreen() {
     <View>
       {matchingShops.length > 0 ? (
         <View style={styles.shops}>
-          <Text variant="label" tone="secondary">
-            {fr.search.shops}
+          <Text variant="h3" testID="result-shops-title">
+            {fr.search.shopsCount(matchingShops.length)}
           </Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shopsRow}>
             {matchingShops.map((shop) => (
-              <Pressable
-                key={shop.id}
-                accessibilityRole="button"
-                accessibilityLabel={shop.name}
-                onPress={() => router.push({ pathname: '/shop/[slug]', params: { slug: shop.slug } })}
-                style={styles.shop}
-                testID="result-shop"
-              >
-                <Avatar name={shop.name} uri={shop.avatar_url} size={52} />
-                <Text variant="label" numberOfLines={1} style={styles.shopName}>
-                  {shop.name}
-                </Text>
-              </Pressable>
+              <ShopCard key={shop.id} shop={shop} labels={categoryLabels} onPress={() => router.push({ pathname: '/shop/[slug]', params: { slug: shop.slug } })} />
             ))}
           </ScrollView>
         </View>
@@ -288,9 +277,8 @@ const styles = StyleSheet.create({
   cell: { flex: 1, maxWidth: '50%', marginBottom: spacing.lg, paddingRight: 0 },
   loader: { marginVertical: spacing.xxl },
   shops: { marginBottom: spacing.lg, gap: spacing.sm },
-  shopsRow: { gap: spacing.lg },
-  shop: { alignItems: 'center', width: 72, gap: 4 },
-  shopName: { ...fontScale.s11, maxWidth: 72 },
+  // room under the cards for their shadow
+  shopsRow: { gap: spacing.md, paddingBottom: spacing.sm, paddingRight: spacing.screen },
   countRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.sm, gap: spacing.md },
   alert: { alignSelf: 'flex-start', marginBottom: spacing.md },
   notice: { marginBottom: spacing.md },

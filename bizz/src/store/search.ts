@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import type { Audience, PostType } from '@/lib/database.types';
 import type { OfferGroup } from '@/lib/offer';
+import type { ShopKind, ShopNetwork } from '@/lib/shopKinds';
 
 export type SearchSort = 'relevance' | 'recent' | 'price_asc' | 'price_desc' | 'distance';
 
@@ -24,6 +25,10 @@ export interface SearchFilters {
   deliveryOnly: boolean;
   /** Only posts published (or put back on top) in the last N hours. */
   sinceHours: number | null;
+  /** Only shops that also sell on this network (« vend sur Snapchat »). */
+  network: ShopNetwork | null;
+  /** Only shops of this kind: a physical shop, online, or at the client's home. */
+  shopKind: ShopKind | null;
   sort: SearchSort;
 }
 
@@ -40,6 +45,8 @@ export const emptyFilters: SearchFilters = {
   nearbyOnly: false,
   deliveryOnly: false,
   sinceHours: null,
+  network: null,
+  shopKind: null,
   sort: 'relevance',
 };
 
@@ -73,5 +80,16 @@ export function mergeFilters(current: SearchFilters, patch: Partial<SearchFilter
 
 /** Number of active filters shown on the "Filtres" chip (query and sort excluded). */
 export function countActiveFilters(f: SearchFilters): number {
-  return [f.categoryId !== null, f.group !== null, f.type !== null, f.priceMinCents !== null || f.priceMaxCents !== null, f.minRating !== null, f.nearbyOnly, f.deliveryOnly, f.sinceHours !== null].filter(Boolean).length;
+  return [
+    f.categoryId !== null,
+    f.group !== null,
+    f.type !== null,
+    f.priceMinCents !== null || f.priceMaxCents !== null,
+    f.minRating !== null,
+    f.nearbyOnly,
+    f.deliveryOnly,
+    f.sinceHours !== null,
+    f.network !== null,
+    f.shopKind !== null,
+  ].filter(Boolean).length;
 }

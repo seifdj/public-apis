@@ -1158,6 +1158,29 @@ end $$;
 reset role;
 update public.profiles set is_admin = (select is_admin from test_was_admin) where id = '00000000-0000-0000-0000-000000000001';
 drop table test_was_admin;
+-- 0057: a shop says what it is; the directory lists it under its specialties, by network and by kind
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","app_metadata":{}}', false);
+set role authenticated;
+select public.test_expect_error($q$update public.shops set specialties = array[(select id from public.categories where slug = 'food-cakes')] where owner_id = auth.uid()$q$, 'INVALID_SPECIALTIES');
+select public.test_expect_error($q$update public.shops set specialties = array[1, 1]::smallint[] where owner_id = auth.uid()$q$, 'INVALID_SPECIALTIES');
+select public.test_expect_error($q$update public.shops set specialties = (select array_agg(id) from (select id from public.categories where parent_id is null and is_active order by id limit 4) x) where owner_id = auth.uid()$q$, 'shops_specialties_max');
+select public.test_expect_error($q$update public.shops set kinds = '{market}' where owner_id = auth.uid()$q$, 'shops_kinds_known');
+update public.shops set specialties = array[(select id from public.categories where slug = 'events')], kinds = '{store,online}', address = '12 rue de la République', snapchat = 'sweetcakes.snap', whatsapp = null
+ where owner_id = auth.uid();
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ declare r record; v_events smallint := (select id from public.categories where slug = 'events'); begin
+  select * into r from public.find_shops('sweet cake');
+  assert r.specialties = array[v_events] and r.kinds = '{store,online}' and 'snapchat' = any (r.networks), 'directory row: specialties, kinds and networks';
+  assert cardinality(r.previews) between 1 and 3, 'directory row: up to three photos of what is online, got ' || cardinality(r.previews);
+  assert (select slug from public.find_shops(null, null, null, null, null, v_events)) = 'sweetcakes', 'listed under its specialty, without any article in it';
+  assert (select slug from public.find_shops('mariage')) = 'sweetcakes', 'found by the name of its specialty';
+  assert (select count(*) from public.find_shops('sweet cake', p_network => 'snapchat')) = 1 and (select count(*) from public.find_shops('sweet cake', p_network => 'whatsapp')) = 0, 'shops by network';
+  assert (select count(*) from public.find_shops('sweet cake', p_kind => 'store')) = 1 and (select count(*) from public.find_shops('sweet cake', p_kind => 'home')) = 0, 'shops by kind';
+  assert (select count(*) from public.search_posts('macarons', p_network => 'snapchat')) >= 1 and (select count(*) from public.search_posts('macarons', p_network => 'whatsapp')) = 0, 'posts by the network of their shop';
+  assert (select count(*) from public.search_posts('macarons', p_kind => 'store')) >= 1 and (select count(*) from public.search_posts('macarons', p_kind => 'home')) = 0, 'posts by the kind of their shop';
+end $$;
+reset role;
+update public.shops set snapchat = null, whatsapp = '0612345678' where slug = 'sweetcakes';
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
 insert into public.follows (follower_id, shop_id) select '00000000-0000-0000-0000-000000000002', id from public.shops where slug = 'sweetcakes' on conflict do nothing;
 set role authenticated;
