@@ -1,12 +1,13 @@
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { CategoryIcon } from '@/features/posts/CategoryPicker';
 import { useCategories } from '@/features/posts/hooks';
+import { GroupTiles } from '@/features/search/GroupTiles';
 import { useCategoryCounts, useCategorySuggestions, useSearchTrends, useShops } from '@/features/search/hooks';
 import { PlaceChip } from '@/features/search/PlaceChip';
+import { QuickSearch } from '@/features/search/QuickSearch';
 import { ShopRow } from '@/features/search/ShopRow';
 import { fr } from '@/i18n/fr';
 import type { Category, PostType } from '@/lib/database.types';
@@ -14,9 +15,9 @@ import { OFFER_GROUPS, OFFER_TYPES, type OfferGroup } from '@/lib/offer';
 import { useDebounced } from '@/lib/useDebounced';
 import { type SearchFilters, useSearchStore } from '@/store/search';
 import { type RecentSearch, useSearchHistory } from '@/store/searchHistory';
-import { categoryTint, colors, fonts, fontScale, radius, shadows, spacing } from '@/theme/theme';
-import { Appear, Chip, EmptyState, GlassCard, IconButton, PressableScale, Screen, Segmented, Skeleton, Text, TextField } from '@/ui';
-import { ArrowRight, ChevronDown, ChevronRight, Clock, LayoutGrid, Search, Store, X } from '@/ui/icons';
+import { categoryTint, colors, fonts, fontScale, radius, spacing } from '@/theme/theme';
+import { Appear, Chip, EmptyState, GlassCard, IconButton, PressableScale, Screen, Skeleton, Text, TextField } from '@/ui';
+import { ArrowRight, ChevronRight, Clock, LayoutGrid, Search, Store, X } from '@/ui/icons';
 
 /** Lower case without accents, to compare what is typed with category names. */
 function fold(text: string): string {
@@ -52,16 +53,7 @@ function recentTitle(r: RecentSearch): string {
   return r.query || r.categoryLabel || '';
 }
 
-/** Categories shown before « Voir les N catégories ». Two rows of three. */
-const FIRST_CATEGORIES = 6;
 const COLUMNS = 3;
-
-type GroupChoice = OfferGroup | 'all';
-const GROUP_OPTIONS: { value: GroupChoice; label: string; testID: string }[] = [
-  { value: 'all', label: fr.search.groups.all, testID: 'search-group-all' },
-  { value: 'objects', label: fr.search.groups.objects, testID: 'search-group-objects' },
-  { value: 'services', label: fr.search.groups.services, testID: 'search-group-services' },
-];
 
 function rowsOf<T>(items: T[], size: number): T[][] {
   const rows: T[][] = [];
@@ -72,32 +64,61 @@ function rowsOf<T>(items: T[], size: number): T[][] {
 /** A word too wide for a third of the screen at 13 px (« Déménagement »): the label drops to 11 px rather than breaking the word. */
 const longWord = (label: string) => label.split(/\s+/).some((w) => w.length > 11);
 
-/** A tinted category tile: icon on a white disc, name, and how many posts there are around the place. */
-/** `count`: a number, 'loading' while it is fetched, or null when it could not be fetched (the tile then shows no count). */
-function CategoryTile({ category, count, onPress }: { category: Category; count: number | 'loading' | null; onPress: () => void }) {
+/** A category of the open side: a small tinted tile with its name. The number of posts around is read out, not shown. */
+function CategoryTile({ category, count, onPress }: { category: Category; count: number | null; onPress: () => void }) {
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={typeof count === 'number' ? fr.search.categoryLabel(category.label, count) : category.label}
+      accessibilityLabel={count !== null ? fr.search.categoryLabel(category.label, count) : category.label}
       onPress={onPress}
       pressedScale={0.96}
       style={[styles.tile, { backgroundColor: categoryTint(category.slug) }]}
       testID={`search-category-${category.slug}`}
     >
-      <View style={styles.tileIcon}>
-        <CategoryIcon name={category.icon} color={colors.text} size={18} />
-      </View>
-      <View style={styles.tileText}>
-        <Text variant="label" style={[styles.tileLabel, longWord(category.label) && styles.tileLabelSmall]} numberOfLines={2}>
-          {category.label}
-        </Text>
-        {count === 'loading' ? <Skeleton width={52} height={10} /> : count !== null ? <Text style={styles.tileCount}>{fr.search.categoryCount(count)}</Text> : null}
-      </View>
+      <Text variant="label" style={[styles.tileLabel, longWord(category.label) && styles.tileLabelSmall]} numberOfLines={2}>
+        {category.label}
+      </Text>
     </PressableScale>
   );
 }
 
-/** 5. Recherche (maquettes B et D, 2026-12-06) : barre de recherche, « Tout / Objets / Prestations » et lieu, puis les catégories en tuiles avec le nombre d'annonces autour, les recherches récentes, les tendances près de toi, les vendeurs près de toi. */
+const EXAMPLE_EVERY_MS = 3000;
+
+/** The search bar. While it is empty, the example in it changes every 3 seconds (« baskets », « makeup »…). */
+function SearchBar({ value, onChangeText, onSubmit }: { value: string; onChangeText: (text: string) => void; onSubmit: () => void }) {
+  const examples = fr.search.examples;
+  const [example, setExample] = useState(0);
+  const empty = value === '';
+  useEffect(() => {
+    if (!empty) return;
+    const timer = setInterval(() => setExample((i) => (i + 1) % examples.length), EXAMPLE_EVERY_MS);
+    return () => clearInterval(timer);
+  }, [empty, examples.length]);
+  return (
+    <TextField
+      label={fr.search.title}
+      hideLabel
+      value={value}
+      onChangeText={onChangeText}
+      placeholder={examples[example]}
+      returnKeyType="search"
+      autoCorrect={false}
+      onSubmitEditing={onSubmit}
+      left={<Search color={colors.text} size={20} strokeWidth={2.4} />}
+      right={
+        value.trim() ? <IconButton label={fr.search.go} variant="primary" size={34} icon={<ArrowRight color={colors.textOnPrimary} size={18} strokeWidth={2.6} />} onPress={onSubmit} testID="search-go" /> : undefined
+      }
+      style={styles.input}
+      testID="search-input"
+    />
+  );
+}
+
+/**
+ * 5. Recherche (maquette « grandes tuiles », 2026-12-24) : le titre et le lieu, la barre de recherche dont l'exemple change,
+ * les deux portes « Objets » et « Services » qui ouvrent chacune leurs catégories, la recherche rapide (« Où manger ? »),
+ * puis les recherches récentes, les tendances près de toi et les vendeurs près de toi.
+ */
 export default function SearchScreen() {
   const router = useRouter();
   const start = useSearchStore((s) => s.start);
@@ -106,7 +127,6 @@ export default function SearchScreen() {
   const setGroup = useSearchStore((s) => s.setHomeGroup);
   const counts = useCategoryCounts(group);
   const trends = useSearchTrends(group);
-  const [allCategories, setAllCategories] = useState(false);
   const [shopType, setShopType] = useState<PostType | null>(null);
   const shops = useShops({ type: shopType, group: shopType ? null : group, limit: 12 });
   const [query, setQuery] = useState('');
@@ -133,52 +153,28 @@ export default function SearchScreen() {
   const recentMatches = folded ? recent.filter((r) => fold(recentTitle(r)).startsWith(folded) && fold(r.query) !== folded).slice(0, 3) : [];
   const inCategories = typed.length >= 2 ? (suggestions.data ?? []) : [];
 
-  const chooseGroup = (choice: GroupChoice) => {
-    const next = choice === 'all' ? null : choice;
+  const chooseGroup = (next: OfferGroup | null) => {
     setGroup(next);
-    setAllCategories(false);
     if (shopType && next && !OFFER_GROUPS[next].includes(shopType)) setShopType(null);
   };
   const shopTypes = group ? OFFER_GROUPS[group] : OFFER_TYPES;
-  // on one side, only the categories that have something there; until the counts arrive, placeholders
-  const sideCategories = !group || counts.isError ? categories : counts.data ? categories.filter((c) => (counts.data.get(c.id) ?? 0) > 0) : null;
-  const shownCategories = sideCategories ? (allCategories ? sideCategories : sideCategories.slice(0, FIRST_CATEGORIES)) : [];
-  const categoryRows = rowsOf(shownCategories, COLUMNS);
-  const countOf = (id: number): number | 'loading' | null => (counts.data ? (counts.data.get(id) ?? 0) : counts.isError ? null : 'loading');
+  // an open side shows only the categories that have something there; until the counts arrive, placeholders
+  const sideCategories = !group ? [] : counts.isError ? categories : counts.data ? categories.filter((c) => (counts.data.get(c.id) ?? 0) > 0) : null;
+  const categoryRows = rowsOf(sideCategories ?? [], COLUMNS);
+  const countOf = (id: number): number | null => counts.data?.get(id) ?? null;
   const trendList = trends.data ?? [];
 
   return (
     <Screen withTabBar>
       <Appear>
-        <Text variant="h1">{fr.search.title}</Text>
-        <View style={styles.block}>
-          <TextField
-            label={fr.search.title}
-            hideLabel
-            value={query}
-            onChangeText={setQuery}
-            placeholder={fr.search.groupPlaceholders[group ?? 'all']}
-            returnKeyType="search"
-            autoCorrect={false}
-            onSubmitEditing={submit}
-            left={<Search color={colors.text} size={20} strokeWidth={2.4} />}
-            right={
-              query.trim() ? <IconButton label={fr.search.go} variant="primary" size={34} icon={<ArrowRight color={colors.textOnPrimary} size={18} strokeWidth={2.6} />} onPress={submit} testID="search-go" /> : undefined
-            }
-            style={styles.input}
-            testID="search-input"
-          />
-        </View>
-        <View style={styles.groups}>
-          <Segmented label={fr.search.groupLabel} options={GROUP_OPTIONS} value={group ?? 'all'} onChange={chooseGroup} testID="search-groups" />
-          {group ? (
-            <Text variant="caption" tone="secondary" style={styles.groupHint}>
-              {fr.search.groupHints[group]}
-            </Text>
-          ) : null}
-        </View>
-        <View style={styles.placeRow}>
+        <View style={styles.titleRow}>
+          <Text variant="h1" style={styles.flex}>
+            {fr.search.title}
+          </Text>
           <PlaceChip />
+        </View>
+        <View style={styles.block}>
+          <SearchBar value={query} onChangeText={setQuery} onSubmit={submit} />
         </View>
       </Appear>
 
@@ -219,54 +215,44 @@ export default function SearchScreen() {
       ) : (
         <>
           <Appear index={1}>
-            <Text variant="h3" style={styles.section}>
-              {fr.search.categories}
-            </Text>
-            {sideCategories === null ? (
-              <View style={styles.grid}>
-                {[0, 1].map((r) => (
-                  <View key={r} style={styles.gridRow}>
+            <View style={styles.groups}>
+              <GroupTiles value={group} onChange={chooseGroup} />
+            </View>
+            {group ? (
+              <View style={styles.side} testID="search-categories">
+                {sideCategories === null ? (
+                  <View style={styles.gridRow}>
                     {[0, 1, 2].map((i) => (
                       <View key={i} style={styles.tileSkeleton}>
-                        <Skeleton height={104} />
+                        <Skeleton height={48} />
                       </View>
                     ))}
                   </View>
-                ))}
+                ) : sideCategories.length === 0 ? (
+                  <Text tone="secondary" testID="search-group-empty">
+                    {fr.search.groupEmpty}
+                  </Text>
+                ) : (
+                  <>
+                    {categoryRows.map((row) => (
+                      <View key={row.map((c) => c.id).join('-')} style={styles.gridRow}>
+                        {row.map((category) => (
+                          <CategoryTile key={category.id} category={category} count={countOf(category.id)} onPress={() => go({ categoryId: category.id, nearbyOnly: true })} />
+                        ))}
+                        {Array.from({ length: COLUMNS - row.length }, (_, i) => (
+                          <View key={`gap-${i}`} style={styles.tileGap} />
+                        ))}
+                      </View>
+                    ))}
+                    <PressableScale accessibilityRole="button" onPress={() => go({ nearbyOnly: true })} haptic="none" pressedScale={0.98} style={styles.all} testID="search-group-all">
+                      <Text variant="button">{fr.search.groupAll[group]}</Text>
+                      <ArrowRight color={colors.text} size={16} strokeWidth={2.4} />
+                    </PressableScale>
+                  </>
+                )}
               </View>
-            ) : sideCategories.length === 0 ? (
-              <Text tone="secondary" testID="search-group-empty">
-                {fr.search.groupEmpty}
-              </Text>
             ) : null}
-            <View style={styles.grid} testID="search-categories">
-              {categoryRows.map((row) => (
-                <View key={row.map((c) => c.id).join('-')} style={styles.gridRow}>
-                  {row.map((category) => (
-                    <CategoryTile key={category.id} category={category} count={countOf(category.id)} onPress={() => go({ categoryId: category.id, nearbyOnly: true })} />
-                  ))}
-                  {Array.from({ length: COLUMNS - row.length }, (_, i) => (
-                    <View key={`gap-${i}`} style={styles.tileGap} />
-                  ))}
-                </View>
-              ))}
-            </View>
-            {sideCategories && sideCategories.length > FIRST_CATEGORIES ? (
-              <PressableScale
-                accessibilityRole="button"
-                accessibilityState={{ expanded: allCategories }}
-                onPress={() => setAllCategories((v) => !v)}
-                haptic="none"
-                pressedScale={0.98}
-                style={styles.more}
-                testID="search-categories-toggle"
-              >
-                <Text variant="button">{allCategories ? fr.search.lessCategories : fr.search.moreCategories(sideCategories.length)}</Text>
-                <View style={allCategories ? styles.flipped : undefined}>
-                  <ChevronDown color={colors.text} size={18} strokeWidth={2.4} />
-                </View>
-              </PressableScale>
-            ) : null}
+            <QuickSearch />
           </Appear>
 
           {recent.length > 0 ? (
@@ -394,24 +380,19 @@ const styles = StyleSheet.create({
   block: { marginTop: spacing.lg },
   input: { fontSize: fontScale.s16.fontSize, minHeight: 52 },
   groups: { marginTop: spacing.md },
-  groupHint: { marginTop: spacing.sm, marginHorizontal: 2 },
-  placeRow: { flexDirection: 'row', paddingTop: spacing.md },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  side: { marginTop: 10, gap: spacing.sm },
   // rows that scroll sideways run to the edges of the screen
   bleed: { marginHorizontal: -spacing.screen, flexGrow: 0 },
   section: { marginTop: spacing.xxl, marginBottom: spacing.md },
-  grid: { gap: 10 },
-  gridRow: { flexDirection: 'row', gap: 10 },
-  tile: { flex: 1, minHeight: 104, borderRadius: radius.lg, padding: spacing.md, justifyContent: 'space-between', gap: spacing.sm },
+  gridRow: { flexDirection: 'row', gap: spacing.sm },
+  tile: { flex: 1, minHeight: 48, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: 6, justifyContent: 'center' },
   // same horizontal padding as a tile, so an incomplete last row keeps the tiles at a third each
   tileGap: { flex: 1, paddingHorizontal: spacing.md },
-  tileSkeleton: { flex: 1, borderRadius: radius.lg, overflow: 'hidden' },
-  tileIcon: { width: 34, height: 34, borderRadius: radius.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', ...shadows.card },
-  tileText: { gap: 2 },
+  tileSkeleton: { flex: 1, borderRadius: radius.md, overflow: 'hidden' },
   tileLabel: { fontFamily: fonts.bodyBold, color: colors.text },
   tileLabelSmall: { ...fontScale.s11 },
-  tileCount: { ...fontScale.s12, fontFamily: fonts.bodyMedium, color: colors.text, opacity: 0.72 },
-  more: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, minHeight: 46, marginTop: 10, borderRadius: radius.pill, backgroundColor: colors.soft },
-  flipped: { transform: [{ rotate: '180deg' }] },
+  all: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, minHeight: 46, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.chipBorder },
   typeChips: { paddingHorizontal: spacing.screen, gap: spacing.sm, paddingBottom: spacing.md },
   skeletons: { gap: spacing.lg, paddingVertical: spacing.sm },
   skeletonRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

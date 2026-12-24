@@ -13,8 +13,9 @@ export interface SearchPage {
   total: number;
 }
 
-export async function searchPosts(filters: SearchFilters, place: Place, radiusKm: number, offset: number): Promise<SearchPage> {
-  const { data, error } = await supabase.rpc('search_posts', {
+/** The filters as `search_posts` takes them (paging apart). */
+function searchParams(filters: SearchFilters, place: Place, radiusKm: number) {
+  return {
     ...(filters.query.trim() ? { p_query: filters.query.trim() } : {}),
     ...(filters.categoryId !== null ? { p_category_id: filters.categoryId } : {}),
     ...(filters.subcategoryId !== null ? { p_subcategory_id: filters.subcategoryId } : {}),
@@ -31,12 +32,21 @@ export async function searchPosts(filters: SearchFilters, place: Place, radiusKm
     ...(filters.shopKind ? { p_kind: filters.shopKind } : {}),
     ...placeParams(place),
     p_sort: filters.sort,
-    p_limit: SEARCH_PAGE_SIZE,
-    p_offset: offset,
-  });
+  };
+}
+
+export async function searchPosts(filters: SearchFilters, place: Place, radiusKm: number, offset: number): Promise<SearchPage> {
+  const { data, error } = await supabase.rpc('search_posts', { ...searchParams(filters, place, radiusKm), p_limit: SEARCH_PAGE_SIZE, p_offset: offset });
   if (error) throw error;
   const rows = data ?? [];
   return { items: rows.map(toFeedItem), total: rows[0]?.total_count ?? 0 };
+}
+
+/** How many posts a search would find, without fetching them: the figure on the button of a quick search. */
+export async function searchCount(filters: SearchFilters, place: Place, radiusKm: number): Promise<number> {
+  const { data, error } = await supabase.rpc('search_posts', { ...searchParams(filters, place, radiusKm), p_limit: 1, p_offset: 0 });
+  if (error) throw error;
+  return data?.[0]?.total_count ?? 0;
 }
 
 export interface CategorySuggestion {

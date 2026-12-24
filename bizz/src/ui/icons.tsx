@@ -77,6 +77,8 @@ export const ICON_PATHS = {
   WifiOff: 'M3 9.5a13 13 0 0 1 18 0 M6.5 13a8 8 0 0 1 11 0 M12 17.5v1 M4 4l16 16',
   Compass: `${CIRCLE} M15.5 8.5l-2 5-5 2 2-5z`,
   Sparkles: 'M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8z M18.5 3v4 M16.5 5h4',
+  ShoppingBag: 'M5.5 8h13l1 12h-15z M9 8V6.5a3 3 0 0 1 6 0V8',
+  Zap: 'M13 2.5L4.5 13.5H11l-1 8 8.5-11H12z',
   // categories
   Cake: 'M4 20h16 M5 20v-6a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v6 M5 16.5c2-1.5 3 1.5 5 0s3 1.5 4.5 0 3 1 4.5 0 M12 13V9 M12 5.5v.5',
   Scissors: 'M6 4a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5 M6 15a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5 M8 8l12 10 M8 16L20 6',
@@ -174,6 +176,8 @@ export const AtSign = make('AtSign');
 export const WifiOff = make('WifiOff');
 export const Compass = make('Compass');
 export const Sparkles = make('Sparkles');
+export const ShoppingBag = make('ShoppingBag');
+export const Zap = make('Zap');
 export const Cake = make('Cake');
 export const Scissors = make('Scissors');
 export const Shirt = make('Shirt');

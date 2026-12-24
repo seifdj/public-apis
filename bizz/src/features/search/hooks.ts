@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useUserId } from '@/features/auth/AuthProvider';
-import { categoryCounts, createAlert, deleteAlert, fetchAlerts, findShops, SEARCH_PAGE_SIZE, searchPosts, searchTrends, setAlertActive, suggestCategories } from '@/features/search/api';
+import { categoryCounts, createAlert, deleteAlert, fetchAlerts, findShops, SEARCH_PAGE_SIZE, searchCount, searchPosts, searchTrends, setAlertActive, suggestCategories } from '@/features/search/api';
 import { placeKey, usePlaceStore } from '@/store/place';
 import type { PostType } from '@/lib/database.types';
 import type { OfferGroup } from '@/lib/offer';
@@ -18,6 +18,20 @@ export function useSearchResults(filters: SearchFilters, enabled = true) {
     getNextPageParam: (last, pages) => (last.items.length === SEARCH_PAGE_SIZE ? pages.length * SEARCH_PAGE_SIZE : undefined),
     enabled: !!userId && enabled,
     staleTime: 30_000,
+  });
+}
+
+/** How many posts these filters would find: shown on the button of a quick search while the answers change. */
+export function useSearchCount(filters: SearchFilters, enabled = true) {
+  const userId = useUserId();
+  const place = usePlaceStore((s) => s.place);
+  const radiusKm = usePlaceStore((s) => s.radiusKm);
+  return useQuery({
+    queryKey: ['search-count', filters, placeKey(place), filters.nearbyOnly ? radiusKm : 0],
+    queryFn: () => searchCount(filters, place, radiusKm),
+    enabled: !!userId && enabled,
+    staleTime: 30_000,
+    placeholderData: (previous) => previous,
   });
 }
 
