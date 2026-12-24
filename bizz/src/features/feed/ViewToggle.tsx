@@ -70,6 +70,28 @@ export function ViewToggle({ view, onChange }: { view: HomeView; onChange: (view
   return <TwoWay view={view} onChange={onChange} options={options} label={fr.feed.viewLabel} testPrefix="home-view" />;
 }
 
+/**
+ * The same choice as one round button, for a row with no room for two: it shows the view a tap switches to,
+ * and says it to a screen reader.
+ */
+export function ViewSwitch({ view, onChange }: { view: HomeView; onChange: (view: HomeView) => void }) {
+  const next: HomeView = view === 'grid' ? 'feed' : 'grid';
+  const Glyph = next === 'grid' ? GridGlyph : FeedGlyph;
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={next === 'grid' ? fr.feed.viewGrid : fr.feed.viewFeed}
+      onPress={() => onChange(next)}
+      haptic="light"
+      hitSlop={6}
+      style={styles.single}
+      testID="home-view-switch"
+    >
+      <Glyph color={colors.text} />
+    </PressableScale>
+  );
+}
+
 /** Same switch for search results: photos in two columns, or one row per result with its details. */
 export function SearchViewToggle({ view, onChange }: { view: SearchView; onChange: (view: SearchView) => void }) {
   const options: Option<SearchView>[] = [
@@ -83,4 +105,5 @@ const styles = StyleSheet.create({
   root: { flexDirection: 'row', padding: 3, borderRadius: radius.pill, backgroundColor: colors.soft },
   option: { width: 46, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
   on: { backgroundColor: colors.surface, ...shadows.card },
+  single: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.soft },
 });

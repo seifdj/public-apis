@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnnouncementBanner } from '@/features/announcements/AnnouncementBanner';
@@ -8,7 +8,7 @@ import { useUserId } from '@/features/auth/AuthProvider';
 import { DropsRow } from '@/features/feed/DropsRow';
 import { PostFeedCard } from '@/features/feed/PostFeedCard';
 import { PostGridCard } from '@/features/feed/PostGridCard';
-import { ViewToggle } from '@/features/feed/ViewToggle';
+import { ViewSwitch } from '@/features/feed/ViewToggle';
 import type { FeaturedShop } from '@/features/home/api';
 import { CategoryShortcuts } from '@/features/home/CategoryShortcuts';
 import { FeaturedShops } from '@/features/home/FeaturedShops';
@@ -128,6 +128,10 @@ export default function HomeScreen() {
     <View>
       <View style={styles.top}>
         <Wordmark size={26} />
+        {/* where I am looking sits with the logo: it sets everything below, the shops, the categories and the feed */}
+        <View style={styles.place}>
+          <PlaceChip />
+        </View>
         <View style={styles.topActions}>
           <IconButton variant="plain" size={44} label={fr.feed.favorites} icon={<Bookmark color={colors.text} size={24} />} onPress={() => router.push('/favorites')} testID="home-favorites" />
           <View>
@@ -145,29 +149,27 @@ export default function HomeScreen() {
 
       <CategoryShortcuts categories={shortcuts} onPick={openCategory} onSeeAll={() => router.push('/(client)/search')} />
 
-      <View style={styles.tabs} accessibilityRole="tablist">
-        {TABS.map((t) => (
-          <Pressable
-            key={t}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: tab === t }}
-            aria-selected={tab === t}
-            onPress={() => changeTab(t)}
-            hitSlop={4}
-            style={[styles.tab, tab === t && styles.tabOn]}
-            testID={`feed-tab-${t}`}
-          >
-            <Text variant={tab === t ? 'h3' : 'title'} tone={tab === t ? 'default' : 'muted'} style={styles.tabText}>
-              {fr.feed.tabs[t]}
-            </Text>
-            <View style={[styles.tabBar, tab === t && styles.tabBarOn]} />
-          </Pressable>
-        ))}
-      </View>
-
-      <View style={styles.tools}>
-        <PlaceChip />
-        <ViewToggle view={view} onChange={setView} />
+      <View style={styles.tabsRow}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs} style={styles.tabsScroll} accessibilityRole="tablist">
+          {TABS.map((t) => (
+            <Pressable
+              key={t}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: tab === t }}
+              aria-selected={tab === t}
+              onPress={() => changeTab(t)}
+              hitSlop={4}
+              style={[styles.tab, tab === t && styles.tabOn]}
+              testID={`feed-tab-${t}`}
+            >
+              <Text variant={tab === t ? 'h3' : 'title'} tone={tab === t ? 'default' : 'muted'} style={styles.tabText}>
+                {fr.feed.tabs[t]}
+              </Text>
+              <View style={[styles.tabBar, tab === t && styles.tabBarOn]} />
+            </Pressable>
+          ))}
+        </ScrollView>
+        <ViewSwitch view={view} onChange={setView} />
       </View>
     </View>
   );
@@ -242,15 +244,17 @@ const styles = StyleSheet.create({
   announcement: { marginHorizontal: spacing.screen, marginBottom: spacing.md },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: spacing.screen, paddingRight: 6, height: 52 },
   topActions: { flexDirection: 'row', alignItems: 'center' },
+  place: { flex: 1, flexDirection: 'row', paddingLeft: spacing.md },
   unread: { position: 'absolute', top: 9, right: 10, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.background },
   // big words, the open one in bold ink over a short orange bar
-  tabs: { flexDirection: 'row', gap: 22, paddingHorizontal: spacing.screen },
+  tabsRow: { flexDirection: 'row', alignItems: 'center', paddingRight: spacing.screen, marginBottom: spacing.sm },
+  tabsScroll: { flex: 1 },
+  tabs: { flexDirection: 'row', gap: 18, paddingLeft: spacing.screen, paddingRight: spacing.md },
   tab: { height: 46, justifyContent: 'center', alignItems: 'center' },
   tabOn: {},
   tabText: { ...fontScale.s17 },
   tabBar: { position: 'absolute', bottom: 4, width: 18, height: 4, borderRadius: 2, backgroundColor: 'transparent' },
   tabBarOn: { backgroundColor: colors.accent },
-  tools: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.screen, paddingVertical: spacing.md },
   // grid view: two tiles per row, the same gutter as the page
   row: { gap: 12, paddingHorizontal: spacing.screen, marginBottom: spacing.xl },
   loader: { marginTop: 80 },

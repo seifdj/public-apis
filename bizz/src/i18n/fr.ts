@@ -981,7 +981,7 @@ export const fr = {
     askHint: 'Écris directement à la boutique',
     write: 'Écrire',
     replies: { hour: 'Répond en moins d’1 h', hours: 'Répond en quelques heures', day: 'Répond en 1 jour' },
-    info: { delivery: 'Retrait et livraison', terms: 'Frais et délai', payment: 'Paiement' },
+    info: { delivery: 'Retrait et livraison', terms: 'Frais et délai', payment: 'Paiement', note: 'Précision du vendeur' },
   },
   studio: {
     title: 'Personnaliser la page',

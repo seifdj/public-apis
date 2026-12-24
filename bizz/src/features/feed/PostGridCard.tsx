@@ -42,9 +42,11 @@ export function PostGridCard({ item, rating, onOpen }: { item: FeedItem; rating?
       <Text variant="bodyStrong" numberOfLines={1} style={styles.title}>
         {item.title}
       </Text>
-      <View style={styles.bottom}>
-        <ShopRating rating={rating} />
-      </View>
+      {rating && rating.count > 0 ? (
+        <View style={styles.bottom}>
+          <ShopRating rating={rating} />
+        </View>
+      ) : null}
     </PressableScale>
   );
 }
