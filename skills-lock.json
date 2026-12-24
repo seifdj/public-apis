@@ -8,11 +8,27 @@
       "source": "expo/skills",
       "sourceType": "github"
     },
+    "emil-design-eng": {
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "computedHash": "04a0079d8c7ffa2223872da7ec4422608ceefa5e07b714355ed9b7000c028b3d",
+      "installMode": "copy",
+      "skillPath": "skills/emil-design-eng/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
     "expo-animation": {
       "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
       "computedHash": "b16ce0b66ffeb70479baa0095e06495a352debe12894b81ab98dbd40d93d43cd",
       "installMode": "copy",
       "skillPath": "plugins/expo/skills/expo-animation/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-design-system": {
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "computedHash": "254dcadd51eadecb0582b8b2ae5083cf958f55fad13bc5d97ebac1f511f770c5",
+      "installMode": "copy",
+      "skillPath": "plugins/expo/skills/expo-design-system/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
     },
@@ -30,6 +46,14 @@
       "installMode": "copy",
       "skillPath": "plugins/expo/skills/expo-router/SKILL.md",
       "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "vercel-react-native-skills": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "90da57bae48f3e5c53c0aa83348a246c535f1fe7a27e2df12082542edd4fe642",
+      "installMode": "copy",
+      "skillPath": "skills/react-native-skills/SKILL.md",
+      "source": "vercel-labs/agent-skills",
       "sourceType": "github"
     }
   },
