@@ -23,7 +23,7 @@ export const LEGAL = {
   /** Must match `private.erase_after_days()` (migration 0044). */
   eraseAfterDays: 30,
   /** Date shown as « Dernière mise à jour ». */
-  updatedOn: '6 décembre 2026',
+  updatedOn: '24 décembre 2026',
 } as const;
 
 export const LEGAL_IS_DRAFT = [LEGAL.publisherName, LEGAL.publisherAddress, LEGAL.publicationDirector, LEGAL.contactEmail].some((v) => v === null);

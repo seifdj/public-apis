@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { ArrowUpDown, BellPlus, ChevronLeft, Clock, Search, SearchX, SlidersHorizontal, Truck, X } from '@/ui/icons';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMyProfile } from '@/features/account/hooks';
 import { SearchViewToggle } from '@/features/feed/ViewToggle';
 import { useCategories, useSubcategories } from '@/features/posts/hooks';
+import { logSearch } from '@/features/search/api';
 import { FiltersSheet, SINCE_CHOICES } from '@/features/search/FiltersSheet';
 import { useAlertActions, useSearchResults, useShops } from '@/features/search/hooks';
 import { useShopRatings } from '@/features/reviews/hooks';
@@ -19,6 +20,7 @@ import type { FeedItem } from '@/features/social/api';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { subcategoriesOf } from '@/lib/subcategories';
+import { usePlaceStore } from '@/store/place';
 import { countActiveFilters, emptyFilters, useSearchStore } from '@/store/search';
 import { useSearchHistory } from '@/store/searchHistory';
 import { useUiStore } from '@/store/ui';
@@ -41,7 +43,10 @@ export default function SearchResultsScreen() {
   const [sortOpen, setSortOpen] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error: boolean } | null>(null);
   const results = useSearchResults(filters);
-  const shops = useShops({ query: filters.query, type: filters.type, group: filters.group, limit: 8, enabled: filters.query.trim().length >= 2 });
+  // shops come with the words typed, or with the category chosen: the directory side of the search
+  const wantsShops = filters.query.trim().length >= 2 || filters.categoryId !== null;
+  const shops = useShops({ query: filters.query, categoryId: filters.categoryId, type: filters.type, group: filters.group, limit: 8, enabled: wantsShops });
+  const place = usePlaceStore((s) => s.place);
   const { create } = useAlertActions();
 
   const items = useMemo(() => results.data?.pages.flatMap((p) => p.items) ?? [], [results.data]);
@@ -53,8 +58,21 @@ export default function SearchResultsScreen() {
   const showDetails = !!category && (subcategories.length > 0 || category.audience);
   const since = SINCE_CHOICES.find((c) => c.hours !== null && c.hours === filters.sinceHours);
   const activeCount = countActiveFilters(filters);
-  const matchingShops = filters.query.trim().length >= 2 ? (shops.data ?? []) : [];
+  const matchingShops = wantsShops ? (shops.data ?? []) : [];
   const grid = view === 'grid';
+
+  // Each search typed is counted once, with what it found, to know which trades are missing.
+  const logged = useRef('');
+  const shopsSettled = shops.isSuccess || shops.isError;
+  const cityId = place.mode === 'city' ? place.city.id : (profile?.city_id ?? null);
+  useEffect(() => {
+    const query = filters.query.trim();
+    if (query.length < 2 || !results.isSuccess || !shopsSettled) return;
+    const key = `${query.toLowerCase()}|${filters.categoryId ?? ''}`;
+    if (logged.current === key) return;
+    logged.current = key;
+    void logSearch(query, filters.categoryId, cityId, total + matchingShops.length).catch(() => {});
+  }, [filters.query, filters.categoryId, results.isSuccess, shopsSettled, cityId, total, matchingShops.length]);
 
   const submit = () => {
     const query = input.trim();

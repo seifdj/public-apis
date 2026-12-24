@@ -7,6 +7,7 @@ import {
   fetchAdminOverview,
   fetchKeywords,
   fetchSettings,
+  fetchSearchStats,
   fetchTeam,
   findUsers,
   grantPlus,
@@ -40,6 +41,11 @@ import { queryKeys } from '@/lib/queryClient';
 export function useAdminOverview() {
   const userId = useUserId();
   return useQuery({ queryKey: ['admin', 'overview'], queryFn: fetchAdminOverview, enabled: !!userId, staleTime: 30_000 });
+}
+
+export function useSearchStats() {
+  const userId = useUserId();
+  return useQuery({ queryKey: ['admin', 'search-stats'], queryFn: () => fetchSearchStats(), enabled: !!userId, staleTime: 60_000 });
 }
 
 export function useTeam() {

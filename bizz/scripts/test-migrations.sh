@@ -110,7 +110,8 @@ do $$ declare leaked text; begin
        'public.get_post_allowance', 'public.create_post', 'public.update_post', 'public.delete_post', 'public.renew_post',
        'public.block_user', 'public.unblock_user', 'public.my_blocked_users', 'public.report_target',
        'public.record_views', 'public.feed', 'public.drops_today',
-       'public.search_posts', 'public.search_suggest', 'public.find_shops', 'private.search_origin',
+       'public.search_posts', 'public.search_suggest', 'public.find_shops', 'private.search_origin', 'private.post_search_doc',
+       'public.log_search', 'public.admin_search_stats',
        'public.search_category_counts', 'public.search_trends',
        'public.seller_dashboard', 'public.post_stats',
        'public.showcase_allowance',
@@ -1120,9 +1121,44 @@ do $$ declare v_id uuid := (select v from public.test_ids where k = 'sc1');
 begin
   assert exists (select 1 from public.posts where id = v_id and is_showcase), 'a client sees the article on the shop page';
   assert not exists (select 1 from public.feed('for_you', 30) f where f.id = v_id), 'not in the feed';
-  assert not exists (select 1 from public.search_posts('Coffret macarons framboise') r where r.id = v_id), 'not in search';
+  -- 0056: the showcase is part of the search, and a shop is found by what it sells
+  assert exists (select 1 from public.search_posts('Coffret macarons framboise') r where r.id = v_id), 'a showcase article is found by the search';
+  assert exists (select 1 from public.search_posts('macarons lyon') r where r.id = v_id), 'the city can be one of the words';
+  assert exists (select 1 from public.search_posts('macarons creation') r where r.id = v_id), 'the kind of offer can be one of the words';
+  assert (select slug from public.find_shops('macarons')) = 'sweetcakes', 'a shop is found by what it has in its showcase';
+  assert (select count(*) from public.find_shops('macarons', 75056, null, null, 10)) = (select count(*) from public.shops where slug = 'sweetcakes' and ships),
+    'by what it sells: only around the place, unless it ships';
+  assert (select slug from public.find_shops('sweet cake', 75056, null, null, 10)) = 'sweetcakes', 'by its name: still wherever it is';
+  assert (select count(*) from public.find_shops('licorne')) = 0, 'a shop that sells nothing like it is not found';
+  -- searches are counted without the account, and nothing that looks like a contact detail is kept
+  perform public.log_search('  Robe de  Mariée ', null, 69123, 0);
+  perform public.log_search('robe de mariee', (select id from public.categories where slug = 'events'), 69123, 2);
+  perform public.log_search('a');
+  perform public.log_search('moi@exemple.fr');
+  perform public.log_search('appelle le 0612345678');
+end $$;
+select public.test_expect_error($q$select * from public.search_log$q$, 'permission denied');
+select public.test_expect_error($q$select * from public.admin_search_stats()$q$, 'NOT_ALLOWED');
+reset role;
+do $$ begin
+  assert (select count(*) from public.search_log) = 2, 'two searches kept, got ' || (select count(*) from public.search_log);
+  assert (select count(distinct query) = 1 and min(query) = 'robe de mariee' and min(department) = '69' from public.search_log), 'same words, same row key; department of the place';
+  assert (select count(*) from information_schema.columns where table_name = 'search_log' and column_name ~ 'user|profile|device') = 0, 'no account on a counted search';
+  assert (select count(*) from public.categories where slug in ('events-dresses', 'events-negafa', 'rental-outfits', 'beauty-perfume') and parent_id is not null) = 4, 'wedding, outfit rental and perfume sub-categories';
+end $$;
+create temp table test_was_admin as select is_admin from public.profiles where id = '00000000-0000-0000-0000-000000000001';
+grant update (is_admin) on public.profiles to postgres;
+update public.profiles set is_admin = true where id = '00000000-0000-0000-0000-000000000001';
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{"is_admin":true}}', false);
+do $$ declare r record; begin
+  select * into r from public.admin_search_stats();
+  assert r.query = 'robe de mariee' and r.searches = 2 and r.no_result = 1, 'admin: searches and how many found nothing';
 end $$;
 reset role;
+update public.profiles set is_admin = (select is_admin from test_was_admin) where id = '00000000-0000-0000-0000-000000000001';
+drop table test_was_admin;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
 insert into public.follows (follower_id, shop_id) select '00000000-0000-0000-0000-000000000002', id from public.shops where slug = 'sweetcakes' on conflict do nothing;
 set role authenticated;
 do $$ declare v_id uuid := (select v from public.test_ids where k = 'sc1');
@@ -2052,7 +2088,9 @@ do $$ declare n integer; begin
   select count(*) into n from public.feed('nearby', 30, null, null, 45.5242, 4.8780, 5) f;
   assert n > 0 and (select bool_and(f.delivery = 'local' and f.shop_id = (select v from public.test_ids where k = 'dlv_shop')) from public.feed('nearby', 30, null, null, 45.5242, 4.8780, 5) f), 'near me also shows what is delivered to me';
   assert (select count(*) from public.search_posts(null, null, null, null, 45.5242, 4.8780, 5)) = 0, 'a plain radius search stays a radius search';
-  assert (select count(*) from public.search_posts(null, null, null, null, 45.5242, 4.8780, 5, null, null, null, 'relevance', 24, 0, true)) = n, 'delivery filter: what can reach me, whatever the radius';
+  assert (select count(*) from public.search_posts(null, null, null, null, 45.5242, 4.8780, 5, null, null, null, 'relevance', 24, 0, true))
+         = n + (select count(*) from public.posts p where p.shop_id = (select v from public.test_ids where k = 'dlv_shop') and p.is_showcase and p.deleted_at is null and p.visibility = 'visible' and p.status = 'available'),
+    'delivery filter: what can reach me, whatever the radius (the feed has no showcase article, the search has them since 0056)';
   assert (select count(*) from public.search_posts(null, null, null, null, 43.2965, 5.3698, null, null, null, null, 'relevance', 24, 0, true)) = 0, 'too far to be delivered in Marseille';
   assert (select bool_and(f.delivery = 'local') from public.feed('for_you', 30) f where f.shop_id = (select v from public.test_ids where k = 'dlv_shop')), 'flag in the feed, seen from Lyon';
 end $$;

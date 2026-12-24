@@ -2457,6 +2457,10 @@ export type Database = {
         }
         Returns: number
       }
+      admin_search_stats: {
+        Args: { p_days?: number }
+        Returns: { query: string; searches: number; no_result: number; last_at: string }[]
+      }
       admin_set_moderator: {
         Args: {
           p_scope: Database["public"]["Enums"]["moderation_scope"]
@@ -2704,6 +2708,10 @@ export type Database = {
         }[]
       }
       is_username_available: { Args: { p_username: string }; Returns: boolean }
+      log_search: {
+        Args: { p_query: string; p_category_id?: number; p_city_id?: number; p_results?: number }
+        Returns: undefined
+      }
       link_checks_due: {
         Args: { p_limit?: number }
         Returns: {

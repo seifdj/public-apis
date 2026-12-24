@@ -162,6 +162,7 @@ export function buildPrivacy(f: LegalFacts): LegalDoc {
           'Boutique : nom, présentation, photos, ville, liens vers tes réseaux et ton site, livraison, moyens de paiement acceptés, statistiques (vues, abonnés).',
           'Contenus : annonces (textes, prix, photos, vidéos), messages et photos envoyées en message, avis, signalements, alertes de recherche.',
           'Activité : annonces aimées ou enregistrées, boutiques suivies, comptes bloqués, annonces vues (pour les statistiques des vendeurs), notifications reçues.',
+          'Recherches : les mots que tu cherches sont comptés sans lien avec ton compte, pour savoir ce qui manque sur l’app. Ce décompte est gardé 90 jours.',
           'Appareil : jeton de notification si tu acceptes les notifications.',
           'Modération : décisions qui te concernent et tes contestations.',
           `Ta position précise n’est utilisée que si tu touches « Utiliser ma position » ou « Près de moi », pour trouver ta ville ou les offres autour de toi. Elle n’est pas enregistrée : seule la ville que tu choisis l’est.`,

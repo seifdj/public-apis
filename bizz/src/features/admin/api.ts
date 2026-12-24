@@ -29,6 +29,19 @@ export async function fetchAdminOverview(): Promise<AdminOverview> {
   return data as unknown as AdminOverview;
 }
 
+export interface SearchStat {
+  query: string;
+  searches: number;
+  no_result: number;
+}
+
+/** What people searched over the last days: the most frequent words, and the ones that found nothing. */
+export async function fetchSearchStats(days = 30): Promise<SearchStat[]> {
+  const { data, error } = await supabase.rpc('admin_search_stats', { p_days: days });
+  if (error) throw error;
+  return data ?? [];
+}
+
 export interface TeamMember {
   id: string;
   display_name: string;

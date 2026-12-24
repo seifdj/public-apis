@@ -2,7 +2,8 @@ import { useRouter } from 'expo-router';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { AdminHeader } from '@/features/admin/AdminHeader';
-import { useAdminOverview } from '@/features/admin/hooks';
+import type { SearchStat } from '@/features/admin/api';
+import { useAdminOverview, useSearchStats } from '@/features/admin/hooks';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme/theme';
@@ -23,11 +24,35 @@ function Stat({ value, label, hint, testID }: { value: string; label: string; hi
   );
 }
 
+/** One list of searched words with how many times each was typed. */
+function SearchList({ title, rows, count, empty, testID }: { title: string; rows: SearchStat[]; count: (row: SearchStat) => number; empty: string; testID: string }) {
+  return (
+    <View style={styles.searchList} testID={testID}>
+      <Text variant="bodyStrong">{title}</Text>
+      {rows.length === 0 ? (
+        <Text variant="caption" tone="secondary">
+          {empty}
+        </Text>
+      ) : (
+        rows.map((row, i) => <ListRow key={row.query} first={i === 0} label={row.query} value={fr.admin.searchTimes(count(row))} />)
+      )}
+    </View>
+  );
+}
+
 /** 12. Admin : utilisateurs, vendeurs actifs, publications du jour, revenus du mois, puis ce qui attend une décision. */
 export default function OverviewScreen() {
   const router = useRouter();
   const query = useAdminOverview();
   const o = query.data;
+  const searchStats = useSearchStats();
+  const searches = searchStats.data ?? [];
+  const noSearch = searchStats.isPending ? fr.common.loading : fr.admin.searchesNone;
+  const topSearches = searches.slice(0, 8);
+  const missing = searches
+    .filter((s) => s.no_result > 0)
+    .sort((a, b) => b.no_result - a.no_result)
+    .slice(0, 8);
 
   return (
     <Screen withTabBar>
@@ -71,6 +96,17 @@ export default function OverviewScreen() {
             <ListRow label={fr.admin.showcaseItems} value={String(o.showcase_items)} />
             <ListRow label={fr.admin.messagesToday} value={String(o.messages_today)} />
           </GlassCard>
+
+          <GlassCard style={styles.block} padding={spacing.md} testID="admin-searches">
+            <Text variant="label" tone="secondary">
+              {fr.admin.searches}
+            </Text>
+            <Text variant="caption" tone="secondary">
+              {fr.admin.searchesHint}
+            </Text>
+            <SearchList testID="admin-searches-top" title={fr.admin.searchesTop} rows={topSearches} count={(s) => s.searches} empty={noSearch} />
+            <SearchList testID="admin-searches-missing" title={fr.admin.searchesMissing} rows={missing} count={(s) => s.no_result} empty={searches.length === 0 ? noSearch : fr.admin.searchesNoMissing} />
+          </GlassCard>
         </>
       )}
     </Screen>
@@ -82,4 +118,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
   stat: { flex: 1 },
   block: { marginTop: spacing.sm },
+  searchList: { marginTop: spacing.md },
 });

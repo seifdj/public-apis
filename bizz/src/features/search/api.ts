@@ -71,7 +71,21 @@ export async function searchTrends(place: Place, radiusKm: number, group: OfferG
 
 export type DirectoryShop = Database['public']['Functions']['find_shops']['Returns'][number];
 
-/** Without a query: shops around the place. With a query: shops matching the name, anywhere. */
+/**
+ * Counts a search sent, with how much it found. No account is kept with it (0056): it tells which trades are
+ * asked for and missing. Never blocks the search: a failure is ignored by the caller.
+ */
+export async function logSearch(query: string, categoryId: number | null, cityId: number | null, results: number): Promise<void> {
+  const { error } = await supabase.rpc('log_search', {
+    p_query: query,
+    ...(categoryId !== null ? { p_category_id: categoryId } : {}),
+    ...(cityId !== null ? { p_city_id: cityId } : {}),
+    p_results: results,
+  });
+  if (error) throw error;
+}
+
+/** Without a query: shops around the place. With a query: shops matching the name anywhere, or what they say and sell around the place. */
 export async function findShops(options: { query?: string; place: Place; radiusKm: number; categoryId?: number | null; type?: PostType | null; group?: OfferGroup | null; limit?: number }): Promise<DirectoryShop[]> {
   const { data, error } = await supabase.rpc('find_shops', {
     ...(options.query?.trim() ? { p_query: options.query.trim() } : {}),
