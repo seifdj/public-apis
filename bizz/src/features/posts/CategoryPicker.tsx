@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCategories } from '@/features/posts/hooks';
 import { fr } from '@/i18n/fr';
-import type { Category } from '@/lib/database.types';
+import type { Category, PostType } from '@/lib/database.types';
+import { categoriesForTypes } from '@/lib/offer';
 import { colors, radius, spacing, tintAt } from '@/theme/theme';
 import { CutShape, Halos, IconButton, Text } from '@/ui';
 import { CategoryGlyph } from '@/ui/categoryIcons';
@@ -19,13 +20,16 @@ export interface CategoryPickerProps {
   value: number | null;
   onChange: (category: Category) => void;
   error?: string | null;
+  /** What the shop offers: only the categories of its sides are listed (0058), plus the one already chosen. */
+  types?: readonly PostType[];
 }
 
-export function CategoryPicker({ value, onChange, error }: CategoryPickerProps) {
+export function CategoryPicker({ value, onChange, error, types = [] }: CategoryPickerProps) {
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
-  const categories = useCategories().data ?? [];
-  const selected = categories.find((c) => c.id === value) ?? null;
+  const all = useCategories().data ?? [];
+  const selected = all.find((c) => c.id === value) ?? null;
+  const categories = categoriesForTypes(all, types, [value]);
 
   return (
     <View style={styles.root}>

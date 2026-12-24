@@ -89,7 +89,7 @@ function ShopEditForm({ shop, shopCity, savedLink }: { shop: Shop; shopCity: Cit
       <TextField label={fr.openShop.name} value={name} onChangeText={setName} maxLength={40} autoCapitalize="words" hint={fr.openShop.slug(shop.slug)} testID="shop-name" />
       <TextField label={fr.openShop.bio} optional={fr.common.optional} value={bio} onChangeText={setBio} placeholder={fr.openShop.bioPlaceholder} maxLength={300} multiline testID="shop-bio" />
       <OfferTypesField value={offerTypes} onChange={setOfferTypes} error />
-      <SpecialtiesField value={specialties} onChange={setSpecialties} />
+      <SpecialtiesField value={specialties} onChange={setSpecialties} types={offerTypes} />
       <ShopKindsField kinds={kinds} onKinds={setKinds} address={address} onAddress={setAddress} addressError={addressBad ? fr.shopKinds.addressError : undefined} />
       <CityPicker label={fr.openShop.city} value={city} onChange={setCity} />
       <Text variant="h3" style={styles.links}>

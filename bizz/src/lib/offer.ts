@@ -29,6 +29,22 @@ export function formTypes(shopTypes: readonly string[] | null | undefined, curre
 export type OfferGroup = 'objects' | 'services';
 export const OFFER_GROUPS: Record<OfferGroup, readonly PostType[]> = { objects: ['object', 'creation'], services: ['service', 'rental'] };
 
+/** The sides a shop is on, from what it says it offers (« Créations » alone: the objects side). */
+export function groupsOfTypes(types: readonly PostType[]): OfferGroup[] {
+  return (Object.keys(OFFER_GROUPS) as OfferGroup[]).filter((group) => OFFER_GROUPS[group].some((type) => types.includes(type)));
+}
+
+/**
+ * The categories a seller chooses from (0058): those of a side the shop is on. A shop that offers only services is not
+ * shown « Mode et sneakers ». Categories already chosen (`keep`) stay in the list, so that they can still be removed
+ * or kept; with no type known, every category is offered.
+ */
+export function categoriesForTypes<T extends { id: number; sides: readonly string[] }>(categories: readonly T[], types: readonly PostType[], keep: readonly (number | null | undefined)[] = []): T[] {
+  const groups = groupsOfTypes(types);
+  if (groups.length === 0) return [...categories];
+  return categories.filter((c) => keep.includes(c.id) || groups.some((group) => c.sides.includes(group)));
+}
+
 /** The post types of a side, for the `p_types` parameter of the search functions; null = every type. */
 export function groupTypes(group: OfferGroup | null): PostType[] | null {
   return group ? [...OFFER_GROUPS[group]] : null;

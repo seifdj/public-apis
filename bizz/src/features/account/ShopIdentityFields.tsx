@@ -2,16 +2,23 @@ import { StyleSheet, View } from 'react-native';
 
 import { useCategories } from '@/features/posts/hooks';
 import { fr } from '@/i18n/fr';
+import type { PostType } from '@/lib/database.types';
+import { categoriesForTypes } from '@/lib/offer';
 import { MAX_SPECIALTIES, SHOP_KINDS, type ShopKind } from '@/lib/shopKinds';
 import { spacing } from '@/theme/theme';
 import { Chip, Text, TextField } from '@/ui';
 
 /**
  * « Tes spécialités »: up to three categories the shop is listed under in the directory, even before its
- * first article. A fourth pick is ignored and the hint says why.
+ * first article. A fourth pick is ignored and the hint says why. Only the categories of what the shop offers are
+ * listed (`types`): a shop of services is not shown the categories of objects.
  */
-export function SpecialtiesField({ value, onChange }: { value: number[]; onChange: (next: number[]) => void }) {
-  const categories = (useCategories().data ?? []).filter((c) => c.slug !== 'other');
+export function SpecialtiesField({ value, onChange, types = [] }: { value: number[]; onChange: (next: number[]) => void; types?: readonly PostType[] }) {
+  const categories = categoriesForTypes(
+    (useCategories().data ?? []).filter((c) => c.slug !== 'other'),
+    types,
+    value,
+  );
   const full = value.length >= MAX_SPECIALTIES;
   const toggle = (id: number) => {
     if (value.includes(id)) onChange(value.filter((v) => v !== id));

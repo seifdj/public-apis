@@ -303,6 +303,7 @@ export type Database = {
           is_active: boolean
           label: string
           parent_id: number | null
+          sides: string[]
           slug: string
           sort_order: number
         }
@@ -314,6 +315,7 @@ export type Database = {
           is_active?: boolean
           label: string
           parent_id?: number | null
+          sides?: string[]
           slug: string
           sort_order?: number
         }
@@ -324,6 +326,7 @@ export type Database = {
           is_active?: boolean
           label?: string
           parent_id?: number | null
+          sides?: string[]
           slug?: string
           sort_order?: number
         }

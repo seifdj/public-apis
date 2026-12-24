@@ -5,7 +5,17 @@ import type { Category } from '../database.types.ts';
 import { describeCategory, subcategoriesOf } from '../subcategories.ts';
 import { emptyFilters, mergeFilters } from '../../store/search.ts';
 
-const cat = (id: number, parent_id: number | null, sort_order: number, label = `c${id}`): Category => ({ id, parent_id, sort_order, label, slug: label, icon: 'box', is_active: true, audience: false });
+const cat = (id: number, parent_id: number | null, sort_order: number, label = `c${id}`): Category => ({
+  id,
+  parent_id,
+  sort_order,
+  label,
+  slug: label,
+  icon: 'box',
+  is_active: true,
+  audience: false,
+  sides: ['objects', 'services'],
+});
 const all = [cat(10, 4, 2, 'Survêtements'), cat(11, 4, 1, 'Baskets'), cat(12, 3, 1, 'Tresses')];
 
 test('subcategoriesOf keeps the children of the category, in their order', () => {

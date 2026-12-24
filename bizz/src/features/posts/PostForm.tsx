@@ -204,6 +204,7 @@ export function PostForm({ initial, types = [...OFFER_TYPES], submitLabel, onSub
         error={errors.city}
       />
       <CategoryPicker
+        types={types}
         value={categoryId}
         onChange={(c) => {
           // the details belong to the category: a new one starts without them

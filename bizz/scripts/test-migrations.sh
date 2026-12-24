@@ -2881,6 +2881,25 @@ set role authenticated;
 select set_config('request.jwt.claims', '{"role":"authenticated"}', false);
 select public.test_expect_error($q$select public.export_my_data()$q$, 'NOT_AUTHENTICATED');
 reset role;
+
+-- 0058: a category says which side of the search it is on
+do $$ begin
+  assert (select sides from public.categories where slug = 'hair') = '{services}', 'hairdressing is a service';
+  assert (select sides from public.categories where slug = 'fashion') = '{objects}', 'fashion is bought';
+  assert (select sides from public.categories where slug = 'beauty') = '{objects,services}', 'beauty is both: nails are booked, products are bought';
+  assert not exists (select 1 from public.categories where parent_id is not null and sides <> '{objects,services}'), 'sub-categories follow their category: none is narrowed';
+end $$;
+insert into public.categories (slug, label, icon) values ('test-side', 'Catégorie de test', 'package');
+do $$ begin
+  assert (select sides from public.categories where slug = 'test-side') = '{objects,services}', 'a new category is on both sides';
+end $$;
+select public.test_expect_error($q$update public.categories set sides = '{}' where slug = 'test-side'$q$, 'categories_sides_known');
+select public.test_expect_error($q$update public.categories set sides = '{objects,gifts}' where slug = 'test-side'$q$, 'categories_sides_known');
+set role authenticated;
+do $$ begin
+  assert (select sides from public.categories where slug = 'hair') = '{services}', 'a signed-in person reads the sides';
+end $$;
+reset role;
 SQL
 
 $PSQL -c "drop database $DB" >/dev/null
