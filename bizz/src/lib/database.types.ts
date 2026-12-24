@@ -1984,6 +1984,7 @@ export type Database = {
       shops: {
         Row: {
           avatar_url: string | null
+          back_on: string | null
           bio: string | null
           city_id: number
           cover_url: string | null
@@ -1995,6 +1996,7 @@ export type Database = {
           delivery_km: number | null
           delivery_note: string | null
           followers_count: number
+          hours: Json | null
           founder_rank: number | null
           id: string
           instagram: string | null
@@ -2003,6 +2005,7 @@ export type Database = {
           name: string
           offer_types: Database["public"]["Enums"]["post_type"][]
           owner_id: string
+          paused_at: string | null
           payment_methods: string[]
           pickup: boolean
           plus_until: string | null
@@ -2027,6 +2030,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           avatar_url?: string | null
+          back_on?: string | null
           bio?: string | null
           city_id: number
           cover_url?: string | null
@@ -2038,6 +2042,7 @@ export type Database = {
           delivery_km?: number | null
           delivery_note?: string | null
           followers_count?: number
+          hours?: Json | null
           founder_rank?: number | null
           id?: string
           instagram?: string | null
@@ -2046,6 +2051,7 @@ export type Database = {
           name: string
           offer_types?: Database["public"]["Enums"]["post_type"][]
           owner_id: string
+          paused_at?: string | null
           payment_methods?: string[]
           pickup?: boolean
           plus_until?: string | null
@@ -2069,6 +2075,7 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          back_on?: string | null
           bio?: string | null
           city_id?: number
           cover_url?: string | null
@@ -2080,6 +2087,7 @@ export type Database = {
           delivery_km?: number | null
           delivery_note?: string | null
           followers_count?: number
+          hours?: Json | null
           founder_rank?: number | null
           id?: string
           instagram?: string | null
@@ -2088,6 +2096,7 @@ export type Database = {
           name?: string
           offer_types?: Database["public"]["Enums"]["post_type"][]
           owner_id?: string
+          paused_at?: string | null
           payment_methods?: string[]
           pickup?: boolean
           plus_until?: string | null

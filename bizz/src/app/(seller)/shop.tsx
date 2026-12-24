@@ -11,11 +11,12 @@ import { useShopLink } from '@/features/links/hooks';
 import { useShowcaseAllowance } from '@/features/posts/hooks';
 import { fr } from '@/i18n/fr';
 import { handoverVoice } from '@/lib/delivery';
+import { formatDay, pauseState } from '@/lib/hours';
 import { shopLink } from '@/lib/links';
 import { type ShopGap, shopCompletion } from '@/lib/shopCompletion';
 import { colors, cut, radius, shopThemeColor, spacing, washes } from '@/theme/theme';
 import { Appear, Avatar, GlassCard, ListRow, PillButton, Screen, StatusBadge, Text } from '@/ui';
-import { Eye, Gift, LayoutGrid, Pencil, Share2, Sparkles, Star, Truck } from '@/ui/icons';
+import { Clock, Eye, Gift, LayoutGrid, Pencil, Share2, Sparkles, Star, Truck } from '@/ui/icons';
 
 /** Where the seller fills in what the shop page still misses. */
 const GAP_ROUTE: Record<ShopGap, Href> = { avatar: '/shop-edit', specialties: '/shop-edit', bio: '/shop-edit', links: '/shop-edit', cover: '/shop-studio', payment: '/shop-delivery' };
@@ -50,6 +51,7 @@ export default function ShopScreen() {
   if (!profile || !shop) return <Screen withTabBar>{null}</Screen>;
 
   const { percent, missing } = shopCompletion(shop, !!site?.url);
+  const paused = pauseState(shop.paused_at, shop.back_on);
   const gap = missing[0];
   const rated = shop.rating_count > 0 && shop.rating_avg !== null;
   const average = rated ? shop.rating_avg!.toFixed(1).replace('.', ',') : '';
@@ -120,6 +122,14 @@ export default function ShopScreen() {
           hint={handoverVoice(shop.offer_types) === 'service' ? fr.shop.deliveryService.hint : fr.shop.deliveryHint}
           onPress={() => router.push('/shop-delivery')}
           testID="shop-delivery"
+        />
+        <ListRow
+          icon={<Clock color={colors.primary} size={20} />}
+          tint={washes.mint}
+          label={fr.hours.entry}
+          hint={paused.paused ? (paused.backOn ? fr.hours.pausedUntil(formatDay(paused.backOn)) : fr.hours.paused) : fr.hours.entryHint}
+          onPress={() => router.push('/shop-hours')}
+          testID="shop-hours-entry"
         />
         <ListRow icon={<Sparkles color={colors.primary} size={20} />} tint={washes.lilac} label={fr.studio.entry} hint={fr.studio.entryHint} onPress={() => router.push('/shop-studio')} testID="shop-studio-entry" />
         <ListRow

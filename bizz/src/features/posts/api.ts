@@ -238,8 +238,10 @@ export interface ShopUpdate {
   payment_methods?: string[];
   offer_types?: PostType[];
   specialties?: number[];
-  kinds?: string[];
   address?: string | null;
+  hours?: Json;
+  paused_at?: string | null;
+  back_on?: string | null;
 }
 
 export async function updateShop(shopId: string, patch: Partial<ShopUpdate>): Promise<void> {

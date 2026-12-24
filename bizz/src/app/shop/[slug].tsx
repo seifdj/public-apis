@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, View } fro
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatCity } from '@/features/account/CityPicker';
+import { ShopOpenLine } from '@/features/account/ShopOpenLine';
 import { useCity } from '@/features/account/hooks';
 import { useUserId } from '@/features/auth/AuthProvider';
 import { ShopInfoCards } from '@/features/delivery/ShopInfoCards';
@@ -215,6 +216,7 @@ export default function ShopScreen() {
             </Text>
           </View>
         ) : null}
+        <ShopOpenLine shop={shop} />
         {shop.bio ? <Text style={styles.bio}>{shop.bio}</Text> : null}
         <ShopLinksRow shop={shop} isOwner={isOwner} />
         <ShopInfoCards shop={shop} voice={handoverVoice(shop.offer_types)} />

@@ -2915,6 +2915,34 @@ select public.test_expect_error($q$select * from public.shop_past_posts((select 
 reset role;
 delete from public.posts where title in ('Ancienne fournée', 'Fournée d''il y a un an', 'Fournée retirée par la modération');
 
+-- 0061: opening hours and pause, written by the owner and checked by the table
+select set_config('request.jwt.claims', json_build_object('sub', (select owner_id from public.shops where slug = 'sweetcakes'), 'role', 'authenticated', 'app_metadata', json_build_object())::text, false);
+set role authenticated;
+update public.shops set hours = '{"mon":["09:00","19:00"],"sat":["18:00","01:00"]}' where owner_id = auth.uid();
+do $$ begin
+  assert (select hours -> 'sat' ->> 1 from public.shops where slug = 'sweetcakes') = '01:00', 'the owner writes its hours, a closing time after midnight included';
+end $$;
+select public.test_expect_error($q$update public.shops set hours = '{"lundi":["09:00","19:00"]}' where owner_id = auth.uid()$q$, 'INVALID_HOURS');
+select public.test_expect_error($q$update public.shops set hours = '{"mon":["9h","19h"]}' where owner_id = auth.uid()$q$, 'INVALID_HOURS');
+select public.test_expect_error($q$update public.shops set hours = '{"mon":["09:00","19:00","21:00"]}' where owner_id = auth.uid()$q$, 'INVALID_HOURS');
+select public.test_expect_error($q$update public.shops set hours = '{"mon":["09:00","09:00"]}' where owner_id = auth.uid()$q$, 'INVALID_HOURS');
+select public.test_expect_error($q$update public.shops set hours = '["09:00","19:00"]' where owner_id = auth.uid()$q$, 'INVALID_HOURS');
+select public.test_expect_error($q$update public.shops set back_on = current_date + 7 where owner_id = auth.uid()$q$, 'shops_back_needs_pause');
+update public.shops set paused_at = now(), back_on = current_date + 7 where owner_id = auth.uid();
+update public.shops set hours = '{}' where owner_id = auth.uid();
+do $$ begin
+  assert (select hours is null and paused_at is not null and back_on = current_date + 7 from public.shops where slug = 'sweetcakes'), 'an empty week is « not said »; the pause and its date are kept';
+end $$;
+update public.shops set paused_at = null, back_on = null where owner_id = auth.uid();
+-- someone else's shop: the row policy lets nothing through
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+update public.shops set paused_at = now() where slug = 'sweetcakes' and owner_id <> auth.uid();
+reset role;
+do $$ begin
+  assert (select paused_at is null from public.shops where slug = 'sweetcakes') or (select owner_id = '00000000-0000-0000-0000-000000000002' from public.shops where slug = 'sweetcakes'), 'a visitor cannot pause a shop that is not theirs';
+end $$;
+update public.shops set paused_at = null, back_on = null, hours = null where slug = 'sweetcakes';
+
 -- 0059: what a shop is follows how it works; nobody writes `kinds` any more
 update public.shops set pickup = true, delivery_km = null, ships = false where slug = 'sweetcakes';
 do $$ begin
