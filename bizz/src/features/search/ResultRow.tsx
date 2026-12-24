@@ -15,9 +15,9 @@ const PHOTO = 112;
 
 /**
  * Search result as a row, like the lists of classifieds sites: square photo on the left; title, price,
- * category, place and date on the right, then the shop and how the item can reach me.
+ * place and date on one line, then the shop and how the item can reach me.
  */
-export function ResultRow({ item, categoryLabel, rating, onPress }: { item: FeedItem; categoryLabel?: string; rating?: Rating; onPress: () => void }) {
+export function ResultRow({ item, rating, onPress }: { item: FeedItem; rating?: Rating; onPress: () => void }) {
   const cover = item.media[0];
   const uri = mediaCover(cover);
   const price = formatPrice(item.price_cents, item.price_mode);
@@ -44,19 +44,9 @@ export function ResultRow({ item, categoryLabel, rating, onPress }: { item: Feed
         <Text variant="bodyStrong" style={styles.price} testID="result-row-price">
           {price}
         </Text>
-        <View style={styles.meta}>
-          {categoryLabel ? (
-            <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.small}>
-              {categoryLabel}
-            </Text>
-          ) : null}
-          <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.small}>
-            {place}
-          </Text>
-          <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.small} testID="result-row-date">
-            {when}
-          </Text>
-        </View>
+        <Text variant="caption" tone="secondary" numberOfLines={1} style={[styles.small, styles.meta]} testID="result-row-date">
+          {place} · {when}
+        </Text>
         <View style={styles.bottom}>
           <Text variant="caption" numberOfLines={1} style={[styles.small, styles.shop]}>
             {item.shop_name}

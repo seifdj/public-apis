@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, CircleCheck, Ellipsis, Heart, Pencil, Share2, Trash2 } from '@/ui/icons';
+import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, CircleCheck, Ellipsis, Heart, LayoutGrid, MapPin, Pencil, Share2, Trash2 } from '@/ui/icons';
 import { useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActivityIndicator, Alert, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -114,6 +114,29 @@ export default function PostScreen() {
       { text: fr.common.cancel, style: 'cancel' },
       { text: fr.myPosts.renewLong, onPress: () => renew.mutate(post.id, { onError: (e) => setError(toUserMessage(e)) }) },
     ]);
+
+  // who sells it: shown right after what it is, before how it is handed over
+  const shopCard = post.shop ? (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${fr.post.seeShop} ${post.shop.name}`} onPress={() => router.push({ pathname: '/shop/[slug]', params: { slug: post.shop!.slug } })} style={styles.block}>
+      <GlassCard padding={spacing.md} color={colors.soft}>
+        <View style={styles.shop}>
+          <Avatar name={post.shop.name} uri={post.shop.avatar_url} size={46} />
+          <View style={styles.flex}>
+            <Text variant="bodyStrong">{post.shop.name}</Text>
+            <View style={styles.shopMeta}>
+              <ShopRating rating={{ avg: post.shop.rating_avg, count: post.shop.rating_count }} showCount />
+              <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.shopSlug}>
+                · @{post.shop.slug}
+              </Text>
+            </View>
+            <ReplySpeedLine minutes={post.shop.reply_minutes} style={styles.shopReply} testID="post-shop-reply" />
+          </View>
+          {post.shop.is_founder ? <StatusBadge kind="founder" /> : null}
+          <ChevronRight color={colors.muted} size={18} />
+        </View>
+      </GlassCard>
+    </Pressable>
+  ) : null;
 
   return (
     <Screen
@@ -264,6 +287,22 @@ export default function PostScreen() {
           ) : null}
         </View>
 
+        {/* what it is and where, in two quiet lines: the labels of a table added nothing the values do not say */}
+        <View style={styles.details} testID="post-details">
+          <View style={styles.detail}>
+            <LayoutGrid color={colors.textSecondary} size={15} />
+            <Text variant="caption" tone="secondary" style={styles.detailValue} accessibilityLabel={`${fr.post.detailCategory} : ${[fr.post.types[post.type], categoryText].filter(Boolean).join(', ')}`}>
+              {[fr.post.types[post.type], categoryText].filter(Boolean).join(' · ')}
+            </Text>
+          </View>
+          <View style={styles.detail}>
+            <MapPin color={colors.textSecondary} size={15} />
+            <Text variant="caption" tone="secondary" style={styles.detailValue}>
+              {[city ? formatCity(city) : null, fr.post.publishedOn(dateFormat.format(new Date(post.published_at)))].filter(Boolean).join(' · ')}
+            </Text>
+          </View>
+        </View>
+
         {post.description ? <Text style={styles.block}>{post.description}</Text> : null}
         {post.hashtags.length > 0 ? (
           <View style={styles.tags}>
@@ -273,27 +312,7 @@ export default function PostScreen() {
           </View>
         ) : null}
 
-        <View style={styles.details} testID="post-details">
-          {(
-            [
-              [fr.post.detailType, fr.post.types[post.type]],
-              [fr.post.detailCategory, categoryText],
-              [fr.post.detailPlace, city ? formatCity(city) : undefined],
-              [fr.post.detailPublished, dateFormat.format(new Date(post.published_at))],
-            ] as const
-          ).map(([label, value]) =>
-            value ? (
-              <View key={label} style={styles.detail}>
-                <Text variant="caption" tone="secondary" style={styles.detailLabel}>
-                  {label}
-                </Text>
-                <Text variant="label" numberOfLines={2} style={styles.detailValue}>
-                  {value}
-                </Text>
-              </View>
-            ) : null,
-          )}
-        </View>
+        {shopCard}
         {post.shop ? <ShopInfoCards shop={post.shop} /> : null}
         {!isOwner && quickAsks.length > 0 ? (
           <View style={styles.quick} testID="quick-asks">
@@ -308,28 +327,6 @@ export default function PostScreen() {
           </View>
         ) : null}
       </Appear>
-
-      {post.shop ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={`${fr.post.seeShop} ${post.shop.name}`} onPress={() => router.push({ pathname: '/shop/[slug]', params: { slug: post.shop!.slug } })} style={styles.block}>
-          <GlassCard padding={spacing.md} color={colors.soft}>
-            <View style={styles.shop}>
-              <Avatar name={post.shop.name} uri={post.shop.avatar_url} size={46} />
-              <View style={styles.flex}>
-                <Text variant="bodyStrong">{post.shop.name}</Text>
-                <View style={styles.shopMeta}>
-                  <ShopRating rating={{ avg: post.shop.rating_avg, count: post.shop.rating_count }} showCount />
-                  <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.shopSlug}>
-                    · @{post.shop.slug}
-                  </Text>
-                </View>
-                <ReplySpeedLine minutes={post.shop.reply_minutes} style={styles.shopReply} testID="post-shop-reply" />
-              </View>
-              {post.shop.is_founder ? <StatusBadge kind="founder" /> : null}
-              <ChevronRight color={colors.muted} size={18} />
-            </View>
-          </GlassCard>
-        </Pressable>
-      ) : null}
 
       {isOwner ? (
         <GlassCard style={styles.block} testID="post-stats">
@@ -436,11 +433,10 @@ const styles = StyleSheet.create({
   priceText: { color: colors.text, ...fontScale.s25 },
   available: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   availableDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success },
-  details: { marginTop: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border },
+  details: { marginTop: spacing.md, gap: 4 },
   quick: { marginTop: spacing.lg },
-  detail: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.lg, minHeight: 46, paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  detailLabel: { ...fontScale.s14 },
-  detailValue: { flexShrink: 1, ...fontScale.s14, textAlign: 'right' },
+  detail: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
+  detailValue: { flex: 1 },
   footer: { flexDirection: 'row', gap: spacing.sm },
   write: { flex: 1, alignSelf: 'auto' },
   ask: { flex: 1.6, alignSelf: 'auto' },

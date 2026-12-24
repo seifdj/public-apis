@@ -1222,6 +1222,7 @@ export const fr = {
     nearbyOnlyHint: (place: string, km: number) => `Dans un rayon de ${km} km autour de ${place}.`,
     empty: { title: 'Aucun résultat', body: 'Essaie un autre mot, retire un filtre, ou crée une alerte pour être prévenu.' },
     createAlert: 'Créer une alerte',
+    alertShort: 'Alerte',
     alertCreated: 'Alerte créée. Tu seras prévenu des nouvelles publications.',
     alertNeedsCriterion: 'Ajoute un mot-clé ou une catégorie pour créer une alerte.',
     total: (n: number) => (n === 0 ? 'Aucune publication' : `${n.toLocaleString('fr-FR')} publication${n > 1 ? 's' : ''}`),
@@ -1256,7 +1257,7 @@ export const fr = {
   },
   alerts: {
     title: 'Mes alertes',
-    empty: { title: 'Aucune alerte', body: 'Depuis une recherche, appuie sur « Créer une alerte » pour être prévenu des nouvelles publications.' },
+    empty: { title: 'Aucune alerte', body: 'Depuis une recherche, appuie sur « Alerte » pour être prévenu des nouvelles publications.' },
     search: 'Faire une recherche',
     delete: 'Supprimer',
     anyKeyword: 'Toutes les publications',

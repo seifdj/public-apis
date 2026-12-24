@@ -110,18 +110,18 @@ export default function SearchResultsScreen() {
         <Text variant="h3" style={styles.flex} testID="result-count" accessibilityLiveRegion="polite">
           {results.isPending ? fr.common.loading : fr.search.total(total)}
         </Text>
+        <PillButton
+          label={fr.search.alertShort}
+          accessibilityLabel={fr.search.createAlert}
+          size="sm"
+          variant="secondary"
+          icon={<BellPlus color={colors.primary} size={16} />}
+          loading={create.isPending}
+          onPress={createAlert}
+          testID="create-alert"
+        />
         <SearchViewToggle view={view} onChange={setView} />
       </View>
-      <PillButton
-        label={fr.search.createAlert}
-        size="sm"
-        variant="secondary"
-        icon={<BellPlus color={colors.primary} size={16} />}
-        loading={create.isPending}
-        onPress={createAlert}
-        style={styles.alert}
-        testID="create-alert"
-      />
       {notice ? (
         <Text variant="caption" tone={notice.error ? 'danger' : 'success'} style={styles.notice} accessibilityLiveRegion="polite" testID="alert-notice">
           {notice.text}
@@ -229,11 +229,7 @@ export default function SearchResultsScreen() {
           ListFooterComponent={results.isFetchingNextPage ? <ActivityIndicator color={colors.primary} style={styles.loader} /> : undefined}
           renderItem={({ item, index }) => (
             <Animated.View entering={FadeInDown.delay(Math.min(index, 7) * 45).duration(260)} style={grid ? styles.cell : undefined}>
-              {grid ? (
-                <ResultTile item={item} rating={ratings[item.shop_id]} onPress={() => openPost(item)} />
-              ) : (
-                <ResultRow item={item} categoryLabel={categoryLabels.get(item.category_id)} rating={ratings[item.shop_id]} onPress={() => openPost(item)} />
-              )}
+              {grid ? <ResultTile item={item} rating={ratings[item.shop_id]} onPress={() => openPost(item)} /> : <ResultRow item={item} rating={ratings[item.shop_id]} onPress={() => openPost(item)} />}
             </Animated.View>
           )}
         />
@@ -279,7 +275,6 @@ const styles = StyleSheet.create({
   shops: { marginBottom: spacing.lg, gap: spacing.sm },
   // room under the cards for their shadow
   shopsRow: { gap: spacing.md, paddingBottom: spacing.sm, paddingRight: spacing.screen },
-  countRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.sm, gap: spacing.md },
-  alert: { alignSelf: 'flex-start', marginBottom: spacing.md },
+  countRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.md, gap: spacing.sm },
   notice: { marginBottom: spacing.md },
 });
