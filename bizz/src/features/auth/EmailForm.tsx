@@ -66,7 +66,8 @@ export function EmailForm() {
     return false;
   };
 
-  const run = async (work: () => Promise<void>) => {
+  /** `notOpen`: what to say when the server cannot send its e-mail, where the general wording (about sign-up) would be wrong. */
+  const run = async (work: () => Promise<void>, notOpen?: string) => {
     reset();
     setBusy(true);
     try {
@@ -74,7 +75,7 @@ export function EmailForm() {
     } catch (e) {
       // an address not confirmed yet is not an error to read: it is the « vérifie ta boîte mail » step
       if (authProblem(e) === 'email_not_confirmed') setView('confirm');
-      setError(explain(e));
+      setError(notOpen && authProblem(e) === 'email_not_open' ? notOpen : explain(e));
     } finally {
       setBusy(false);
     }
@@ -170,7 +171,7 @@ export function EmailForm() {
             void run(async () => {
               await requestPasswordReset(email);
               setView('resetSent');
-            });
+            }, fr.auth.reset.notOpen);
           }}
           testID="auth-reset-send"
         />

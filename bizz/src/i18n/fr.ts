@@ -132,6 +132,8 @@ export const fr = {
       sentTitle: 'Regarde tes e-mails',
       sent: (email: string) => `Si un compte existe pour ${email}, un e-mail vient de partir. Ouvre son lien sur ce téléphone.`,
       back: 'Retour à la connexion',
+      /** The server cannot send e-mails to this address yet (no sender set up). */
+      notOpen: 'L’envoi du lien par e-mail n’est pas encore possible. Réessaie plus tard, ou connecte-toi avec Apple ou Google si ton compte y est lié.',
     },
     newPassword: { title: 'Nouveau mot de passe', body: 'Choisis le mot de passe que tu utiliseras désormais.', save: 'Enregistrer' },
     link: { working: 'Un instant…', failedTitle: 'Ce lien ne marche plus', home: 'Retour à l’accueil' },
