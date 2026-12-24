@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { useShopInk } from '@/features/studio/ink';
 import { fr } from '@/i18n/fr';
 import { DAYS, formatDay, formatTime, openState, parisNow, parseHours, pauseState } from '@/lib/hours';
 import { colors, fonts, radius, spacing } from '@/theme/theme';
@@ -13,6 +14,7 @@ import { ChevronDown, Clock } from '@/ui/icons';
  */
 export function ShopOpenLine({ shop }: { shop: { hours: unknown; paused_at: string | null; back_on: string | null } }) {
   const [week, setWeek] = useState(false);
+  const ink = useShopInk();
   const pause = pauseState(shop.paused_at, shop.back_on);
   if (pause.paused) {
     return (
@@ -52,22 +54,22 @@ export function ShopOpenLine({ shop }: { shop: { hours: unknown; paused_at: stri
         style={styles.line}
         testID="shop-hours-line"
       >
-        <Clock color={state.open ? colors.success : colors.textSecondary} size={14} />
-        <Text variant="caption" style={[styles.flexShrink, state.open ? styles.open : styles.closed]}>
+        <Clock color={state.open ? ink.success : ink.secondary} size={14} />
+        <Text variant="caption" style={[styles.flexShrink, state.open ? styles.open : styles.closed, { color: state.open ? ink.success : ink.text }]}>
           {line}
         </Text>
         <View style={week ? styles.flipped : undefined}>
-          <ChevronDown color={colors.textSecondary} size={14} />
+          <ChevronDown color={ink.secondary} size={14} />
         </View>
       </Pressable>
       {week ? (
-        <View style={styles.week} testID="shop-hours-week">
+        <View style={[styles.week, { backgroundColor: ink.panel }]} testID="shop-hours-week">
           {DAYS.map((day) => (
             <View key={day} style={styles.day}>
-              <Text variant="caption" style={[styles.dayName, day === today && styles.today]}>
+              <Text variant="caption" style={[styles.dayName, day === today && styles.today, { color: ink.text }]}>
                 {fr.hours.days[day]}
               </Text>
-              <Text variant="caption" tone={hours[day] ? 'default' : 'secondary'} style={day === today ? styles.today : undefined}>
+              <Text variant="caption" style={[day === today ? styles.today : undefined, { color: hours[day] ? ink.text : ink.secondary }]}>
                 {hours[day] ? fr.hours.range(formatTime(hours[day][0]), formatTime(hours[day][1])) : fr.hours.closed}
               </Text>
             </View>
@@ -85,7 +87,7 @@ const styles = StyleSheet.create({
   open: { color: colors.success, fontFamily: fonts.bodySemibold },
   closed: { color: colors.text },
   flipped: { transform: [{ rotate: '180deg' }] },
-  week: { marginTop: spacing.xs, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.soft, gap: 4 },
+  week: { marginTop: spacing.xs, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.primarySoft, gap: 4 },
   day: { flexDirection: 'row', gap: spacing.md },
   dayName: { width: 84 },
   today: { fontFamily: fonts.bodyBold, color: colors.text },

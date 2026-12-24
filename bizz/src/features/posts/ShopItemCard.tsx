@@ -6,6 +6,7 @@ import { coverUrl } from '@/features/posts/PostTile';
 import { VideoBadge } from '@/features/video/VideoBadge';
 import { postStatusLabel } from '@/features/posts/statusLabel';
 import { cardShape } from '@/features/studio/cardShape';
+import { useShopInk } from '@/features/studio/ink';
 import { isVideo } from '@/lib/media';
 import type { CardShape } from '@/lib/shopStyle';
 import { colors, fonts, fontScale, radius } from '@/theme/theme';
@@ -13,7 +14,9 @@ import { formatPrice, PressableScale, StatusBadge, Text } from '@/ui';
 
 /** Shop page, large grid (two per row): the photo in the shape the shop chose, the status when it is not "available", then the title and the price under it. */
 export function ShopItemCard({ post, onPress, shape = 'rounded' }: { post: PostWithMedia; onPress: () => void; shape?: CardShape }) {
-  const look = cardShape(shape);
+  const ink = useShopInk();
+  const look = cardShape(shape, ink.text);
+  const text = look.print ? colors.text : ink.text;
   const status = effectiveStatus(post);
   const uri = coverUrl(post);
   const price = formatPrice(post.price_cents, post.price_mode);
@@ -29,10 +32,10 @@ export function ShopItemCard({ post, onPress, shape = 'rounded' }: { post: PostW
           </View>
         ) : null}
       </View>
-      <Text variant="bodyStrong" numberOfLines={1} style={styles.title}>
+      <Text variant="bodyStrong" numberOfLines={1} style={[styles.title, { color: text }]}>
         {post.title}
       </Text>
-      <Text style={styles.price}>{price}</Text>
+      <Text style={[styles.price, { color: text }]}>{price}</Text>
     </PressableScale>
   );
 }

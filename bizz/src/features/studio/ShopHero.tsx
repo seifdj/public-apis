@@ -4,11 +4,12 @@ import { StyleSheet, View } from 'react-native';
 import { BannerTicker } from '@/features/studio/BannerTicker';
 import { useNameFont } from '@/features/studio/fonts';
 import { FramedAvatar } from '@/features/studio/FramedAvatar';
+import { shopInk, ShopInkContext } from '@/features/studio/ink';
 import { ShopBackdrop } from '@/features/studio/ShopBackdrop';
 import { ShopCover } from '@/features/studio/ShopCover';
 import { ShopTags } from '@/features/studio/ShopTags';
 import type { ShopStyle } from '@/lib/shopStyle';
-import { colors, fontScale, shopPaper, spacing } from '@/theme/theme';
+import { colors, fontScale, spacing } from '@/theme/theme';
 import { Text } from '@/ui';
 
 /** How far the white sheet of the page climbs over the cover. */
@@ -49,43 +50,46 @@ export function ShopHero({ name, avatarUrl, coverUrl, tagline, color, color2, st
   // the picture straddles the edge of the sheet: a little more than its half sits on the cover
   const lift = Math.round(avatarSize * 0.55);
   const centered = style.header === 'centered';
-  const paper = shopPaper(style.paper, color);
+  const ink = shopInk(style.paper, color);
+  const paper = ink.paper;
   const height = style.header === 'tall' ? Math.round(coverHeight * 1.35) : coverHeight;
   return (
-    <View testID="shop-hero">
-      <ShopCover
-        uri={coverUrl}
-        tagline={tagline}
-        name={name}
-        color={color}
-        color2={color2}
-        zoom={style.coverZoom}
-        height={height}
-        overlap={OVERLAP + lift - 8}
-        banner={style.banner ? <BannerTicker text={style.banner} color={color2 ?? color} /> : null}
-        // the Bizz+ pattern is drawn in white on the coloured cover; the page under it stays plain white
-        pattern={<ShopBackdrop kind={style.backdrop} color={colors.textOnPrimary} color2={colors.textOnPrimary} />}
-      >
-        {top}
-      </ShopCover>
-      <View style={[styles.sheet, { backgroundColor: paper }]}>
-        <View style={[styles.identity, centered && styles.identityCentered, { marginTop: -lift }]}>
-          <View style={[styles.avatarRing, style.frame === 'circle' ? styles.round : styles.soft, { backgroundColor: paper }]}>
-            <FramedAvatar name={name} uri={avatarUrl} size={avatarSize} frame={style.frame} color={color} color2={color2} paper={paper} />
+    <ShopInkContext.Provider value={ink}>
+      <View testID="shop-hero">
+        <ShopCover
+          uri={coverUrl}
+          tagline={tagline}
+          name={name}
+          color={color}
+          color2={color2}
+          zoom={style.coverZoom}
+          height={height}
+          overlap={OVERLAP + lift - 8}
+          banner={style.banner ? <BannerTicker text={style.banner} color={color2 ?? color} /> : null}
+          // the Bizz+ pattern is drawn in white on the coloured cover; the page under it stays plain white
+          pattern={<ShopBackdrop kind={style.backdrop} color={colors.textOnPrimary} color2={colors.textOnPrimary} />}
+        >
+          {top}
+        </ShopCover>
+        <View style={[styles.sheet, { backgroundColor: paper }]}>
+          <View style={[styles.identity, centered && styles.identityCentered, { marginTop: -lift }]}>
+            <View style={[styles.avatarRing, style.frame === 'circle' ? styles.round : styles.soft, { backgroundColor: paper }]}>
+              <FramedAvatar name={name} uri={avatarUrl} size={avatarSize} frame={style.frame} color={color} color2={color2} paper={paper} />
+            </View>
+            {action && !centered ? <View style={styles.action}>{action}</View> : null}
           </View>
-          {action && !centered ? <View style={styles.action}>{action}</View> : null}
+          <View style={[styles.nameRow, centered && styles.nameRowCentered]}>
+            <Text variant="h1" align={centered ? 'center' : undefined} style={[styles.name, nameStyle, { color: ink.text }]} testID="shop-name-text">
+              {name}
+            </Text>
+            {badges}
+          </View>
+          <ShopTags tags={style.tags} color={color} centered={centered} />
+          {action && centered ? <View style={styles.actionCentered}>{action}</View> : null}
+          {children}
         </View>
-        <View style={[styles.nameRow, centered && styles.nameRowCentered]}>
-          <Text variant="h1" align={centered ? 'center' : undefined} style={[styles.name, nameStyle]} testID="shop-name-text">
-            {name}
-          </Text>
-          {badges}
-        </View>
-        <ShopTags tags={style.tags} color={color} centered={centered} />
-        {action && centered ? <View style={styles.actionCentered}>{action}</View> : null}
-        {children}
       </View>
-    </View>
+    </ShopInkContext.Provider>
   );
 }
 

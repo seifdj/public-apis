@@ -19,6 +19,7 @@ import { useShopReviews } from '@/features/reviews/hooks';
 import { ReviewsTab } from '@/features/reviews/ReviewsTab';
 import { ContentMenu } from '@/features/social/ContentMenu';
 import { useIsFollowing, useSocialActions } from '@/features/social/hooks';
+import { shopInk, ShopInkContext } from '@/features/studio/ink';
 import { PinnedReview } from '@/features/studio/PinnedReview';
 import { PinnedRow } from '@/features/studio/PinnedRow';
 import { ShopHero } from '@/features/studio/ShopHero';
@@ -27,7 +28,7 @@ import { handoverVoice } from '@/lib/delivery';
 import { mapLink, shopLink } from '@/lib/links';
 import { cleanOfferTypes } from '@/lib/offer';
 import { effectiveLook } from '@/lib/shopStyle';
-import { colors, fonts, fontScale, radius, shopPaper, shopThemes, spacing } from '@/theme/theme';
+import { colors, fonts, fontScale, radius, shopThemes, spacing } from '@/theme/theme';
 import { Chip, EmptyState, IconButton, PillButton, PressableScale, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
 import { ChevronLeft, Ellipsis, MapPin, Pencil, Plus, Share2, Sparkles, Star } from '@/ui/icons';
 
@@ -117,7 +118,8 @@ export default function ShopScreen() {
   const color2 = look.style.color2 ? shopThemes[look.style.color2] : null;
   const columns = look.style.grid;
   const centered = look.style.header === 'centered';
-  const paper = shopPaper(look.style.paper, color);
+  // what is written on the page follows the colour of the page: ink on a light page, light on a night page
+  const ink = shopInk(look.style.paper, color);
   // the review the shop chose to show; one that was hidden or deleted simply is not there
   const pinnedReview = look.style.review ? reviews.find((r) => r.id === look.style.review) : undefined;
   const cells: ((typeof all)[number] | 'add')[] = tab === 'showcase' && isOwner ? ['add', ...list] : list;
@@ -133,203 +135,219 @@ export default function ShopScreen() {
   const meta = [city ? formatCity(city) : null, fr.shop.followersCount(shop.followers_count)].filter(Boolean).join(' · ');
   const tabColor = look.plus ? (color2 ?? color) : colors.text;
   return (
-    <Screen
-      style={styles.screen}
-      background={paper}
-      footer={
-        isOwner ? null : (
-          <View style={styles.ask}>
-            <View style={styles.flex}>
-              <Text variant="label" numberOfLines={1}>
-                {fr.shop.askTitle}
-              </Text>
-              <Text variant="caption" tone="secondary" numberOfLines={1}>
-                {fr.shop.askHint}
-              </Text>
-            </View>
-            <PillButton label={fr.shop.write} variant="accent" size="sm" loading={contact.busy} onPress={() => void contact.open({ shopId: shop.id })} testID="shop-message" />
-          </View>
-        )
-      }
-    >
-      <ShopHero
-        name={shop.name}
-        avatarUrl={shop.avatar_url}
-        coverUrl={shop.cover_url}
-        tagline={shop.tagline}
-        color={color}
-        color2={color2}
-        style={look.style}
-        coverHeight={196 + insets.top}
-        top={
-          <View style={[styles.bar, { marginTop: insets.top }]}>
-            <IconButton size={40} label={fr.common.back} icon={<ChevronLeft color={colors.text} size={22} />} onPress={goBack} />
-            <View style={styles.barRight}>
-              <IconButton size={40} label={fr.shop.share} icon={<Share2 color={colors.text} size={18} />} onPress={share} testID="shop-share" />
-              {isOwner ? null : <IconButton size={40} label={fr.feed.more} icon={<Ellipsis color={colors.text} size={20} />} onPress={() => setMenuOpen(true)} testID="shop-more" />}
-            </View>
-          </View>
-        }
-        action={
-          isOwner ? (
-            <>
-              <PillButton label={fr.shop.editShort} variant="secondary" size="sm" icon={<Pencil color={colors.primary} size={15} />} onPress={() => router.push('/shop-edit')} testID="shop-edit" />
-              <IconButton variant="plain" size={40} label={fr.studio.customize} icon={<Sparkles color={colors.text} size={18} />} onPress={() => router.push('/shop-studio')} style={styles.soft} testID="shop-customize" />
-            </>
-          ) : (
-            <PillButton
-              label={following ? fr.feed.following : fr.shop.follow}
-              variant={following ? 'secondary' : 'primary'}
-              size="sm"
-              onPress={() => follow.mutate({ shopId: shop.id, following: !following })}
-              testID="shop-follow"
-            />
-          )
-        }
-        badges={
-          <>
-            {shop.is_founder ? <StatusBadge kind="founder" /> : null}
-            {look.plus ? <StatusBadge kind="plus" /> : null}
-          </>
-        }
-      >
-        <View style={centered ? styles.centered : undefined}>
-          <View style={styles.meta}>
-            {rated ? (
-              <View style={styles.rating}>
-                <Star color={colors.accent} fill={colors.accent} size={13} />
-                <Text variant="caption" style={styles.ratingValue}>
-                  {shop.rating_avg!.toFixed(1).replace('.', ',')}
+    <ShopInkContext.Provider value={ink}>
+      <Screen
+        style={styles.screen}
+        background={ink.paper}
+        footer={
+          isOwner ? null : (
+            <View style={styles.ask}>
+              <View style={styles.flex}>
+                <Text variant="label" numberOfLines={1} style={{ color: ink.text }}>
+                  {fr.shop.askTitle}
                 </Text>
-                <Text variant="caption" tone="secondary">
-                  {`(${shop.rating_count})`}
-                </Text>
-                <Text variant="caption" tone="secondary">
-                  {' · '}
+                <Text variant="caption" numberOfLines={1} style={{ color: ink.secondary }}>
+                  {fr.shop.askHint}
                 </Text>
               </View>
-            ) : null}
-            <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.flexShrink}>
-              {meta}
-            </Text>
-          </View>
-          <ReplySpeedLine minutes={shop.reply_minutes} style={styles.reply} testID="shop-reply" />
-          {headline ? (
-            <Text variant="caption" align={centered ? 'center' : undefined} style={styles.offers} testID="shop-offers">
-              {headline}
-            </Text>
-          ) : null}
-          {shop.address && shop.pickup ? (
-            <Pressable
-              accessibilityRole="link"
-              accessibilityLabel={fr.shop.openMap(shop.address)}
-              onPress={() => void Linking.openURL(mapLink(shop.address!, city?.name)).catch(() => {})}
-              hitSlop={8}
-              style={[styles.address, centered && styles.addressCentered]}
-              testID="shop-address-line"
-            >
-              <MapPin color={colors.accentText} size={14} />
-              <Text variant="caption" style={[styles.flexShrink, styles.addressText]}>
-                {shop.address}
-              </Text>
-            </Pressable>
-          ) : null}
-          <ShopOpenLine shop={shop} />
-          {shop.bio ? (
-            <Text align={centered ? 'center' : undefined} style={styles.bio}>
-              {shop.bio}
-            </Text>
-          ) : null}
-          <ShopLinksRow shop={shop} isOwner={isOwner} />
-        </View>
-        <ShopInfoCards shop={shop} voice={handoverVoice(shop.offer_types)} />
-      </ShopHero>
-
-      <PinnedReview
-        review={pinnedReview}
-        onPress={() => {
-          setChosenTab('reviews');
-          setCategory(null);
-        }}
-      />
-      <PinnedRow posts={pinned} color={color} onOpen={openPost} shape={look.style.cards} />
-
-      <View style={styles.tabs} accessibilityRole="tablist">
-        {tabs.map((t) => (
-          <Pressable
-            key={t}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: tab === t }}
-            aria-selected={tab === t}
-            onPress={() => {
-              setChosenTab(t);
-              setCategory(null);
-            }}
-            style={styles.tab}
-            testID={`shop-tab-${t}`}
-          >
-            <Text variant={tab === t ? 'bodyStrong' : 'body'} tone={tab === t ? 'default' : 'secondary'} style={styles.tabLabel}>
-              {t === 'reviews' ? fr.shop.reviewsTab(shop.rating_count) : tabLabels[t]}
-            </Text>
-            <View style={[styles.tabLine, tab === t ? { backgroundColor: tabColor } : null]} />
-          </Pressable>
-        ))}
-      </View>
-
-      {tab !== 'reviews' && filters.length >= 2 ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters} testID="shop-filters">
-          <Chip label={`${fr.shop.all} · ${tabList.length}`} selected={category === null} onPress={() => setCategory(null)} />
-          {filters.map((c) => (
-            <Chip key={c.id} label={c.label} selected={category === c.id} onPress={() => setCategory(c.id)} />
-          ))}
-        </ScrollView>
-      ) : null}
-
-      {tab === 'reviews' ? (
-        <View style={styles.padded}>
-          <ReviewsTab shopId={shop.id} average={shop.rating_avg} count={shop.rating_count} />
-        </View>
-      ) : posts.isPending ? (
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
-      ) : list.length === 0 && !(tab === 'showcase' && isOwner && tabList.length > 0) ? (
-        <View style={styles.padded}>
-          {tab === 'showcase' ? (
-            <EmptyState title={fr.showcase.emptyOwnerTitle} description={fr.showcase.emptyOwnerBody} actionLabel={fr.showcase.addShort} onAction={addToShowcase} />
-          ) : past.length > 0 && category === null ? null : (
-            <EmptyState title={fr.shop.empty} />
-          )}
-        </View>
-      ) : (
-        <View style={[styles.grid, { gap: columns === 2 ? spacing.lg : 6 }]} testID={tab === 'showcase' ? 'shop-showcase' : 'shop-grid'}>
-          {rows.map((row, i) => (
-            <View key={i} style={[styles.gridRow, { gap: columns === 2 ? spacing.md : 6 }]}>
-              {row.map((cell) =>
-                cell === 'add' ? (
-                  <AddTile key="add" onPress={addToShowcase} />
-                ) : columns === 2 ? (
-                  <ShopItemCard key={cell.id} post={cell} shape={look.style.cards} onPress={() => openPost(cell.id)} />
-                ) : (
-                  <PostTile key={cell.id} post={cell} rounded square={look.style.cards === 'square'} onPress={() => openPost(cell.id)} />
-                ),
-              )}
-              {Array.from({ length: columns - row.length }, (_, k) => (
-                <View key={`pad-${k}`} style={styles.flex} />
-              ))}
+              <PillButton label={fr.shop.write} variant="accent" size="sm" loading={contact.busy} onPress={() => void contact.open({ shopId: shop.id })} testID="shop-message" />
             </View>
+          )
+        }
+      >
+        <ShopHero
+          name={shop.name}
+          avatarUrl={shop.avatar_url}
+          coverUrl={shop.cover_url}
+          tagline={shop.tagline}
+          color={color}
+          color2={color2}
+          style={look.style}
+          coverHeight={196 + insets.top}
+          top={
+            <View style={[styles.bar, { marginTop: insets.top }]}>
+              <IconButton size={40} label={fr.common.back} icon={<ChevronLeft color={colors.text} size={22} />} onPress={goBack} />
+              <View style={styles.barRight}>
+                <IconButton size={40} label={fr.shop.share} icon={<Share2 color={colors.text} size={18} />} onPress={share} testID="shop-share" />
+                {isOwner ? null : <IconButton size={40} label={fr.feed.more} icon={<Ellipsis color={colors.text} size={20} />} onPress={() => setMenuOpen(true)} testID="shop-more" />}
+              </View>
+            </View>
+          }
+          action={
+            isOwner ? (
+              <>
+                <PillButton label={fr.shop.editShort} variant="secondary" size="sm" icon={<Pencil color={colors.primary} size={15} />} onPress={() => router.push('/shop-edit')} testID="shop-edit" />
+                <IconButton
+                  variant="plain"
+                  size={40}
+                  label={fr.studio.customize}
+                  icon={<Sparkles color={colors.text} size={18} />}
+                  onPress={() => router.push('/shop-studio')}
+                  style={styles.soft}
+                  testID="shop-customize"
+                />
+              </>
+            ) : (
+              <PillButton
+                label={following ? fr.feed.following : fr.shop.follow}
+                variant={following ? 'secondary' : 'primary'}
+                // on a night page an ink button would not be seen: « Suivre » takes the shop colour
+                fill={ink.dark && !following ? color : undefined}
+                size="sm"
+                onPress={() => follow.mutate({ shopId: shop.id, following: !following })}
+                testID="shop-follow"
+              />
+            )
+          }
+          badges={
+            <>
+              {shop.is_founder ? <StatusBadge kind="founder" onInk={ink.dark} /> : null}
+              {look.plus ? <StatusBadge kind="plus" onInk={ink.dark} /> : null}
+            </>
+          }
+        >
+          <View style={centered ? styles.centered : undefined}>
+            <View style={styles.meta}>
+              {rated ? (
+                <View style={styles.rating}>
+                  <Star color={colors.accent} fill={colors.accent} size={13} />
+                  <Text variant="caption" style={[styles.ratingValue, { color: ink.text }]}>
+                    {shop.rating_avg!.toFixed(1).replace('.', ',')}
+                  </Text>
+                  <Text variant="caption" style={{ color: ink.secondary }}>
+                    {`(${shop.rating_count})`}
+                  </Text>
+                  <Text variant="caption" style={{ color: ink.secondary }}>
+                    {' · '}
+                  </Text>
+                </View>
+              ) : null}
+              <Text variant="caption" numberOfLines={1} style={[styles.flexShrink, { color: ink.secondary }]}>
+                {meta}
+              </Text>
+            </View>
+            <ReplySpeedLine minutes={shop.reply_minutes} style={styles.reply} testID="shop-reply" />
+            {headline ? (
+              <Text variant="caption" align={centered ? 'center' : undefined} style={[styles.offers, { color: ink.text }]} testID="shop-offers">
+                {headline}
+              </Text>
+            ) : null}
+            {shop.address && shop.pickup ? (
+              <Pressable
+                accessibilityRole="link"
+                accessibilityLabel={fr.shop.openMap(shop.address)}
+                onPress={() => void Linking.openURL(mapLink(shop.address!, city?.name)).catch(() => {})}
+                hitSlop={8}
+                style={[styles.address, centered && styles.addressCentered]}
+                testID="shop-address-line"
+              >
+                <MapPin color={ink.accent} size={14} />
+                <Text variant="caption" style={[styles.flexShrink, styles.addressText, { color: ink.text }]}>
+                  {shop.address}
+                </Text>
+              </Pressable>
+            ) : null}
+            <ShopOpenLine shop={shop} />
+            {shop.bio ? (
+              <Text align={centered ? 'center' : undefined} style={[styles.bio, { color: ink.text }]}>
+                {shop.bio}
+              </Text>
+            ) : null}
+            <ShopLinksRow shop={shop} isOwner={isOwner} />
+          </View>
+          <ShopInfoCards shop={shop} voice={handoverVoice(shop.offer_types)} />
+        </ShopHero>
+
+        <PinnedReview
+          review={pinnedReview}
+          onPress={() => {
+            setChosenTab('reviews');
+            setCategory(null);
+          }}
+        />
+        <PinnedRow posts={pinned} color={color} onOpen={openPost} shape={look.style.cards} />
+
+        <View style={[styles.tabs, { borderBottomColor: ink.hairline }]} accessibilityRole="tablist">
+          {tabs.map((t) => (
+            <Pressable
+              key={t}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: tab === t }}
+              aria-selected={tab === t}
+              onPress={() => {
+                setChosenTab(t);
+                setCategory(null);
+              }}
+              style={styles.tab}
+              testID={`shop-tab-${t}`}
+            >
+              <Text variant={tab === t ? 'bodyStrong' : 'body'} style={[styles.tabLabel, { color: tab === t ? ink.text : ink.secondary }]}>
+                {t === 'reviews' ? fr.shop.reviewsTab(shop.rating_count) : tabLabels[t]}
+              </Text>
+              <View style={[styles.tabLine, tab === t ? { backgroundColor: tabColor } : null]} />
+            </Pressable>
           ))}
         </View>
-      )}
-      {tab === 'posts' && category === null ? <PastPosts posts={past} /> : null}
-      {!isOwner ? (
-        <ContentMenu
-          visible={menuOpen}
-          onClose={() => setMenuOpen(false)}
-          target={{ type: 'shop', id: shop.id }}
-          seller={{ userId: shop.owner_id, name: shop.name }}
-          onBlocked={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-        />
-      ) : null}
-    </Screen>
+
+        {tab !== 'reviews' && filters.length >= 2 ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters} testID="shop-filters">
+            <Chip label={`${fr.shop.all} · ${tabList.length}`} selected={category === null} onPress={() => setCategory(null)} dark={ink.dark} />
+            {filters.map((c) => (
+              <Chip key={c.id} label={c.label} selected={category === c.id} onPress={() => setCategory(c.id)} dark={ink.dark} />
+            ))}
+          </ScrollView>
+        ) : null}
+
+        {tab === 'reviews' ? (
+          <View style={ink.dark ? styles.lightPanel : styles.padded}>
+            <ReviewsTab shopId={shop.id} average={shop.rating_avg} count={shop.rating_count} />
+          </View>
+        ) : posts.isPending ? (
+          <ActivityIndicator color={colors.primary} style={styles.loader} />
+        ) : list.length === 0 && !(tab === 'showcase' && isOwner && tabList.length > 0) ? (
+          <View style={ink.dark ? styles.lightPanel : styles.padded}>
+            {tab === 'showcase' ? (
+              <EmptyState title={fr.showcase.emptyOwnerTitle} description={fr.showcase.emptyOwnerBody} actionLabel={fr.showcase.addShort} onAction={addToShowcase} />
+            ) : past.length > 0 && category === null ? null : (
+              <EmptyState title={fr.shop.empty} />
+            )}
+          </View>
+        ) : (
+          <View style={[styles.grid, { gap: columns === 2 ? spacing.lg : 6 }]} testID={tab === 'showcase' ? 'shop-showcase' : 'shop-grid'}>
+            {rows.map((row, i) => (
+              <View key={i} style={[styles.gridRow, { gap: columns === 2 ? spacing.md : 6 }]}>
+                {row.map((cell) =>
+                  cell === 'add' ? (
+                    <AddTile key="add" onPress={addToShowcase} />
+                  ) : columns === 2 ? (
+                    <ShopItemCard key={cell.id} post={cell} shape={look.style.cards} onPress={() => openPost(cell.id)} />
+                  ) : (
+                    <PostTile key={cell.id} post={cell} rounded square={look.style.cards === 'square'} onPress={() => openPost(cell.id)} />
+                  ),
+                )}
+                {Array.from({ length: columns - row.length }, (_, k) => (
+                  <View key={`pad-${k}`} style={styles.flex} />
+                ))}
+              </View>
+            ))}
+          </View>
+        )}
+        {tab === 'posts' && category === null && past.length > 0 ? (
+          <View style={ink.dark ? styles.lightBlock : undefined}>
+            <PastPosts posts={past} />
+          </View>
+        ) : null}
+        {!isOwner ? (
+          <ContentMenu
+            visible={menuOpen}
+            onClose={() => setMenuOpen(false)}
+            target={{ type: 'shop', id: shop.id }}
+            seller={{ userId: shop.owner_id, name: shop.name }}
+            onBlocked={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+          />
+        ) : null}
+      </Screen>
+    </ShopInkContext.Provider>
   );
 }
 
@@ -350,6 +368,10 @@ const styles = StyleSheet.create({
   offers: { fontFamily: fonts.bodySemibold, marginTop: 2 },
   address: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 4, marginTop: 2, minHeight: 28 },
   addressCentered: { alignSelf: 'center' },
+  // on a night page, what is not redrawn for the dark (the reviews and their form, an empty tab, the past
+  // publications) sits on a white sheet of its own
+  lightPanel: { marginHorizontal: spacing.screen, marginTop: spacing.lg, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface },
+  lightBlock: { marginHorizontal: spacing.sm, marginTop: spacing.lg, paddingBottom: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface },
   // the « centered » layout: every line of the introduction sits in the middle, like the name above it
   centered: { alignItems: 'center' },
   addressText: { textDecorationLine: 'underline' },

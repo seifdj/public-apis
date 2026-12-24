@@ -1148,7 +1148,7 @@ export const fr = {
     tabsLabel: 'Ce que tu règles',
     tabs: { ambience: 'Ambiance', cover: 'Couverture', colors: 'Couleurs', paper: 'Fond', profile: 'Profil', articles: 'Articles', extras: 'En plus' },
     ambienceHint: 'Un style complet en un geste. Tu peux ensuite retoucher chaque réglage.',
-    ambiences: { clair: 'Clair', pastel: 'Pastel', pop: 'Pop', atelier: 'Atelier', glam: 'Glam', street: 'Street', ocean: 'Océan', nature: 'Nature', sorbet: 'Sorbet' },
+    ambiences: { clair: 'Clair', pastel: 'Pastel', pop: 'Pop', atelier: 'Atelier', glam: 'Glam', street: 'Street', ocean: 'Océan', nature: 'Nature', nuit: 'Nuit', sorbet: 'Sorbet' },
     plus: 'Bizz+',
     freeColors: 'Gratuites',
     sections: {
@@ -1201,7 +1201,7 @@ export const fr = {
     backdrops: { plain: 'Uni', tint: 'Teinté', dots: 'Pois', stripes: 'Rayures', waves: 'Vagues', confetti: 'Confettis', grid: 'Quadrillage' },
     frames: { circle: 'Rond', squircle: 'Arrondi', cut: 'Feuille', arch: 'Arche', flower: 'Fleur', sticker: 'Sticker' },
     headers: { classic: 'Classique', centered: 'Centré', tall: 'Grande photo' },
-    papers: { white: 'Blanc', tint: 'Teinté', cream: 'Crème' },
+    papers: { white: 'Blanc', tint: 'Teinté', cream: 'Crème', night: 'Nuit' },
     cardShapes: { rounded: 'Arrondies', square: 'Carrées', polaroid: 'Polaroïd', relief: 'Relief' },
     reviewEmpty: 'Tes avis avec un commentaire apparaîtront ici.',
     reviewOpen: 'Voir les avis',
@@ -1250,8 +1250,8 @@ export const fr = {
     plusEnded: 'Ta page est repassée en boutique standard. Ton style est gardé : il revient dès que tu reprends Bizz+.',
     perksTitle: 'Bizz+ : ta page à 100 %',
     perks: [
-      'Six ambiances complètes : Atelier, Glam, Street, Océan, Nature, Sorbet',
-      '18 couleurs, une deuxième couleur en dégradé, une page teintée ou crème',
+      'Sept ambiances complètes : Atelier, Glam, Street, Océan, Nature, Nuit, Sorbet',
+      '18 couleurs, une deuxième couleur en dégradé, une page teintée, crème ou sombre',
       'En-tête centré ou grande photo, articles en polaroïd ou en relief',
       'Cadres arche, fleur, sticker, et quatre polices pour ton nom',
       'Jusqu’à 3 articles à la une, 3 étiquettes et un avis mis en avant',

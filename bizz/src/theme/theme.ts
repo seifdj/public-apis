@@ -111,15 +111,20 @@ export type ShopTheme = keyof typeof shopThemes;
 
 /** Cream page of a shop (shops.style.paper = 'cream'). Ink text on it (17:1). */
 export const paperCream = '#FBF5EA';
+/**
+ * Night page of a shop (shops.style.paper = 'night'): the only dark surface of the app besides the ink cards.
+ * `text` on `paper` is 17:1, on `surface` 15:1; `success` on `paper` is 10:1.
+ */
+export const night = { paper: '#121214', surface: '#1F1F23', text: '#F4F4F0', success: '#5FD49A' } as const;
 /** A colour washed with white: `amount` of the colour, the rest white. Used for the pale page of a shop. */
 export function wash(hex: string, amount: number): string {
   const n = parseInt(hex.slice(1), 16);
   const mix = (c: number) => Math.round(255 - (255 - c) * amount);
   return `#${[mix(n >> 16), mix((n >> 8) & 255), mix(n & 255)].map((c) => c.toString(16).padStart(2, '0')).join('')}`;
 }
-/** The page colour of a shop, from its look: white, a pale wash of its colour, or cream. */
-export function shopPaper(paper: 'white' | 'tint' | 'cream', hex: string): string {
-  return paper === 'cream' ? paperCream : paper === 'tint' ? wash(hex, 0.14) : colors.background;
+/** The page colour of a shop, from its look: white, a pale wash of its colour, cream, or night. */
+export function shopPaper(paper: 'white' | 'tint' | 'cream' | 'night', hex: string): string {
+  return paper === 'night' ? night.paper : paper === 'cream' ? paperCream : paper === 'tint' ? wash(hex, 0.14) : colors.background;
 }
 export const shopThemeColor = (key: string | null | undefined): string => shopThemes[(key ?? 'orange') as ShopTheme] ?? shopThemes.orange;
 

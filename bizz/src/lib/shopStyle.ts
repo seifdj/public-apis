@@ -27,8 +27,8 @@ export const HEADERS = ['classic', 'centered', 'tall'] as const;
 export const FREE_HEADERS: readonly Header[] = ['classic'];
 export type Header = (typeof HEADERS)[number];
 
-/** Colour of the page itself: white, a pale wash of the shop colour, or cream. */
-export const PAPERS = ['white', 'tint', 'cream'] as const;
+/** Colour of the page itself: white, a pale wash of the shop colour, cream, or night (a dark page with light text). */
+export const PAPERS = ['white', 'tint', 'cream', 'night'] as const;
 export const FREE_PAPERS: readonly Paper[] = ['white'];
 export type Paper = (typeof PAPERS)[number];
 
@@ -184,6 +184,7 @@ export const AMBIENCES = {
   street: { color: 'soleil', color2: null, backdrop: 'grid', frame: 'sticker', font: 'poster', header: 'tall', paper: 'white', cards: 'relief' },
   ocean: { color: 'azur', color2: 'lagon', backdrop: 'waves', frame: 'squircle', font: 'retro', header: 'tall', paper: 'tint', cards: 'rounded' },
   nature: { color: 'emeraude', color2: 'pomme', backdrop: 'dots', frame: 'cut', font: 'chic', header: 'classic', paper: 'tint', cards: 'rounded' },
+  nuit: { color: 'citron', color2: null, backdrop: 'dots', frame: 'squircle', font: 'poster', header: 'tall', paper: 'night', cards: 'rounded' },
   sorbet: { color: 'peche', color2: 'rose', backdrop: 'confetti', frame: 'flower', font: 'script', header: 'centered', paper: 'cream', cards: 'rounded' },
 } as const satisfies Record<string, AmbienceLook>;
 export type Ambience = keyof typeof AMBIENCES;

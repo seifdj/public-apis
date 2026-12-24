@@ -2,6 +2,7 @@ import { Linking, StyleSheet, View } from 'react-native';
 
 import { ShopWebsite } from '@/features/links/ShopWebsite';
 import { useShopLink } from '@/features/links/hooks';
+import { useShopInk } from '@/features/studio/ink';
 import { fr } from '@/i18n/fr';
 import { colors, radius, spacing } from '@/theme/theme';
 import { PressableScale } from '@/ui';
@@ -30,6 +31,7 @@ export function networkLinks(shop: ShopNetworks) {
 export function ShopLinksRow({ shop, isOwner }: { shop: ShopNetworks; isOwner: boolean }) {
   const site = useShopLink(shop.id).data;
   const networks = networkLinks(shop);
+  const ink = useShopInk();
   if (!site && networks.length === 0) return null;
   return (
     <View style={styles.row} testID="shop-links">
@@ -42,10 +44,10 @@ export function ShopLinksRow({ shop, isOwner }: { shop: ShopNetworks; isOwner: b
           onPress={() => void Linking.openURL(url).catch(() => {})}
           haptic="none"
           pressedScale={0.9}
-          style={styles.network}
+          style={[styles.network, { backgroundColor: ink.panel }]}
           testID={`shop-link-${key}`}
         >
-          <Icon color={colors.text} size={19} strokeWidth={1.9} />
+          <Icon color={ink.text} size={19} strokeWidth={1.9} />
         </PressableScale>
       ))}
     </View>

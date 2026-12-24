@@ -2528,6 +2528,16 @@ select set_config('request.jwt.claims', (select format('{"sub":"%s","role":"auth
 set role authenticated;
 select public.test_expect_error($q$select public.save_shop_style('rose', '{"header":"sideways"}')$q$, 'INVALID_STYLE');
 select public.test_expect_error($q$select public.save_shop_style('rose', '{"paper":"black"}')$q$, 'INVALID_STYLE');
+-- 0067: a night page, a Bizz+ setting like every page colour other than white
+do $$ declare r jsonb; begin
+  r := public.save_shop_style('citron', '{"paper":"night"}');
+  assert r->>'paper' = 'night', 'night page stored: ' || r::text;
+end $$;
+reset role;
+do $$ begin
+  assert private.style_plus_features('citron', '{"paper":"night"}') = array['paper'], 'night is Bizz+';
+end $$;
+set role authenticated;
 select public.test_expect_error($q$select public.save_shop_style('rose', '{"cards":"round"}')$q$, 'INVALID_STYLE');
 select public.test_expect_error($q$select public.save_shop_style('rose', '{"review":"nope"}')$q$, 'INVALID_STYLE');
 select public.test_expect_error($q$select public.save_shop_style('rose', '{"review":"00000000-0000-0000-0000-00000000dead"}')$q$, 'REVIEW_NOT_FOUND');

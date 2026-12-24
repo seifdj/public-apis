@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { deliveryLabels, deliveryTerms, paymentLabel } from '@/features/delivery/DeliveryLines';
+import { useShopInk } from '@/features/studio/ink';
 import { fr } from '@/i18n/fr';
 import type { HandoverVoice, ShopDelivery } from '@/lib/delivery';
 import { colors, fonts, fontScale, radius, spacing } from '@/theme/theme';
@@ -15,6 +16,7 @@ import { Clock, MessageCircle, Store, Wallet } from '@/ui/icons';
  * says the subject; its name is read out to a screen reader. A text is never cut.
  */
 export function ShopInfoCards({ shop, voice = 'goods' }: { shop: ShopDelivery & { payment_methods?: string[] | null }; voice?: HandoverVoice }) {
+  const ink = useShopInk();
   const ways = deliveryLabels(shop, voice);
   const terms = deliveryTerms(shop, voice);
   const payment = paymentLabel(shop.payment_methods);
@@ -26,18 +28,18 @@ export function ShopInfoCards({ shop, voice = 'goods' }: { shop: ShopDelivery & 
     quiet?: boolean;
   }
   const lines: Line[] = [
-    ways.length > 0 ? { key: 'delivery', icon: <Store color={colors.text} size={16} />, label: fr.shop.info.delivery, value: ways.join(' · ') } : null,
-    terms.length > 0 ? { key: 'delivery-terms', icon: <Clock color={colors.text} size={16} />, label: fr.shop.info.terms, value: terms.join(' · ') } : null,
-    payment ? { key: 'payment', icon: <Wallet color={colors.text} size={16} />, label: fr.shop.info.payment, value: payment } : null,
-    shop.delivery_note ? { key: 'delivery-note', icon: <MessageCircle color={colors.textSecondary} size={16} />, label: fr.shop.info.note, value: shop.delivery_note, quiet: true } : null,
+    ways.length > 0 ? { key: 'delivery', icon: <Store color={ink.text} size={16} />, label: fr.shop.info.delivery, value: ways.join(' · ') } : null,
+    terms.length > 0 ? { key: 'delivery-terms', icon: <Clock color={ink.text} size={16} />, label: fr.shop.info.terms, value: terms.join(' · ') } : null,
+    payment ? { key: 'payment', icon: <Wallet color={ink.text} size={16} />, label: fr.shop.info.payment, value: payment } : null,
+    shop.delivery_note ? { key: 'delivery-note', icon: <MessageCircle color={ink.secondary} size={16} />, label: fr.shop.info.note, value: shop.delivery_note, quiet: true } : null,
   ].filter((l) => l !== null);
   if (lines.length === 0) return null;
   return (
-    <View style={styles.root} testID="shop-info">
+    <View style={[styles.root, { backgroundColor: ink.panel }]} testID="shop-info">
       {lines.map((l, i) => (
-        <View key={l.key} style={[styles.line, i > 0 && styles.divider]} testID={`shop-${l.key}`} accessible accessibilityLabel={`${l.label} : ${l.value}`}>
+        <View key={l.key} style={[styles.line, i > 0 && styles.divider, i > 0 && { borderTopColor: ink.hairline }]} testID={`shop-${l.key}`} accessible accessibilityLabel={`${l.label} : ${l.value}`}>
           <View style={styles.icon}>{l.icon}</View>
-          <Text variant="label" tone={l.quiet ? 'secondary' : 'default'} style={[styles.value, l.quiet && styles.quiet]}>
+          <Text variant="label" style={[styles.value, l.quiet && styles.quiet, { color: l.quiet ? ink.secondary : ink.text }]}>
             {l.value}
           </Text>
         </View>

@@ -30,10 +30,13 @@ export interface StatusBadgeProps {
   hideText?: boolean;
   /** Opaque white background, for badges drawn over a photo. */
   solid?: boolean;
+  /** Drawn on a dark page: the ink badges (founder, Bizz+) turn white with ink text. */
+  onInk?: boolean;
 }
 
-export function StatusBadge({ kind, label, hideText = false, solid = false }: StatusBadgeProps) {
-  const c = config[kind];
+export function StatusBadge({ kind, label, hideText = false, solid = false, onInk = false }: StatusBadgeProps) {
+  const base = config[kind];
+  const c = onInk && base.bg === colors.primary ? { ...base, bg: colors.surface, fg: colors.text } : base;
   const text = label ?? c.label;
   return (
     <View style={[styles.base, hideText && styles.iconOnly]} accessibilityLabel={text}>

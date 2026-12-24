@@ -17,6 +17,7 @@ import { saveShopStyle } from '@/features/studio/api';
 import { cardShape } from '@/features/studio/cardShape';
 import { useAllNameFonts } from '@/features/studio/fonts';
 import { FramedAvatar } from '@/features/studio/FramedAvatar';
+import { shopInk } from '@/features/studio/ink';
 import { ShopBackdrop } from '@/features/studio/ShopBackdrop';
 import { ShopHero } from '@/features/studio/ShopHero';
 import { fr } from '@/i18n/fr';
@@ -53,7 +54,7 @@ import {
   type ShopColor,
   type ShopStyle,
 } from '@/lib/shopStyle';
-import { colors, fontScale, media, radius, shopPaper, shopThemes, spacing } from '@/theme/theme';
+import { colors, fontScale, media, radius, shopThemes, spacing } from '@/theme/theme';
 import { Chip, EmptyState, PillButton, Screen, ScreenHeader, Segmented, Sheet, Text, TextField, Toggle } from '@/ui';
 import { Camera, Check, ChevronRight, Sparkles, Star } from '@/ui/icons';
 
@@ -146,8 +147,10 @@ function AmbienceSwatch({ ambience }: { ambience: Ambience }) {
   const a = AMBIENCES[ambience];
   const hex = shopThemes[a.color];
   const hex2 = a.color2 ? shopThemes[a.color2] : null;
-  const paper = shopPaper(a.paper, hex);
-  const card = cardShape(a.cards).photo;
+  const ink = shopInk(a.paper, hex);
+  const paper = ink.paper;
+  const card = cardShape(a.cards, ink.text).photo;
+  const article = [styles.ambienceCard, ink.dark && { backgroundColor: ink.border }, card.borderRadius !== undefined && { borderRadius: Math.min(card.borderRadius, 5) }, a.cards === 'relief' && styles.ambienceRelief];
   return (
     <View style={StyleSheet.absoluteFill}>
       <View style={[styles.ambienceCover, { backgroundColor: hex }]}>
@@ -156,10 +159,10 @@ function AmbienceSwatch({ ambience }: { ambience: Ambience }) {
       </View>
       <View style={[styles.ambiencePage, { backgroundColor: paper }, a.header === 'centered' && styles.ambienceCentered]}>
         <View style={[styles.ambienceDot, { backgroundColor: hex2 ?? hex, borderColor: paper }]} />
-        <View style={styles.ambienceName} />
+        <View style={[styles.ambienceName, { backgroundColor: ink.text }]} />
         <View style={styles.ambienceCards}>
-          <View style={[styles.ambienceCard, card.borderRadius !== undefined && { borderRadius: Math.min(card.borderRadius, 5) }, a.cards === 'relief' && styles.ambienceRelief]} />
-          <View style={[styles.ambienceCard, card.borderRadius !== undefined && { borderRadius: Math.min(card.borderRadius, 5) }, a.cards === 'relief' && styles.ambienceRelief]} />
+          <View style={article} />
+          <View style={article} />
         </View>
       </View>
     </View>
@@ -330,9 +333,9 @@ function StudioForm({ shop }: { shop: Shop }) {
           <View style={styles.tileGrid} accessibilityRole="radiogroup">
             {PAPERS.map((p) => (
               <Tile key={p} label={fr.studio.papers[p]} selected={style.paper === p} locked={locked && !FREE_PAPERS.includes(p)} onPress={() => set('paper', p)} testID={`studio-paper-${p}`}>
-                <View style={[StyleSheet.absoluteFill, styles.paperSample, { backgroundColor: shopPaper(p, hex) }]}>
-                  <View style={styles.paperLine} />
-                  <View style={[styles.paperLine, styles.paperLineShort]} />
+                <View style={[StyleSheet.absoluteFill, styles.paperSample, { backgroundColor: shopInk(p, hex).paper }]}>
+                  <View style={[styles.paperLine, { backgroundColor: shopInk(p, hex).text }]} />
+                  <View style={[styles.paperLine, styles.paperLineShort, { backgroundColor: shopInk(p, hex).secondary }]} />
                 </View>
               </Tile>
             ))}

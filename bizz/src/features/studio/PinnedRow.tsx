@@ -5,6 +5,7 @@ import type { PostWithMedia } from '@/features/posts/api';
 import { fr } from '@/i18n/fr';
 import { coverUrl } from '@/features/posts/PostTile';
 import { cardShape } from '@/features/studio/cardShape';
+import { useShopInk } from '@/features/studio/ink';
 import type { CardShape } from '@/lib/shopStyle';
 import { colors, media, radius, spacing } from '@/theme/theme';
 import { formatPrice, PressableScale, Text } from '@/ui';
@@ -12,15 +13,18 @@ import { Star } from '@/ui/icons';
 
 /** "À la une": the articles the seller pinned, in large cards above the tabs. */
 export function PinnedRow({ posts, color, onOpen, shape = 'rounded' }: { posts: PostWithMedia[]; color: string; onOpen: (id: string) => void; shape?: CardShape }) {
+  const ink = useShopInk();
   if (posts.length === 0) return null;
-  const look = cardShape(shape);
+  const look = cardShape(shape, ink.text);
   // one article: a wide card across the page; several: a row of portrait cards
   const single = posts.length === 1;
   return (
     <View style={styles.root} testID="shop-pinned">
       <View style={styles.head}>
-        <Star color={colors.text} fill={color} size={15} />
-        <Text variant="h3">{fr.studio.pinnedTitle}</Text>
+        <Star color={ink.text} fill={color} size={15} />
+        <Text variant="h3" style={{ color: ink.text }}>
+          {fr.studio.pinnedTitle}
+        </Text>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.list}>
         {posts.map((p) => {
@@ -33,7 +37,7 @@ export function PinnedRow({ posts, color, onOpen, shape = 'rounded' }: { posts: 
                   {formatPrice(p.price_cents, p.price_mode)}
                 </Text>
               </View>
-              <Text variant="bodyStrong" numberOfLines={1} style={styles.title}>
+              <Text variant="bodyStrong" numberOfLines={1} style={[styles.title, { color: look.print ? colors.text : ink.text }]}>
                 {p.title}
               </Text>
             </PressableScale>
