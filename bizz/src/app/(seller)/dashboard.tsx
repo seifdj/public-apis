@@ -51,8 +51,8 @@ function TopPost({ post, first, onPress }: { post: DashboardPost; first: boolean
           {post.title}
         </Text>
         <Text variant="caption" tone="secondary" numberOfLines={1}>
-          {fr.seller.views(post.views_7d)} · {post.likes_count} {fr.seller.statLikes}
-          {post.requests > 0 ? ` · ${fr.seller.requests(post.requests)}` : ''}
+          {/* only what there is to say: a row of zeros reads as noise */}
+          {[fr.seller.views(post.views_7d), post.likes_count > 0 ? `${post.likes_count} ${fr.seller.statLikes}` : null, post.requests > 0 ? fr.seller.requests(post.requests) : null].filter(Boolean).join(' · ')}
         </Text>
       </View>
       {status === 'available' ? <Text variant="price">{formatPrice(post.price_cents, post.price_mode)}</Text> : <StatusBadge kind={status} />}
@@ -103,34 +103,34 @@ export default function DashboardScreen() {
       <View style={styles.block}>
         <SuspensionBanner style={styles.banner} />
         <AnnouncementBanner style={styles.banner} />
+        {/* clients waiting for an answer come first: the one thing on this screen that cannot wait */}
+        {stats && stats.pending_requests > 0 ? (
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel={`${fr.seller.pendingTitle(stats.pending_requests)}. ${fr.seller.answer}`}
+            onPress={() => router.push('/(seller)/messages')}
+            style={[styles.pending, styles.pendingFirst]}
+            testID="pending-requests"
+          >
+            <CutShape color={colors.accent} cut="lg" radius={radius.md} />
+            <View style={styles.flex}>
+              <Text variant="h3" style={styles.onAccent}>
+                {fr.seller.pendingTitle(stats.pending_requests)}
+              </Text>
+              <Text variant="caption" style={styles.onAccent}>
+                {fr.seller.pendingBody}
+              </Text>
+            </View>
+            <View style={styles.answer}>
+              <CutShape color={colors.text} cut="sm" />
+              <Text variant="button" tone="onPrimary">
+                {fr.seller.answer}
+              </Text>
+            </View>
+          </PressableScale>
+        ) : null}
         <QuotaCard allowance={allowance} onPublish={() => router.push('/publish')} onPublishMore={() => router.push('/publish-more')} />
       </View>
-
-      {stats && stats.pending_requests > 0 ? (
-        <PressableScale
-          accessibilityRole="button"
-          accessibilityLabel={`${fr.seller.pendingTitle(stats.pending_requests)}. ${fr.seller.answer}`}
-          onPress={() => router.push('/(seller)/messages')}
-          style={styles.pending}
-          testID="pending-requests"
-        >
-          <CutShape color={colors.accent} cut="lg" radius={radius.md} />
-          <View style={styles.flex}>
-            <Text variant="h3" style={styles.onAccent}>
-              {fr.seller.pendingTitle(stats.pending_requests)}
-            </Text>
-            <Text variant="caption" style={styles.onAccent}>
-              {fr.seller.pendingBody}
-            </Text>
-          </View>
-          <View style={styles.answer}>
-            <CutShape color={colors.text} cut="sm" />
-            <Text variant="button" tone="onPrimary">
-              {fr.seller.answer}
-            </Text>
-          </View>
-        </PressableScale>
-      ) : null}
 
       <Appear index={1} style={styles.stats}>
         <Stat icon={Eye} tint={washes.peach} testID="stat-views" value={String(stats?.views_7d ?? 0)} label={fr.seller.statsViews} hint={viewsTrend ? fr.seller.vsLastWeek(viewsTrend) : null} />
@@ -191,6 +191,7 @@ const styles = StyleSheet.create({
   block: { marginTop: spacing.lg },
   banner: { marginBottom: spacing.lg },
   pending: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.lg, padding: spacing.lg },
+  pendingFirst: { marginTop: 0, marginBottom: spacing.md },
   onAccent: { color: colors.textOnAccent },
   answer: { paddingLeft: spacing.md, paddingRight: spacing.lg, minHeight: 38, justifyContent: 'center' },
   stats: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg },
