@@ -75,12 +75,34 @@ export function useSearchTrends(group: OfferGroup | null) {
 }
 
 /** "Vendeurs près de toi" (no query) or shops matching a name (query). */
-export function useShops(options: { query?: string; categoryId?: number | null; type?: PostType | null; group?: OfferGroup | null; network?: string | null; kind?: string | null; limit?: number; enabled?: boolean }) {
+export function useShops(options: {
+  query?: string;
+  categoryId?: number | null;
+  type?: PostType | null;
+  group?: OfferGroup | null;
+  network?: string | null;
+  kind?: string | null;
+  openNow?: boolean;
+  limit?: number;
+  enabled?: boolean;
+}) {
   const userId = useUserId();
   const place = usePlaceStore((s) => s.place);
   const radiusKm = usePlaceStore((s) => s.radiusKm);
   return useQuery({
-    queryKey: ['shops-directory', options.query ?? '', options.categoryId ?? 0, options.type ?? '', options.group ?? '', options.network ?? '', options.kind ?? '', placeKey(place), radiusKm, options.limit ?? 20],
+    queryKey: [
+      'shops-directory',
+      options.query ?? '',
+      options.categoryId ?? 0,
+      options.type ?? '',
+      options.group ?? '',
+      options.network ?? '',
+      options.kind ?? '',
+      options.openNow ?? false,
+      placeKey(place),
+      radiusKm,
+      options.limit ?? 20,
+    ],
     queryFn: () => findShops({ ...options, place, radiusKm }),
     enabled: !!userId && (options.enabled ?? true),
     staleTime: 60_000,

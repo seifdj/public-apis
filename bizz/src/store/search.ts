@@ -29,6 +29,8 @@ export interface SearchFilters {
   network: ShopNetwork | null;
   /** Only shops of this kind: a physical shop, online, or at the client's home. */
   shopKind: ShopKind | null;
+  /** Only shops that are open right now (0064). A shop that did not give its hours is left out. */
+  openNow: boolean;
   sort: SearchSort;
 }
 
@@ -47,6 +49,7 @@ export const emptyFilters: SearchFilters = {
   sinceHours: null,
   network: null,
   shopKind: null,
+  openNow: false,
   sort: 'relevance',
 };
 
@@ -91,5 +94,6 @@ export function countActiveFilters(f: SearchFilters): number {
     f.sinceHours !== null,
     f.network !== null,
     f.shopKind !== null,
+    f.openNow,
   ].filter(Boolean).length;
 }

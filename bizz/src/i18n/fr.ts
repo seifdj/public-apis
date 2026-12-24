@@ -274,6 +274,13 @@ export const fr = {
     delayMessage: 'Bonjour, sous combien de temps je peux l’avoir ?',
     payment: 'Je paie comment ?',
     paymentMessage: 'Bonjour, quels moyens de paiement tu acceptes ?',
+    /** The first two questions, asked about a service. */
+    service: {
+      delivery: 'Tu te déplaces chez moi ?',
+      deliveryMessage: (place: string) => `Bonjour, tu te déplaces à ${place} ?`,
+      delay: 'Tu as de la place quand ?',
+      delayMessage: 'Bonjour, quand est-ce que tu as une disponibilité ?',
+    },
   },
   openShop: {
     title: 'Ouvre ta boutique',
@@ -934,6 +941,8 @@ export const fr = {
     deleteTitle: 'Supprimer cette publication ?',
     deleteBody: 'Elle disparaît tout de suite. La publication utilisée aujourd’hui n’est pas rendue.',
     askAvailable: "C'est dispo ?",
+    /** The same button on a service: nothing is « dispo », a time is booked. */
+    askAppointment: 'Prendre rendez-vous',
     write: 'Écrire',
     detailType: 'Type',
     detailCategory: 'Catégorie',
@@ -1320,6 +1329,8 @@ export const fr = {
     sort: 'Trier par',
     sorts: { relevance: 'Pertinence', recent: 'Plus récent', price_asc: 'Prix croissant', price_desc: 'Prix décroissant', distance: 'Distance' },
     nearbyOnly: 'Seulement autour de moi',
+    openNow: 'Ouvert maintenant',
+    openNowHint: 'Les boutiques qui ont donné leurs horaires et sont ouvertes à cette heure.',
     nearbyOnlyHint: (place: string, km: number) => `Dans un rayon de ${km} km autour de ${place}.`,
     empty: { title: 'Aucun résultat', body: 'Essaie un autre mot, retire un filtre, ou crée une alerte pour être prévenu.' },
     createAlert: 'Créer une alerte',
@@ -1385,6 +1396,7 @@ export const fr = {
     emptyClient: { title: 'Aucun message', body: 'Appuie sur « C’est dispo ? » sous une publication pour écrire au vendeur.' },
     emptySeller: { title: 'Aucune demande', body: 'Les messages de tes clients arriveront ici.' },
     askDefault: 'Bonjour, c’est toujours dispo ?',
+    askAppointment: 'Bonjour, je voudrais prendre rendez-vous. Tu as de la place quand ?',
     request: 'Demande de dispo',
     about: 'Question sur',
     photo: 'Photo',

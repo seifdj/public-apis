@@ -17,11 +17,15 @@ export function useContactSeller() {
   const client = useQueryClient();
   const [busy, setBusy] = useState(false);
 
-  const open = async ({ shopId, postId, ask = false, message }: { shopId: string; postId?: string; ask?: boolean; message?: string }) => {
+  const open = async ({ shopId, postId, ask = false, askBody, message }: { shopId: string; postId?: string; ask?: boolean; askBody?: string; message?: string }) => {
     if (busy) return;
     setBusy(true);
     try {
-      const id = await startConversation({ shopId, postId, ...(ask && postId ? { kind: 'availability_request' as const, body: fr.messages.askDefault } : message ? { kind: 'text' as const, body: message } : {}) });
+      const id = await startConversation({
+        shopId,
+        postId,
+        ...(ask && postId ? { kind: 'availability_request' as const, body: askBody ?? fr.messages.askDefault } : message ? { kind: 'text' as const, body: message } : {}),
+      });
       void client.invalidateQueries({ queryKey: ['conversations'] });
       void client.invalidateQueries({ queryKey: ['messages', id] });
       router.push({ pathname: '/conversation/[id]', params: { id, as: 'client' } });

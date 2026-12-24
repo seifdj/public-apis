@@ -30,6 +30,7 @@ function searchParams(filters: SearchFilters, place: Place, radiusKm: number) {
     ...(filters.sinceHours !== null ? { p_since_hours: filters.sinceHours } : {}),
     ...(filters.network ? { p_network: filters.network } : {}),
     ...(filters.shopKind ? { p_kind: filters.shopKind } : {}),
+    ...(filters.openNow ? { p_open_now: true } : {}),
     ...placeParams(place),
     p_sort: filters.sort,
   };
@@ -107,6 +108,7 @@ export async function findShops(options: {
   group?: OfferGroup | null;
   network?: string | null;
   kind?: string | null;
+  openNow?: boolean;
   limit?: number;
 }): Promise<DirectoryShop[]> {
   const { data, error } = await supabase.rpc('find_shops', {
@@ -118,6 +120,7 @@ export async function findShops(options: {
     ...(options.group ? { p_types: groupTypes(options.group)! } : {}),
     ...(options.network ? { p_network: options.network } : {}),
     ...(options.kind ? { p_kind: options.kind } : {}),
+    ...(options.openNow ? { p_open_now: true } : {}),
     p_limit: options.limit ?? 20,
   });
   if (error) throw error;

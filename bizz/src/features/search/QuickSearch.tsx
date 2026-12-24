@@ -116,10 +116,12 @@ function QuickQuestions({ quick, onDone }: { quick: QuickKey; onDone: () => void
   const { label: placeLabel } = usePlaceLabel();
   const [answers, setAnswers] = useState<QuickAnswers>({});
   const [nearby, setNearby] = useState(true);
+  // off to start with: few shops have given their hours yet, and the filter leaves the others out
+  const [openNow, setOpenNow] = useState(false);
 
   const questions = quickQuestions(quick, categories, subcategories, answers);
   const patch = quickPatch(quick, categories, subcategories, answers);
-  const filters: SearchFilters = { ...emptyFilters, ...patch, nearbyOnly: nearby };
+  const filters: SearchFilters = { ...emptyFilters, ...patch, nearbyOnly: nearby, openNow };
   const count = useSearchCount(filters, patch !== null);
 
   if (!patch) {
@@ -133,7 +135,7 @@ function QuickQuestions({ quick, onDone }: { quick: QuickKey; onDone: () => void
   const total = count.data;
   const see = () => {
     addRecent({ query: '', categoryId: patch.categoryId, categoryLabel: categories.find((c) => c.id === patch.categoryId)?.label ?? null });
-    start({ ...patch, nearbyOnly: nearby });
+    start({ ...patch, nearbyOnly: nearby, openNow });
     onDone();
     router.push('/search-results');
   };
@@ -171,6 +173,12 @@ function QuickQuestions({ quick, onDone }: { quick: QuickKey; onDone: () => void
             {fr.search.quick.nearby(placeLabel, radiusKm)}
           </Text>
           <Toggle accessibilityLabel={fr.search.quick.nearby(placeLabel, radiusKm)} value={nearby} onValueChange={setNearby} testID="quick-nearby" />
+        </View>
+        <View style={[styles.nearby, styles.openNow]}>
+          <Text variant="bodyStrong" style={styles.flex}>
+            {fr.search.openNow}
+          </Text>
+          <Toggle accessibilityLabel={fr.search.openNow} value={openNow} onValueChange={setOpenNow} testID="quick-open-now" />
         </View>
       </ScrollView>
       <PillButton
@@ -213,6 +221,7 @@ const styles = StyleSheet.create({
   optionOn: { backgroundColor: colors.highlight, borderColor: colors.text },
   optionLabel: { ...fontScale.s16, color: colors.text },
   nearby: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xl },
+  openNow: { marginTop: spacing.md },
   go: { marginTop: spacing.lg },
   unavailable: { marginVertical: spacing.lg },
 });

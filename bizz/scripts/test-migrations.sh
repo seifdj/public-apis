@@ -125,7 +125,7 @@ do $$ declare leaked text; begin
        'public.review_status', 'public.save_review', 'public.delete_review', 'public.shop_reviews', 'public.reply_to_review', 'public.apply_referral', 'public.my_referral', 'public.video_settings', 'public.nearest_city',
        'public.start_conversation', 'public.send_message', 'public.mark_conversation_read', 'public.my_conversations',
        'public.unread_counts', 'public.register_device_token', 'private.is_conversation_participant',
-       'private.is_admin', 'private.is_moderator', 'private.mod_covers', 'private.is_blocked_between',
+       'private.is_admin', 'private.is_moderator', 'private.mod_covers', 'private.is_blocked_between', 'private.shop_open_now',
        'private.paris_today', 'private.immutable_unaccent', 'private.post_search_vector', 'private.clean_offer_types',
        'public.set_shop_link', 'public.open_shop_link', 'public.report_shop_link', 'public.moderation_link_queue', 'public.review_shop_link',
        'public.save_shop_style', 'public.admin_grant_plus', 'public.admin_end_plus',
@@ -2983,6 +2983,44 @@ do $$ declare n record; begin
 end $$;
 delete from public.posts where title in ('Tarte du jour', 'Deuxième fournée', 'Article de vitrine');
 delete from public.notifications where data ->> 'followed' = 'true';
+
+-- 0064: « ouvert maintenant », in the time of Paris
+do $$
+declare
+  n timestamp := now() at time zone 'Europe/Paris';
+  around jsonb := (select jsonb_object_agg(d, jsonb_build_array(to_char(n - interval '1 hour', 'HH24:MI'), to_char(n + interval '1 hour', 'HH24:MI'))) from unnest(array['mon','tue','wed','thu','fri','sat','sun']) d);
+  later jsonb := (select jsonb_object_agg(d, jsonb_build_array(to_char(n + interval '2 hours', 'HH24:MI'), to_char(n + interval '3 hours', 'HH24:MI'))) from unnest(array['mon','tue','wed','thu','fri','sat','sun']) d);
+  other_day jsonb := jsonb_build_object(lower(to_char(n + interval '3 days', 'Dy')), jsonb_build_array('00:00', '23:59'));
+begin
+  assert private.shop_open_now(around, null, null), 'open an hour before and after now, whatever the hour (midnight included)';
+  assert not private.shop_open_now(later, null, null), 'not open yet';
+  assert not private.shop_open_now(other_day, null, null), 'open another day only';
+  assert not private.shop_open_now(null, null, null), 'hours not said: not counted as open';
+  assert not private.shop_open_now(around, now(), null), 'paused without a date';
+  assert not private.shop_open_now(around, now(), (n + interval '5 days')::date), 'paused until later';
+  assert private.shop_open_now(around, now() - interval '9 days', n::date), 'the pause ended today';
+  update public.shops set hours = around where slug = 'sweetcakes';
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+set role authenticated;
+do $$ begin
+  assert (select count(*) from public.find_shops('sweet cake', p_open_now => true)) = 1, 'the open shop is found with « ouvert maintenant »';
+  assert (select count(*) from public.find_shops('sweet cake')) = 1, 'and without';
+  assert (select count(*) from public.search_posts(p_open_now => true)) between 1 and (select count(*) from public.search_posts()), 'its posts too, and no more than without the filter';
+  assert not exists (select 1 from public.search_posts(p_open_now => true) r join public.shops s on s.id = r.shop_id where s.hours is null), 'no post of a shop that did not give its hours';
+end $$;
+reset role;
+update public.shops set paused_at = now() where slug = 'sweetcakes';
+set role authenticated;
+do $$ begin
+  assert (select count(*) from public.find_shops('sweet cake', p_open_now => true)) = 0, 'a paused shop is not « ouvert maintenant »';
+  assert (select count(*) from public.find_shops('sweet cake')) = 1, 'but it is still listed';
+end $$;
+reset role;
+update public.shops set paused_at = null, hours = null where slug = 'sweetcakes';
+do $$ begin
+  assert (select count(*) from pg_proc p join pg_namespace ns on ns.oid = p.pronamespace where ns.nspname = 'public' and p.proname in ('search_posts', 'find_shops')) = 2, 'one search_posts and one find_shops: the old signatures are gone';
+end $$;
 
 -- 0059: what a shop is follows how it works; nobody writes `kinds` any more
 update public.shops set pickup = true, delivery_km = null, ships = false where slug = 'sweetcakes';

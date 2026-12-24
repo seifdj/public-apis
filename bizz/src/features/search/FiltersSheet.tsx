@@ -93,6 +93,15 @@ function FiltersForm({ filters, onApply }: Pick<FiltersSheetProps, 'filters' | '
           </View>
           <Toggle accessibilityLabel={fr.delivery.filter} value={draft.deliveryOnly} onValueChange={(v) => patch({ deliveryOnly: v })} testID="filter-delivery" />
         </View>
+        <View style={[styles.nearby, styles.second]}>
+          <View style={styles.flex}>
+            <Text variant="bodyStrong">{fr.search.openNow}</Text>
+            <Text variant="caption" tone="secondary">
+              {fr.search.openNowHint}
+            </Text>
+          </View>
+          <Toggle accessibilityLabel={fr.search.openNow} value={draft.openNow} onValueChange={(v) => patch({ openNow: v })} testID="filter-open-now" />
+        </View>
 
         <Section title={fr.search.groupLabel}>
           <View style={styles.chips}>

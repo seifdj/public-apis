@@ -46,7 +46,17 @@ export default function SearchResultsScreen() {
   const results = useSearchResults(filters);
   // shops come with the words typed, or with the category chosen: the directory side of the search
   const wantsShops = filters.query.trim().length >= 2 || filters.categoryId !== null;
-  const shops = useShops({ query: filters.query, categoryId: filters.categoryId, type: filters.type, group: filters.group, network: filters.network, kind: filters.shopKind, limit: 8, enabled: wantsShops });
+  const shops = useShops({
+    query: filters.query,
+    categoryId: filters.categoryId,
+    type: filters.type,
+    group: filters.group,
+    network: filters.network,
+    kind: filters.shopKind,
+    openNow: filters.openNow,
+    limit: 8,
+    enabled: wantsShops,
+  });
   const place = usePlaceStore((s) => s.place);
   const { create } = useAlertActions();
 

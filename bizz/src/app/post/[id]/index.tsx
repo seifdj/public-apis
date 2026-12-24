@@ -54,10 +54,13 @@ export default function PostScreen() {
   const payment = paymentLabel(post?.shop?.payment_methods);
   const myCity = useCity(useGate().profile?.city_id).data;
   // Ready-made questions, only for what the shop has not already answered on its page.
+  // a service is booked, not collected: its button and its questions say so
+  const isService = post?.type === 'service';
+  const ask = isService ? { ...fr.quickAsk, ...fr.quickAsk.service } : fr.quickAsk;
   const quickAsks = post?.shop
     ? [
-        post.shop.delivery_km === null && !post.shop.ships ? { key: 'delivery', label: fr.quickAsk.delivery, message: myCity ? fr.quickAsk.deliveryMessage(myCity.name) : fr.quickAsk.delivery } : null,
-        post.shop.delivery_delay === null ? { key: 'delay', label: fr.quickAsk.delay, message: fr.quickAsk.delayMessage } : null,
+        post.shop.delivery_km === null && !post.shop.ships ? { key: 'delivery', label: ask.delivery, message: myCity ? ask.deliveryMessage(myCity.name) : ask.delivery } : null,
+        post.shop.delivery_delay === null ? { key: 'delay', label: ask.delay, message: ask.delayMessage } : null,
         payment === '' ? { key: 'payment', label: fr.quickAsk.payment, message: fr.quickAsk.paymentMessage } : null,
       ].filter((q) => q !== null)
     : [];
@@ -148,13 +151,13 @@ export default function PostScreen() {
           <View style={styles.footer}>
             <PillButton label={fr.post.write} variant="secondary" size="lg" disabled={contact.busy} onPress={() => void contact.open({ shopId: post.shop_id, postId: post.id })} style={styles.write} testID="post-write" />
             <PillButton
-              label={fr.post.askAvailable}
+              label={isService ? fr.post.askAppointment : fr.post.askAvailable}
               variant="accent"
               size="lg"
               loading={contact.busy}
               disabled={status !== 'available' && status !== 'reserved'}
               iconRight={<ArrowRight color={colors.textOnAccent} size={18} />}
-              onPress={() => void contact.open({ shopId: post.shop_id, postId: post.id, ask: true })}
+              onPress={() => void contact.open({ shopId: post.shop_id, postId: post.id, ask: true, askBody: isService ? fr.messages.askAppointment : undefined })}
               style={styles.ask}
               testID="post-ask"
             />

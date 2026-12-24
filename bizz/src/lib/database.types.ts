@@ -2638,6 +2638,7 @@ export type Database = {
           p_types?: Database["public"]["Enums"]["post_type"][]
           p_network?: string
           p_kind?: string
+          p_open_now?: boolean
         }
         Returns: {
           avatar_url: string
@@ -2930,6 +2931,7 @@ export type Database = {
           p_audience?: Database["public"]["Enums"]["audience"]
           p_network?: string
           p_kind?: string
+          p_open_now?: boolean
           p_category_id?: number
           p_city_id?: number
           p_delivery?: boolean
