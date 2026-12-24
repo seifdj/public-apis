@@ -108,6 +108,19 @@ export const shopThemes = {
   argent: '#D9DDE3',
 } as const;
 export type ShopTheme = keyof typeof shopThemes;
+
+/** Cream page of a shop (shops.style.paper = 'cream'). Ink text on it (17:1). */
+export const paperCream = '#FBF5EA';
+/** A colour washed with white: `amount` of the colour, the rest white. Used for the pale page of a shop. */
+export function wash(hex: string, amount: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  const mix = (c: number) => Math.round(255 - (255 - c) * amount);
+  return `#${[mix(n >> 16), mix((n >> 8) & 255), mix(n & 255)].map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+}
+/** The page colour of a shop, from its look: white, a pale wash of its colour, or cream. */
+export function shopPaper(paper: 'white' | 'tint' | 'cream', hex: string): string {
+  return paper === 'cream' ? paperCream : paper === 'tint' ? wash(hex, 0.14) : colors.background;
+}
 export const shopThemeColor = (key: string | null | undefined): string => shopThemes[(key ?? 'orange') as ShopTheme] ?? shopThemes.orange;
 
 /**

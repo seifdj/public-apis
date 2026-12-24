@@ -2442,11 +2442,12 @@ do $$ declare r jsonb; begin
   assert r->>'backdrop' = 'tint' and jsonb_array_length(r->'pinned') = 1 and r->'tags' = '["local"]'::jsonb and not r ? 'unknown', 'cleaned: ' || r::text;
   assert (select theme = 'rose' and style->>'frame' = 'circle' from public.shops where owner_id = auth.uid()), 'saved';
 end $$;
-select public.test_expect_error($q$select public.save_shop_style('fuchsia', '{}')$q$, 'PLUS_REQUIRED');
-select public.test_expect_error($q$select public.save_shop_style('rose', '{"font":"script"}')$q$, 'PLUS_REQUIRED');
-select public.test_expect_error($q$select public.save_shop_style('rose', '{"backdrop":"confetti"}')$q$, 'PLUS_REQUIRED');
-select public.test_expect_error($q$select public.save_shop_style('rose', '{"tags":["local","eco"]}')$q$, 'PLUS_REQUIRED');
-select public.test_expect_error($q$select public.save_shop_style('rose', '{"banner":"Soldes"}')$q$, 'PLUS_REQUIRED');
+-- 0066: Bizz+ options are kept without Bizz+ (the page shows its free version until Bizz+ runs)
+do $$ declare r jsonb; begin
+  r := public.save_shop_style('fuchsia', '{"font":"script","backdrop":"confetti","tags":["local","eco"],"banner":"Soldes"}');
+  assert r->>'font' = 'script' and r->>'backdrop' = 'confetti' and r->>'banner' = 'Soldes' and jsonb_array_length(r->'tags') = 2, 'kept whole: ' || r::text;
+  assert (select theme = 'fuchsia' and plus_until is null from public.shops where owner_id = auth.uid()), 'stored without Bizz+';
+end $$;
 -- 0042: the two big cards are free, and the default of a look that does not say otherwise
 do $$ begin
   assert (public.save_shop_style('rose', '{"grid":3}'))->>'grid' = '3', 'three columns, free';
@@ -2497,12 +2498,10 @@ do $$ begin
             from public.shops where id = (select v from public.test_ids where k = 'studio_shop')), 'unpinned';
 end $$;
 update public.posts set deleted_at = null where id = (select v from public.test_ids where k = 'pin1');
--- Bizz+ ends: the look stays stored, Bizz+ options can no longer be saved
+-- Bizz+ ends: the look stays stored
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
 select public.admin_end_plus((select owner_id from public.shops where id = (select v from public.test_ids where k = 'studio_shop')));
-select set_config('request.jwt.claims', (select format('{"sub":"%s","role":"authenticated","app_metadata":{}}', owner_id) from public.shops where id = (select v from public.test_ids where k = 'studio_shop')), false);
-select public.test_expect_error($q$select public.save_shop_style('fuchsia', '{}')$q$, 'PLUS_REQUIRED');
 reset role;
 do $$ begin
   assert (select plus_until is null and style->>'font' = 'script' from public.shops where id = (select v from public.test_ids where k = 'studio_shop')), 'look kept, Bizz+ gone';
@@ -2514,6 +2513,56 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 select public.test_expect_error($q$select public.admin_grant_plus((select owner_id from public.shops where id = (select v from public.test_ids where k = 'studio_shop')), 30)$q$, 'PLUS_FROM_STORE');
 select public.test_expect_error($q$select public.admin_end_plus((select owner_id from public.shops where id = (select v from public.test_ids where k = 'studio_shop')))$q$, 'PLUS_FROM_STORE');
 reset role;
+
+-- 0066: header, page colour, card shape, one review at the top; a word to the seller when Bizz+ stops
+with r as (
+  insert into public.reviews (shop_id, author_id, rating, body)
+  select s.id, p.id, 5, 'Parfait, livré à l’heure.'
+    from public.shops s, public.profiles p
+   where s.id = (select v from public.test_ids where k = 'studio_shop') and p.deleted_at is null and p.id <> s.owner_id
+     and not exists (select 1 from public.reviews x where x.shop_id = s.id and x.author_id = p.id)
+   limit 1
+  returning id)
+insert into public.test_ids (k, v) select 'studio_review', id from r;
+select set_config('request.jwt.claims', (select format('{"sub":"%s","role":"authenticated","app_metadata":{}}', owner_id) from public.shops where id = (select v from public.test_ids where k = 'studio_shop')), false);
+set role authenticated;
+select public.test_expect_error($q$select public.save_shop_style('rose', '{"header":"sideways"}')$q$, 'INVALID_STYLE');
+select public.test_expect_error($q$select public.save_shop_style('rose', '{"paper":"black"}')$q$, 'INVALID_STYLE');
+select public.test_expect_error($q$select public.save_shop_style('rose', '{"cards":"round"}')$q$, 'INVALID_STYLE');
+select public.test_expect_error($q$select public.save_shop_style('rose', '{"review":"nope"}')$q$, 'INVALID_STYLE');
+select public.test_expect_error($q$select public.save_shop_style('rose', '{"review":"00000000-0000-0000-0000-00000000dead"}')$q$, 'REVIEW_NOT_FOUND');
+do $$ declare r jsonb; begin
+  r := public.save_shop_style('rose', '{}');
+  assert r->>'header' = 'classic' and r->>'paper' = 'white' and r->>'cards' = 'rounded' and r->'review' = 'null'::jsonb, 'defaults: ' || r::text;
+  r := public.save_shop_style('rose', format('{"header":"centered","paper":"cream","cards":"polaroid","frame":"arch","backdrop":"grid","review":"%s"}', (select v from public.test_ids where k = 'studio_review'))::jsonb);
+  assert r->>'header' = 'centered' and r->>'paper' = 'cream' and r->>'cards' = 'polaroid' and r->>'frame' = 'arch' and r->>'backdrop' = 'grid'
+     and r->>'review' = (select v from public.test_ids where k = 'studio_review')::text, 'new settings: ' || r::text;
+end $$;
+reset role;
+do $$ begin
+  assert private.style_plus_features('rose', (select style from public.shops where id = (select v from public.test_ids where k = 'studio_shop')))
+         = array['backdrop', 'frame', 'header', 'paper', 'cards', 'review'], 'what is Bizz+ in it';
+  assert cardinality(private.style_plus_features('rose', '{"backdrop":"tint","frame":"circle","font":"default","grid":2,"pinned":[],"tags":[],"banner":null,"cover_zoom":false,"color2":null}')) = 0, 'a look saved before 0066 uses nothing paid';
+  assert cardinality(private.style_plus_features('rose', '{"cards":"square","header":"classic","paper":"white"}')) = 0, 'square cards are free';
+end $$;
+-- a review that is hidden leaves the top of the page
+update public.reviews set visibility = 'hidden_by_moderation' where id = (select v from public.test_ids where k = 'studio_review');
+do $$ begin
+  assert (select style->'review' = 'null'::jsonb and style->>'header' = 'centered' from public.shops where id = (select v from public.test_ids where k = 'studio_shop')), 'review unpinned, the rest kept';
+end $$;
+delete from public.reviews where id = (select v from public.test_ids where k = 'studio_review');
+-- Bizz+ stops: the seller is told once that the page is back to the standard shop and the look is kept
+update public.subscriptions set expires_at = now() - interval '1 minute';
+do $$ declare v_owner uuid := (select owner_id from public.shops where id = (select v from public.test_ids where k = 'studio_shop')); begin
+  assert (select plus_until <= now() and style->>'paper' = 'cream' from public.shops where owner_id = v_owner), 'no longer Bizz+, look still stored';
+  assert private.notify_plus_ended() = 1, 'one seller told';
+  assert private.notify_plus_ended() = 0, 'only once';
+  assert (select count(*) from public.notifications where user_id = v_owner and title = 'Bizz+ est terminé' and body like 'Ta page est repassée en boutique standard%') = 1, 'told that the look is kept';
+end $$;
+update public.subscriptions set expires_at = now() + interval '5 days';
+do $$ begin
+  assert (select ended_notified_at is null from public.subscriptions limit 1), 'Bizz+ that runs again can be announced again';
+end $$;
 delete from public.subscriptions;
 update public.shops set theme = 'orange', style = '{}' where id = (select v from public.test_ids where k = 'studio_shop');
 update public.profiles set is_admin = false where id = '00000000-0000-0000-0000-000000000001';

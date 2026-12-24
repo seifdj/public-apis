@@ -5,18 +5,21 @@ import { effectiveStatus, type PostWithMedia } from '@/features/posts/api';
 import { coverUrl } from '@/features/posts/PostTile';
 import { VideoBadge } from '@/features/video/VideoBadge';
 import { postStatusLabel } from '@/features/posts/statusLabel';
+import { cardShape } from '@/features/studio/cardShape';
 import { isVideo } from '@/lib/media';
+import type { CardShape } from '@/lib/shopStyle';
 import { colors, fonts, fontScale, radius } from '@/theme/theme';
 import { formatPrice, PressableScale, StatusBadge, Text } from '@/ui';
 
-/** Shop page, large grid (two per row): the photo with soft corners, the status when it is not "available", then the title and the price under it. */
-export function ShopItemCard({ post, onPress }: { post: PostWithMedia; onPress: () => void }) {
+/** Shop page, large grid (two per row): the photo in the shape the shop chose, the status when it is not "available", then the title and the price under it. */
+export function ShopItemCard({ post, onPress, shape = 'rounded' }: { post: PostWithMedia; onPress: () => void; shape?: CardShape }) {
+  const look = cardShape(shape);
   const status = effectiveStatus(post);
   const uri = coverUrl(post);
   const price = formatPrice(post.price_cents, post.price_mode);
   return (
-    <PressableScale accessibilityRole="button" accessibilityLabel={`${post.title}, ${price}`} onPress={onPress} haptic="none" pressedScale={0.97} style={styles.root} testID="shop-item">
-      <View style={styles.photo}>
+    <PressableScale accessibilityRole="button" accessibilityLabel={`${post.title}, ${price}`} onPress={onPress} haptic="none" pressedScale={0.97} style={[styles.root, look.card]} testID="shop-item">
+      <View style={[styles.photo, look.photo]}>
         {uri ? <Image source={{ uri }} style={styles.image} contentFit="cover" transition={150} /> : null}
         {status !== 'available' ? <View style={styles.dim} /> : null}
         {isVideo(post.post_media[0]) ? <VideoBadge durationS={post.post_media[0]?.duration_s} /> : null}

@@ -47,7 +47,7 @@ export function ShopInfoCards({ shop, voice = 'goods' }: { shop: ShopDelivery & 
 }
 
 const styles = StyleSheet.create({
-  root: { marginTop: spacing.lg, paddingHorizontal: spacing.md, borderRadius: radius.lg, backgroundColor: colors.soft },
+  root: { marginTop: spacing.lg, paddingHorizontal: spacing.md, borderRadius: radius.lg, backgroundColor: colors.primarySoft },
   line: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, paddingVertical: 10 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.hairline },
   // the icon sits on the first line of its text

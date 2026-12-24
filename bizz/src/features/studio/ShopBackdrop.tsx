@@ -12,7 +12,7 @@ export const alpha = (hex: string, a: number) =>
 
 /**
  * Background of the top of a shop page, in the shop colours: plain, tinted, or one of the Bizz+ patterns
- * (dots, stripes, waves, confetti). Drawn behind the content, never under the photo grid.
+ * (dots, stripes, waves, grid, confetti). Drawn behind the content, never under the photo grid.
  */
 export function ShopBackdrop({ kind, color, color2 }: { kind: Backdrop; color: string; color2?: string | null }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -26,6 +26,8 @@ export function ShopBackdrop({ kind, color, color2 }: { kind: Backdrop; color: s
         return { w: 22, h: 22, shapes: <Path d="M-2 24L24 -2 M-13 13L13 -13 M9 35L35 9" stroke={alpha(color, 0.3)} strokeWidth={5} /> };
       case 'waves':
         return { w: 48, h: 20, shapes: <Path d="M0 10 Q12 2 24 10 T48 10" stroke={alpha(color, 0.4)} strokeWidth={2.5} fill="none" strokeLinecap="round" /> };
+      case 'grid':
+        return { w: 24, h: 24, shapes: <Path d="M0 0.75H24 M0.75 0V24" stroke={alpha(color, 0.38)} strokeWidth={1.5} /> };
       case 'confetti':
         return {
           w: 96,

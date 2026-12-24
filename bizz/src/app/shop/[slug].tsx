@@ -15,9 +15,11 @@ import { useCategories, useShopBySlug, useShopPastPosts, useShopPosts } from '@/
 import { PastPosts } from '@/features/posts/PastPosts';
 import { PostTile } from '@/features/posts/PostTile';
 import { ShopItemCard } from '@/features/posts/ShopItemCard';
+import { useShopReviews } from '@/features/reviews/hooks';
 import { ReviewsTab } from '@/features/reviews/ReviewsTab';
 import { ContentMenu } from '@/features/social/ContentMenu';
 import { useIsFollowing, useSocialActions } from '@/features/social/hooks';
+import { PinnedReview } from '@/features/studio/PinnedReview';
 import { PinnedRow } from '@/features/studio/PinnedRow';
 import { ShopHero } from '@/features/studio/ShopHero';
 import { fr } from '@/i18n/fr';
@@ -25,7 +27,7 @@ import { handoverVoice } from '@/lib/delivery';
 import { mapLink, shopLink } from '@/lib/links';
 import { cleanOfferTypes } from '@/lib/offer';
 import { effectiveLook } from '@/lib/shopStyle';
-import { colors, fonts, fontScale, radius, shopThemes, spacing } from '@/theme/theme';
+import { colors, fonts, fontScale, radius, shopPaper, shopThemes, spacing } from '@/theme/theme';
 import { Chip, EmptyState, IconButton, PillButton, PressableScale, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
 import { ChevronLeft, Ellipsis, MapPin, Pencil, Plus, Share2, Sparkles, Star } from '@/ui/icons';
 
@@ -52,7 +54,9 @@ function AddTile({ onPress }: { onPress: () => void }) {
  * le vendeur), le nom, une ligne note · ville · abonnés, la bio, le site et les réseaux en petits ronds,
  * remise / frais / paiement en trois cartes. Puis À la une, trois onglets soulignés (Vitrine, Publications,
  * Avis), des filtres par catégorie quand il y en a plusieurs, et la grille : trois colonnes arrondies, ou
- * deux grandes cartes avec titre et prix (Bizz+). Le visiteur garde « Écrire » en bas de l'écran.
+ * deux grandes cartes avec titre et prix. Le look vient du studio (ambiance, couleur de la page, forme de
+ * l'en-tête et des cartes, avis mis en avant) ; sans Bizz+, la page montre sa version standard.
+ * Le visiteur garde « Écrire » en bas de l'écran.
  */
 export default function ShopScreen() {
   const { slug, tab: openTab } = useLocalSearchParams<{ slug: string; tab?: string }>();
@@ -66,6 +70,7 @@ export default function ShopScreen() {
     .join(' · ');
   const posts = useShopPosts(shop?.id);
   const past = useShopPastPosts(shop?.id).data ?? [];
+  const reviews = useShopReviews(shop?.id).data ?? [];
   // `?tab=reviews` opens the page on a tab (the seller's « Avis clients » row)
   const [chosenTab, setChosenTab] = useState<Tab | null>(openTab === 'reviews' || openTab === 'posts' || openTab === 'showcase' ? openTab : null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -111,6 +116,10 @@ export default function ShopScreen() {
   const color = shopThemes[look.color];
   const color2 = look.style.color2 ? shopThemes[look.style.color2] : null;
   const columns = look.style.grid;
+  const centered = look.style.header === 'centered';
+  const paper = shopPaper(look.style.paper, color);
+  // the review the shop chose to show; one that was hidden or deleted simply is not there
+  const pinnedReview = look.style.review ? reviews.find((r) => r.id === look.style.review) : undefined;
   const cells: ((typeof all)[number] | 'add')[] = tab === 'showcase' && isOwner ? ['add', ...list] : list;
   const rows: (typeof cells)[] = [];
   for (let i = 0; i < cells.length; i += columns) rows.push(cells.slice(i, i + columns));
@@ -126,6 +135,7 @@ export default function ShopScreen() {
   return (
     <Screen
       style={styles.screen}
+      background={paper}
       footer={
         isOwner ? null : (
           <View style={styles.ask}>
@@ -183,53 +193,66 @@ export default function ShopScreen() {
           </>
         }
       >
-        <View style={styles.meta}>
-          {rated ? (
-            <View style={styles.rating}>
-              <Star color={colors.accent} fill={colors.accent} size={13} />
-              <Text variant="caption" style={styles.ratingValue}>
-                {shop.rating_avg!.toFixed(1).replace('.', ',')}
-              </Text>
-              <Text variant="caption" tone="secondary">
-                {`(${shop.rating_count})`}
-              </Text>
-              <Text variant="caption" tone="secondary">
-                {' · '}
-              </Text>
-            </View>
-          ) : null}
-          <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.flexShrink}>
-            {meta}
-          </Text>
-        </View>
-        <ReplySpeedLine minutes={shop.reply_minutes} style={styles.reply} testID="shop-reply" />
-        {headline ? (
-          <Text variant="caption" style={styles.offers} testID="shop-offers">
-            {headline}
-          </Text>
-        ) : null}
-        {shop.address && shop.pickup ? (
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel={fr.shop.openMap(shop.address)}
-            onPress={() => void Linking.openURL(mapLink(shop.address!, city?.name)).catch(() => {})}
-            hitSlop={8}
-            style={styles.address}
-            testID="shop-address-line"
-          >
-            <MapPin color={colors.accentText} size={14} />
-            <Text variant="caption" style={[styles.flexShrink, styles.addressText]}>
-              {shop.address}
+        <View style={centered ? styles.centered : undefined}>
+          <View style={styles.meta}>
+            {rated ? (
+              <View style={styles.rating}>
+                <Star color={colors.accent} fill={colors.accent} size={13} />
+                <Text variant="caption" style={styles.ratingValue}>
+                  {shop.rating_avg!.toFixed(1).replace('.', ',')}
+                </Text>
+                <Text variant="caption" tone="secondary">
+                  {`(${shop.rating_count})`}
+                </Text>
+                <Text variant="caption" tone="secondary">
+                  {' · '}
+                </Text>
+              </View>
+            ) : null}
+            <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.flexShrink}>
+              {meta}
             </Text>
-          </Pressable>
-        ) : null}
-        <ShopOpenLine shop={shop} />
-        {shop.bio ? <Text style={styles.bio}>{shop.bio}</Text> : null}
-        <ShopLinksRow shop={shop} isOwner={isOwner} />
+          </View>
+          <ReplySpeedLine minutes={shop.reply_minutes} style={styles.reply} testID="shop-reply" />
+          {headline ? (
+            <Text variant="caption" align={centered ? 'center' : undefined} style={styles.offers} testID="shop-offers">
+              {headline}
+            </Text>
+          ) : null}
+          {shop.address && shop.pickup ? (
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={fr.shop.openMap(shop.address)}
+              onPress={() => void Linking.openURL(mapLink(shop.address!, city?.name)).catch(() => {})}
+              hitSlop={8}
+              style={[styles.address, centered && styles.addressCentered]}
+              testID="shop-address-line"
+            >
+              <MapPin color={colors.accentText} size={14} />
+              <Text variant="caption" style={[styles.flexShrink, styles.addressText]}>
+                {shop.address}
+              </Text>
+            </Pressable>
+          ) : null}
+          <ShopOpenLine shop={shop} />
+          {shop.bio ? (
+            <Text align={centered ? 'center' : undefined} style={styles.bio}>
+              {shop.bio}
+            </Text>
+          ) : null}
+          <ShopLinksRow shop={shop} isOwner={isOwner} />
+        </View>
         <ShopInfoCards shop={shop} voice={handoverVoice(shop.offer_types)} />
       </ShopHero>
 
-      <PinnedRow posts={pinned} color={color} onOpen={openPost} />
+      <PinnedReview
+        review={pinnedReview}
+        onPress={() => {
+          setChosenTab('reviews');
+          setCategory(null);
+        }}
+      />
+      <PinnedRow posts={pinned} color={color} onOpen={openPost} shape={look.style.cards} />
 
       <View style={styles.tabs} accessibilityRole="tablist">
         {tabs.map((t) => (
@@ -284,9 +307,9 @@ export default function ShopScreen() {
                 cell === 'add' ? (
                   <AddTile key="add" onPress={addToShowcase} />
                 ) : columns === 2 ? (
-                  <ShopItemCard key={cell.id} post={cell} onPress={() => openPost(cell.id)} />
+                  <ShopItemCard key={cell.id} post={cell} shape={look.style.cards} onPress={() => openPost(cell.id)} />
                 ) : (
-                  <PostTile key={cell.id} post={cell} rounded onPress={() => openPost(cell.id)} />
+                  <PostTile key={cell.id} post={cell} rounded square={look.style.cards === 'square'} onPress={() => openPost(cell.id)} />
                 ),
               )}
               {Array.from({ length: columns - row.length }, (_, k) => (
@@ -326,6 +349,9 @@ const styles = StyleSheet.create({
   reply: { marginTop: 2 },
   offers: { fontFamily: fonts.bodySemibold, marginTop: 2 },
   address: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 4, marginTop: 2, minHeight: 28 },
+  addressCentered: { alignSelf: 'center' },
+  // the « centered » layout: every line of the introduction sits in the middle, like the name above it
+  centered: { alignItems: 'center' },
   addressText: { textDecorationLine: 'underline' },
   bio: { marginTop: spacing.sm },
   // underline tabs: the open one in ink (in the shop colour with Bizz+)

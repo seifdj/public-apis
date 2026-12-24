@@ -13,6 +13,8 @@ interface ScreenProps extends PropsWithChildren {
   /** Pinned under the content, above the keyboard (primary action of a form). */
   footer?: ReactNode;
   style?: ViewStyle;
+  /** Colour behind the whole screen, footer included (a shop page in its own paper). White by default. */
+  background?: string;
 }
 
 /** Earlier looks drew halos, then a warm light, behind every screen. The page is plain white now; kept so screens need no change. */
@@ -20,14 +22,14 @@ export function Halos() {
   return null;
 }
 
-export function Screen({ children, scroll = true, withTabBar = false, padded = true, footer, style }: ScreenProps) {
+export function Screen({ children, scroll = true, withTabBar = false, padded = true, footer, style, background }: ScreenProps) {
   const insets = useSafeAreaInsets();
   // The tab bar is docked under the screen and already covers the bottom inset.
   const bottomPad = withTabBar ? spacing.xl : footer ? spacing.lg : insets.bottom + spacing.lg;
   const horizontal = padded ? spacing.screen : 0;
   const content: ViewStyle = { paddingTop: insets.top + spacing.lg, paddingBottom: bottomPad, paddingHorizontal: horizontal };
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, background ? { backgroundColor: background } : null]}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {scroll ? (
           <ScrollView style={styles.flex} contentContainerStyle={[styles.grow, content, style]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>

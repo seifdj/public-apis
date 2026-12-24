@@ -25,10 +25,12 @@ export interface FramedAvatarProps {
   frame: Frame;
   color: string;
   color2?: string | null;
+  /** Colour of the page behind the picture (the thin gap between the ring and the photo). */
+  paper?: string;
 }
 
-/** The shop picture in its frame: a ring (gradient with two colours), a rounded square, a leaf, a flower badge or a tilted sticker. */
-export function FramedAvatar({ name, uri, size, frame, color, color2 }: FramedAvatarProps) {
+/** The shop picture in its frame: a ring (gradient with two colours), a rounded square, a leaf, an arch, a flower badge or a tilted sticker. */
+export function FramedAvatar({ name, uri, size, frame, color, color2, paper = colors.background }: FramedAvatarProps) {
   const ring = color2 ? [color, color2] : [color, color];
   if (frame === 'flower') {
     const outer = size + 22;
@@ -52,12 +54,17 @@ export function FramedAvatar({ name, uri, size, frame, color, color2 }: FramedAv
       </View>
     );
   }
-  const shape = frame === 'squircle' ? 'squircle' : frame === 'cut' ? 'leaf' : 'round';
-  const outerRadius = shape === 'round' ? 999 : (size + 10) * 0.3;
-  const corners = shape === 'leaf' ? { borderRadius: outerRadius, borderBottomLeftRadius: 6 } : { borderRadius: outerRadius };
+  const shape = frame === 'squircle' ? 'squircle' : frame === 'cut' ? 'leaf' : frame === 'arch' ? 'arch' : 'round';
+  const outerRadius = shape === 'round' || shape === 'arch' ? 999 : (size + 10) * 0.3;
+  const corners =
+    shape === 'leaf'
+      ? { borderRadius: outerRadius, borderBottomLeftRadius: 6 }
+      : shape === 'arch'
+        ? { borderTopLeftRadius: outerRadius, borderTopRightRadius: outerRadius, borderBottomLeftRadius: (size + 10) * 0.16, borderBottomRightRadius: (size + 10) * 0.16 }
+        : { borderRadius: outerRadius };
   return (
     <LinearGradient colors={ring as [string, string]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.ring, corners]} testID={`frame-${frame}`}>
-      <View style={[styles.gap, corners]}>
+      <View style={[styles.gap, corners, { backgroundColor: paper }]}>
         <Avatar name={name} uri={uri} size={size} shape={shape} />
       </View>
     </LinearGradient>

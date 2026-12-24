@@ -13,6 +13,7 @@ import { fr } from '@/i18n/fr';
 import { handoverVoice } from '@/lib/delivery';
 import { formatDay, pauseState } from '@/lib/hours';
 import { shopLink } from '@/lib/links';
+import { isPlusActive, parseStyle, plusFeatures } from '@/lib/shopStyle';
 import { type ShopGap, shopCompletion } from '@/lib/shopCompletion';
 import { colors, cut, radius, shopThemeColor, spacing, washes } from '@/theme/theme';
 import { Appear, Avatar, GlassCard, ListRow, PillButton, Screen, StatusBadge, Text } from '@/ui';
@@ -61,6 +62,8 @@ export default function ShopScreen() {
   // anything online counts: a publication of the week, or an article of the showcase
   const { percent, missing } = shopCompletion(shop, !!site?.url, shop.posts_count > 0 || (allowance?.used ?? 0) > 0);
   const paused = pauseState(shop.paused_at, shop.back_on);
+  // Bizz+ settings saved without Bizz+ (or after it stopped): the page shows the standard shop, the style waits
+  const styleWaiting = !isPlusActive(shop.plus_until) && plusFeatures(shop.theme, parseStyle(shop.style)).length > 0;
   const gap = missing[0];
   const rated = shop.rating_count > 0 && shop.rating_avg !== null;
   const average = rated ? shop.rating_avg!.toFixed(1).replace('.', ',') : '';
@@ -140,7 +143,14 @@ export default function ShopScreen() {
           onPress={() => router.push('/shop-hours')}
           testID="shop-hours-entry"
         />
-        <ListRow icon={<Sparkles color={colors.primary} size={20} />} tint={washes.lilac} label={fr.studio.entry} hint={fr.studio.entryHint} onPress={() => router.push('/shop-studio')} testID="shop-studio-entry" />
+        <ListRow
+          icon={<Sparkles color={colors.primary} size={20} />}
+          tint={washes.lilac}
+          label={fr.studio.entry}
+          hint={styleWaiting ? fr.studio.entryHintWaiting : fr.studio.entryHint}
+          onPress={() => router.push('/shop-studio')}
+          testID="shop-studio-entry"
+        />
         <ListRow
           icon={<LayoutGrid color={colors.primary} size={20} />}
           tint={washes.lime}

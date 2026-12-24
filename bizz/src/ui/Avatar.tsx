@@ -9,7 +9,7 @@ export interface AvatarProps {
   name: string;
   size?: number;
   /** Round by default; the shop studio also offers rounded squares and a leaf (three round corners). */
-  shape?: 'round' | 'squircle' | 'leaf';
+  shape?: 'round' | 'squircle' | 'leaf' | 'arch';
 }
 
 function initials(name: string): string {
@@ -31,7 +31,12 @@ function tintFor(name: string): string {
 /** Square avatar with soft corners. Without a photo: initials on one of the theme tints. */
 export function Avatar({ uri, name, size = sizes.avatarMd, shape = 'round' }: AvatarProps) {
   const r = shape === 'squircle' ? size * 0.3 : size / 2; // round, like every profile picture of the app
-  const corners = shape === 'leaf' ? { borderRadius: r, borderBottomLeftRadius: size * 0.08 } : { borderRadius: r };
+  const corners =
+    shape === 'leaf'
+      ? { borderRadius: r, borderBottomLeftRadius: size * 0.08 }
+      : shape === 'arch'
+        ? { borderTopLeftRadius: r, borderTopRightRadius: r, borderBottomLeftRadius: size * 0.14, borderBottomRightRadius: size * 0.14 }
+        : { borderRadius: r };
   if (uri) return <Image source={{ uri }} style={{ width: size, height: size, ...corners }} accessibilityLabel={name} contentFit="cover" transition={150} />;
   return (
     <View style={[styles.fallback, { width: size, height: size, backgroundColor: tintFor(name) }, corners]} accessibilityLabel={name}>
