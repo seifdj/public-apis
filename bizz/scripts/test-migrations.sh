@@ -122,7 +122,7 @@ do $$ declare leaked text; begin
        'public.admin_settings', 'public.admin_update_setting', 'public.admin_categories', 'public.admin_save_category',
        'public.admin_keywords', 'public.admin_add_keyword', 'public.admin_remove_keyword',
        'public.review_post', 'public.moderation_review_queue',
-       'public.review_status', 'public.save_review', 'public.delete_review', 'public.shop_reviews', 'public.apply_referral', 'public.my_referral', 'public.video_settings', 'public.nearest_city',
+       'public.review_status', 'public.save_review', 'public.delete_review', 'public.shop_reviews', 'public.reply_to_review', 'public.apply_referral', 'public.my_referral', 'public.video_settings', 'public.nearest_city',
        'public.start_conversation', 'public.send_message', 'public.mark_conversation_read', 'public.my_conversations',
        'public.unread_counts', 'public.register_device_token', 'private.is_conversation_participant',
        'private.is_admin', 'private.is_moderator', 'private.mod_covers', 'private.is_blocked_between',
@@ -1811,6 +1811,29 @@ do $$ begin
   assert (select count(*) from public.shop_reviews((select id from public.shops where slug = 'sweetcakes'))) = 2 and (select count(*) from public.shop_reviews((select id from public.shops where slug = 'sweetcakes')) where mine) = 1, 'reviews listed';
   assert (select author_name from public.shop_reviews((select id from public.shops where slug = 'sweetcakes')) where mine) = 'Karim', 'with the name of who wrote them';
 end $$;
+-- 0062: the shop answers a review; only its owner can, the author is told once
+select public.test_expect_error($q$select public.reply_to_review((select v from public.test_ids where k = 'rev4'), 'Merci à moi-même')$q$, 'NOT_ALLOWED');
+select set_config('request.jwt.claims', json_build_object('sub', (select owner_id from public.shops where slug = 'sweetcakes'), 'role', 'authenticated', 'app_metadata', json_build_object())::text, false);
+select public.test_expect_error($q$select public.reply_to_review(gen_random_uuid(), 'Merci')$q$, 'REVIEW_NOT_FOUND');
+select public.test_expect_error($q$select public.reply_to_review((select v from public.test_ids where k = 'rev4'), repeat('a', 501))$q$, 'REVIEW_TOO_LONG');
+select public.test_expect_error($q$select public.reply_to_review((select v from public.test_ids where k = 'rev4'), 'Je vends aussi des armes de collection')$q$, 'FORBIDDEN_CONTENT');
+select public.reply_to_review((select v from public.test_ids where k = 'rev4'), '  Merci Karim, à bientôt !  ');
+select public.reply_to_review((select v from public.test_ids where k = 'rev4'), 'Merci Karim, à très bientôt !');
+do $$ declare r record; begin
+  select * into r from public.shop_reviews((select id from public.shops where slug = 'sweetcakes')) x where x.id = (select v from public.test_ids where k = 'rev4');
+  assert r.reply = 'Merci Karim, à très bientôt !' and r.replied_at is not null, 'the answer is listed with the review, in its last wording';
+  assert (select count(*) from public.shop_reviews((select id from public.shops where slug = 'sweetcakes')) x where x.reply is not null) = 1, 'the other review has no answer';
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.notifications n where n.user_id = '00000000-0000-0000-0000-000000000004' and n.title like '%a répondu à ton avis') = 1, 'the author is told once, not again when the answer is reworded';
+end $$;
+set role authenticated;
+select public.reply_to_review((select v from public.test_ids where k = 'rev4'), '   ');
+do $$ begin
+  assert (select reply is null and replied_at is null from public.shop_reviews((select id from public.shops where slug = 'sweetcakes')) x where x.id = (select v from public.test_ids where k = 'rev4')), 'an empty text removes the answer';
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000004","role":"authenticated","app_metadata":{}}', false);
 select public.test_expect_error($q$select public.delete_review((select v from public.test_ids where k = 'rev2'))$q$, 'REVIEW_NOT_FOUND');
 reset role;
 do $$ begin
@@ -2942,6 +2965,24 @@ do $$ begin
   assert (select paused_at is null from public.shops where slug = 'sweetcakes') or (select owner_id = '00000000-0000-0000-0000-000000000002' from public.shops where slug = 'sweetcakes'), 'a visitor cannot pause a shop that is not theirs';
 end $$;
 update public.shops set paused_at = null, back_on = null, hours = null where slug = 'sweetcakes';
+
+-- 0063: the followers of a shop are told when it publishes
+insert into public.follows (follower_id, shop_id) select '00000000-0000-0000-0000-000000000002', id from public.shops where slug = 'sweetcakes' on conflict do nothing;
+delete from public.notifications where data ->> 'followed' = 'true';
+insert into public.posts (shop_id, author_id, type, title, description, price_mode, price_cents, category_id, city_id, location, expires_at, visibility, approved_at)
+select s.id, s.owner_id, 'creation', t.title, 'Test', 'fixed', 2450, (select id from public.categories where slug = 'food'), s.city_id, s.location, now() + interval '7 days', 'visible', now()
+  from public.shops s, (values ('Tarte du jour'), ('Deuxième fournée')) as t(title) where s.slug = 'sweetcakes';
+insert into public.posts (shop_id, author_id, type, title, description, price_mode, price_cents, category_id, city_id, location, expires_at, visibility, approved_at, is_showcase)
+select s.id, s.owner_id, 'creation', 'Article de vitrine', 'Test', 'fixed', 900, (select id from public.categories where slug = 'food'), s.city_id, s.location, now() + interval '100 years', 'visible', now(), true
+  from public.shops s where s.slug = 'sweetcakes';
+do $$ declare n record; begin
+  assert (select count(*) from public.notifications where data ->> 'followed' = 'true' and user_id = '00000000-0000-0000-0000-000000000002') = 1, 'one notification for two publications in a row and a showcase article, got ' || (select count(*) from public.notifications where data ->> 'followed' = 'true');
+  select * into n from public.notifications where data ->> 'followed' = 'true';
+  assert n.title = (select name || ' a publié' from public.shops where slug = 'sweetcakes') and n.body like '% · 24,50 €' and n.data ->> 'post_id' is not null, 'who published, what and how much: ' || n.title || ' / ' || n.body;
+  assert not exists (select 1 from public.notifications x join public.shops s on s.owner_id = x.user_id where x.data ->> 'followed' = 'true' and s.slug = 'sweetcakes'), 'the seller is not told about its own publication';
+end $$;
+delete from public.posts where title in ('Tarte du jour', 'Deuxième fournée', 'Article de vitrine');
+delete from public.notifications where data ->> 'followed' = 'true';
 
 -- 0059: what a shop is follows how it works; nobody writes `kinds` any more
 update public.shops set pickup = true, delivery_km = null, ships = false where slug = 'sweetcakes';

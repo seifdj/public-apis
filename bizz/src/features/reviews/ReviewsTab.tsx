@@ -7,13 +7,13 @@ import { StarPicker, Stars } from '@/features/reviews/Stars';
 import { ContentMenu } from '@/features/social/ContentMenu';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
-import { colors, spacing } from '@/theme/theme';
+import { colors, radius, spacing } from '@/theme/theme';
 import { Avatar, EmptyState, GlassCard, IconButton, PillButton, Sheet, Text, TextField } from '@/ui';
 import { Ellipsis, Star } from '@/ui/icons';
 
 const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
-function ReviewRow({ review, first, onMore }: { review: ShopReview; first: boolean; onMore?: () => void }) {
+function ReviewRow({ review, first, onMore, onReply }: { review: ShopReview; first: boolean; onMore?: () => void; onReply?: () => void }) {
   return (
     <View style={[styles.row, !first && styles.divider]} testID="review-row">
       <Avatar name={review.author_name} uri={review.author_avatar} size={40} />
@@ -28,6 +28,15 @@ function ReviewRow({ review, first, onMore }: { review: ShopReview; first: boole
         <Text variant="caption" tone="muted">
           {dayFormat.format(new Date(review.created_at))}
         </Text>
+        {review.reply ? (
+          <View style={styles.reply} testID="review-reply">
+            <Text variant="label" tone="secondary">
+              {fr.reviews.reply.title}
+            </Text>
+            <Text>{review.reply}</Text>
+          </View>
+        ) : null}
+        {onReply ? <PillButton label={review.reply ? fr.reviews.reply.edit : fr.reviews.reply.write} variant="secondary" size="sm" onPress={onReply} style={styles.replyButton} testID="review-reply-open" /> : null}
       </View>
       {onMore ? <IconButton label={fr.reviews.more} variant="plain" size={32} icon={<Ellipsis color={colors.textSecondary} size={18} />} onPress={onMore} testID="review-more" /> : null}
     </View>
@@ -79,6 +88,41 @@ export function ReviewSheet({ shopId, initialRating, initialBody, onClose, onSav
   );
 }
 
+/** The sheet where the owner of the shop answers a review, rewords the answer, or removes it. */
+function ReplySheet({ shopId, review, onClose }: { shopId: string; review: ShopReview; onClose: () => void }) {
+  const { reply } = useReviewActions(shopId);
+  const [body, setBody] = useState(review.reply ?? '');
+  const [error, setError] = useState<string | null>(null);
+  const send = (text: string) => reply.mutate({ reviewId: review.id, body: text }, { onSuccess: onClose, onError: (e) => setError(toUserMessage(e)) });
+  return (
+    <Sheet visible onClose={onClose} title={fr.reviews.reply.sheetTitle(review.author_name)}>
+      <TextField
+        label={fr.reviews.reply.field}
+        value={body}
+        onChangeText={setBody}
+        placeholder={fr.reviews.reply.placeholder}
+        hint={fr.reviews.reply.hint}
+        error={error}
+        maxLength={500}
+        multiline
+        testID="review-reply-input"
+      />
+      <PillButton
+        label={fr.reviews.reply.save}
+        variant="accent"
+        size="lg"
+        fullWidth
+        loading={reply.isPending}
+        disabled={body.trim().length === 0}
+        onPress={() => send(body)}
+        style={styles.submit}
+        testID="review-reply-save"
+      />
+      {review.reply ? <PillButton label={fr.reviews.reply.remove} variant="ghost" fullWidth disabled={reply.isPending} onPress={() => send('')} testID="review-reply-remove" /> : null}
+    </Sheet>
+  );
+}
+
 /** "Avis" tab of a shop page: the average, the reviews, and my own review (write, change during 7 days, delete). */
 export function ReviewsTab({ shopId, average, count }: { shopId: string; average: number | null; count: number }) {
   const reviews = useShopReviews(shopId);
@@ -86,6 +130,9 @@ export function ReviewsTab({ shopId, average, count }: { shopId: string; average
   const { remove } = useReviewActions(shopId);
   const [writing, setWriting] = useState(false);
   const [menu, setMenu] = useState<ShopReview | null>(null);
+  const [replying, setReplying] = useState<ShopReview | null>(null);
+  // the owner of the shop answers the reviews it gets
+  const isOwner = status?.reason === 'own_shop';
   const mine = status?.review ?? null;
   // newest first, my own review on top (the sort is stable)
   const list = [...(reviews.data ?? [])].sort((a, b) => Number(b.mine) - Number(a.mine));
@@ -156,11 +203,12 @@ export function ReviewsTab({ shopId, average, count }: { shopId: string; average
       ) : (
         <GlassCard padding={spacing.md}>
           {list.map((r, i) => (
-            <ReviewRow key={r.id} review={r} first={i === 0} onMore={r.mine ? undefined : () => setMenu(r)} />
+            <ReviewRow key={r.id} review={r} first={i === 0} onMore={r.mine ? undefined : () => setMenu(r)} onReply={isOwner ? () => setReplying(r) : undefined} />
           ))}
         </GlassCard>
       )}
 
+      {replying ? <ReplySheet key={replying.id} shopId={shopId} review={replying} onClose={() => setReplying(null)} /> : null}
       {writing ? <ReviewSheet shopId={shopId} initialRating={mine?.rating ?? 0} initialBody={mine?.body ?? ''} onClose={() => setWriting(false)} /> : null}
       {menu ? <ContentMenu visible onClose={() => setMenu(null)} target={{ type: 'review', id: menu.id }} seller={{ userId: menu.author_id, name: menu.author_name }} onBlocked={() => void reviews.refetch()} /> : null}
     </View>
@@ -178,6 +226,8 @@ const styles = StyleSheet.create({
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   body: { marginTop: 2 },
+  reply: { marginTop: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.soft, gap: 2 },
+  replyButton: { alignSelf: 'flex-start', marginTop: spacing.sm },
   picker: { marginTop: spacing.md, marginBottom: spacing.lg },
   submit: { marginTop: spacing.lg },
 });

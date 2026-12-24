@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useUserId } from '@/features/auth/AuthProvider';
-import { deleteReview, fetchReviewStatus, fetchShopRatings, fetchShopReviews, saveReview } from '@/features/reviews/api';
+import { deleteReview, fetchReviewStatus, fetchShopRatings, fetchShopReviews, saveReview, replyToReview } from '@/features/reviews/api';
 
 export function useShopReviews(shopId: string | undefined) {
   const userId = useUserId();
@@ -27,5 +27,6 @@ export function useReviewActions(shopId: string) {
   return {
     save: useMutation({ mutationFn: (v: { rating: number; body: string }) => saveReview(shopId, v.rating, v.body), onSuccess: refresh }),
     remove: useMutation({ mutationFn: (reviewId: string) => deleteReview(reviewId), onSuccess: refresh }),
+    reply: useMutation({ mutationFn: (v: { reviewId: string; body: string }) => replyToReview(v.reviewId, v.body), onSuccess: refresh }),
   };
 }

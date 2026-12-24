@@ -791,6 +791,18 @@ export const fr = {
       no_reply: 'Tu pourras laisser un avis dès que la boutique t’aura répondu.',
     },
     report: 'Signaler cet avis',
+    /** The shop's answer under a review (0062). */
+    reply: {
+      title: 'Réponse de la boutique',
+      write: 'Répondre',
+      edit: 'Modifier ma réponse',
+      sheetTitle: (name: string) => `Répondre à ${name}`,
+      field: 'Ta réponse',
+      placeholder: 'Merci pour ton avis…',
+      hint: 'Visible par tout le monde, sous l’avis.',
+      save: 'Publier ma réponse',
+      remove: 'Supprimer ma réponse',
+    },
     more: 'Plus d’actions sur cet avis',
     noComment: 'Avis sans commentaire',
     /** Card shown in a conversation once the shop has answered. */

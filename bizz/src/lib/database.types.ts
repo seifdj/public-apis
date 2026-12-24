@@ -2855,6 +2855,7 @@ export type Database = {
         Args: { p_details?: string; p_shop_id: string }
         Returns: undefined
       }
+      reply_to_review: { Args: { p_body: string; p_review_id: string }; Returns: undefined }
       report_target: {
         Args: {
           p_details?: string
@@ -3059,6 +3060,8 @@ export type Database = {
           id: string
           mine: boolean
           rating: number
+          replied_at: string | null
+          reply: string | null
         }[]
       }
       showcase_allowance: {

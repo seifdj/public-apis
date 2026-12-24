@@ -39,3 +39,9 @@ export async function fetchShopRatings(shopIds: string[]): Promise<Record<string
   if (error) throw error;
   return Object.fromEntries((data ?? []).map((s) => [s.id, { avg: s.rating_avg, count: s.rating_count }]));
 }
+
+/** The shop's answer to a review (0062). An empty text removes it. Only the owner of the shop can. */
+export async function replyToReview(reviewId: string, body: string): Promise<void> {
+  const { error } = await supabase.rpc('reply_to_review', { p_review_id: reviewId, p_body: body });
+  if (error) throw error;
+}
