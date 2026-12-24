@@ -160,3 +160,16 @@ export async function uploadAvatar(userId: string, localUri: string): Promise<st
   if (error) throw error;
   return supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl;
 }
+
+/** Can my shop take this identifier (0065)? False for the one it already has. */
+export async function isShopSlugAvailable(slug: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc('is_shop_slug_available', { p_slug: slug });
+  if (error) throw error;
+  return data === true;
+}
+
+/** Changes the identifier of my shop. The old one keeps leading to it. At most once every 30 days. */
+export async function renameShop(slug: string): Promise<void> {
+  const { error } = await supabase.rpc('rename_shop', { p_slug: slug });
+  if (error) throw error;
+}

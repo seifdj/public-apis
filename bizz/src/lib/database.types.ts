@@ -1859,6 +1859,33 @@ export type Database = {
           },
         ]
       }
+      shop_slug_history: {
+        Row: {
+          changed_at: string
+          shop_id: string
+          slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          changed_at?: string
+          shop_id: string
+          slug: string
+        }
+        Update: {
+          changed_at?: string
+          shop_id?: string
+          slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_slug_history_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shop_links: {
         Row: {
           approved_site: string | null
@@ -2018,6 +2045,7 @@ export type Database = {
           kinds: string[]
           address: string | null
           slug: string
+          slug_changed_at: string | null
           snapchat: string | null
           status: Database["public"]["Enums"]["shop_status"]
           style: NonNullable<Json>
@@ -2064,6 +2092,7 @@ export type Database = {
           kinds?: string[]
           address?: string | null
           slug: string
+          slug_changed_at?: string | null
           snapchat?: string | null
           status?: Database["public"]["Enums"]["shop_status"]
           style?: NonNullable<Json>
@@ -2109,6 +2138,7 @@ export type Database = {
           kinds?: string[]
           address?: string | null
           slug?: string
+          slug_changed_at?: string | null
           snapchat?: string | null
           status?: Database["public"]["Enums"]["shop_status"]
           style?: NonNullable<Json>
@@ -2735,6 +2765,7 @@ export type Database = {
           slug: string
         }[]
       }
+      is_shop_slug_available: { Args: { p_slug: string }; Returns: boolean }
       is_username_available: { Args: { p_username: string }; Returns: boolean }
       log_search: {
         Args: { p_query: string; p_category_id?: number; p_city_id?: number; p_results?: number }
@@ -2856,6 +2887,7 @@ export type Database = {
         Args: { p_details?: string; p_shop_id: string }
         Returns: undefined
       }
+      rename_shop: { Args: { p_slug: string }; Returns: string }
       reply_to_review: { Args: { p_body: string; p_review_id: string }; Returns: undefined }
       report_target: {
         Args: {

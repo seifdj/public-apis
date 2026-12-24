@@ -105,7 +105,7 @@ do $$ declare leaked text; begin
      and (n.nspname || '.' || p.proname) not in (
        'public.test_expect_error',
        'public.set_active_mode', 'public.search_cities', 'public.get_my_profile',
-       'public.is_username_available', 'public.complete_profile', 'public.open_shop',
+       'public.is_username_available', 'public.complete_profile', 'public.open_shop', 'public.is_shop_slug_available', 'public.rename_shop',
        'public.request_account_deletion', 'public.cancel_account_deletion', 'public.export_my_data',
        'public.get_post_allowance', 'public.create_post', 'public.update_post', 'public.delete_post', 'public.renew_post', 'public.shop_past_posts',
        'public.block_user', 'public.unblock_user', 'public.my_blocked_users', 'public.report_target',
@@ -3021,6 +3021,46 @@ update public.shops set paused_at = null, hours = null where slug = 'sweetcakes'
 do $$ begin
   assert (select count(*) from pg_proc p join pg_namespace ns on ns.oid = p.pronamespace where ns.nspname = 'public' and p.proname in ('search_posts', 'find_shops')) = 2, 'one search_posts and one find_shops: the old signatures are gone';
 end $$;
+
+-- 0065: a shop changes its identifier; the old one keeps leading to it
+select set_config('request.jwt.claims', json_build_object('sub', (select owner_id from public.shops where slug = 'sweetcakes'), 'role', 'authenticated', 'app_metadata', json_build_object())::text, false);
+set role authenticated;
+do $$ begin
+  assert not public.is_shop_slug_available('sweetcakes'), 'its own identifier is not « free »: nothing would change';
+  assert not public.is_shop_slug_available('ab') and not public.is_shop_slug_available('Sweet Cakes!') and not public.is_shop_slug_available('admin'), 'too short, not allowed, reserved';
+  assert not public.is_shop_slug_available((select slug::text from public.shops where slug <> 'sweetcakes' limit 1)), 'another shop has it';
+  assert not public.is_shop_slug_available((select username::text from public.profiles where id <> auth.uid() and username is not null limit 1)), 'another person has it as a username';
+  assert public.is_shop_slug_available('sweet_cakes_lyon'), 'a free one';
+  assert public.rename_shop('sweetcakes') = 'sweetcakes', 'the same identifier: nothing happens';
+  assert (select slug_changed_at is null from public.shops where slug = 'sweetcakes'), 'and the 30 days do not start';
+end $$;
+select public.test_expect_error($q$select public.rename_shop('admin')$q$, 'INVALID_USERNAME');
+select public.test_expect_error($q$select public.rename_shop((select slug::text from public.shops where owner_id <> auth.uid() limit 1))$q$, 'USERNAME_TAKEN');
+select public.rename_shop(' Sweet_Cakes_Lyon ');
+do $$ begin
+  assert (select slug::text from public.shops where owner_id = auth.uid()) = 'sweet_cakes_lyon', 'renamed, in lower case';
+  assert (select s.slug::text from public.shop_slug_history h join public.shops s on s.id = h.shop_id where h.slug = 'sweetcakes') = 'sweet_cakes_lyon', 'the old identifier leads to the shop';
+end $$;
+select public.test_expect_error($q$select public.rename_shop('sweet_cakes_69')$q$, 'SLUG_CHANGED_RECENTLY');
+-- someone else cannot take the old identifier
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  assert not public.is_shop_slug_available('sweetcakes'), 'the old identifier is kept for its shop';
+  assert (select count(*) from public.shop_slug_history where slug = 'sweetcakes') = 1, 'anyone signed in can follow an old link';
+end $$;
+reset role;
+-- the tests above and below know the shop as « sweetcakes »: it takes it back (the 30 days are lifted by hand)
+update public.shops set slug_changed_at = null where slug = 'sweet_cakes_lyon';
+select set_config('request.jwt.claims', json_build_object('sub', (select owner_id from public.shops where slug = 'sweet_cakes_lyon'), 'role', 'authenticated', 'app_metadata', json_build_object())::text, false);
+set role authenticated;
+select public.rename_shop('sweetcakes');
+reset role;
+do $$ begin
+  assert (select count(*) from public.shops where slug = 'sweetcakes') = 1 and not exists (select 1 from public.shop_slug_history where slug = 'sweetcakes'), 'taken back: no longer an old identifier';
+  assert (select s.slug::text from public.shop_slug_history h join public.shops s on s.id = h.shop_id where h.slug = 'sweet_cakes_lyon') = 'sweetcakes', 'and the one it left leads to it';
+end $$;
+delete from public.shop_slug_history;
+update public.shops set slug_changed_at = null where slug = 'sweetcakes';
 
 -- 0059: what a shop is follows how it works; nobody writes `kinds` any more
 update public.shops set pickup = true, delivery_km = null, ships = false where slug = 'sweetcakes';

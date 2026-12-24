@@ -1,10 +1,11 @@
+import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { AtSign, Sparkles, Truck } from '@/ui/icons';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { AvatarPicker } from '@/features/account/AvatarPicker';
-import { type CityLite, uploadAvatar } from '@/features/account/api';
+import { type CityLite, isShopSlugAvailable, renameShop, uploadAvatar } from '@/features/account/api';
 import { CityPicker } from '@/features/account/CityPicker';
 import { OfferTypesField } from '@/features/account/OfferTypesField';
 import { SpecialtiesField } from '@/features/account/ShopIdentityFields';
@@ -18,9 +19,12 @@ import { fr } from '@/i18n/fr';
 import { handoverVoice } from '@/lib/delivery';
 import type { Shop } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
+import { formatDay, parisDateIn } from '@/lib/hours';
 import { cleanOfferTypes } from '@/lib/offer';
 import { normalizeLink } from '@/lib/shopLink';
 import { formatFrenchMobileInput } from '@/lib/phone';
+import { useDebounced } from '@/lib/useDebounced';
+import { isValidUsernameFormat, sanitizeUsernameInput } from '@/lib/username';
 import { colors, spacing } from '@/theme/theme';
 import { GlassCard, ListRow, PillButton, Screen, ScreenHeader, Text, TextField } from '@/ui';
 
@@ -39,12 +43,29 @@ function ShopEditForm({ shop, shopCity, savedLink }: { shop: Shop; shopCity: Cit
   const [site, setSite] = useState(savedLink?.url ?? '');
   const setLink = useSetShopLink(shop.id);
   const [offerTypes, setOfferTypes] = useState(() => cleanOfferTypes(shop.offer_types));
+  // the identifier (@…): changed at most once every 30 days, checked while it is typed
+  const [slug, setSlug] = useState(shop.slug);
+  const slugChanged = slug !== shop.slug;
+  const slugFormatOk = isValidUsernameFormat(slug);
+  const slugCandidate = useDebounced(slug, 350);
+  const slugCheck = useQuery({
+    queryKey: ['shop-slug-available', slugCandidate],
+    queryFn: () => isShopSlugAvailable(slugCandidate),
+    enabled: slugCandidate !== shop.slug && isValidUsernameFormat(slugCandidate),
+    staleTime: 30_000,
+  });
+  const slugSettled = slugCandidate === slug && !slugCheck.isFetching;
+  const slugFree = slugChanged && slugFormatOk && slugSettled && slugCheck.data === true;
+  const slugTaken = slugChanged && slugFormatOk && slugSettled && slugCheck.data === false;
+  // counted once, when the form opens
+  const [lockedDays] = useState(() => (shop.slug_changed_at ? 30 - Math.floor((Date.now() - new Date(shop.slug_changed_at).getTime()) / 86_400_000) : 0));
+  const slugLocked = lockedDays > 0;
   const [specialties, setSpecialties] = useState<number[]>(shop.specialties ?? []);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handle = (set: (v: string) => void) => (t: string) => set(t.replace(/\s/g, '').replace(/^@+/, '').slice(0, 30));
-  const canSave = name.trim().length >= 2 && !!city && offerTypes.length > 0 && linkFieldError(site) === null && !saving;
+  const canSave = name.trim().length >= 2 && !!city && offerTypes.length > 0 && linkFieldError(site) === null && (!slugChanged || slugFree) && !saving;
 
   const save = async () => {
     if (!canSave || !city || !userId) return;
@@ -66,6 +87,7 @@ function ShopEditForm({ shop, shopCity, savedLink }: { shop: Shop; shopCity: Cit
         specialties,
       });
       // the link goes through the server, which checks it before showing it
+      if (slugChanged) await renameShop(slug);
       const typed = normalizeLink(site);
       const next = 'url' in typed ? typed.url : null;
       if (next !== (savedLink?.url ?? null)) await setLink.mutateAsync(next);
@@ -80,7 +102,21 @@ function ShopEditForm({ shop, shopCity, savedLink }: { shop: Shop; shopCity: Cit
   return (
     <View style={styles.form}>
       <AvatarPicker name={name} uri={avatarUri} onPicked={setAvatarUri} />
-      <TextField label={fr.openShop.name} value={name} onChangeText={setName} maxLength={40} autoCapitalize="words" hint={fr.openShop.slug(shop.slug)} testID="shop-name" />
+      <TextField label={fr.openShop.name} value={name} onChangeText={setName} maxLength={40} autoCapitalize="words" testID="shop-name" />
+      <TextField
+        label={fr.openShop.slugField}
+        value={slug}
+        onChangeText={(t) => setSlug(sanitizeUsernameInput(t))}
+        editable={!slugLocked}
+        autoCapitalize="none"
+        autoCorrect={false}
+        maxLength={24}
+        left={<AtSign color={colors.muted} size={18} />}
+        hint={slugLocked ? fr.openShop.slugLocked(formatDay(parisDateIn(lockedDays))) : slugChanged && slugFormatOk && !slugSettled ? fr.openShop.slugChecking : fr.openShop.slugHint}
+        success={slugFree ? fr.openShop.slugFree : null}
+        error={slugChanged && !slugFormatOk ? fr.openShop.slugFormat : slugTaken ? fr.openShop.slugTaken : null}
+        testID="shop-slug"
+      />
       <TextField label={fr.openShop.bio} optional={fr.common.optional} value={bio} onChangeText={setBio} placeholder={fr.openShop.bioPlaceholder} maxLength={300} multiline testID="shop-bio" />
       <OfferTypesField value={offerTypes} onChange={setOfferTypes} error />
       <SpecialtiesField value={specialties} onChange={setSpecialties} types={offerTypes} />

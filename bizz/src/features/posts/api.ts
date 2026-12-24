@@ -190,7 +190,14 @@ export async function fetchPost(postId: string): Promise<PostDetail | null> {
 export async function fetchShopBySlug(slug: string): Promise<Shop | null> {
   const { data, error } = await supabase.from('shops').select('*').eq('slug', slug).maybeSingle();
   if (error) throw error;
-  return data;
+  if (data) return data;
+  // an identifier the shop had before (0065): a link shared then still opens the shop
+  const { data: old, error: oldError } = await supabase.from('shop_slug_history').select('shop_id').eq('slug', slug).maybeSingle();
+  if (oldError) throw oldError;
+  if (!old) return null;
+  const { data: moved, error: movedError } = await supabase.from('shops').select('*').eq('id', old.shop_id).maybeSingle();
+  if (movedError) throw movedError;
+  return moved;
 }
 
 /** Posts shown on a shop page, showcase articles and publications together: everything still listed (available, reserved, sold), newest first. */
