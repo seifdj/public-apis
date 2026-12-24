@@ -21,6 +21,8 @@ import { useContactSeller } from '@/features/messages/useContactSeller';
 import { usePostStats } from '@/features/seller/hooks';
 import { paymentLabel } from '@/features/delivery/DeliveryLines';
 import { ShopInfoCards } from '@/features/delivery/ShopInfoCards';
+import { postStatusLabel } from '@/features/posts/statusLabel';
+import { handoverVoice } from '@/lib/delivery';
 import { fr } from '@/i18n/fr';
 import type { PostStatus } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
@@ -219,7 +221,7 @@ export default function PostScreen() {
         {status !== 'available' || (isOwner && post.is_showcase) ? (
           <View style={styles.badge}>
             {isOwner && post.is_showcase ? <StatusBadge kind="showcase" /> : null}
-            {status !== 'available' ? <StatusBadge kind={status} solid /> : null}
+            {status !== 'available' ? <StatusBadge kind={status} label={postStatusLabel(status, post.type)} solid /> : null}
           </View>
         ) : null}
       </View>
@@ -313,7 +315,7 @@ export default function PostScreen() {
         ) : null}
 
         {shopCard}
-        {post.shop ? <ShopInfoCards shop={post.shop} /> : null}
+        {post.shop ? <ShopInfoCards shop={post.shop} voice={handoverVoice([post.type])} /> : null}
         {!isOwner && quickAsks.length > 0 ? (
           <View style={styles.quick} testID="quick-asks">
             <Text variant="label" tone="secondary">
@@ -365,7 +367,7 @@ export default function PostScreen() {
           ) : (
             <View style={styles.statusRow}>
               {SELLER_STATUSES.map((s) => (
-                <Chip key={s} label={fr.status[s]} selected={post.status === s} onPress={() => setStatus.mutate(s, { onError: (e) => setError(toUserMessage(e)) })} />
+                <Chip key={s} label={postStatusLabel(s, post.type) ?? fr.status[s]} selected={post.status === s} onPress={() => setStatus.mutate(s, { onError: (e) => setError(toUserMessage(e)) })} />
               ))}
             </View>
           )}

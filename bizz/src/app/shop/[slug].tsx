@@ -19,7 +19,7 @@ import { useIsFollowing, useSocialActions } from '@/features/social/hooks';
 import { PinnedRow } from '@/features/studio/PinnedRow';
 import { ShopHero } from '@/features/studio/ShopHero';
 import { fr } from '@/i18n/fr';
-import { cleanKinds } from '@/lib/shopKinds';
+import { handoverVoice } from '@/lib/delivery';
 import { shopLink } from '@/lib/links';
 import { cleanOfferTypes } from '@/lib/offer';
 import { effectiveLook } from '@/lib/shopStyle';
@@ -71,9 +71,6 @@ export default function ShopScreen() {
   // what the shop says it is (0057): its specialties rather than the broad « objets, services… », and its kind
   const specialtyLabels = (shop?.specialties ?? []).map((id) => categories.find((c) => c.id === id)?.label).filter((l): l is string => !!l);
   const headline = specialtyLabels.length > 0 ? specialtyLabels.join(' · ') : offers;
-  const kindsLine = cleanKinds(shop?.kinds)
-    .map((k) => fr.shopKinds.kinds[k])
-    .join(' · ');
   const following = useIsFollowing(shop?.id).data ?? false;
   const { follow } = useSocialActions();
   const contact = useContactSeller();
@@ -208,12 +205,7 @@ export default function ShopScreen() {
             {headline}
           </Text>
         ) : null}
-        {kindsLine ? (
-          <Text variant="caption" tone="secondary" testID="shop-kinds-line">
-            {kindsLine}
-          </Text>
-        ) : null}
-        {shop.address && shop.kinds.includes('store') ? (
+        {shop.address && shop.pickup ? (
           <View style={styles.address} testID="shop-address-line">
             <MapPin color={colors.accentText} size={14} />
             <Text variant="caption" style={styles.flexShrink}>
@@ -223,7 +215,7 @@ export default function ShopScreen() {
         ) : null}
         {shop.bio ? <Text style={styles.bio}>{shop.bio}</Text> : null}
         <ShopLinksRow shop={shop} isOwner={isOwner} />
-        <ShopInfoCards shop={shop} />
+        <ShopInfoCards shop={shop} voice={handoverVoice(shop.offer_types)} />
       </ShopHero>
 
       <PinnedRow posts={pinned} color={color} onOpen={openPost} />

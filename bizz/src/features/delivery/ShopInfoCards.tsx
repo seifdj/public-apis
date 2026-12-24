@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { deliveryLabels, deliveryTerms, paymentLabel } from '@/features/delivery/DeliveryLines';
 import { fr } from '@/i18n/fr';
-import type { ShopDelivery } from '@/lib/delivery';
+import type { HandoverVoice, ShopDelivery } from '@/lib/delivery';
 import { colors, fonts, fontScale, radius, spacing } from '@/theme/theme';
 import { Text } from '@/ui';
 import { Clock, MessageCircle, Store, Wallet } from '@/ui/icons';
@@ -14,9 +14,9 @@ import { Clock, MessageCircle, Store, Wallet } from '@/ui/icons';
  * hairlines: it reads like a list, takes little height, and leaves the room to what the shop sells. An icon
  * says the subject; its name is read out to a screen reader. A text is never cut.
  */
-export function ShopInfoCards({ shop }: { shop: ShopDelivery & { payment_methods?: string[] | null } }) {
-  const ways = deliveryLabels(shop);
-  const terms = deliveryTerms(shop);
+export function ShopInfoCards({ shop, voice = 'goods' }: { shop: ShopDelivery & { payment_methods?: string[] | null }; voice?: HandoverVoice }) {
+  const ways = deliveryLabels(shop, voice);
+  const terms = deliveryTerms(shop, voice);
   const payment = paymentLabel(shop.payment_methods);
   interface Line {
     key: string;

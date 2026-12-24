@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { cleanDeliveryNote, cleanPaymentMethods, defaultDeliveryDraft, deliveryReach, draftFromShop, formatEuros, hasHandover, toDeliveryPatch, togglePaymentMethod } from '../delivery.ts';
+import { cleanDeliveryNote, cleanPaymentMethods, defaultDeliveryDraft, deliveryReach, draftFromShop, formatEuros, hasHandover, toDeliveryPatch, togglePaymentMethod, handoverVoice } from '../delivery.ts';
 
 const none = { delivery_fee_cents: null, delivery_free_from_cents: null, delivery_delay: null };
 
@@ -86,4 +86,13 @@ test('formatEuros', () => {
   assert.equal(formatEuros(300), '3 €');
   assert.equal(formatEuros(350), '3,50 €');
   assert.equal(formatEuros(3005), '30,05 €');
+});
+
+test('handoverVoice: only a shop of services alone is spoken to as a service', () => {
+  assert.equal(handoverVoice(['service']), 'service');
+  assert.equal(handoverVoice(['service', 'rental']), 'goods');
+  assert.equal(handoverVoice(['object', 'service']), 'goods');
+  assert.equal(handoverVoice(['creation']), 'goods');
+  assert.equal(handoverVoice([]), 'goods');
+  assert.equal(handoverVoice(null), 'goods');
 });

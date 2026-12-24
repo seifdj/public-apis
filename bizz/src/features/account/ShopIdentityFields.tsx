@@ -4,9 +4,9 @@ import { useCategories } from '@/features/posts/hooks';
 import { fr } from '@/i18n/fr';
 import type { PostType } from '@/lib/database.types';
 import { categoriesForTypes } from '@/lib/offer';
-import { MAX_SPECIALTIES, SHOP_KINDS, type ShopKind } from '@/lib/shopKinds';
+import { MAX_SPECIALTIES } from '@/lib/shopKinds';
 import { spacing } from '@/theme/theme';
-import { Chip, Text, TextField } from '@/ui';
+import { Chip, Text } from '@/ui';
 
 /**
  * « Tes spécialités »: up to three categories the shop is listed under in the directory, even before its
@@ -42,50 +42,6 @@ export function SpecialtiesField({ value, onChange, types = [] }: { value: numbe
           <Chip key={c.id} label={c.label} selected={value.includes(c.id)} onPress={() => toggle(c.id)} testID={`specialty-${c.slug}`} />
         ))}
       </View>
-    </View>
-  );
-}
-
-/** « Type de boutique »: a physical shop (then its address), online, at the client's home. Several at once, none is allowed. */
-export function ShopKindsField({
-  kinds,
-  onKinds,
-  address,
-  onAddress,
-  addressError,
-}: {
-  kinds: ShopKind[];
-  onKinds: (next: ShopKind[]) => void;
-  address: string;
-  onAddress: (next: string) => void;
-  addressError?: string;
-}) {
-  const toggle = (k: ShopKind) => onKinds(kinds.includes(k) ? kinds.filter((x) => x !== k) : SHOP_KINDS.filter((x) => x === k || kinds.includes(x)));
-  return (
-    <View style={styles.root} testID="shop-kinds">
-      <Text variant="h3">{fr.shopKinds.title}</Text>
-      <Text variant="caption" tone="secondary">
-        {fr.shopKinds.hint}
-      </Text>
-      <View style={styles.chips}>
-        {SHOP_KINDS.map((k) => (
-          <Chip key={k} label={fr.shopKinds.kinds[k]} selected={kinds.includes(k)} onPress={() => toggle(k)} testID={`shop-kind-${k}`} />
-        ))}
-      </View>
-      {kinds.includes('store') ? (
-        <TextField
-          label={fr.shopKinds.address}
-          optional={fr.common.optional}
-          value={address}
-          onChangeText={onAddress}
-          placeholder={fr.shopKinds.addressPlaceholder}
-          hint={fr.shopKinds.addressHint}
-          error={addressError}
-          maxLength={120}
-          autoCapitalize="words"
-          testID="shop-address"
-        />
-      ) : null}
     </View>
   );
 }

@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { effectiveStatus, type PostWithMedia } from '@/features/posts/api';
 import { VideoBadge } from '@/features/video/VideoBadge';
+import { postStatusLabel } from '@/features/posts/statusLabel';
 import { isVideo, mediaCover } from '@/lib/media';
 import { colors, fonts, fontScale, media, radius } from '@/theme/theme';
 import { formatPrice, StatusBadge, Text } from '@/ui';
@@ -34,7 +35,7 @@ export function PostTile({ post, onPress, rounded = false }: { post: PostWithMed
       ) : null}
       {status !== 'available' ? (
         <View style={styles.status}>
-          <StatusBadge kind={status} solid />
+          <StatusBadge kind={status} label={postStatusLabel(status, post.type)} solid />
         </View>
       ) : null}
       <View style={styles.price}>

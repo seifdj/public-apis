@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { effectiveStatus, type PostWithMedia } from '@/features/posts/api';
 import { coverUrl } from '@/features/posts/PostTile';
+import { postStatusLabel } from '@/features/posts/statusLabel';
 import { fr } from '@/i18n/fr';
 import { colors, media, radius, spacing } from '@/theme/theme';
 import { formatPrice, StatusBadge, Text } from '@/ui';
@@ -41,7 +42,7 @@ export function PostRow({ post, onPress, first = false, action }: { post: PostWi
           </Text>
         ) : null}
       </View>
-      {action ?? <StatusBadge kind={effectiveStatus(post)} />}
+      {action ?? <StatusBadge kind={effectiveStatus(post)} label={postStatusLabel(effectiveStatus(post), post.type)} />}
     </Pressable>
   );
 }

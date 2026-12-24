@@ -50,7 +50,12 @@ export const fr = {
     rejected: 'Refusée',
     sponsored: 'Sponsorisé',
     founder: 'Fondateur',
+  } /** A service is never « vendu », and a rental comes back: the same three states, in their words. */,
+  statusByType: {
+    service: { reserved: 'Complet', sold: 'Plus proposé' },
+    rental: { sold: 'Plus proposé' },
   },
+
   price: {
     onQuote: 'Sur devis',
     free: 'Gratuit',
@@ -165,21 +170,42 @@ export const fr = {
     detail: 'Retrait et livraison',
     filter: 'Livré chez moi',
     filterHint: (place: string) => `Boutiques qui livrent jusqu’à ${place}, ou qui envoient par colis.`,
-  },
-  shopKinds: {
-    title: 'Type de boutique',
-    hint: 'Tu peux en choisir plusieurs.',
-    kinds: { store: 'Boutique physique', online: 'En ligne', home: 'À domicile' },
-    kindHints: { store: 'Les clients viennent sur place.', online: 'Commande par message, envoi ou retrait.', home: 'Tu te déplaces chez le client.' },
-    address: 'Adresse de la boutique',
+    address: 'Adresse',
     addressPlaceholder: 'Ex. : 12 rue de la République',
     addressHint: 'Affichée sur ta page, pour que les clients te trouvent.',
     addressError: 'Indique une adresse d’au moins 3 caractères.',
+    /** The same choices for a shop that only offers services: nothing is collected or delivered. */
+    service: {
+      title: 'Où ça se passe',
+      hint: 'Là où tu reçois ou rejoins tes clients. Tu peux activer plusieurs choix.',
+      pickup: 'Chez moi ou dans mon local',
+      pickupHint: 'Le client vient à toi.',
+      local: 'Je me déplace',
+      localHint: 'Chez le client, autour de ta ville.',
+      ships: 'À distance',
+      shipsHint: 'En visio ou par message, partout en France.',
+      notePlaceholder: 'Ex. : déplacement offert dès 2 prestations',
+      linePickup: 'Sur place',
+      lineLocal: (km: number) => `Déplacement jusqu’à ${km}\u00A0km`,
+      lineShips: 'À distance',
+      fee: 'Frais de déplacement',
+      feeFree: 'Gratuit',
+      feePaid: 'Payant',
+      freeFrom: 'Gratuit dès',
+      delay: 'Disponibilité habituelle',
+      termFree: 'Déplacement gratuit',
+      termFee: (price: string) => `Déplacement ${price.replace(/ /g, '\u00A0')}`,
+      termFreeFrom: (price: string) => `gratuit dès ${price.replace(/ /g, '\u00A0')}`,
+    },
+  },
+  shopKinds: {
+    /** Read from how the shop works (0059): where the client goes, whether the shop comes, whether it is sent. */
+    kinds: { store: 'Sur place', online: 'Envoi ou à distance', home: 'À domicile' },
     networks: { snapchat: 'Snapchat', instagram: 'Instagram', tiktok: 'TikTok', whatsapp: 'WhatsApp' },
     sellsOn: (list: string) => `Vend aussi sur ${list}`,
     filterNetwork: 'Vend aussi sur',
     anyNetwork: 'Peu importe',
-    filterKind: 'Type de boutique',
+    filterKind: 'Comment ça se passe',
     anyKind: 'Tous',
   },
   specialties: {
@@ -192,6 +218,8 @@ export const fr = {
   offer: {
     title: 'Ce que tu proposes',
     hint: 'Choisis tout ce qui correspond, tu pourras changer plus tard.',
+    /** The two sides of the search, as the client sees them: each activity belongs to one. */
+    groups: { objects: 'À acheter', services: 'À réserver' },
     types: { object: 'Objets', service: 'Services', creation: 'Créations', rental: 'Locations' },
     examples: {
       object: 'Vêtements, déco, high-tech, neuf ou occasion',
@@ -952,6 +980,8 @@ export const fr = {
     infoHint: 'Nom, photo, bio, ville, réseaux',
     deliveryTitle: 'Livraison et paiement',
     deliveryHint: 'Retrait, livraison, frais, moyens de paiement',
+    /** The same screen for a shop that only offers services. */
+    deliveryService: { title: 'Lieu et paiement', hint: 'Sur place, déplacement, à distance, moyens de paiement' },
     reviewsRow: 'Avis clients',
     reviewsHint: (count: number, average: string) => (count > 1 ? `${count} avis · note ${average} sur 5` : `1 avis · note ${average} sur 5`),
     ratingShort: (average: string, count: number) => `${average} · ${count} avis`,

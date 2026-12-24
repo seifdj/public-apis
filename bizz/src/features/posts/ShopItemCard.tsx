@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { effectiveStatus, type PostWithMedia } from '@/features/posts/api';
 import { coverUrl } from '@/features/posts/PostTile';
 import { VideoBadge } from '@/features/video/VideoBadge';
+import { postStatusLabel } from '@/features/posts/statusLabel';
 import { isVideo } from '@/lib/media';
 import { colors, fonts, fontScale, radius } from '@/theme/theme';
 import { formatPrice, PressableScale, StatusBadge, Text } from '@/ui';
@@ -21,7 +22,7 @@ export function ShopItemCard({ post, onPress }: { post: PostWithMedia; onPress: 
         {isVideo(post.post_media[0]) ? <VideoBadge durationS={post.post_media[0]?.duration_s} /> : null}
         {status !== 'available' ? (
           <View style={styles.status}>
-            <StatusBadge kind={status} solid />
+            <StatusBadge kind={status} label={postStatusLabel(status, post.type)} solid />
           </View>
         ) : null}
       </View>

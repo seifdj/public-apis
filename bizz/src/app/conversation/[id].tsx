@@ -12,6 +12,7 @@ import { shortWhen } from '@/features/messages/ConversationList';
 import { useConversation, useMessages, useShopReplyMinutes, useSignedPhoto } from '@/features/messages/hooks';
 import { ReplySpeedLine } from '@/features/messages/ReplySpeedLine';
 import { effectiveStatus } from '@/features/posts/api';
+import { postStatusLabel } from '@/features/posts/statusLabel';
 import { usePost, useSetAnyPostStatus } from '@/features/posts/hooks';
 import { coverUrl } from '@/features/posts/PostTile';
 import { ContentMenu } from '@/features/social/ContentMenu';
@@ -79,7 +80,7 @@ function AboutPost({ postId, onError }: { postId: string; onError: (message: str
             {post.title}
           </Text>
           <Text variant="caption" tone="secondary" numberOfLines={1}>
-            {formatPrice(post.price_cents, post.price_mode)} · {fr.status[status]}
+            {formatPrice(post.price_cents, post.price_mode)} · {postStatusLabel(status, post.type) ?? fr.status[status]}
           </Text>
         </View>
       </Pressable>
@@ -93,7 +94,7 @@ function AboutPost({ postId, onError }: { postId: string; onError: (message: str
           testID="conversation-reserve"
         />
       ) : (
-        <StatusBadge kind={status} />
+        <StatusBadge kind={status} label={postStatusLabel(status, post.type)} />
       )}
     </View>
   );

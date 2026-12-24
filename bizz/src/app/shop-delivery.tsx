@@ -8,7 +8,7 @@ import { PaymentFields } from '@/features/delivery/PaymentFields';
 import { updateShop } from '@/features/posts/api';
 import { fr } from '@/i18n/fr';
 import type { Shop } from '@/lib/database.types';
-import { cleanPaymentMethods, draftFromShop, hasHandover, toDeliveryPatch } from '@/lib/delivery';
+import { cleanPaymentMethods, draftFromShop, handoverVoice, hasHandover, toDeliveryPatch } from '@/lib/delivery';
 import { toUserMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme/theme';
 import { PillButton, Screen, ScreenHeader, Text } from '@/ui';
@@ -18,16 +18,20 @@ function DeliveryForm({ shop }: { shop: Shop }) {
   const invalidate = useInvalidateAccount();
   const [delivery, setDelivery] = useState(() => draftFromShop(shop));
   const [payments, setPayments] = useState(() => cleanPaymentMethods(shop.payment_methods));
+  const [address, setAddress] = useState(shop.address ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const canSave = hasHandover(delivery) && !saving;
+  // an address is optional, but two letters are not one
+  const addressBad = delivery.pickup && address.trim().length > 0 && address.trim().length < 3;
+  const canSave = hasHandover(delivery) && !addressBad && !saving;
 
   const save = async () => {
     if (!canSave) return;
     setSaving(true);
     setError(null);
     try {
-      await updateShop(shop.id, { ...toDeliveryPatch(delivery), payment_methods: payments });
+      // what the shop is (sur place, à domicile, à distance) follows these choices on the server (0059)
+      await updateShop(shop.id, { ...toDeliveryPatch(delivery), payment_methods: payments, address: delivery.pickup ? address.trim() || null : null });
       await invalidate();
       router.back();
     } catch (e) {
@@ -38,7 +42,7 @@ function DeliveryForm({ shop }: { shop: Shop }) {
 
   return (
     <View style={styles.form}>
-      <DeliveryFields value={delivery} onChange={setDelivery} />
+      <DeliveryFields value={delivery} onChange={setDelivery} voice={handoverVoice(shop.offer_types)} address={address} onAddress={setAddress} addressError={addressBad ? fr.delivery.addressError : undefined} />
       <PaymentFields value={payments} onChange={setPayments} />
       {error ? (
         <Text variant="caption" tone="danger" align="center">
@@ -55,7 +59,7 @@ export default function ShopDeliveryScreen() {
   const shop = useMyShop();
   return (
     <Screen>
-      <ScreenHeader title={fr.shop.deliveryTitle} />
+      <ScreenHeader title={shop.data && handoverVoice(shop.data.offer_types) === 'service' ? fr.shop.deliveryService.title : fr.shop.deliveryTitle} />
       {shop.data ? <DeliveryForm shop={shop.data} /> : <ActivityIndicator color={colors.primary} style={styles.loader} />}
     </Screen>
   );

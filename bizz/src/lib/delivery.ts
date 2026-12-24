@@ -62,6 +62,17 @@ export function draftFromShop(shop: ShopDelivery): DeliveryDraft {
   };
 }
 
+/**
+ * How the app talks about the handover. A shop that only offers services has nothing to « retirer » or to « livrer »:
+ * the client comes, the seller travels, or it is done from a distance. Rentals are picked up like goods.
+ */
+export type HandoverVoice = 'goods' | 'service';
+
+export function handoverVoice(types: readonly string[] | null | undefined): HandoverVoice {
+  const list = types ?? [];
+  return list.length > 0 && list.every((t) => t === 'service') ? 'service' : 'goods';
+}
+
 /** A shop must offer at least one way to hand over an order. */
 export function hasHandover(draft: Pick<DeliveryDraft, 'pickup' | 'local' | 'ships'>): boolean {
   return draft.pickup || draft.local || draft.ships;

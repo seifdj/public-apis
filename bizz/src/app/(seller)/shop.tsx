@@ -10,6 +10,7 @@ import { ModeSwitchCard } from '@/features/account/ModeSwitchCard';
 import { useShopLink } from '@/features/links/hooks';
 import { useShowcaseAllowance } from '@/features/posts/hooks';
 import { fr } from '@/i18n/fr';
+import { handoverVoice } from '@/lib/delivery';
 import { shopLink } from '@/lib/links';
 import { type ShopGap, shopCompletion } from '@/lib/shopCompletion';
 import { colors, cut, radius, shopThemeColor, spacing, washes } from '@/theme/theme';
@@ -112,7 +113,14 @@ export default function ShopScreen() {
           {fr.shop.manage}
         </Text>
         <ListRow first icon={<Pencil color={colors.primary} size={20} />} tint={washes.peach} label={fr.shop.editTitle} hint={fr.shop.infoHint} onPress={() => router.push('/shop-edit')} testID="shop-edit" />
-        <ListRow icon={<Truck color={colors.primary} size={20} />} tint={washes.sky} label={fr.shop.deliveryTitle} hint={fr.shop.deliveryHint} onPress={() => router.push('/shop-delivery')} testID="shop-delivery" />
+        <ListRow
+          icon={<Truck color={colors.primary} size={20} />}
+          tint={washes.sky}
+          label={handoverVoice(shop.offer_types) === 'service' ? fr.shop.deliveryService.title : fr.shop.deliveryTitle}
+          hint={handoverVoice(shop.offer_types) === 'service' ? fr.shop.deliveryService.hint : fr.shop.deliveryHint}
+          onPress={() => router.push('/shop-delivery')}
+          testID="shop-delivery"
+        />
         <ListRow icon={<Sparkles color={colors.primary} size={20} />} tint={washes.lilac} label={fr.studio.entry} hint={fr.studio.entryHint} onPress={() => router.push('/shop-studio')} testID="shop-studio-entry" />
         <ListRow
           icon={<LayoutGrid color={colors.primary} size={20} />}
