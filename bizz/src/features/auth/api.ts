@@ -5,6 +5,7 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
+import { cleanEmail } from '@/lib/credentials';
 import { env, isSupabaseConfigured } from '@/lib/env';
 import { supabase } from '@/lib/supabase';
 
@@ -34,6 +35,63 @@ export async function verifyPhoneCode(phoneE164: string, token: string, flow: Ph
   // The JWT carries `phone_verified`: refresh so the new claim is available at once.
   if (flow === 'link') await supabase.auth.refreshSession();
 }
+
+// ---- e-mail and password ----
+
+/** Where the links of our e-mails come back: the app, on `auth/link`, which finishes the sign-in. */
+const emailLink = (): string => Linking.createURL('auth/link');
+
+/** 'confirm': an e-mail was sent and must be opened first. 'exists': this address already has an account. */
+export type SignUpResult = 'signed_in' | 'confirm' | 'exists';
+
+export async function signUpWithEmail(email: string, password: string): Promise<SignUpResult> {
+  assertConfigured();
+  const { data, error } = await supabase.auth.signUp({ email: cleanEmail(email), password, options: { emailRedirectTo: emailLink() } });
+  if (error) throw error;
+  if (data.session) return 'signed_in';
+  // for an address that already has an account, the server answers like for a new one but with no identity, and sends nothing
+  if (data.user && (data.user.identities ?? []).length === 0) return 'exists';
+  return 'confirm';
+}
+
+export async function signInWithEmail(email: string, password: string): Promise<void> {
+  assertConfigured();
+  const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail(email), password });
+  if (error) throw error;
+}
+
+export async function resendConfirmation(email: string): Promise<void> {
+  assertConfigured();
+  const { error } = await supabase.auth.resend({ type: 'signup', email: cleanEmail(email), options: { emailRedirectTo: emailLink() } });
+  if (error) throw error;
+}
+
+/** Sends the « nouveau mot de passe » link. The server answers the same whether the address has an account or not. */
+export async function requestPasswordReset(email: string): Promise<void> {
+  assertConfigured();
+  const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail(email), { redirectTo: emailLink() });
+  if (error) throw error;
+}
+
+/**
+ * Finishes what a link of our e-mails started (confirming an address, choosing a new password): the `code` it
+ * carries is exchanged for a session. 'recovery': the person must now choose a password. The exchange only works
+ * on the phone that asked for the e-mail.
+ */
+export async function completeEmailLink(code: string): Promise<'recovery' | 'signed_in'> {
+  assertConfigured();
+  const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) throw error;
+  return (data as { redirectType?: string | null }).redirectType === 'PASSWORD_RECOVERY' ? 'recovery' : 'signed_in';
+}
+
+export async function setNewPassword(password: string): Promise<void> {
+  assertConfigured();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw error;
+}
+
+// ---- Apple and Google ----
 
 export interface SocialProviders {
   apple: boolean;

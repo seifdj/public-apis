@@ -79,7 +79,7 @@ export function SocialButtons({ main = false }: { main?: boolean }) {
       {showGoogle ? (
         <PillButton
           label={fr.auth.google}
-          variant={main ? (showApple ? 'secondary' : 'primary') : 'ghost'}
+          variant={main && !showApple ? 'primary' : 'secondary'}
           size="lg"
           fullWidth
           loading={busy === 'google'}

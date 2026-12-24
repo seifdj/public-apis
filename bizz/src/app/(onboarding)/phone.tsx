@@ -2,6 +2,7 @@ import { Link, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { EmailForm } from '@/features/auth/EmailForm';
 import { PhoneStep } from '@/features/auth/PhoneStep';
 import { SocialButtons } from '@/features/auth/SocialButtons';
 import { fr } from '@/i18n/fr';
@@ -11,8 +12,9 @@ import { colors, fonts, spacing } from '@/theme/theme';
 import { Screen, ScreenHeader, Text, Wordmark } from '@/ui';
 
 /**
- * 3a. Inscription / connexion : Apple ou Google. Without SMS (see 0052), the phone number form is only for
- * the team (test numbers, their own accounts): a long press on the logo shows it.
+ * 3a. Inscription / connexion : une adresse e-mail et un mot de passe, puis Apple ou Google en dessous. Without
+ * SMS (see 0052), the phone number form is only for the team (test numbers, their own accounts): a long press on
+ * the logo shows it.
  */
 export default function PhoneScreen() {
   const router = useRouter();
@@ -33,7 +35,8 @@ export default function PhoneScreen() {
         <Text variant="h1">{fr.auth.welcomeTitle}</Text>
         <Text tone="secondary">{fr.auth.welcomeSubtitle}</Text>
       </View>
-      <SocialButtons main />
+      <EmailForm />
+      <SocialButtons />
       {phoneForm ? (
         <View style={styles.phone}>
           <PhoneStep

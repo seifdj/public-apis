@@ -58,7 +58,7 @@ export function buildTerms(f: LegalFacts): LegalDoc {
         title: 'Ton compte',
         paragraphs: [
           `Il faut avoir au moins ${f.minAgeToUse} ans pour utiliser ${app}, et au moins ${f.minAgeToSell} ans pour ouvrir une boutique.`,
-          'Tu te connectes avec ton numéro de mobile, vérifié par un code reçu par SMS, ou avec ton compte Apple ou Google. Une personne ne peut avoir qu’un compte. Tu es responsable de ce qui est fait depuis ton compte : ne partage pas tes codes.',
+          'Tu te connectes avec ton adresse e-mail et un mot de passe, avec ton compte Apple ou Google, ou avec ton numéro de mobile vérifié par un code reçu par SMS. Une personne ne peut avoir qu’un compte. Tu es responsable de ce qui est fait depuis ton compte : ne partage ni ton mot de passe ni tes codes.',
           'Ton pseudo, ton nom affiché, ta photo et ta ville sont visibles par les autres utilisateurs. Ton numéro de téléphone ne l’est jamais.',
           `Tu peux supprimer ton compte à tout moment depuis ton profil. Il est masqué tout de suite ; tu peux le réactiver en te reconnectant pendant ${f.eraseAfterDays} jours, ensuite il est effacé pour de bon.`,
         ],
@@ -157,7 +157,7 @@ export function buildPrivacy(f: LegalFacts): LegalDoc {
       {
         title: 'Les données que nous gardons',
         paragraphs: [
-          'Compte : numéro de téléphone, ou adresse e-mail si tu te connectes avec Apple ou Google ; dates de création et de dernière connexion.',
+          'Compte : adresse e-mail (la tienne, ou celle de ton compte Apple ou Google) ou numéro de téléphone ; dates de création et de dernière connexion. Si tu choisis un mot de passe, il est conservé sous une forme brouillée que personne ne peut relire, nous compris.',
           'Profil : pseudo, nom affiché, photo, ville, rôle (client ou vendeur), code de parrainage.',
           'Boutique : nom, présentation, photos, ville, liens vers tes réseaux et ton site, livraison, moyens de paiement acceptés, statistiques (vues, abonnés).',
           'Contenus : annonces (textes, prix, photos, vidéos), messages et photos envoyées en message, avis, signalements, alertes de recherche.',
