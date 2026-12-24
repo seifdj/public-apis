@@ -1,5 +1,5 @@
 /** What a shop page can still gain, in the order it is suggested to the seller. */
-export const SHOP_GAPS = ['avatar', 'specialties', 'bio', 'cover', 'links', 'payment'] as const;
+export const SHOP_GAPS = ['avatar', 'article', 'specialties', 'bio', 'cover', 'links', 'payment'] as const;
 export type ShopGap = (typeof SHOP_GAPS)[number];
 
 export interface ShopCompletionInput {
@@ -18,12 +18,14 @@ const filled = (value: string | null | undefined) => !!value && value.trim().len
 
 /**
  * How complete a shop page is, for the « Ta boutique est complète à 80 % » bar of the Boutique tab:
- * a photo, its specialties (what makes it findable in the directory, 0057), a bio, a cover, at least one network and the accepted payments. `hasSite` counts the
- * website link (kept in another table) as a network.
+ * a photo, a first article (a page with nothing to see is not complete), its specialties (what makes it findable in the
+ * directory, 0057), a bio, a cover, at least one network and the accepted payments. `hasSite` counts the website link
+ * (kept in another table) as a network; `hasArticle` says whether the shop has anything online, showcase included.
  */
-export function shopCompletion(shop: ShopCompletionInput, hasSite = false): { percent: number; missing: ShopGap[] } {
+export function shopCompletion(shop: ShopCompletionInput, hasSite = false, hasArticle = false): { percent: number; missing: ShopGap[] } {
   const done: Record<ShopGap, boolean> = {
     avatar: filled(shop.avatar_url),
+    article: hasArticle,
     specialties: (shop.specialties ?? []).length > 0,
     bio: filled(shop.bio),
     cover: filled(shop.cover_url),

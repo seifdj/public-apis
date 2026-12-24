@@ -68,8 +68,8 @@ export default function PublishScreen() {
       <GlassCard testID="quota-exhausted">
         <EmptyState icon={<Clock color={colors.primary} size={28} />} title={fr.quota.exhaustedTitle} description={`${fr.quota.exhaustedBody}\n${resetCountdown(allowance.data.nextReset)}`} />
         <View style={styles.exhaustedActions}>
-          <PillButton label={fr.quota.publishMore} variant="accent" fullWidth onPress={() => router.replace('/publish-more')} />
-          <PillButton label={fr.showcase.orShowcase} variant="secondary" fullWidth onPress={() => setMode('showcase')} testID="quota-to-showcase" />
+          <PillButton label={fr.showcase.add} variant="accent" fullWidth onPress={() => setMode('showcase')} testID="quota-to-showcase" />
+          <PillButton label={fr.quota.publishMoreSoon} variant="ghost" fullWidth onPress={() => router.replace('/publish-more')} testID="quota-publish-more" />
         </View>
       </GlassCard>
     );

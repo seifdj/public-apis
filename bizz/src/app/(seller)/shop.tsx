@@ -19,7 +19,15 @@ import { Appear, Avatar, GlassCard, ListRow, PillButton, Screen, StatusBadge, Te
 import { Clock, Eye, Gift, LayoutGrid, Pencil, Share2, Sparkles, Star, Truck } from '@/ui/icons';
 
 /** Where the seller fills in what the shop page still misses. */
-const GAP_ROUTE: Record<ShopGap, Href> = { avatar: '/shop-edit', specialties: '/shop-edit', bio: '/shop-edit', links: '/shop-edit', cover: '/shop-studio', payment: '/shop-delivery' };
+const GAP_ROUTE: Record<ShopGap, Href> = {
+  article: { pathname: '/publish', params: { to: 'showcase' } },
+  avatar: '/shop-edit',
+  specialties: '/shop-edit',
+  bio: '/shop-edit',
+  links: '/shop-edit',
+  cover: '/shop-studio',
+  payment: '/shop-delivery',
+};
 
 /** How complete the shop page is: an orange bar that fills up once, when the screen opens. */
 function CompletionBar({ percent }: { percent: number }) {
@@ -50,7 +58,8 @@ export default function ShopScreen() {
   const site = useShopLink(shop?.id).data;
   if (!profile || !shop) return <Screen withTabBar>{null}</Screen>;
 
-  const { percent, missing } = shopCompletion(shop, !!site?.url);
+  // anything online counts: a publication of the week, or an article of the showcase
+  const { percent, missing } = shopCompletion(shop, !!site?.url, shop.posts_count > 0 || (allowance?.used ?? 0) > 0);
   const paused = pauseState(shop.paused_at, shop.back_on);
   const gap = missing[0];
   const rated = shop.rating_count > 0 && shop.rating_avg !== null;

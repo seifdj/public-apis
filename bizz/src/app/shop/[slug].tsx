@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatCity } from '@/features/account/CityPicker';
@@ -22,7 +22,7 @@ import { PinnedRow } from '@/features/studio/PinnedRow';
 import { ShopHero } from '@/features/studio/ShopHero';
 import { fr } from '@/i18n/fr';
 import { handoverVoice } from '@/lib/delivery';
-import { shopLink } from '@/lib/links';
+import { mapLink, shopLink } from '@/lib/links';
 import { cleanOfferTypes } from '@/lib/offer';
 import { effectiveLook } from '@/lib/shopStyle';
 import { colors, fonts, fontScale, radius, shopThemes, spacing } from '@/theme/theme';
@@ -209,12 +209,19 @@ export default function ShopScreen() {
           </Text>
         ) : null}
         {shop.address && shop.pickup ? (
-          <View style={styles.address} testID="shop-address-line">
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel={fr.shop.openMap(shop.address)}
+            onPress={() => void Linking.openURL(mapLink(shop.address!, city?.name)).catch(() => {})}
+            hitSlop={8}
+            style={styles.address}
+            testID="shop-address-line"
+          >
             <MapPin color={colors.accentText} size={14} />
-            <Text variant="caption" style={styles.flexShrink}>
+            <Text variant="caption" style={[styles.flexShrink, styles.addressText]}>
               {shop.address}
             </Text>
-          </View>
+          </Pressable>
         ) : null}
         <ShopOpenLine shop={shop} />
         {shop.bio ? <Text style={styles.bio}>{shop.bio}</Text> : null}
@@ -318,7 +325,8 @@ const styles = StyleSheet.create({
   ratingValue: { fontFamily: fonts.bodySemibold, color: colors.text },
   reply: { marginTop: 2 },
   offers: { fontFamily: fonts.bodySemibold, marginTop: 2 },
-  address: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+  address: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 4, marginTop: 2, minHeight: 28 },
+  addressText: { textDecorationLine: 'underline' },
   bio: { marginTop: spacing.sm },
   // underline tabs: the open one in ink (in the shop colour with Bizz+)
   tabs: { flexDirection: 'row', marginHorizontal: spacing.screen, borderBottomWidth: 1, borderBottomColor: colors.hairline },
