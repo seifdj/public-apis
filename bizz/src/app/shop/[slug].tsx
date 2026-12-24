@@ -10,7 +10,8 @@ import { ShopInfoCards } from '@/features/delivery/ShopInfoCards';
 import { ShopLinksRow } from '@/features/links/ShopLinksRow';
 import { ReplySpeedLine } from '@/features/messages/ReplySpeedLine';
 import { useContactSeller } from '@/features/messages/useContactSeller';
-import { useCategories, useShopBySlug, useShopPosts } from '@/features/posts/hooks';
+import { useCategories, useShopBySlug, useShopPastPosts, useShopPosts } from '@/features/posts/hooks';
+import { PastPosts } from '@/features/posts/PastPosts';
 import { PostTile } from '@/features/posts/PostTile';
 import { ShopItemCard } from '@/features/posts/ShopItemCard';
 import { ReviewsTab } from '@/features/reviews/ReviewsTab';
@@ -63,6 +64,7 @@ export default function ShopScreen() {
     .map((t) => fr.offer.types[t])
     .join(' · ');
   const posts = useShopPosts(shop?.id);
+  const past = useShopPastPosts(shop?.id).data ?? [];
   // `?tab=reviews` opens the page on a tab (the seller's « Avis clients » row)
   const [chosenTab, setChosenTab] = useState<Tab | null>(openTab === 'reviews' || openTab === 'posts' || openTab === 'showcase' ? openTab : null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -261,7 +263,7 @@ export default function ShopScreen() {
         <View style={styles.padded}>
           {tab === 'showcase' ? (
             <EmptyState title={fr.showcase.emptyOwnerTitle} description={fr.showcase.emptyOwnerBody} actionLabel={fr.showcase.addShort} onAction={addToShowcase} />
-          ) : (
+          ) : past.length > 0 && category === null ? null : (
             <EmptyState title={fr.shop.empty} />
           )}
         </View>
@@ -285,6 +287,7 @@ export default function ShopScreen() {
           ))}
         </View>
       )}
+      {tab === 'posts' && category === null ? <PastPosts posts={past} /> : null}
       {!isOwner ? (
         <ContentMenu
           visible={menuOpen}

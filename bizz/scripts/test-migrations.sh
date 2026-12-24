@@ -107,7 +107,7 @@ do $$ declare leaked text; begin
        'public.set_active_mode', 'public.search_cities', 'public.get_my_profile',
        'public.is_username_available', 'public.complete_profile', 'public.open_shop',
        'public.request_account_deletion', 'public.cancel_account_deletion', 'public.export_my_data',
-       'public.get_post_allowance', 'public.create_post', 'public.update_post', 'public.delete_post', 'public.renew_post',
+       'public.get_post_allowance', 'public.create_post', 'public.update_post', 'public.delete_post', 'public.renew_post', 'public.shop_past_posts',
        'public.block_user', 'public.unblock_user', 'public.my_blocked_users', 'public.report_target',
        'public.record_views', 'public.feed', 'public.drops_today',
        'public.search_posts', 'public.search_suggest', 'public.find_shops', 'private.search_origin', 'private.post_search_doc',
@@ -2895,6 +2895,25 @@ do $$ begin
 end $$;
 select public.test_expect_error($q$update public.categories set sides = '{}' where slug = 'test-side'$q$, 'categories_sides_known');
 select public.test_expect_error($q$update public.categories set sides = '{objects,gifts}' where slug = 'test-side'$q$, 'categories_sides_known');
+
+-- 0060: a shop page keeps a trace of what was published
+insert into public.posts (shop_id, author_id, type, title, description, price_mode, price_cents, category_id, city_id, location, published_at, expires_at, visibility, approved_at, status)
+select s.id, s.owner_id, 'creation', t.title, 'Test', 'fixed', 1500, (select id from public.categories where slug = 'food'), s.city_id, s.location, t.at, t.at + interval '7 days', t.visibility::public.visibility, t.at, 'expired'
+  from public.shops s, (values ('Ancienne fournée', now() - interval '20 days', 'visible'), ('Fournée d''il y a un an', now() - interval '400 days', 'visible'), ('Fournée retirée par la modération', now() - interval '20 days', 'hidden_by_moderation')) as t(title, at, visibility)
+ where s.slug = 'sweetcakes';
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+set role authenticated;
+do $$ declare v_shop uuid := (select id from public.shops where slug = 'sweetcakes'); begin
+  assert (select array_agg(title) from public.shop_past_posts(v_shop)) = array['Ancienne fournée'], 'a visitor sees what expired lately: not what is a year old, not what moderation hid, got ' || coalesce((select string_agg(title, ', ') from public.shop_past_posts(v_shop)), 'nothing');
+  assert not exists (select 1 from public.posts where title = 'Ancienne fournée'), 'the publication itself still cannot be read by a visitor';
+  assert not exists (select 1 from public.shop_past_posts(v_shop) x join public.posts p on p.id = x.id where p.expires_at > now()), 'nothing that is online is listed as past';
+end $$;
+reset role;
+select set_config('request.jwt.claims', '{"role":"anon"}', false);
+set role anon;
+select public.test_expect_error($q$select * from public.shop_past_posts((select id from public.shops limit 1))$q$, 'permission denied');
+reset role;
+delete from public.posts where title in ('Ancienne fournée', 'Fournée d''il y a un an', 'Fournée retirée par la modération');
 
 -- 0059: what a shop is follows how it works; nobody writes `kinds` any more
 update public.shops set pickup = true, delivery_km = null, ships = false where slug = 'sweetcakes';

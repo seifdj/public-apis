@@ -3027,6 +3027,18 @@ export type Database = {
         Returns: undefined
       }
       set_shop_link: { Args: { p_url: string }; Returns: Json }
+      shop_past_posts: {
+        Args: { p_shop_id: string }
+        Returns: {
+          cover_path: string | null
+          id: string
+          price_cents: number | null
+          price_mode: Database["public"]["Enums"]["price_mode"]
+          published_at: string
+          title: string
+          type: Database["public"]["Enums"]["post_type"]
+        }[]
+      }
       shop_reviews: {
         Args: { p_limit?: number; p_offset?: number; p_shop_id: string }
         Returns: {

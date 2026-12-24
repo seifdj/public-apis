@@ -1,6 +1,6 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
-import type { Audience, Category, Json, Post, PostMedia, PostStatus, PostType, PriceMode, Shop } from '@/lib/database.types';
+import type { Audience, Category, Database, Json, Post, PostMedia, PostStatus, PostType, PriceMode, Shop } from '@/lib/database.types';
 import type { DraftVideo } from '@/features/video/api';
 import { supabase } from '@/lib/supabase';
 
@@ -194,6 +194,15 @@ export async function fetchShopBySlug(slug: string): Promise<Shop | null> {
 }
 
 /** Posts shown on a shop page, showcase articles and publications together: everything still listed (available, reserved, sold), newest first. */
+export type PastPost = Database['public']['Functions']['shop_past_posts']['Returns'][number];
+
+/** What a shop published lately and is no longer online (0060): the few fields of the « Déjà publié » list. */
+export async function fetchShopPastPosts(shopId: string): Promise<PastPost[]> {
+  const { data, error } = await supabase.rpc('shop_past_posts', { p_shop_id: shopId });
+  if (error) throw error;
+  return data ?? [];
+}
+
 export async function fetchShopPosts(shopId: string): Promise<PostWithMedia[]> {
   const { data, error } = await supabase
     .from('posts')

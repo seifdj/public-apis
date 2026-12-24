@@ -994,6 +994,11 @@ export const fr = {
     empty: 'Aucune publication pour le moment.',
     notFound: 'Cette boutique n’existe pas ou n’est plus visible.',
     tabPosts: 'Publications',
+    past: {
+      title: 'Déjà publié',
+      hint: 'Ces publications ne sont plus en ligne. Écris à la boutique pour savoir ce qui est encore possible.',
+      label: (title: string, price: string) => `${title}, ${price}, plus en ligne`,
+    },
     tabShowcase: 'Vitrine',
     tabReviews: 'Avis',
     cover: 'Ajouter une photo de couverture',

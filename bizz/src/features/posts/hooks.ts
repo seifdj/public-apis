@@ -16,6 +16,7 @@ import {
   renewPost,
   setPostStatus,
   updatePost,
+  fetchShopPastPosts,
 } from '@/features/posts/api';
 import type { PostStatus } from '@/lib/database.types';
 import { queryKeys } from '@/lib/queryClient';
@@ -60,6 +61,11 @@ export function useShopBySlug(slug: string | undefined) {
 
 export function useShopPosts(shopId: string | undefined) {
   return useQuery({ queryKey: queryKeys.shopPosts(shopId ?? 'none'), queryFn: () => fetchShopPosts(shopId!), enabled: !!shopId });
+}
+
+/** « Déjà publié » on a shop page. It moves slowly: a publication expires once. */
+export function useShopPastPosts(shopId: string | undefined) {
+  return useQuery({ queryKey: ['shop-past-posts', shopId ?? 'none'], queryFn: () => fetchShopPastPosts(shopId!), enabled: !!shopId, staleTime: 5 * 60_000 });
 }
 
 /** Everything that shows posts or the quota is refreshed after a write. */
