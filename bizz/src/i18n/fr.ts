@@ -1361,7 +1361,7 @@ export const fr = {
     sentTitle: 'Signalement envoyé',
     sentBody: 'Merci. Notre équipe de modération va examiner ce contenu.',
     blockTitle: (name: string) => `Bloquer ${name} ?`,
-    blockBody: 'Vous ne verrez plus vos publications ni vos boutiques, et vous ne pourrez plus vous écrire. Tu peux débloquer depuis ton profil.',
+    blockBody: 'Vous ne verrez plus les publications ni la boutique l’un de l’autre, et vous ne pourrez plus vous écrire. Tu peux débloquer depuis ton profil.',
     blockConfirm: 'Bloquer',
     blocked: 'Vendeur bloqué',
     blockedAccount: 'Compte bloqué',

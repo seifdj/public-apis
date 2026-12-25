@@ -19,7 +19,7 @@ const toneColor: Record<Tone, string> = {
   danger: colors.danger,
   success: colors.success,
   onPrimary: colors.textOnPrimary,
-  muted: colors.muted,
+  muted: colors.mutedText,
 };
 
 export function Text({ variant = 'body', tone = 'default', align, style, ...rest }: TextProps) {

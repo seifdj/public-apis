@@ -44,6 +44,7 @@ export function ShopLinksRow({ shop, isOwner }: { shop: ShopNetworks; isOwner: b
           onPress={() => void Linking.openURL(url).catch(() => {})}
           haptic="none"
           pressedScale={0.9}
+          hitSlop={3}
           style={[styles.network, { backgroundColor: ink.panel }]}
           testID={`shop-link-${key}`}
         >

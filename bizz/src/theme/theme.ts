@@ -49,6 +49,8 @@ export const colors = {
   warning: '#9A6700',
   warningSoft: 'rgba(255, 190, 60, 0.28)',
   muted: '#8A8A85',
+  /** The palest text that still reads: 5.1 to 1 on white, 4.6 on the soft grey (`muted` is for icons and lines, it is too pale for words). */
+  mutedText: '#6E6E6A',
   mutedSoft: 'rgba(17, 17, 17, 0.05)',
   // glass
   glass: 'rgba(255, 255, 255, 0.62)',

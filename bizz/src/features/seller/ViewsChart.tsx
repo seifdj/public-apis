@@ -40,6 +40,6 @@ const styles = StyleSheet.create({
   bar: { alignSelf: 'stretch' },
   barEmpty: { backgroundColor: colors.border },
   value: { letterSpacing: 0 },
-  zero: { color: colors.muted },
+  zero: { color: colors.mutedText },
   day: { ...fontScale.s10, letterSpacing: 0.2 },
 });
