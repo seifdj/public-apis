@@ -18,7 +18,7 @@ import { useFeed, useSocialActions } from '@/features/social/hooks';
 import { fr } from '@/i18n/fr';
 import { placeKey, usePlaceStore } from '@/store/place';
 import { useUiStore } from '@/store/ui';
-import { colors, fonts, fontScale, radius, spacing } from '@/theme/theme';
+import { colors, fonts, fontScale, radius, shadows, spacing } from '@/theme/theme';
 import { IconButton, Text } from '@/ui';
 import { Bell, Bookmark, ChevronDown, Compass, MapPin } from '@/ui/icons';
 
@@ -28,9 +28,9 @@ const TABS: HomeTab[] = ['for_you', 'following'];
 
 /**
  * 4. Accueil en réels (maquette A, 2026-12-25) : une publication occupe tout l'écran, on passe à la
- * suivante en glissant vers le haut. En haut, « Pour toi » et « Abonnements », les favoris et les
- * notifications, puis la zone (« Lyon · 30 km ») : on ne voit que les boutiques de cette zone, ou de
- * partout si on le choisit. Au bout de la liste, un écran propose d'élargir la zone plutôt que de laisser
+ * suivante en glissant vers le haut. En haut, sur la photo, des commandes blanches comme partout dans
+ * l'app : « Pour toi » et « Abonnements », les favoris et les notifications, puis la zone
+ * (« Lyon · 30 km »). On ne voit que les boutiques de cette zone, ou de partout si on le choisit. Au bout de la liste, un écran propose d'élargir la zone plutôt que de laisser
  * un fil vide. Les boutiques du moment sont dans l'onglet Top.
  */
 export default function HomeScreen() {
@@ -90,7 +90,7 @@ export default function HomeScreen() {
   const widen: ReelNoticeAction = { label: fr.feed.reel.widen, onPress: () => setZoneOpen(true), testID: 'reel-widen' };
   const seeEverywhere: ReelNoticeAction = { label: fr.feed.reel.seeEverywhere, onPress: () => setEverywhere(true), testID: 'reel-everywhere' };
   const seeForYou: ReelNoticeAction = { label: fr.feed.seeForYou, onPress: () => setTab('for_you'), testID: 'reel-see-for-you' };
-  const compass = <Compass color={colors.textOnPrimary} size={28} />;
+  const compass = <Compass color={colors.text} size={28} />;
 
   // nothing to show: why, and what to do about it
   const empty = feed.isPending ? (
@@ -117,7 +117,8 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.root} onLayout={(e) => setHeight(Math.round(e.nativeEvent.layout.height))}>
-      {focused ? <StatusBar style="light" /> : null}
+      {/* light over a photo, dark over a white screen (nothing to show, or the end of the list) */}
+      {focused ? <StatusBar style={activeId ? 'light' : 'dark'} /> : null}
       {height > 0 ? (
         <FlatList
           // another list, another zone: start again from its first publication
@@ -164,9 +165,17 @@ export default function HomeScreen() {
         <View style={styles.bar} pointerEvents="box-none">
           <View style={styles.tabs} accessibilityRole="tablist" accessibilityLabel={fr.feed.tabsLabel}>
             {TABS.map((t) => (
-              <Pressable key={t} accessibilityRole="tab" accessibilityState={{ selected: tab === t }} aria-selected={tab === t} onPress={() => setTab(t)} hitSlop={6} style={styles.tab} testID={`feed-tab-${t}`}>
+              <Pressable
+                key={t}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: tab === t }}
+                aria-selected={tab === t}
+                onPress={() => setTab(t)}
+                hitSlop={6}
+                style={[styles.tab, tab === t && styles.tabOn]}
+                testID={`feed-tab-${t}`}
+              >
                 <Text style={[styles.tabText, tab === t && styles.tabTextOn]}>{fr.feed.tabs[t]}</Text>
-                <View style={[styles.tabLine, tab === t && styles.tabLineOn]} />
               </Pressable>
             ))}
           </View>
@@ -180,11 +189,11 @@ export default function HomeScreen() {
         </View>
         {tab === 'for_you' ? (
           <Pressable accessibilityRole="button" accessibilityLabel={fr.feed.reel.zone(zoneLabel)} onPress={() => setZoneOpen(true)} style={styles.zone} testID="reel-zone">
-            <MapPin color={colors.textOnPrimary} size={16} />
+            <MapPin color={colors.accentText} size={16} />
             <Text numberOfLines={1} style={styles.zoneText}>
               {zoneLabel}
             </Text>
-            <ChevronDown color={colors.textOnPrimary} size={15} strokeWidth={2.6} />
+            <ChevronDown color={colors.text} size={15} strokeWidth={2.6} />
           </Pressable>
         ) : null}
         <AnnouncementBanner style={styles.announcement} />
@@ -197,19 +206,18 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.primary },
+  root: { flex: 1, backgroundColor: colors.background },
   top: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: spacing.screen },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  tabs: { flexDirection: 'row', gap: 18 },
-  tab: { height: 44, justifyContent: 'center' },
-  // white words on the photo; the open list in bold over a white line
-  tabText: { fontFamily: fonts.bodySemibold, ...fontScale.s16, color: colors.onInkStrong },
-  tabTextOn: { fontFamily: fonts.display, color: colors.textOnPrimary },
-  tabLine: { position: 'absolute', left: 0, right: 0, bottom: 4, height: 2.5, borderRadius: 2, backgroundColor: 'transparent' },
-  tabLineOn: { backgroundColor: colors.textOnPrimary },
+  // the two lists in one white pill; the open one in ink, like a main button
+  tabs: { flexDirection: 'row', padding: 3, borderRadius: radius.pill, backgroundColor: colors.glassOpaque, ...shadows.button },
+  tab: { height: 38, paddingHorizontal: 14, borderRadius: radius.pill, justifyContent: 'center' },
+  tabOn: { backgroundColor: colors.primary },
+  tabText: { fontFamily: fonts.bodySemibold, ...fontScale.s14, color: colors.text },
+  tabTextOn: { fontFamily: fonts.bodyBold, color: colors.textOnPrimary },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   unread: { position: 'absolute', top: 2, right: 2, width: 11, height: 11, borderRadius: 6, backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.glassOpaque },
-  // where I look: a dark pill on the photo, the way into the zone sheet
+  // where I look: a white pill on the photo, the way into the zone sheet
   zone: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
@@ -221,10 +229,9 @@ const styles = StyleSheet.create({
     paddingLeft: 12,
     paddingRight: 14,
     borderRadius: radius.pill,
-    backgroundColor: colors.scrimStrong,
-    borderWidth: 1,
-    borderColor: colors.onInkFill,
+    backgroundColor: colors.glassOpaque,
+    ...shadows.button,
   },
-  zoneText: { fontFamily: fonts.bodyBold, ...fontScale.s15, color: colors.textOnPrimary, flexShrink: 1 },
+  zoneText: { fontFamily: fonts.bodyBold, ...fontScale.s15, color: colors.text, flexShrink: 1 },
   announcement: { marginTop: spacing.md },
 });

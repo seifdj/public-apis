@@ -17,8 +17,7 @@ export default function ClientLayout() {
   return (
     <Tabs
       screenOptions={{ headerShown: false }}
-      // the home is a dark, full-screen reel: its bar is dark too
-      tabBar={(props) => <GlassTabBar {...props} icons={icons} darkRoutes={['feed']} badges={{ messages: unread?.client || undefined }} centerAction={{ label: fr.nav.search, icon: NavSearch, route: 'search' }} />}
+      tabBar={(props) => <GlassTabBar {...props} icons={icons} badges={{ messages: unread?.client || undefined }} centerAction={{ label: fr.nav.search, icon: NavSearch, route: 'search' }} />}
     >
       <Tabs.Screen name="feed" options={{ title: fr.nav.feed }} />
       <Tabs.Screen name="top" options={{ title: fr.nav.top }} />

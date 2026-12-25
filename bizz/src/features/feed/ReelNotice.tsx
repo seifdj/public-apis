@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { colors, radius, spacing } from '@/theme/theme';
+import { colors, radius, spacing, washes } from '@/theme/theme';
 import { PillButton, Text } from '@/ui';
 
 export interface ReelNoticeAction {
@@ -12,7 +12,7 @@ export interface ReelNoticeAction {
 
 /**
  * A screen of the reel that is not a publication: loading, nothing to show, or the end of the list.
- * Written in light on the dark of the home, with at most two things to do.
+ * White like the rest of the app, with at most two things to do.
  */
 export function ReelNotice({
   height,
@@ -34,17 +34,17 @@ export function ReelNotice({
   return (
     <View style={[styles.root, { height }]} testID={testID}>
       {loading ? (
-        <ActivityIndicator color={colors.textOnPrimary} />
+        <ActivityIndicator color={colors.primary} />
       ) : (
         <>
           {icon ? <View style={styles.icon}>{icon}</View> : null}
           {title ? (
-            <Text variant="h2" align="center" style={styles.title}>
+            <Text variant="h2" align="center">
               {title}
             </Text>
           ) : null}
           {body ? (
-            <Text align="center" style={styles.body}>
+            <Text align="center" tone="secondary" style={styles.body}>
               {body}
             </Text>
           ) : null}
@@ -60,9 +60,8 @@ export function ReelNotice({
 }
 
 const styles = StyleSheet.create({
-  root: { width: '100%', alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xxl, backgroundColor: colors.primary },
-  icon: { width: 64, height: 64, borderRadius: radius.xl, backgroundColor: colors.onInkFill, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
-  title: { color: colors.textOnPrimary },
-  body: { marginTop: spacing.sm, color: colors.onInkSecondary },
+  root: { width: '100%', alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xxl, backgroundColor: colors.background },
+  icon: { width: 64, height: 64, borderRadius: radius.xl, backgroundColor: washes.lime, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
+  body: { marginTop: spacing.sm },
   actions: { alignSelf: 'stretch', gap: spacing.sm, marginTop: spacing.xl },
 });

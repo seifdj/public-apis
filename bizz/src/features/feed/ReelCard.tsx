@@ -140,7 +140,7 @@ export function ReelCard({ item, height, active, mine, onOpen, onOpenShop, onLik
 }
 
 const styles = StyleSheet.create({
-  root: { width: '100%', overflow: 'hidden', backgroundColor: colors.primary },
+  root: { width: '100%', overflow: 'hidden', backgroundColor: colors.tile },
   fadeTop: { position: 'absolute', left: 0, right: 0, top: 0, height: 220 },
   fadeBottom: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 400 },
   fadeSide: { position: 'absolute', right: 0, bottom: 0, width: 96, height: 460 },
