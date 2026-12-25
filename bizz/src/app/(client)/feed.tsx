@@ -20,7 +20,7 @@ import { placeKey, usePlaceStore } from '@/store/place';
 import { useUiStore } from '@/store/ui';
 import { colors, fonts, fontScale, radius, shadows, spacing } from '@/theme/theme';
 import { IconButton, Text } from '@/ui';
-import { Bell, Bookmark, ChevronDown, Compass, MapPin } from '@/ui/icons';
+import { Bell, Compass, MapPin } from '@/ui/icons';
 
 /** The two lists of the home. « Pour toi » is cut to my zone unless I chose everywhere. */
 type HomeTab = 'for_you' | 'following';
@@ -160,7 +160,7 @@ export default function HomeScreen() {
         />
       ) : null}
 
-      {/* over the reel: the two lists, favourites and notifications, then the zone */}
+      {/* over the reel, on one line: the two lists, the zone, the notifications */}
       <View pointerEvents="box-none" style={[styles.top, { paddingTop: insets.top + 6 }]}>
         <View style={styles.bar} pointerEvents="box-none">
           <View style={styles.tabs} accessibilityRole="tablist" accessibilityLabel={fr.feed.tabsLabel}>
@@ -179,23 +179,27 @@ export default function HomeScreen() {
               </Pressable>
             ))}
           </View>
+          {/* where I look, beside the two lists and a little smaller; a long city gives way, the radius stays */}
+          {tab === 'for_you' ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={fr.feed.reel.zone(zoneLabel)} onPress={() => setZoneOpen(true)} hitSlop={6} style={styles.zone} testID="reel-zone">
+              <View style={styles.zonePin}>
+                <MapPin color={colors.accentText} size={12} />
+              </View>
+              <Text numberOfLines={1} style={[styles.zoneText, styles.zoneCity]}>
+                {everywhere ? fr.feed.reel.everywhere : placeLabel}
+              </Text>
+              {everywhere ? null : (
+                <Text numberOfLines={1} style={[styles.zoneText, styles.zoneRadius]}>
+                  {fr.place.km(radiusKm)}
+                </Text>
+              )}
+            </Pressable>
+          ) : null}
           <View style={styles.actions}>
-            <IconButton size={40} label={fr.feed.favorites} icon={<Bookmark color={colors.text} size={19} />} onPress={() => router.push('/favorites')} testID="home-favorites" />
-            <View>
-              <IconButton size={40} label={fr.feed.notifications(unread)} icon={<Bell color={colors.text} size={19} />} onPress={() => router.push('/notifications')} testID="home-notifications" />
-              {unread > 0 ? <View pointerEvents="none" style={styles.unread} /> : null}
-            </View>
+            <IconButton size={40} label={fr.feed.notifications(unread)} icon={<Bell color={colors.text} size={19} />} onPress={() => router.push('/notifications')} testID="home-notifications" />
+            {unread > 0 ? <View pointerEvents="none" style={styles.unread} /> : null}
           </View>
         </View>
-        {tab === 'for_you' ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={fr.feed.reel.zone(zoneLabel)} onPress={() => setZoneOpen(true)} style={styles.zone} testID="reel-zone">
-            <MapPin color={colors.accentText} size={16} />
-            <Text numberOfLines={1} style={styles.zoneText}>
-              {zoneLabel}
-            </Text>
-            <ChevronDown color={colors.text} size={15} strokeWidth={2.6} />
-          </Pressable>
-        ) : null}
         <AnnouncementBanner style={styles.announcement} />
       </View>
 
@@ -208,30 +212,33 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   top: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: spacing.screen },
-  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  // tight on purpose: three things share the width of a phone, and the city should read whole
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   // the two lists in one white pill; the open one in ink, like a main button
   tabs: { flexDirection: 'row', padding: 3, borderRadius: radius.pill, backgroundColor: colors.glassOpaque, ...shadows.button },
-  tab: { height: 38, paddingHorizontal: 14, borderRadius: radius.pill, justifyContent: 'center' },
+  tab: { height: 38, paddingHorizontal: spacing.sm, borderRadius: radius.pill, justifyContent: 'center' },
   tabOn: { backgroundColor: colors.primary },
-  tabText: { fontFamily: fonts.bodySemibold, ...fontScale.s14, color: colors.text },
+  tabText: { fontFamily: fonts.bodySemibold, ...fontScale.s13, color: colors.text },
   tabTextOn: { fontFamily: fonts.bodyBold, color: colors.textOnPrimary },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  // pushed to the right edge, whatever stands before it
+  actions: { marginLeft: 'auto' },
   unread: { position: 'absolute', top: 2, right: 2, width: 11, height: 11, borderRadius: 6, backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.glassOpaque },
   // where I look: a white pill on the photo, the way into the zone sheet
   zone: {
-    alignSelf: 'flex-start',
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    height: 44,
-    maxWidth: '100%',
-    marginTop: spacing.sm,
-    paddingLeft: 12,
-    paddingRight: 14,
+    gap: 3,
+    height: 36,
+    paddingHorizontal: spacing.sm,
     borderRadius: radius.pill,
     backgroundColor: colors.glassOpaque,
     ...shadows.button,
   },
-  zoneText: { fontFamily: fonts.bodyBold, ...fontScale.s15, color: colors.text, flexShrink: 1 },
+  zonePin: { flexShrink: 0 },
+  zoneText: { fontFamily: fonts.bodyBold, ...fontScale.s12, color: colors.text },
+  // a long city is cut; the radius beside it never is
+  zoneCity: { flexShrink: 1 },
+  zoneRadius: { flexShrink: 0, fontFamily: fonts.bodySemibold, color: colors.textSecondary },
   announcement: { marginTop: spacing.md },
 });

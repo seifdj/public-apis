@@ -1316,7 +1316,6 @@ export const fr = {
     kmAway: (km: number) => (km < 1 ? 'à moins de 1 km' : `à ${Math.round(km)} km`),
     shareText: (title: string, price: string, shop: string, app: string) => `${title} · ${price}\n@${shop} sur ${app}`,
     seeMine: 'Voir ma publication',
-    favorites: 'Favoris',
     notifications: (n: number) => (n > 0 ? `Notifications, ${n} ${n > 1 ? 'nouvelles' : 'nouvelle'}` : 'Notifications'),
   },
   video: {
