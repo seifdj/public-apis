@@ -129,6 +129,8 @@ do $$ declare leaked text; begin
        'private.paris_today', 'private.immutable_unaccent', 'private.post_search_vector', 'private.clean_offer_types',
        'public.set_shop_link', 'public.open_shop_link', 'public.report_shop_link', 'public.moderation_link_queue', 'public.review_shop_link',
        'public.save_shop_style', 'public.admin_grant_plus', 'public.admin_end_plus',
+       'public.sponsored_shop', 'public.record_sponsor_event', 'public.my_sponsorship',
+       'public.admin_shop_sponsorship', 'public.admin_grant_sponsorship', 'public.admin_end_sponsorship',
        'public.admin_users', 'public.admin_user_counts', 'public.admin_user_detail', 'public.admin_give_credits', 'public.admin_message_user',
        'public.admin_sanction', 'public.admin_unsuspend', 'public.admin_add_note', 'public.admin_audience_count', 'public.admin_announce',
        'public.admin_announcements', 'public.admin_end_banner', 'public.current_announcement', 'public.dismiss_announcement');
@@ -2579,6 +2581,82 @@ update public.subscriptions set expires_at = now() + interval '5 days';
 do $$ begin
   assert (select ended_notified_at is null from public.subscriptions limit 1), 'Bizz+ that runs again can be announced again';
 end $$;
+-- 0069: a shop put forward at the top of the Top tab; one spot per city; its figures
+do $$ begin
+  assert (select count(*) from public.shop_sponsorships) = 0, 'nobody is put forward yet';
+end $$;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+select public.test_expect_error($q$select public.admin_grant_sponsorship('00000000-0000-0000-0000-000000000002', 1)$q$, 'NOT_ALLOWED');
+select public.test_expect_error($q$select * from public.shop_sponsorships$q$, 'permission denied');
+select public.test_expect_error($q$select public.admin_shop_sponsorship('00000000-0000-0000-0000-000000000002')$q$, 'NOT_ALLOWED');
+do $$ begin
+  assert (select count(*) from public.sponsored_shop()) = 0, 'no card when no spot runs';
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+select public.test_expect_error($q$select public.admin_grant_sponsorship((select owner_id from public.shops where id = (select v from public.test_ids where k = 'studio_shop')), 0)$q$, 'INVALID_DAYS');
+select public.test_expect_error($q$select public.admin_grant_sponsorship((select p.id from public.profiles p where p.deleted_at is null and not exists (select 1 from public.shops s where s.owner_id = p.id) limit 1), 1)$q$, 'NO_SHOP');
+do $$ declare v_owner uuid := (select owner_id from public.shops where id = (select v from public.test_ids where k = 'studio_shop')); v_end timestamptz; j jsonb; begin
+  v_end := public.admin_grant_sponsorship(v_owner, 1);
+  assert v_end between now() + interval '23 hours' and now() + interval '25 hours', 'one day';
+  assert public.admin_grant_sponsorship(v_owner, 3) > v_end + interval '71 hours', 'more days are added to the running spot';
+  j := public.admin_shop_sponsorship(v_owner);
+  assert (j->>'has_shop')::boolean and (j->'last'->>'running')::boolean and j->>'taken_by' is null, 'admin reads it: ' || j::text;
+end $$;
+reset role;
+do $$ declare v_shop uuid := (select v from public.test_ids where k = 'studio_shop'); v_other uuid; begin
+  assert (select count(*) from public.shop_sponsorships) = 1, 'more days extend the same spot, they do not open a second one';
+  assert exists (select 1 from public.notifications n join public.shops s on s.owner_id = n.user_id where s.id = v_shop and n.title = 'Ta boutique est mise en avant'), 'the seller is told';
+  assert exists (select 1 from public.admin_audit a join public.shops s on s.owner_id = a.user_id where s.id = v_shop and a.action = 'sponsor'), 'written in the journal';
+  -- another shop of the same city cannot take the spot while it runs
+  select s.owner_id into v_other from public.shops s where s.city_id = (select city_id from public.shops where id = v_shop) and s.id <> v_shop and s.deleted_at is null and s.status = 'active' limit 1;
+  if v_other is not null then insert into public.test_ids (k, v) values ('sponsor_rival', v_other) on conflict do nothing; end if;
+end $$;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+do $$ declare v_rival uuid := (select v from public.test_ids where k = 'sponsor_rival'); begin
+  if v_rival is not null then
+    begin
+      perform public.admin_grant_sponsorship(v_rival, 1);
+      raise exception 'a second shop of the same city took the spot';
+    exception when others then
+      assert sqlerrm = 'SPOT_TAKEN', 'expected SPOT_TAKEN, got ' || sqlerrm;
+    end;
+    assert public.admin_shop_sponsorship(v_rival)->>'taken_by' is not null, 'the admin sees who holds the spot';
+  end if;
+end $$;
+-- a client near the shop sees the card; views and visits are counted, not those of the owner
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ declare r record; v_city integer := (select city_id from public.shops where id = (select v from public.test_ids where k = 'studio_shop')); begin
+  select * into r from public.sponsored_shop(null, null, v_city);
+  assert r.id = (select v from public.test_ids where k = 'studio_shop') and r.distance_km is not null and jsonb_typeof(r.covers) = 'array', 'the card of the shop put forward';
+  assert (select count(*) from public.sponsored_shop(43.2965, 5.3698, null)) = (case when v_city in (select id from public.cities where name like 'Marseille%') then 1 else 0 end), 'not shown far from the shop';
+  perform public.record_sponsor_event(r.sponsorship_id, 'view');
+  perform public.record_sponsor_event(r.sponsorship_id, 'view');
+  perform public.record_sponsor_event(r.sponsorship_id, 'visit');
+end $$;
+select public.test_expect_error($q$select public.record_sponsor_event(gen_random_uuid(), 'click')$q$, 'INVALID_KIND');
+select set_config('request.jwt.claims', (select format('{"sub":"%s","role":"authenticated","app_metadata":{}}', owner_id) from public.shops where id = (select v from public.test_ids where k = 'studio_shop')), false);
+do $$ declare m record; begin
+  perform public.record_sponsor_event((select id from public.my_sponsorship()), 'view');
+  select * into m from public.my_sponsorship();
+  assert m.views = 2 and m.visits = 1 and m.new_followers = 0, 'the seller reads the figures, their own look not counted: ' || m.views || '/' || m.visits;
+end $$;
+-- ended by the admin: no card any more, the figures stay
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","app_metadata":{}}', false);
+select public.admin_end_sponsorship((select owner_id from public.shops where id = (select v from public.test_ids where k = 'studio_shop')));
+do $$ declare j jsonb; begin
+  j := public.admin_shop_sponsorship((select owner_id from public.shops where id = (select v from public.test_ids where k = 'studio_shop')));
+  assert not (j->'last'->>'running')::boolean and (j->'last'->>'views')::int = 2, 'ended, figures kept: ' || j::text;
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  assert (select count(*) from public.sponsored_shop(null, null, (select city_id from public.shops where id = (select v from public.test_ids where k = 'studio_shop')))) = 0, 'no card once the spot ended';
+end $$;
+reset role;
+delete from public.shop_sponsorships;
+delete from public.admin_audit where action in ('sponsor', 'sponsor_end');
+delete from public.notifications where title = 'Ta boutique est mise en avant';
 delete from public.subscriptions;
 update public.shops set theme = 'orange', style = '{}' where id = (select v from public.test_ids where k = 'studio_shop');
 update public.profiles set is_admin = false where id = '00000000-0000-0000-0000-000000000001';

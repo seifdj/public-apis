@@ -2,38 +2,41 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 
 import {
   addKeyword,
-  endPlus,
-  fetchAdminCategories,
-  fetchAdminOverview,
-  fetchKeywords,
-  fetchSettings,
-  fetchSearchStats,
-  fetchTeam,
-  findUsers,
-  grantPlus,
-  removeKeyword,
-  removeModerator,
-  saveCategory,
-  setModerator,
-  type Severity,
-  updateSetting,
-  type Zone,
   addNote,
   announce,
   type AnnounceInput,
   type Audience,
   audienceCount,
   endBanner,
+  endPlus,
+  endSponsorship,
+  fetchAdminCategories,
+  fetchAdminOverview,
   fetchAnnouncements,
+  fetchKeywords,
+  fetchSearchStats,
+  fetchSettings,
+  fetchShopSponsorship,
+  fetchTeam,
   fetchUserCounts,
   fetchUserDetail,
   fetchUsers,
+  findUsers,
   giveCredits,
+  grantPlus,
+  grantSponsorship,
   messageUser,
   type OpenTarget,
+  removeKeyword,
+  removeModerator,
   sanction,
+  saveCategory,
+  setModerator,
+  type Severity,
   unsuspend,
+  updateSetting,
   type UserFilter,
+  type Zone,
 } from '@/features/admin/api';
 import { useUserId } from '@/features/auth/AuthProvider';
 import { queryKeys } from '@/lib/queryClient';
@@ -115,13 +118,20 @@ export function useUserDetail(userId: string | undefined) {
   return useQuery({ queryKey: ['admin', 'user', userId], queryFn: () => fetchUserDetail(userId!), enabled: !!userId });
 }
 
+export function useShopSponsorship(userId: string | undefined) {
+  // its figures move while the spot runs: read again each time the page opens
+  return useQuery({ queryKey: ['admin', 'sponsorship', userId], queryFn: () => fetchShopSponsorship(userId!), enabled: !!userId, refetchOnMount: 'always' });
+}
+
 /** Everything an admin does to one account; the account page and the lists refresh after each. */
 export function useAccountActions(userId: string) {
   const client = useQueryClient();
-  const refresh = () => Promise.all([client.invalidateQueries({ queryKey: ['admin'] }), client.invalidateQueries({ queryKey: ['shop'] })]);
+  const refresh = () => Promise.all([client.invalidateQueries({ queryKey: ['admin'] }), client.invalidateQueries({ queryKey: ['shop'] }), client.invalidateQueries({ queryKey: ['sponsored-shop'] })]);
   return {
     grantPlus: useMutation({ mutationFn: (days: number) => grantPlus(userId, days), onSuccess: refresh }),
     endPlus: useMutation({ mutationFn: () => endPlus(userId), onSuccess: refresh }),
+    grantSponsorship: useMutation({ mutationFn: (days: number) => grantSponsorship(userId, days), onSuccess: refresh }),
+    endSponsorship: useMutation({ mutationFn: () => endSponsorship(userId), onSuccess: refresh }),
     giveCredits: useMutation({ mutationFn: (amount: number) => giveCredits(userId, amount), onSuccess: refresh }),
     message: useMutation({ mutationFn: (v: { title: string; body: string; open: OpenTarget | null }) => messageUser(userId, v.title, v.body, v.open), onSuccess: refresh }),
     sanction: useMutation({ mutationFn: (v: { action: 'warn' | 'suspend'; reason: string; days?: number }) => sanction(userId, v.action, v.reason, v.days), onSuccess: refresh }),

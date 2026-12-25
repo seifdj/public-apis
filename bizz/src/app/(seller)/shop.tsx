@@ -9,6 +9,8 @@ import { useCity, useMyProfile, useMyShop } from '@/features/account/hooks';
 import { ModeSwitchCard } from '@/features/account/ModeSwitchCard';
 import { useShopLink } from '@/features/links/hooks';
 import { useShowcaseAllowance } from '@/features/posts/hooks';
+import { useMySponsorship } from '@/features/sponsor/hooks';
+import { MySponsorshipCard } from '@/features/sponsor/MySponsorshipCard';
 import { fr } from '@/i18n/fr';
 import { handoverVoice } from '@/lib/delivery';
 import { formatDay, pauseState } from '@/lib/hours';
@@ -57,6 +59,7 @@ export default function ShopScreen() {
   const city = useCity(shop?.city_id).data;
   const allowance = useShowcaseAllowance().data;
   const site = useShopLink(shop?.id).data;
+  const spot = useMySponsorship(!!shop).data;
   if (!profile || !shop) return <Screen withTabBar>{null}</Screen>;
 
   // anything online counts: a publication of the week, or an article of the showcase
@@ -102,6 +105,12 @@ export default function ShopScreen() {
           <PillButton label={fr.shop.shareShort} variant="light" icon={<Share2 color={colors.text} size={16} />} onPress={share} style={styles.flex} testID="shop-share" />
         </View>
       </Appear>
+
+      {spot ? (
+        <View style={styles.block}>
+          <MySponsorshipCard spot={spot} />
+        </View>
+      ) : null}
 
       {gap ? (
         <GlassCard style={styles.block} testID="shop-completion">

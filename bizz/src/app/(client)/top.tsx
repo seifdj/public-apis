@@ -1,11 +1,14 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/AuthProvider';
 import { ShopRating } from '@/features/reviews/ShopRating';
 import { PlaceChip } from '@/features/search/PlaceChip';
 import { useSocialActions } from '@/features/social/hooks';
+import { recordSponsorEvent } from '@/features/sponsor/api';
+import { useSponsoredShop } from '@/features/sponsor/hooks';
+import { SponsoredCard } from '@/features/sponsor/SponsoredCard';
 import type { TopScope, TopShop } from '@/features/top/api';
 import { useTopShops } from '@/features/top/hooks';
 import { fr } from '@/i18n/fr';
@@ -126,7 +129,11 @@ function RankRow({ shop, first, onOpen }: { shop: TopShop; first: boolean; onOpe
   );
 }
 
-/** Onglet « Top » du mode recherche : les boutiques du moment, classées sur l'activité des 7 derniers jours, près de moi ou partout. */
+/**
+ * Onglet « Top » du mode recherche : les boutiques du moment, classées sur l'activité des 7 derniers jours,
+ * près de moi ou partout. Au-dessus du classement, la boutique mise en avant autour d'ici quand il y en a
+ * une : elle dit « Sponsorisé », et le classement en dessous ne change pas.
+ */
 export default function TopScreen() {
   const router = useRouter();
   const userId = useUserId();
@@ -140,6 +147,15 @@ export default function TopScreen() {
   const runners = others.slice(0, 2);
   const rest = others.slice(2);
   const open = (shop: TopShop) => router.push({ pathname: '/shop/[slug]', params: { slug: shop.slug } });
+  const sponsored = useSponsoredShop().data ?? null;
+  // one view per spot and per visit of this screen
+  const counted = useRef<string | null>(null);
+  useEffect(() => {
+    if (sponsored && counted.current !== sponsored.sponsorship_id) {
+      counted.current = sponsored.sponsorship_id;
+      recordSponsorEvent(sponsored.sponsorship_id, 'view');
+    }
+  }, [sponsored]);
 
   return (
     <Screen withTabBar>
@@ -153,6 +169,25 @@ export default function TopScreen() {
         ))}
         {scope === 'nearby' ? <PlaceChip /> : null}
       </View>
+
+      {sponsored ? (
+        <Appear style={styles.sponsored}>
+          <SponsoredCard
+            shop={sponsored}
+            mine={sponsored.owner_id === userId}
+            following={followed[sponsored.id] ?? sponsored.following}
+            onOpen={() => {
+              recordSponsorEvent(sponsored.sponsorship_id, 'visit');
+              router.push({ pathname: '/shop/[slug]', params: { slug: sponsored.slug } });
+            }}
+            onFollow={() => {
+              const next = !(followed[sponsored.id] ?? sponsored.following);
+              setFollowed((f) => ({ ...f, [sponsored.id]: next }));
+              follow.mutate({ shopId: sponsored.id, following: next });
+            }}
+          />
+        </Appear>
+      ) : null}
 
       {query.isPending ? (
         <ActivityIndicator color={colors.primary} style={styles.loader} />
@@ -214,6 +249,7 @@ const styles = StyleSheet.create({
   rated: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   subtitle: { marginTop: spacing.xs },
   scopes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginVertical: spacing.lg },
+  sponsored: { marginBottom: spacing.lg },
   loader: { marginTop: spacing.xxxl },
   // every theme colour is light: ink text on all of them
   ink: { color: colors.text },

@@ -5,15 +5,16 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import type { HistoryEntry, OpenTarget, UserDetail } from '@/features/admin/api';
 import { ConfirmSheet } from '@/features/admin/ConfirmSheet';
 import { dateTime, longDate } from '@/features/admin/format';
-import { useAccountActions, useUserDetail } from '@/features/admin/hooks';
+import { useAccountActions, useShopSponsorship, useUserDetail } from '@/features/admin/hooks';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { colors, radius, spacing } from '@/theme/theme';
 import { Avatar, Chip, EmptyState, GlassCard, PillButton, Screen, ScreenHeader, StatusBadge, Text, TextField } from '@/ui';
-import { Ban, Clock, Gift, MessageCircle, Pencil, Sparkles, Store } from '@/ui/icons';
+import { Ban, Clock, Gift, Megaphone, MessageCircle, Pencil, Sparkles, Store } from '@/ui/icons';
 
 const OPENS: (OpenTarget | 'none')[] = ['none', 'studio', 'publish', 'publish_more', 'referral', 'search'];
 const PLUS_DAYS = [7, 30, 365];
+const SPONSOR_DAYS = [1, 3, 7];
 const CREDITS = [1, 5, 10];
 const SUSPEND_DAYS = [1, 7, 30];
 
@@ -50,6 +51,8 @@ function historyLine(h: HistoryEntry): string {
   switch (h.kind) {
     case 'grant_plus':
       return typeof d.days === 'number' ? fr.accounts.give(d.days) : '';
+    case 'sponsor':
+      return typeof d.days === 'number' ? fr.accounts.sponsorGive(d.days) : '';
     case 'credits':
       return typeof d.amount === 'number' ? fr.accounts.creditsGiven(d.amount) : '';
     case 'message':
@@ -84,6 +87,8 @@ function HistoryRow({ entry }: { entry: HistoryEntry }) {
 function AccountView({ user }: { user: UserDetail }) {
   const router = useRouter();
   const a = useAccountActions(user.id);
+  const spot = useShopSponsorship(user.id).data;
+  const running = !!spot?.last?.running;
   const [done, setDone] = useState<{ key: string; text: string | null; error: string | null } | null>(null);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -189,6 +194,57 @@ function AccountView({ user }: { user: UserDetail }) {
         )}
         {plusActive && !fromStore ? <PillButton label={fr.accounts.endPlus} variant="ghost" size="sm" onPress={() => setConfirm('endPlus')} testID="account-plus-end" /> : null}
         {out('plus')}
+      </Card>
+
+      <Card title={fr.accounts.sections.sponsor} icon={<Megaphone color={colors.primary} size={20} />} hint={fr.accounts.sponsorHint} testID="account-sponsor">
+        {!spot ? null : !spot.has_shop ? (
+          <Text tone="secondary" testID="account-sponsor-state">
+            {fr.accounts.sponsorNoShop}
+          </Text>
+        ) : (
+          <>
+            <Text testID="account-sponsor-state">
+              {running && spot.last
+                ? fr.accounts.sponsorRunning(spot.city ?? '', dateTime(spot.last.ends_at))
+                : spot.taken_by
+                  ? fr.accounts.sponsorTaken(spot.city ?? '', spot.taken_by)
+                  : fr.accounts.sponsorNone(spot.city ?? '')}
+            </Text>
+            {spot.last ? (
+              <Text variant="caption" tone="secondary" testID="account-sponsor-figures">
+                {running ? '' : `${fr.accounts.sponsorEnded(dateTime(spot.last.ends_at))} `}
+                {fr.accounts.sponsorFigures(spot.last.views, spot.last.visits, spot.last.new_followers)}
+              </Text>
+            ) : null}
+            {spot.taken_by && !running ? null : (
+              <View style={styles.row}>
+                {SPONSOR_DAYS.map((d) => (
+                  <PillButton
+                    key={d}
+                    label={fr.accounts.sponsorGive(d)}
+                    variant="secondary"
+                    size="sm"
+                    disabled={a.grantSponsorship.isPending}
+                    onPress={() => void run('sponsor', a.grantSponsorship.mutateAsync(d), fr.accounts.done)}
+                    style={styles.flex}
+                    testID={`account-sponsor-${d}`}
+                  />
+                ))}
+              </View>
+            )}
+            {running ? (
+              <PillButton
+                label={fr.accounts.sponsorEnd}
+                variant="ghost"
+                size="sm"
+                disabled={a.endSponsorship.isPending}
+                onPress={() => void run('sponsor', a.endSponsorship.mutateAsync(), fr.accounts.done)}
+                testID="account-sponsor-end"
+              />
+            ) : null}
+          </>
+        )}
+        {out('sponsor')}
       </Card>
 
       <Card title={fr.accounts.sections.credits} icon={<Gift color={colors.primary} size={20} />} hint={fr.accounts.creditsHint} testID="account-credits">

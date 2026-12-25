@@ -2462,9 +2462,50 @@ export type Database = {
         Args: { p_amount: number; p_note?: string; p_user_id: string }
         Returns: undefined
       }
+      admin_end_sponsorship: { Args: { p_user_id: string }; Returns: undefined }
       admin_grant_plus: {
         Args: { p_days: number; p_note?: string; p_user_id: string }
         Returns: string
+      }
+      admin_grant_sponsorship: {
+        Args: { p_days: number; p_user_id: string }
+        Returns: string
+      }
+      admin_shop_sponsorship: { Args: { p_user_id: string }; Returns: Json }
+      my_sponsorship: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          city_name: string
+          ends_at: string
+          id: string
+          new_followers: number
+          starts_at: string
+          views: number
+          visits: number
+        }[]
+      }
+      record_sponsor_event: {
+        Args: { p_id: string; p_kind: string }
+        Returns: undefined
+      }
+      sponsored_shop: {
+        Args: { p_city_id?: number; p_lat?: number; p_lng?: number }
+        Returns: {
+          avatar_url: string | null
+          city_name: string
+          covers: Json
+          distance_km: number | null
+          following: boolean
+          id: string
+          name: string
+          owner_id: string
+          rating_avg: number | null
+          rating_count: number
+          slug: string
+          sponsorship_id: string
+          tagline: string | null
+          theme: string
+        }[]
       }
       admin_keywords: {
         Args: Record<PropertyKey, never>

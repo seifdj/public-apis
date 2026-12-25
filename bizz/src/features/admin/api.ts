@@ -146,6 +146,30 @@ export async function grantPlus(userId: string, days: number): Promise<void> {
   if (error) throw error;
 }
 
+/** The spot of an account's shop in the Top tab: its city, the running or last spot with its figures, and who holds the city otherwise. */
+export interface ShopSponsorship {
+  has_shop: boolean;
+  city?: string;
+  last?: { id: string; starts_at: string; ends_at: string; running: boolean; views: number; visits: number; new_followers: number } | null;
+  taken_by?: string | null;
+}
+
+export async function fetchShopSponsorship(userId: string): Promise<ShopSponsorship> {
+  const { data, error } = await supabase.rpc('admin_shop_sponsorship', { p_user_id: userId });
+  if (error) throw error;
+  return data as unknown as ShopSponsorship;
+}
+
+export async function grantSponsorship(userId: string, days: number): Promise<void> {
+  const { error } = await supabase.rpc('admin_grant_sponsorship', { p_user_id: userId, p_days: days });
+  if (error) throw error;
+}
+
+export async function endSponsorship(userId: string): Promise<void> {
+  const { error } = await supabase.rpc('admin_end_sponsorship', { p_user_id: userId });
+  if (error) throw error;
+}
+
 export async function endPlus(userId: string): Promise<void> {
   const { error } = await supabase.rpc('admin_end_plus', { p_user_id: userId });
   if (error) throw error;
