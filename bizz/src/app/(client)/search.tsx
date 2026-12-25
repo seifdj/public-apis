@@ -162,7 +162,8 @@ export default function SearchScreen() {
   const sideCategories = !group ? [] : counts.isError ? categories : counts.data ? categories.filter((c) => (counts.data.get(c.id) ?? 0) > 0) : null;
   const categoryRows = rowsOf(sideCategories ?? [], COLUMNS);
   const countOf = (id: number): number | null => counts.data?.get(id) ?? null;
-  const trendList = trends.data ?? [];
+  // the three strongest: the screen stays short, the search bar finds the rest
+  const trendList = (trends.data ?? []).slice(0, 3);
 
   return (
     <Screen withTabBar>

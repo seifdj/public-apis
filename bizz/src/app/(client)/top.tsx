@@ -4,7 +4,8 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/AuthProvider';
 import { ShopRating } from '@/features/reviews/ShopRating';
-import { PlaceChip } from '@/features/search/PlaceChip';
+import { PlaceSheet } from '@/features/search/PlaceSheet';
+import { usePlaceLabel } from '@/features/search/usePlaceLabel';
 import { useSocialActions } from '@/features/social/hooks';
 import { recordSponsorEvent } from '@/features/sponsor/api';
 import { useSponsoredShop } from '@/features/sponsor/hooks';
@@ -12,11 +13,10 @@ import { SponsoredCard } from '@/features/sponsor/SponsoredCard';
 import type { TopScope, TopShop } from '@/features/top/api';
 import { useTopShops } from '@/features/top/hooks';
 import { fr } from '@/i18n/fr';
+import { usePlaceStore } from '@/store/place';
 import { colors, fonts, shopThemeColor, spacing } from '@/theme/theme';
 import { Appear, Avatar, Chip, CutShape, EmptyState, GlassCard, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
-import { ChevronRight, Sparkles } from '@/ui/icons';
-
-const SCOPES: TopScope[] = ['nearby', 'everywhere'];
+import { ChevronRight, MapPin, Sparkles } from '@/ui/icons';
 
 const where = (shop: TopShop) => (shop.distance_km !== null && shop.distance_km > 0 ? `${shop.city_name} · ${fr.feed.kmAway(shop.distance_km)}` : shop.city_name);
 const audience = (shop: TopShop) => (shop.new_followers > 0 ? `${fr.top.followers(shop.followers_count)} · ${fr.top.gained(shop.new_followers)}` : fr.top.followers(shop.followers_count));
@@ -44,16 +44,11 @@ function Leader({ shop, mine, following, onOpen, onFollow }: { shop: TopShop; mi
               · {where(shop)}
             </Text>
           </View>
-          <Text variant="caption" numberOfLines={2} style={styles.inkStrong}>
-            {audience(shop)} · {fr.top.articles(shop.posts_count)}
+          <Text variant="caption" numberOfLines={1} style={styles.inkStrong}>
+            {audience(shop)}
           </Text>
         </View>
       </View>
-      {shop.tagline ? (
-        <Text numberOfLines={2} style={[styles.ink, styles.tagline]}>
-          {shop.tagline}
-        </Text>
-      ) : null}
       {mine ? (
         <Text variant="label" style={[styles.ink, styles.mine]}>
           {fr.top.you}
@@ -81,18 +76,12 @@ function RunnerUp({ shop, onOpen }: { shop: TopShop; onOpen: () => void }) {
       <Text variant="bodyStrong" numberOfLines={1}>
         {shop.name}
       </Text>
-      <ShopRating rating={{ avg: shop.rating_avg, count: shop.rating_count }} showCount />
-      <Text variant="caption" tone="secondary" numberOfLines={1}>
-        {where(shop)}
-      </Text>
-      <Text variant="caption" tone="secondary" numberOfLines={1}>
-        {fr.top.followers(shop.followers_count)}
-      </Text>
-      {shop.new_followers > 0 ? (
-        <Text variant="caption" tone="accent" numberOfLines={1}>
-          {fr.top.gained(shop.new_followers)}
+      <View style={styles.rated}>
+        <ShopRating rating={{ avg: shop.rating_avg, count: shop.rating_count }} />
+        <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.flexShrink}>
+          · {shop.city_name}
         </Text>
-      ) : null}
+      </View>
     </PressableScale>
   );
 }
@@ -120,7 +109,7 @@ function RankRow({ shop, first, onOpen }: { shop: TopShop; first: boolean; onOpe
         <View style={styles.rated}>
           <ShopRating rating={{ avg: shop.rating_avg, count: shop.rating_count }} showCount />
           <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.flexShrink}>
-            · {where(shop)} · {fr.top.followers(shop.followers_count)}
+            · {where(shop)}
           </Text>
         </View>
       </View>
@@ -138,6 +127,9 @@ export default function TopScreen() {
   const router = useRouter();
   const userId = useUserId();
   const [scope, setScope] = useState<TopScope>('nearby');
+  const [placeOpen, setPlaceOpen] = useState(false);
+  const radiusKm = usePlaceStore((s) => s.radiusKm);
+  const { label: placeLabel } = usePlaceLabel();
   const query = useTopShops(scope);
   const { follow } = useSocialActions();
   // what I just tapped, shown at once without waiting for the ranking to be read again
@@ -164,11 +156,17 @@ export default function TopScreen() {
         {fr.top.subtitle}
       </Text>
       <View style={styles.scopes}>
-        {SCOPES.map((s) => (
-          <Chip key={s} label={fr.top.scopes[s]} selected={scope === s} onPress={() => setScope(s)} onBackground testID={`top-scope-${s}`} />
-        ))}
-        {scope === 'nearby' ? <PlaceChip /> : null}
+        {/* two choices on one line: my zone (a second tap changes it), or everywhere */}
+        <Chip
+          label={fr.place.chip(placeLabel, radiusKm)}
+          icon={<MapPin color={colors.accentText} size={14} />}
+          selected={scope === 'nearby'}
+          onPress={() => (scope === 'nearby' ? setPlaceOpen(true) : setScope('nearby'))}
+          testID="top-scope-nearby"
+        />
+        <Chip label={fr.top.scopes.everywhere} selected={scope === 'everywhere'} onPress={() => setScope('everywhere')} testID="top-scope-everywhere" />
       </View>
+      <PlaceSheet visible={placeOpen} onClose={() => setPlaceOpen(false)} />
 
       {sponsored ? (
         <Appear style={styles.sponsored}>
@@ -257,7 +255,6 @@ const styles = StyleSheet.create({
   leader: { padding: spacing.lg, gap: spacing.md },
   leaderHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   leaderBody: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  tagline: { marginTop: -spacing.xs },
   follow: { alignSelf: 'flex-start' },
   mine: { alignSelf: 'flex-start' },
   runners: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },

@@ -42,9 +42,6 @@ export function QuickSearch() {
         <Text variant="h3" style={styles.flex}>
           {fr.search.quick.title}
         </Text>
-        <Text variant="caption" tone="secondary">
-          {fr.search.quick.hint}
-        </Text>
       </View>
 
       <PressableScale

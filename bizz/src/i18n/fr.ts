@@ -247,7 +247,7 @@ export const fr = {
   },
   hours: {
     entry: 'Horaires et pause',
-    entryHint: 'Tes jours d’ouverture, ou une pause pour tes congés',
+    entryHint: 'Jours d’ouverture, pause',
     title: 'Horaires et pause',
     pauseTitle: 'Mettre la boutique en pause',
     pauseHint: 'Ta page reste visible, avec la mention « En pause ». Tu peux toujours répondre aux messages.',
@@ -442,10 +442,9 @@ export const fr = {
   top: {
     title: 'Boutiques du moment',
     subtitle: 'Les plus actives des 7 derniers jours.',
-    scopes: { nearby: 'Près de moi', everywhere: 'Partout' },
+    scopes: { everywhere: 'Partout' },
     followers: (n: number) => (n > 1 ? `${n} abonnés` : `${n} abonné`),
     gained: (n: number) => `+${n} cette semaine`,
-    articles: (n: number) => (n > 1 ? `${n} articles` : `${n} article`),
     rank: (n: number) => `N°${n}`,
     you: 'Ta boutique',
     emptyNearby: { title: 'Aucune boutique près de toi', body: 'Élargis le rayon, ou regarde le classement de toute la France.' },
@@ -1095,9 +1094,9 @@ export const fr = {
     manage: 'Gérer ma boutique',
     infoHint: 'Nom, photo, bio, ville, réseaux',
     deliveryTitle: 'Livraison et paiement',
-    deliveryHint: 'Retrait, livraison, frais, moyens de paiement',
+    deliveryHint: 'Retrait, livraison, paiement',
     /** The same screen for a shop that only offers services. */
-    deliveryService: { title: 'Lieu et paiement', hint: 'Sur place, déplacement, à distance, moyens de paiement' },
+    deliveryService: { title: 'Lieu et paiement', hint: 'Lieu, déplacement, paiement' },
     reviewsRow: 'Avis clients',
     reviewsHint: (count: number, average: string) => (count > 1 ? `${count} avis · note ${average} sur 5` : `1 avis · note ${average} sur 5`),
     ratingShort: (average: string, count: number) => `${average} · ${count} avis`,
@@ -1146,9 +1145,9 @@ export const fr = {
   studio: {
     title: 'Personnaliser la page',
     entry: 'Personnaliser la page',
-    entryHint: 'Ambiance, couleurs, fond, police, À la une',
+    entryHint: 'Ambiance, couleurs, police',
     /** The seller saved Bizz+ settings without Bizz+ (or it stopped): said on the row that opens the studio. */
-    entryHintWaiting: 'Ton style Bizz+ est gardé. Tes clients voient ta boutique standard.',
+    entryHintWaiting: 'Style Bizz+ gardé, page standard affichée',
     customize: 'Personnaliser',
     planFree: 'Gratuit',
     planFreeHint: 'Une étoile : réglage Bizz+. Tu peux tout essayer.',
@@ -1393,7 +1392,6 @@ export const fr = {
     examples: ['baskets', 'makeup', 'location de voiture', 'robe de mariée', 'gâteau d’anniversaire', 'tresses'],
     quick: {
       title: 'Recherche rapide',
-      hint: 'Sans rien écrire',
       cards: {
         eat: { title: 'Où manger ?', sub: 'Restos, snacks et traiteurs autour de toi' },
         sneakers: { title: 'Des baskets ?', sub: 'Pour qui, budget' },
