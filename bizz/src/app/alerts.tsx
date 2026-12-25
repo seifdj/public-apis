@@ -61,14 +61,7 @@ export default function AlertsScreen() {
       {query.isPending ? (
         <ActivityIndicator color={colors.primary} style={styles.loader} />
       ) : alerts.length === 0 ? (
-        <EmptyState
-          icon={<Bell color={colors.primary} size={28} />}
-          title={fr.alerts.empty.title}
-          description={fr.alerts.empty.body}
-          actionLabel={fr.alerts.search}
-          onAction={() => router.push('/(client)/search')}
-          fill
-        />
+        <EmptyState icon={<Bell color={colors.primary} size={28} />} title={fr.alerts.empty.title} description={fr.alerts.empty.body} actionLabel={fr.alerts.search} onAction={() => router.push('/(client)/search')} />
       ) : (
         <>
           <GlassCard testID="alerts-list">

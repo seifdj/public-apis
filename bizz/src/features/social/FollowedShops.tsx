@@ -22,7 +22,6 @@ export function FollowedShops() {
         description={fr.library.followingEmpty.body}
         actionLabel={fr.library.exploreShops}
         onAction={() => router.push('/(client)/top')}
-        fill
       />
     );
   return (

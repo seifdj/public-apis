@@ -25,7 +25,6 @@ export function SavedGrid() {
         description={fr.library.savedEmpty.body}
         actionLabel={fr.library.explore}
         onAction={() => router.push('/(client)/feed')}
-        fill
       />
     );
   return (

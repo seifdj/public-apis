@@ -14,8 +14,6 @@ export interface EmptyStateProps {
   description?: string;
   actionLabel?: string;
   onAction?: () => void;
-  /** Fill the rest of the screen and sit in its middle (a whole screen that is empty). */
-  fill?: boolean;
 }
 
 const BADGE = 76;
@@ -38,9 +36,9 @@ function Badge({ icon, tint }: { icon: ReactNode; tint: string }) {
   );
 }
 
-export function EmptyState({ icon, tint = washes.peach, title, description, actionLabel, onAction, fill = false }: EmptyStateProps) {
+export function EmptyState({ icon, tint = washes.peach, title, description, actionLabel, onAction }: EmptyStateProps) {
   return (
-    <View style={[styles.root, fill && styles.fill]}>
+    <View style={styles.root}>
       {icon ? <Badge icon={icon} tint={tint} /> : null}
       <Text variant="h3" align="center">
         {title}
@@ -57,7 +55,6 @@ export function EmptyState({ icon, tint = washes.peach, title, description, acti
 
 const styles = StyleSheet.create({
   root: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxxl, paddingHorizontal: spacing.xl },
-  fill: { flexGrow: 1, justifyContent: 'center' },
   badge: { width: BADGE, height: BADGE, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md },
   disc: { position: 'absolute', top: 0, left: 0, width: BADGE, height: BADGE, borderRadius: BADGE / 2 },
   dot: { position: 'absolute', borderRadius: 999 },

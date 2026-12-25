@@ -44,7 +44,7 @@ function Leader({ shop, mine, following, onOpen, onFollow }: { shop: TopShop; mi
               · {where(shop)}
             </Text>
           </View>
-          <Text variant="caption" numberOfLines={1} style={styles.inkStrong}>
+          <Text variant="caption" numberOfLines={2} style={styles.inkStrong}>
             {audience(shop)} · {fr.top.articles(shop.posts_count)}
           </Text>
         </View>

@@ -380,7 +380,8 @@ const styles = StyleSheet.create({
   block: { marginTop: spacing.lg },
   input: { fontSize: fontScale.s16.fontSize, minHeight: 52 },
   groups: { marginTop: spacing.md },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  // the chip is taller than the title line: it hangs from the same top edge, so the title stays where every tab has it
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
   side: { marginTop: 10, gap: spacing.sm },
   // rows that scroll sideways run to the edges of the screen
   bleed: { marginHorizontal: -spacing.screen, flexGrow: 0 },
