@@ -1394,7 +1394,7 @@ export const fr = {
     quick: {
       title: 'Recherche rapide',
       cards: {
-        eat: { title: 'Où manger ?', sub: 'Deux plats, tu touches celui qui te tente. En quelques touches, c’est décidé.' },
+        eat: { title: 'Où manger ?', sub: 'Pizza, burger, resto ? Trois questions et l’app trouve ce qui te va, autour de toi.' },
         sneakers: { title: 'Des baskets ?', sub: 'Pour qui, budget' },
         cake: { title: 'Un gâteau ?', sub: 'Lequel, livraison' },
       },
@@ -1460,18 +1460,35 @@ export const fr = {
   },
   eat: {
     title: 'Où manger ?',
-    play: 'Jouer',
-    prompt: 'Touche ce qui te fait le plus envie',
-    progress: (n: number, total: number) => `${n} / ${total}`,
-    versus: 'ou',
-    lucky: 'Choisis pour nous',
+    play: '3 questions',
+    progress: (n: number) => `Question ${n} sur 3`,
+    steps: {
+      hunger: {
+        question: 'Quelle faim ?',
+        small: { label: 'Petite faim', hint: 'Un sandwich, un truc à grignoter' },
+        big: { label: 'Grosse faim', hint: 'Un vrai repas' },
+      },
+      pace: {
+        question: 'Quel rythme ?',
+        fast: { label: 'Vite fait', hint: 'À emporter, sur le pouce' },
+        seated: { label: 'Posé', hint: 'À table, on prend le temps' },
+      },
+      budget: {
+        question: 'Quel budget par personne ?',
+        low: { label: 'Moins de 10 €', hint: 'Petit prix' },
+        mid: { label: '10 à 20 €', hint: 'Raisonnable' },
+        any: { label: 'Peu importe', hint: 'On se fait plaisir' },
+      },
+    },
+    forYou: 'Ton envie du moment',
+    addresses: (n: number) => (n > 1 ? `${n} adresses autour de toi` : '1 adresse autour de toi'),
+    relaxed: {
+      budget: 'Rien à ce budget dans le coin : voici ce qui s’en approche le plus.',
+      pace: 'Rien pour ce rythme dans le coin : voici ce qui correspond à ta faim.',
+      all: 'Rien pour cette envie dans le coin : voici ce qu’on peut manger autour.',
+    },
     criteria: 'Par critères',
-    result: 'On mange là',
-    luckyResult: 'Le hasard a choisi',
-    onlyOne: 'La seule adresse du coin',
-    go: 'Y aller',
-    replay: 'Rejouer',
-    otherwise: (title: string, shop: string) => `Sinon : ${title} · ${shop}`,
+    again: 'Recommencer',
     empty: { title: 'Rien à manger dans cette zone', body: 'Élargis le rayon ou change de ville avec le bouton en haut à droite.' },
   },
   place: {

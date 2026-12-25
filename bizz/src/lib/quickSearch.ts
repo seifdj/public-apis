@@ -66,11 +66,6 @@ const DEFINITIONS: Record<QuickKey, QuickDefinition> = {
   cake: { categories: ['food'], hows: ['delivery'] },
 };
 
-/** The categories a quick search looks in, by id (« Où manger ? » draws its dishes from them). */
-export function quickCategoryIds(key: QuickKey, categories: readonly QuickCategory[]): number[] {
-  return kindsOf(DEFINITIONS[key], categories).map((c) => c.id);
-}
-
 /** A question never offers more answers than fit in two rows of buttons. */
 const MAX_DETAILS = 6;
 
