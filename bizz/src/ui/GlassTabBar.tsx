@@ -35,7 +35,7 @@ export interface GlassTabBarProps extends BottomTabBarProps {
 
 const DARK = colors.primary;
 /** How much of the bottom safe area the labels may use; the home indicator keeps the rest. */
-const HOME_INDICATOR_SHARE = 7;
+const HOME_INDICATOR_SHARE = 20;
 const BOTTOM_MARGIN = 4;
 
 /** The icon of a tab gives a small bounce when its tab becomes the open one. */
@@ -68,8 +68,8 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, icons,
   const off = dark ? colors.onInkSecondary : colors.textSecondary;
 
   // On a phone with a home indicator the system reserves a tall band at the bottom (34 points on an iPhone). The
-  // indicator only fills the lowest part of it: the labels may come down into the rest, so the bar is not
-  // lifted by the whole band. Without an indicator, a small margin under the labels.
+  // indicator only fills the lowest 13 points of it: the labels come down to just above it, so there is no empty
+  // strip under the bar. Without an indicator, a small margin under the labels.
   const bottomPad = Math.max(insets.bottom - HOME_INDICATOR_SHARE, BOTTOM_MARGIN);
 
   const onCenter = () => {
