@@ -1093,6 +1093,7 @@ export const fr = {
     shareShort: 'Partager',
     manage: 'Gérer ma boutique',
     infoHint: 'Nom, photo, bio, ville, réseaux',
+    practical: { title: 'Infos pratiques', open: 'Ouvert' },
     deliveryTitle: 'Livraison et paiement',
     deliveryHint: 'Retrait, livraison, paiement',
     /** The same screen for a shop that only offers services. */

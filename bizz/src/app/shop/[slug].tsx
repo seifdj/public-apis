@@ -7,7 +7,9 @@ import { formatCity } from '@/features/account/CityPicker';
 import { ShopOpenLine } from '@/features/account/ShopOpenLine';
 import { useCity } from '@/features/account/hooks';
 import { useUserId } from '@/features/auth/AuthProvider';
+import { deliveryLabels, deliveryTerms, paymentLabel } from '@/features/delivery/DeliveryLines';
 import { ShopInfoCards } from '@/features/delivery/ShopInfoCards';
+import { ShopInfoFold } from '@/features/delivery/ShopInfoFold';
 import { ShopLinksRow } from '@/features/links/ShopLinksRow';
 import { ReplySpeedLine } from '@/features/messages/ReplySpeedLine';
 import { useContactSeller } from '@/features/messages/useContactSeller';
@@ -25,8 +27,10 @@ import { PinnedRow } from '@/features/studio/PinnedRow';
 import { ShopHero } from '@/features/studio/ShopHero';
 import { fr } from '@/i18n/fr';
 import { handoverVoice } from '@/lib/delivery';
+import { openState, parseHours, pauseState } from '@/lib/hours';
 import { mapLink, shopLink } from '@/lib/links';
 import { cleanOfferTypes } from '@/lib/offer';
+import { replySpeed } from '@/lib/replyTime';
 import { effectiveLook } from '@/lib/shopStyle';
 import { colors, fonts, fontScale, radius, shopThemes, spacing } from '@/theme/theme';
 import { Chip, EmptyState, IconButton, PillButton, PressableScale, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
@@ -133,7 +137,39 @@ export default function ShopScreen() {
   const rated = shop.rating_count > 0 && shop.rating_avg !== null;
   const share = () => void Share.share({ message: `${fr.shop.shareText(shop.name, shop.slug, fr.common.appName)}\n${shopLink(shop.slug)}` }).catch(() => {});
   const meta = [city ? formatCity(city) : null, fr.shop.followersCount(shop.followers_count)].filter(Boolean).join(' · ');
+  // the practical details, folded behind one line that says what is inside
+  const voice = handoverVoice(shop.offer_types);
+  const pause = pauseState(shop.paused_at, shop.back_on);
+  const hours = pause.paused ? null : parseHours(shop.hours);
+  const ways = deliveryLabels(shop, voice);
+  const terms = deliveryTerms(shop, voice);
+  const payment = paymentLabel(shop.payment_methods);
+  const hasAddress = Boolean(shop.address && shop.pickup);
+  const practicalCount = [replySpeed(shop.reply_minutes) !== null, hasAddress, hours !== null, ways.length > 0, terms.length > 0, Boolean(payment), Boolean(shop.delivery_note)].filter(Boolean).length;
+  const practicalSummary = [hours ? (openState(hours).open ? fr.shop.practical.open : fr.hours.closed) : null, ...ways].filter(Boolean).join(' · ');
   const tabColor = look.plus ? (color2 ?? color) : colors.text;
+  const practical = (
+    <>
+      <ReplySpeedLine minutes={shop.reply_minutes} testID="shop-reply" />
+      {hasAddress && shop.address ? (
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={fr.shop.openMap(shop.address)}
+          onPress={() => void Linking.openURL(mapLink(shop.address!, city?.name)).catch(() => {})}
+          hitSlop={8}
+          style={styles.address}
+          testID="shop-address-line"
+        >
+          <MapPin color={ink.accent} size={14} />
+          <Text variant="caption" style={[styles.flexShrink, styles.addressText, { color: ink.text }]}>
+            {shop.address}
+          </Text>
+        </Pressable>
+      ) : null}
+      {pause.paused ? null : <ShopOpenLine shop={shop} />}
+      <ShopInfoCards shop={shop} voice={voice} style={styles.infoCards} />
+    </>
+  );
   return (
     <ShopInkContext.Provider value={ink}>
       <Screen
@@ -226,28 +262,13 @@ export default function ShopScreen() {
                 {meta}
               </Text>
             </View>
-            <ReplySpeedLine minutes={shop.reply_minutes} style={styles.reply} testID="shop-reply" />
             {headline ? (
               <Text variant="caption" align={centered ? 'center' : undefined} style={[styles.offers, { color: ink.text }]} testID="shop-offers">
                 {headline}
               </Text>
             ) : null}
-            {shop.address && shop.pickup ? (
-              <Pressable
-                accessibilityRole="link"
-                accessibilityLabel={fr.shop.openMap(shop.address)}
-                onPress={() => void Linking.openURL(mapLink(shop.address!, city?.name)).catch(() => {})}
-                hitSlop={8}
-                style={[styles.address, centered && styles.addressCentered]}
-                testID="shop-address-line"
-              >
-                <MapPin color={ink.accent} size={14} />
-                <Text variant="caption" style={[styles.flexShrink, styles.addressText, { color: ink.text }]}>
-                  {shop.address}
-                </Text>
-              </Pressable>
-            ) : null}
-            <ShopOpenLine shop={shop} />
+            {/* a pause is said at once; the rest of the practical details waits behind « Infos pratiques » */}
+            {pause.paused ? <ShopOpenLine shop={shop} /> : null}
             {shop.bio ? (
               <Text align={centered ? 'center' : undefined} style={[styles.bio, { color: ink.text }]}>
                 {shop.bio}
@@ -255,7 +276,8 @@ export default function ShopScreen() {
             ) : null}
             <ShopLinksRow shop={shop} isOwner={isOwner} />
           </View>
-          <ShopInfoCards shop={shop} voice={handoverVoice(shop.offer_types)} />
+          {/* a single detail is shown as it is: folding one line behind another would hide nothing */}
+          {practicalCount > 1 ? <ShopInfoFold summary={practicalSummary}>{practical}</ShopInfoFold> : practicalCount === 1 ? <View style={styles.practicalAlone}>{practical}</View> : null}
         </ShopHero>
 
         <PinnedReview
@@ -364,10 +386,10 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'center', marginTop: spacing.xs },
   rating: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   ratingValue: { fontFamily: fonts.bodySemibold, color: colors.text },
-  reply: { marginTop: 2 },
   offers: { fontFamily: fonts.bodySemibold, marginTop: 2 },
-  address: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 4, marginTop: 2, minHeight: 28 },
-  addressCentered: { alignSelf: 'center' },
+  address: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: spacing.xs, minHeight: 28 },
+  infoCards: { marginTop: spacing.xs },
+  practicalAlone: { marginTop: spacing.md },
   // on a night page, what is not redrawn for the dark (the reviews and their form, an empty tab, the past
   // publications) sits on a white sheet of its own
   lightPanel: { marginHorizontal: spacing.screen, marginTop: spacing.lg, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface },
