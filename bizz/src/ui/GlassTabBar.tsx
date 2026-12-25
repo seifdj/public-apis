@@ -37,6 +37,7 @@ const DARK = colors.primary;
 /** How much of the bottom safe area the labels may use; the home indicator keeps the rest. */
 const HOME_INDICATOR_SHARE = 20;
 const BOTTOM_MARGIN = 4;
+const TOP_AIR = 4;
 
 /** The icon of a tab gives a small bounce when its tab becomes the open one. */
 function Pop({ active, children }: PropsWithChildren<{ active: boolean }>) {
@@ -154,7 +155,8 @@ const styles = StyleSheet.create({
   // no line on top: a soft shadow going up separates the bar from the content
   barLight: { backgroundColor: colors.glassOpaque, ...shadows.bar },
   barDark: { backgroundColor: DARK, borderTopWidth: 1, borderTopColor: colors.onInkLine },
-  row: { flexDirection: 'row', alignItems: 'stretch', height: sizes.tabBarHeight, paddingHorizontal: 6 },
+  // a little air above the icons and the round button, so they do not touch the top edge of the bar
+  row: { flexDirection: 'row', alignItems: 'stretch', height: sizes.tabBarHeight + TOP_AIR, paddingTop: TOP_AIR, paddingHorizontal: 6 },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
   label: { ...fontScale.s11 },
   labelOn: { fontFamily: fonts.bodyBold },
