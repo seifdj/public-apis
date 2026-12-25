@@ -12,7 +12,7 @@ import type { PostType } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
 import { useOnboardingStore } from '@/store/onboarding';
 import { colors, spacing } from '@/theme/theme';
-import { GlassCard, PillButton, Screen, ScreenHeader, Text, TextField } from '@/ui';
+import { GlassCard, PillButton, Screen, ScreenHeader, Text, TextField, Wordmark } from '@/ui';
 
 const FOUNDER_LIMIT = 500;
 
@@ -77,7 +77,7 @@ export default function OpenShopScreen() {
         </>
       }
     >
-      <ScreenHeader onBack={fromSignUp ? null : undefined} />
+      <ScreenHeader onBack={fromSignUp ? null : undefined} right={fromSignUp ? <Wordmark size={22} /> : undefined} />
       <Text variant="h1">{fr.openShop.title}</Text>
       <Text tone="secondary" style={styles.subtitle}>
         {fr.openShop.subtitle}

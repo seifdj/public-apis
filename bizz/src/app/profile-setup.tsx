@@ -88,7 +88,7 @@ export default function ProfileSetupScreen() {
               {error}
             </Text>
           ) : null}
-          <PillButton label={fr.profileSetup.submit} size="lg" fullWidth loading={submitting} disabled={!canSubmit} onPress={submit} testID="profile-submit" />
+          <PillButton label={fr.profileSetup.submit} variant="accent" size="lg" fullWidth loading={submitting} disabled={!canSubmit} onPress={submit} testID="profile-submit" />
         </>
       }
     >

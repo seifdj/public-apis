@@ -64,7 +64,7 @@ export function PhoneStep({ flow, initialPhone = '', onCodeSent }: PhoneStepProp
           testID="phone-input"
         />
       </View>
-      <PillButton label={fr.auth.sendCode} size="lg" fullWidth loading={loading} disabled={value.trim().length === 0} onPress={submit} testID="phone-submit" />
+      <PillButton label={fr.auth.sendCode} variant="accent" size="lg" fullWidth loading={loading} disabled={value.trim().length === 0} onPress={submit} testID="phone-submit" />
       {captchaElement}
     </View>
   );

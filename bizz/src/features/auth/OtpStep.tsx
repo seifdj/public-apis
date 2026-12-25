@@ -87,7 +87,7 @@ export function OtpStep({ flow, phoneE164, onVerified, onChangeNumber }: OtpStep
           </Text>
         ) : null}
       </View>
-      <PillButton label={fr.auth.verify} size="lg" fullWidth loading={loading} disabled={code.length !== 6} onPress={() => verify(code)} testID="otp-submit" />
+      <PillButton label={fr.auth.verify} variant="accent" size="lg" fullWidth loading={loading} disabled={code.length !== 6} onPress={() => verify(code)} testID="otp-submit" />
       <View style={styles.links}>
         <Pressable accessibilityRole="button" disabled={seconds > 0} onPress={resend} style={styles.link}>
           <Text variant="bodyStrong" tone={seconds > 0 ? 'muted' : 'primary'}>
