@@ -7,7 +7,7 @@ import { useCategories, useSubcategories } from '@/features/posts/hooks';
 import { useSearchCount } from '@/features/search/hooks';
 import { usePlaceLabel } from '@/features/search/usePlaceLabel';
 import { fr } from '@/i18n/fr';
-import { type QuickAnswers, type QuickKey, type QuickOption, quickPatch, quickQuestionCount, quickQuestions } from '@/lib/quickSearch';
+import { type QuickAnswers, type QuickKey, type QuickOption, quickPatch, quickQuestions } from '@/lib/quickSearch';
 import { usePlaceStore } from '@/store/place';
 import { emptyFilters, type SearchFilters, useSearchStore } from '@/store/search';
 import { useSearchHistory } from '@/store/searchHistory';
@@ -27,11 +27,8 @@ function optionLabel(option: QuickOption): string {
  * sheet of two or three questions answered with big buttons, then the ordinary results screen.
  */
 export function QuickSearch() {
+  const router = useRouter();
   const [open, setOpen] = useState<QuickKey | null>(null);
-  const categories = useCategories().data;
-  const subcategories = useSubcategories().data;
-  // until both lists are there, the card announces the three questions it normally has
-  const eatQuestions = categories && subcategories ? quickQuestionCount('eat', categories, subcategories) : 0;
 
   return (
     <View testID="quick-search">
@@ -47,7 +44,7 @@ export function QuickSearch() {
       <PressableScale
         accessibilityRole="button"
         accessibilityLabel={`${fr.search.quick.cards.eat.title} ${fr.search.quick.cards.eat.sub}`}
-        onPress={() => setOpen('eat')}
+        onPress={() => router.push('/eat')}
         pressedScale={0.98}
         style={styles.hero}
         testID="quick-eat"
@@ -59,7 +56,7 @@ export function QuickSearch() {
           </Text>
           <View style={styles.heroPill}>
             <Text variant="button" style={styles.heroPillLabel}>
-              {fr.search.quick.questionCount(eatQuestions || 3)}
+              {fr.eat.play}
             </Text>
             <ArrowRight color={colors.textOnAccent} size={16} strokeWidth={2.4} />
           </View>
@@ -103,7 +100,7 @@ export function QuickSearch() {
 }
 
 /** The questions of one quick search. The button says how many results the answers give, as they change. */
-function QuickQuestions({ quick, onDone }: { quick: QuickKey; onDone: () => void }) {
+export function QuickQuestions({ quick, onDone }: { quick: QuickKey; onDone: () => void }) {
   const router = useRouter();
   const start = useSearchStore((s) => s.start);
   const addRecent = useSearchHistory((s) => s.add);
