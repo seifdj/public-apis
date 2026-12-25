@@ -22,7 +22,7 @@ export function PostTile({
   square = false,
 }: {
   post: PostWithMedia;
-  onPress: () => void;
+  onPress?: () => void;
   rounded?: boolean;
   /** Almost sharp corners (a shop that chose square cards). */ square?: boolean;
 }) {

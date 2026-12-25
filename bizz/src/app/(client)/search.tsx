@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useCategories } from '@/features/posts/hooks';
+import { ShopPreviewLink } from '@/features/preview/PreviewLinks';
 import { GroupTiles } from '@/features/search/GroupTiles';
 import { useCategoryCounts, useCategorySuggestions, useSearchTrends, useShops } from '@/features/search/hooks';
 import { PlaceChip } from '@/features/search/PlaceChip';
@@ -367,7 +368,11 @@ export default function SearchScreen() {
               ) : (shops.data ?? []).length === 0 ? (
                 <EmptyState icon={<Store color={colors.primary} size={28} />} title={shops.isError ? fr.errors.network : fr.search.noShops.title} description={shops.isError ? undefined : fr.search.noShops.body} />
               ) : (
-                (shops.data ?? []).map((shop, i) => <ShopRow key={shop.id} shop={shop} first={i === 0} onPress={() => router.push({ pathname: '/shop/[slug]', params: { slug: shop.slug } })} />)
+                (shops.data ?? []).map((shop, i) => (
+                  <ShopPreviewLink key={shop.id} slug={shop.slug} name={shop.name}>
+                    <ShopRow shop={shop} first={i === 0} />
+                  </ShopPreviewLink>
+                ))
               )}
             </GlassCard>
           </Appear>

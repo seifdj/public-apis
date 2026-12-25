@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMyProfile } from '@/features/account/hooks';
 import { SearchViewToggle } from '@/features/feed/ViewToggle';
 import { useCategories, useSubcategories } from '@/features/posts/hooks';
+import { PostPreviewLink, ShopPreviewLink } from '@/features/preview/PreviewLinks';
 import { logSearch } from '@/features/search/api';
 import { FiltersSheet, SINCE_CHOICES } from '@/features/search/FiltersSheet';
 import { useAlertActions, useSearchResults, useShops } from '@/features/search/hooks';
@@ -100,8 +101,6 @@ export default function SearchResultsScreen() {
     create.mutate({ filters, profileCityId: profile?.city_id ?? null }, { onSuccess: () => setNotice({ text: fr.search.alertCreated, error: false }), onError: (e) => setNotice({ text: toUserMessage(e), error: true }) });
   };
 
-  const openPost = (item: FeedItem) => router.push({ pathname: '/post/[id]', params: { id: item.id } });
-
   const header = (
     <View>
       {matchingShops.length > 0 ? (
@@ -111,7 +110,9 @@ export default function SearchResultsScreen() {
           </Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shopsRow}>
             {matchingShops.map((shop) => (
-              <ShopCard key={shop.id} shop={shop} labels={categoryLabels} onPress={() => router.push({ pathname: '/shop/[slug]', params: { slug: shop.slug } })} />
+              <ShopPreviewLink key={shop.id} slug={shop.slug} name={shop.name}>
+                <ShopCard shop={shop} labels={categoryLabels} />
+              </ShopPreviewLink>
             ))}
           </ScrollView>
         </View>
@@ -239,7 +240,9 @@ export default function SearchResultsScreen() {
           ListFooterComponent={results.isFetchingNextPage ? <ActivityIndicator color={colors.primary} style={styles.loader} /> : undefined}
           renderItem={({ item, index }) => (
             <Animated.View entering={FadeInDown.delay(Math.min(index, 7) * 45).duration(260)} style={grid ? styles.cell : undefined}>
-              {grid ? <ResultTile item={item} rating={ratings[item.shop_id]} onPress={() => openPost(item)} /> : <ResultRow item={item} rating={ratings[item.shop_id]} onPress={() => openPost(item)} />}
+              <PostPreviewLink id={item.id} title={item.title}>
+                {grid ? <ResultTile item={item} rating={ratings[item.shop_id]} /> : <ResultRow item={item} rating={ratings[item.shop_id]} />}
+              </PostPreviewLink>
             </Animated.View>
           )}
         />

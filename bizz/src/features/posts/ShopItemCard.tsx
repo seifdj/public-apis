@@ -13,7 +13,7 @@ import { colors, fonts, fontScale, radius } from '@/theme/theme';
 import { formatPrice, PressableScale, StatusBadge, Text } from '@/ui';
 
 /** Shop page, large grid (two per row): the photo in the shape the shop chose, the status when it is not "available", then the title and the price under it. */
-export function ShopItemCard({ post, onPress, shape = 'rounded' }: { post: PostWithMedia; onPress: () => void; shape?: CardShape }) {
+export function ShopItemCard({ post, onPress, shape = 'rounded' }: { post: PostWithMedia; onPress?: () => void; shape?: CardShape }) {
   const ink = useShopInk();
   const look = cardShape(shape, ink.text);
   const text = look.print ? colors.text : ink.text;

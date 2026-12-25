@@ -11,7 +11,7 @@ import { colors, fontScale, media, radius, spacing } from '@/theme/theme';
 import { formatPrice, PressableScale, PriceOnPhoto, Text } from '@/ui';
 
 /** Search result: cover photo with its price, then shop and place, title and rating. Two per row, like the tiles of the home. */
-export function ResultTile({ item, rating, onPress }: { item: FeedItem; rating?: Rating; onPress: () => void }) {
+export function ResultTile({ item, rating, onPress }: { item: FeedItem; rating?: Rating; onPress?: () => void }) {
   const cover = item.media[0];
   const uri = mediaCover(cover);
   const price = formatPrice(item.price_cents, item.price_mode);

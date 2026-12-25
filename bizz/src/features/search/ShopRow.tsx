@@ -11,7 +11,7 @@ import { colors, spacing } from '@/theme/theme';
 import { Avatar, StatusBadge, Text } from '@/ui';
 
 /** Directory row: avatar, name, star rating, place and distance, number of posts. */
-export function ShopRow({ shop, onPress, first = false }: { shop: DirectoryShop; onPress: () => void; first?: boolean }) {
+export function ShopRow({ shop, onPress, first = false }: { shop: DirectoryShop; onPress?: () => void; first?: boolean }) {
   const categories = useCategories().data ?? [];
   const specialties = shop.specialties.map((id) => categories.find((c) => c.id === id)?.label).filter((l): l is string => !!l);
   const offers =

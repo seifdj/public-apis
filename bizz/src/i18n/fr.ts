@@ -1285,6 +1285,7 @@ export const fr = {
     tabsLabel: 'Fil',
     /** Home in reels: one publication fills the screen. */
     reel: {
+      doubleTapHint: 'Deux appuis rapides pour aimer',
       zone: (label: string) => `Changer de zone, ${label}`,
       everywhere: 'Partout en France',
       askShop: 'Écrire à la boutique',

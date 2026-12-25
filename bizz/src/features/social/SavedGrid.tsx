@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { PostTile } from '@/features/posts/PostTile';
+import { PostPreviewLink } from '@/features/preview/PreviewLinks';
 import { useSavedPosts } from '@/features/social/hooks';
 import { fr } from '@/i18n/fr';
 import { colors, spacing } from '@/theme/theme';
@@ -32,7 +33,9 @@ export function SavedGrid() {
       {rows.map((row, i) => (
         <View key={i} style={styles.row}>
           {row.map((post) => (
-            <PostTile key={post.id} post={post} onPress={() => router.push({ pathname: '/post/[id]', params: { id: post.id } })} />
+            <PostPreviewLink key={post.id} id={post.id} title={post.title}>
+              <PostTile post={post} />
+            </PostPreviewLink>
           ))}
           {Array.from({ length: 3 - row.length }, (_, k) => (
             <View key={`pad-${k}`} style={styles.flex} />

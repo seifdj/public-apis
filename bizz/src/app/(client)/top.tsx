@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/AuthProvider';
 import { ShopRating } from '@/features/reviews/ShopRating';
+import { ShopPreviewLink } from '@/features/preview/PreviewLinks';
 import { PlaceSheet } from '@/features/search/PlaceSheet';
 import { usePlaceLabel } from '@/features/search/usePlaceLabel';
 import { useSocialActions } from '@/features/social/hooks';
@@ -22,9 +23,9 @@ const where = (shop: TopShop) => (shop.distance_km !== null && shop.distance_km 
 const audience = (shop: TopShop) => (shop.new_followers > 0 ? `${fr.top.followers(shop.followers_count)} · ${fr.top.gained(shop.new_followers)}` : fr.top.followers(shop.followers_count));
 
 /** The first of the ranking: a large block in the colour the shop chose, with the follow button. */
-function Leader({ shop, mine, following, onOpen, onFollow }: { shop: TopShop; mine: boolean; following: boolean; onOpen: () => void; onFollow: () => void }) {
+function Leader({ shop, mine, following, onPress, onFollow }: { shop: TopShop; mine: boolean; following: boolean; onPress?: () => void; onFollow: () => void }) {
   return (
-    <PressableScale accessibilityRole="button" accessibilityLabel={`${fr.top.rank(1)}, ${shop.name}, ${where(shop)}`} onPress={onOpen} haptic="none" pressedScale={0.98} style={styles.leader} testID="top-leader">
+    <PressableScale accessibilityRole="button" accessibilityLabel={`${fr.top.rank(1)}, ${shop.name}, ${where(shop)}`} onPress={onPress} haptic="none" pressedScale={0.98} style={styles.leader} testID="top-leader">
       <CutShape color={shopThemeColor(shop.theme)} cut="xl" />
       <View style={styles.leaderHead}>
         <Text variant="display" style={styles.ink}>
@@ -61,9 +62,9 @@ function Leader({ shop, mine, following, onOpen, onFollow }: { shop: TopShop; mi
 }
 
 /** Second and third: two cards side by side. */
-function RunnerUp({ shop, onOpen }: { shop: TopShop; onOpen: () => void }) {
+function RunnerUp({ shop, onPress }: { shop: TopShop; onPress?: () => void }) {
   return (
-    <PressableScale accessibilityRole="button" accessibilityLabel={`${fr.top.rank(shop.rank)}, ${shop.name}, ${where(shop)}`} onPress={onOpen} haptic="none" pressedScale={0.97} style={styles.runner} testID="top-runner">
+    <PressableScale accessibilityRole="button" accessibilityLabel={`${fr.top.rank(shop.rank)}, ${shop.name}, ${where(shop)}`} onPress={onPress} haptic="none" pressedScale={0.97} style={styles.runner} testID="top-runner">
       {/* same frame as the list below (GlassCard) */}
       <CutShape color={colors.surface} cut="lg" borderColor={colors.hairline} lifted />
       <Text variant="h1" style={styles.runnerHead}>
@@ -87,12 +88,12 @@ function RunnerUp({ shop, onOpen }: { shop: TopShop; onOpen: () => void }) {
 }
 
 /** From the fourth on: one line per shop. */
-function RankRow({ shop, first, onOpen }: { shop: TopShop; first: boolean; onOpen: () => void }) {
+function RankRow({ shop, first, onPress }: { shop: TopShop; first: boolean; onPress?: () => void }) {
   return (
     <PressableScale
       accessibilityRole="button"
       accessibilityLabel={`${fr.top.rank(shop.rank)}, ${shop.name}, ${where(shop)}`}
-      onPress={onOpen}
+      onPress={onPress}
       haptic="none"
       pressedScale={0.98}
       style={[styles.row, !first && styles.divider]}
@@ -138,7 +139,6 @@ export default function TopScreen() {
   const [leader, ...others] = shops;
   const runners = others.slice(0, 2);
   const rest = others.slice(2);
-  const open = (shop: TopShop) => router.push({ pathname: '/shop/[slug]', params: { slug: shop.slug } });
   const sponsored = useSponsoredShop().data ?? null;
   // one view per spot and per visit of this screen
   const counted = useRef<string | null>(null);
@@ -204,23 +204,26 @@ export default function TopScreen() {
       ) : (
         <View testID="top-list">
           <Appear>
-            <Leader
-              shop={leader}
-              mine={leader.owner_id === userId}
-              following={followed[leader.id] ?? leader.following}
-              onOpen={() => open(leader)}
-              onFollow={() => {
-                const next = !(followed[leader.id] ?? leader.following);
-                setFollowed((f) => ({ ...f, [leader.id]: next }));
-                follow.mutate({ shopId: leader.id, following: next });
-              }}
-            />
+            <ShopPreviewLink slug={leader.slug} name={leader.name}>
+              <Leader
+                shop={leader}
+                mine={leader.owner_id === userId}
+                following={followed[leader.id] ?? leader.following}
+                onFollow={() => {
+                  const next = !(followed[leader.id] ?? leader.following);
+                  setFollowed((f) => ({ ...f, [leader.id]: next }));
+                  follow.mutate({ shopId: leader.id, following: next });
+                }}
+              />
+            </ShopPreviewLink>
           </Appear>
           <Appear index={1}>
             {runners.length > 0 ? (
               <View style={styles.runners}>
                 {runners.map((shop) => (
-                  <RunnerUp key={shop.id} shop={shop} onOpen={() => open(shop)} />
+                  <ShopPreviewLink key={shop.id} slug={shop.slug} name={shop.name}>
+                    <RunnerUp shop={shop} />
+                  </ShopPreviewLink>
                 ))}
                 {runners.length === 1 ? <View style={styles.flex} /> : null}
               </View>
@@ -230,7 +233,9 @@ export default function TopScreen() {
             {rest.length > 0 ? (
               <GlassCard style={styles.rest} padding={spacing.md}>
                 {rest.map((shop, i) => (
-                  <RankRow key={shop.id} shop={shop} first={i === 0} onOpen={() => open(shop)} />
+                  <ShopPreviewLink key={shop.id} slug={shop.slug} name={shop.name}>
+                    <RankRow shop={shop} first={i === 0} />
+                  </ShopPreviewLink>
                 ))}
               </GlassCard>
             ) : null}

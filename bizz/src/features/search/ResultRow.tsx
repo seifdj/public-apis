@@ -17,7 +17,7 @@ const PHOTO = 112;
  * Search result as a row, like the lists of classifieds sites: square photo on the left; title, price,
  * place and date on one line, then the shop and how the item can reach me.
  */
-export function ResultRow({ item, rating, onPress }: { item: FeedItem; rating?: Rating; onPress: () => void }) {
+export function ResultRow({ item, rating, onPress }: { item: FeedItem; rating?: Rating; onPress?: () => void }) {
   const cover = item.media[0];
   const uri = mediaCover(cover);
   const price = formatPrice(item.price_cents, item.price_mode);

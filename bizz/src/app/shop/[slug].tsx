@@ -16,6 +16,7 @@ import { useContactSeller } from '@/features/messages/useContactSeller';
 import { useCategories, useShopBySlug, useShopPastPosts, useShopPosts } from '@/features/posts/hooks';
 import { PastPosts } from '@/features/posts/PastPosts';
 import { PostTile } from '@/features/posts/PostTile';
+import { PostPreviewLink } from '@/features/preview/PreviewLinks';
 import { ShopItemCard } from '@/features/posts/ShopItemCard';
 import { useShopReviews } from '@/features/reviews/hooks';
 import { ReviewsTab } from '@/features/reviews/ReviewsTab';
@@ -342,9 +343,13 @@ export default function ShopScreen() {
                   cell === 'add' ? (
                     <AddTile key="add" onPress={addToShowcase} />
                   ) : columns === 2 ? (
-                    <ShopItemCard key={cell.id} post={cell} shape={look.style.cards} onPress={() => openPost(cell.id)} />
+                    <PostPreviewLink key={cell.id} id={cell.id} title={cell.title}>
+                      <ShopItemCard post={cell} shape={look.style.cards} />
+                    </PostPreviewLink>
                   ) : (
-                    <PostTile key={cell.id} post={cell} rounded square={look.style.cards === 'square'} onPress={() => openPost(cell.id)} />
+                    <PostPreviewLink key={cell.id} id={cell.id} title={cell.title}>
+                      <PostTile post={cell} rounded square={look.style.cards === 'square'} />
+                    </PostPreviewLink>
                   ),
                 )}
                 {Array.from({ length: columns - row.length }, (_, k) => (

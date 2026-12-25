@@ -16,7 +16,7 @@ export const SHOP_CARD_WIDTH = 248;
  * A shop in the search results, shown before the publications (0057, « la boutique d'abord »): who it is,
  * what it is known for, where it already sells, and up to three photos of what it has online.
  */
-export function ShopCard({ shop, labels, onPress }: { shop: DirectoryShop; labels: Map<number, string>; onPress: () => void }) {
+export function ShopCard({ shop, labels, onPress }: { shop: DirectoryShop; labels: Map<number, string>; onPress?: () => void }) {
   const specialties = shop.specialties.map((id) => labels.get(id)).filter((l): l is string => !!l);
   const what =
     specialties.length > 0

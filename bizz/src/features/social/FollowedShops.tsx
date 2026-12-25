@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { ActivityIndicator, StyleSheet } from 'react-native';
 
+import { ShopPreviewLink } from '@/features/preview/PreviewLinks';
 import { useFollowedShops } from '@/features/social/hooks';
 import { fr } from '@/i18n/fr';
 import { colors, spacing } from '@/theme/theme';
@@ -27,14 +28,9 @@ export function FollowedShops() {
   return (
     <GlassCard testID="following-list">
       {shops.map((shop, i) => (
-        <ListRow
-          key={shop.id}
-          first={i === 0}
-          icon={<Avatar name={shop.name} uri={shop.avatar_url} size={36} />}
-          label={shop.name}
-          value={fr.library.postsCount(shop.posts_count)}
-          onPress={() => router.push({ pathname: '/shop/[slug]', params: { slug: shop.slug } })}
-        />
+        <ShopPreviewLink key={shop.id} slug={shop.slug} name={shop.name}>
+          <ListRow first={i === 0} icon={<Avatar name={shop.name} uri={shop.avatar_url} size={36} />} label={shop.name} value={fr.library.postsCount(shop.posts_count)} />
+        </ShopPreviewLink>
       ))}
     </GlassCard>
   );
