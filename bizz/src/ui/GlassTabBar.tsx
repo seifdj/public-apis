@@ -35,7 +35,7 @@ export interface GlassTabBarProps extends BottomTabBarProps {
 
 const DARK = colors.primary;
 /** How much of the bottom safe area the labels may use; the home indicator keeps the rest. */
-const HOME_INDICATOR_SHARE = 14;
+const HOME_INDICATOR_SHARE = 7;
 const BOTTOM_MARGIN = 4;
 
 /** The icon of a tab gives a small bounce when its tab becomes the open one. */
@@ -105,7 +105,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, icons,
         style={styles.tab}
       >
         <View style={[styles.iconWrap, focused && (dark ? styles.iconOnDark : styles.iconOn)]}>
-          <Pop active={focused}>{Icon ? <Icon color={color} size={22} strokeWidth={focused ? 2.2 : 2} active={focused} /> : null}</Pop>
+          <Pop active={focused}>{Icon ? <Icon color={color} size={23} strokeWidth={focused ? 2.2 : 2} active={focused} /> : null}</Pop>
           {badge ? (
             <View style={styles.badge} accessibilityLabel={`${badge}`}>
               <Text variant="label" style={styles.badgeText}>
@@ -139,7 +139,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, icons,
               onPress={onCenter}
               style={[styles.plus, !dark && shadows.glow, centerActive && (dark ? styles.plusOnDark : styles.plusOn)]}
             >
-              {centerAction.icon ? <centerAction.icon color={colors.textOnAccent} size={20} strokeWidth={2.2} /> : <NavPlus color={colors.textOnAccent} size={20} strokeWidth={2.4} />}
+              {centerAction.icon ? <centerAction.icon color={colors.textOnAccent} size={21} strokeWidth={2.2} /> : <NavPlus color={colors.textOnAccent} size={21} strokeWidth={2.4} />}
             </PressableScale>
           </View>
         ) : null}
@@ -158,11 +158,11 @@ const styles = StyleSheet.create({
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
   label: { ...fontScale.s11 },
   labelOn: { fontFamily: fonts.bodyBold },
-  iconWrap: { width: 48, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  iconWrap: { width: 50, height: 29, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   // open tab: a soft pill behind its icon
   iconOn: { backgroundColor: colors.highlight },
   iconOnDark: { backgroundColor: colors.onInkFill },
-  center: { width: 68, alignItems: 'center', justifyContent: 'center' },
+  center: { width: 72, alignItems: 'center', justifyContent: 'center' },
   // the one filled button of the bar: an orange disc
   plus: { width: sizes.plusButton, height: sizes.plusButton, borderRadius: sizes.plusButton / 2, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   // open tab: a thin ring around the button, since its colour does not change

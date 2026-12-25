@@ -281,8 +281,8 @@ export const media = {
 
 export const sizes = {
   touchMin: 44,
-  tabBarHeight: 54,
-  plusButton: 48,
+  tabBarHeight: 58,
+  plusButton: 52,
   avatarSm: 32,
   avatarMd: 48,
   avatarLg: 80,
