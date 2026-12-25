@@ -126,9 +126,9 @@ export function ReelCard({ item, height, active, mine, onOpen, onOpenShop, onLik
             </View>
           ) : null}
         </View>
-        {/* the way to the seller: a thin glass with a hairline, so the photo shows through */}
+        {/* the way to the seller: a thin glass with a hairline, so the photo shows through; its words in orange */}
         <PressableScale accessibilityRole="button" accessibilityLabel={mine ? fr.feed.seeMine : fr.feed.reel.askShop} onPress={onAsk} pressedScale={0.96} style={styles.ask} testID="reel-ask">
-          {mine ? null : <MessageCircle color={colors.textOnPrimary} size={17} />}
+          {mine ? null : <MessageCircle color={colors.accent} size={17} />}
           <Text variant="button" style={styles.askText}>
             {mine ? fr.feed.seeMine : fr.feed.reel.askShop}
           </Text>
@@ -175,5 +175,6 @@ const styles = StyleSheet.create({
     borderColor: colors.onInkMuted,
     backgroundColor: colors.onInkGlass,
   },
-  askText: { color: colors.textOnPrimary },
+  // the one coloured word of the reel: the way to a sale, written in the brand's orange
+  askText: { color: colors.accent },
 });
