@@ -68,6 +68,8 @@ export const colors = {
   onInkSecondary: 'rgba(255, 255, 255, 0.72)',
   onInkMuted: 'rgba(255, 255, 255, 0.5)',
   onInkFill: 'rgba(255, 255, 255, 0.14)',
+  /** A control over a photo that must not hide it: a thin glass, a hairline around it. */
+  onInkGlass: 'rgba(255, 255, 255, 0.2)',
   onInkLine: 'rgba(255, 255, 255, 0.10)',
   // dark veils over a photo or the screen
   scrim: 'rgba(10, 10, 10, 0.45)',

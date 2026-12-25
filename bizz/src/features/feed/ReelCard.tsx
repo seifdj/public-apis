@@ -9,7 +9,7 @@ import { fr } from '@/i18n/fr';
 import { postLink } from '@/lib/links';
 import { isVideo, mediaCover, playbackIdOf } from '@/lib/media';
 import { colors, fonts, fontScale, gradients, radius, spacing } from '@/theme/theme';
-import { Avatar, formatPrice, PillButton, PressableScale, Text } from '@/ui';
+import { Avatar, formatPrice, PressableScale, Text } from '@/ui';
 import { Bookmark, Ellipsis, Heart, MessageCircle, Plus, Share2, Truck } from '@/ui/icons';
 
 export interface ReelCardProps {
@@ -126,14 +126,13 @@ export function ReelCard({ item, height, active, mine, onOpen, onOpenShop, onLik
             </View>
           ) : null}
         </View>
-        <PillButton
-          label={mine ? fr.feed.seeMine : fr.feed.reel.askShop}
-          variant="accent"
-          icon={mine ? undefined : <MessageCircle color={colors.textOnAccent} size={17} />}
-          onPress={onAsk}
-          style={styles.ask}
-          testID="reel-ask"
-        />
+        {/* the way to the seller: a thin glass with a hairline, so the photo shows through */}
+        <PressableScale accessibilityRole="button" accessibilityLabel={mine ? fr.feed.seeMine : fr.feed.reel.askShop} onPress={onAsk} pressedScale={0.96} style={styles.ask} testID="reel-ask">
+          {mine ? null : <MessageCircle color={colors.textOnPrimary} size={17} />}
+          <Text variant="button" style={styles.askText}>
+            {mine ? fr.feed.seeMine : fr.feed.reel.askShop}
+          </Text>
+        </PressableScale>
       </View>
     </View>
   );
@@ -158,9 +157,23 @@ const styles = StyleSheet.create({
   shopName: { fontFamily: fonts.bodyBold, color: colors.textOnPrimary },
   title: { marginTop: 4, color: colors.textOnPrimary },
   tags: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md },
-  price: { height: 34, paddingHorizontal: 13, borderRadius: radius.pill, backgroundColor: colors.highlight, justifyContent: 'center' },
-  priceText: { fontFamily: fonts.display, ...fontScale.s17, letterSpacing: -0.3, color: colors.text, fontVariant: ['tabular-nums'] },
+  // the price as a figure on the photo, not a coloured tile
+  price: { height: 34, justifyContent: 'center', marginRight: spacing.xs },
+  priceText: { fontFamily: fonts.display, ...fontScale.s19, letterSpacing: -0.3, color: colors.textOnPrimary, fontVariant: ['tabular-nums'] },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 34, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.onInkFill },
   tagText: { fontFamily: fonts.bodyBold, ...fontScale.s13, color: colors.textOnPrimary },
-  ask: { alignSelf: 'flex-start', marginTop: spacing.md },
+  ask: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    height: 44,
+    marginTop: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.onInkMuted,
+    backgroundColor: colors.onInkGlass,
+  },
+  askText: { color: colors.textOnPrimary },
 });

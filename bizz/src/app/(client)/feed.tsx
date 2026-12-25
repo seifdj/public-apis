@@ -18,7 +18,7 @@ import { useFeed, useSocialActions } from '@/features/social/hooks';
 import { fr } from '@/i18n/fr';
 import { placeKey, usePlaceStore } from '@/store/place';
 import { useUiStore } from '@/store/ui';
-import { colors, fonts, fontScale, radius, shadows, spacing } from '@/theme/theme';
+import { colors, fonts, fontScale, radius, spacing } from '@/theme/theme';
 import { IconButton, Text } from '@/ui';
 import { Bell, Compass, MapPin } from '@/ui/icons';
 
@@ -87,6 +87,11 @@ export default function HomeScreen() {
   const openShop = (slug: string) => router.push({ pathname: '/shop/[slug]', params: { slug } });
   const ask = (item: FeedItem) => (item.author_id === userId ? openPost(item.id) : void contact.open({ shopId: item.shop_id, postId: item.id, ask: true }));
   const zoneLabel = everywhere ? fr.feed.reel.everywhere : fr.place.chip(placeLabel, radiusKm);
+  // a publication fills the screen: the top line is written in white on it; over a white screen, in ink
+  // (the id of the last publication seen can outlive its list: it counts only while that publication is in the list shown)
+  const onPhoto = activeId !== null && items.some((i) => i.id === activeId);
+  const ink = onPhoto ? colors.textOnPrimary : colors.text;
+  const inkQuiet = onPhoto ? colors.onInkSecondary : colors.textSecondary;
   const widen: ReelNoticeAction = { label: fr.feed.reel.widen, onPress: () => setZoneOpen(true), testID: 'reel-widen' };
   const seeEverywhere: ReelNoticeAction = { label: fr.feed.reel.seeEverywhere, onPress: () => setEverywhere(true), testID: 'reel-everywhere' };
   const seeForYou: ReelNoticeAction = { label: fr.feed.seeForYou, onPress: () => setTab('for_you'), testID: 'reel-see-for-you' };
@@ -118,7 +123,7 @@ export default function HomeScreen() {
   return (
     <View style={styles.root} onLayout={(e) => setHeight(Math.round(e.nativeEvent.layout.height))}>
       {/* light over a photo, dark over a white screen (nothing to show, or the end of the list) */}
-      {focused ? <StatusBar style={activeId ? 'light' : 'dark'} /> : null}
+      {focused ? <StatusBar style={onPhoto ? 'light' : 'dark'} /> : null}
       {height > 0 ? (
         <FlatList
           // another list, another zone: start again from its first publication
@@ -160,43 +165,43 @@ export default function HomeScreen() {
         />
       ) : null}
 
-      {/* over the reel, on one line: the two lists, the zone, the notifications */}
+      {/* over the reel, on one line: the two lists, the zone, the notifications. Words and icons laid on the photo, without a tile
+          behind them, so nothing covers the publication; in ink over a white screen */}
       <View pointerEvents="box-none" style={[styles.top, { paddingTop: insets.top + 6 }]}>
         <View style={styles.bar} pointerEvents="box-none">
           <View style={styles.tabs} accessibilityRole="tablist" accessibilityLabel={fr.feed.tabsLabel}>
             {TABS.map((t) => (
-              <Pressable
-                key={t}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: tab === t }}
-                aria-selected={tab === t}
-                onPress={() => setTab(t)}
-                hitSlop={6}
-                style={[styles.tab, tab === t && styles.tabOn]}
-                testID={`feed-tab-${t}`}
-              >
-                <Text style={[styles.tabText, tab === t && styles.tabTextOn]}>{fr.feed.tabs[t]}</Text>
+              <Pressable key={t} accessibilityRole="tab" accessibilityState={{ selected: tab === t }} aria-selected={tab === t} onPress={() => setTab(t)} hitSlop={6} style={styles.tab} testID={`feed-tab-${t}`}>
+                <Text style={[styles.tabText, { color: tab === t ? ink : inkQuiet }, tab === t && styles.tabTextOn]}>{fr.feed.tabs[t]}</Text>
+                <View style={[styles.tabMark, tab === t && { backgroundColor: ink }]} />
               </Pressable>
             ))}
           </View>
           {/* where I look, beside the two lists and a little smaller; a long city gives way, the radius stays */}
           {tab === 'for_you' ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={fr.feed.reel.zone(zoneLabel)} onPress={() => setZoneOpen(true)} hitSlop={6} style={styles.zone} testID="reel-zone">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={fr.feed.reel.zone(zoneLabel)}
+              onPress={() => setZoneOpen(true)}
+              hitSlop={6}
+              style={[styles.zone, { backgroundColor: onPhoto ? colors.onInkFill : colors.soft }]}
+              testID="reel-zone"
+            >
               <View style={styles.zonePin}>
-                <MapPin color={colors.accentText} size={12} />
+                <MapPin color={onPhoto ? ink : colors.accentText} size={12} />
               </View>
-              <Text numberOfLines={1} style={[styles.zoneText, styles.zoneCity]}>
+              <Text numberOfLines={1} style={[styles.zoneText, styles.zoneCity, { color: ink }]}>
                 {everywhere ? fr.feed.reel.everywhere : placeLabel}
               </Text>
               {everywhere ? null : (
-                <Text numberOfLines={1} style={[styles.zoneText, styles.zoneRadius]}>
+                <Text numberOfLines={1} style={[styles.zoneText, styles.zoneRadius, { color: inkQuiet }]}>
                   {fr.place.km(radiusKm)}
                 </Text>
               )}
             </Pressable>
           ) : null}
           <View style={styles.actions}>
-            <IconButton size={40} label={fr.feed.notifications(unread)} icon={<Bell color={colors.text} size={19} />} onPress={() => router.push('/notifications')} testID="home-notifications" />
+            <IconButton size={36} variant="plain" label={fr.feed.notifications(unread)} icon={<Bell color={ink} size={22} />} onPress={() => router.push('/notifications')} testID="home-notifications" />
             {unread > 0 ? <View pointerEvents="none" style={styles.unread} /> : null}
           </View>
         </View>
@@ -212,33 +217,23 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   top: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: spacing.screen },
-  // tight on purpose: three things share the width of a phone, and the city should read whole
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  // the two lists in one white pill; the open one in ink, like a main button
-  tabs: { flexDirection: 'row', padding: 3, borderRadius: radius.pill, backgroundColor: colors.glassOpaque, ...shadows.button },
-  tab: { height: 38, paddingHorizontal: spacing.sm, borderRadius: radius.pill, justifyContent: 'center' },
-  tabOn: { backgroundColor: colors.primary },
-  tabText: { fontFamily: fonts.bodySemibold, ...fontScale.s13, color: colors.text },
-  tabTextOn: { fontFamily: fonts.bodyBold, color: colors.textOnPrimary },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  // the two lists as words; the open one is bolder and underlined
+  tabs: { flexDirection: 'row', gap: 10 },
+  tab: { height: 40, alignItems: 'center', justifyContent: 'center' },
+  tabText: { fontFamily: fonts.bodySemibold, ...fontScale.s15 },
+  tabTextOn: { fontFamily: fonts.bodyBold },
+  tabMark: { width: 18, height: 2, borderRadius: 1, marginTop: 3 },
   // pushed to the right edge, whatever stands before it
-  actions: { marginLeft: 'auto' },
-  unread: { position: 'absolute', top: 2, right: 2, width: 11, height: 11, borderRadius: 6, backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.glassOpaque },
-  // where I look: a white pill on the photo, the way into the zone sheet
-  zone: {
-    flexShrink: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    height: 36,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radius.pill,
-    backgroundColor: colors.glassOpaque,
-    ...shadows.button,
-  },
+  // (the bell has no tile: its drawing, not its box, lines up with the margin)
+  actions: { marginLeft: 'auto', marginRight: -6 },
+  unread: { position: 'absolute', top: 5, right: 6, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.accent },
+  // where I look: a thin glass on the photo, the way into the zone sheet
+  zone: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, height: 32, paddingHorizontal: spacing.sm, borderRadius: radius.pill },
   zonePin: { flexShrink: 0 },
-  zoneText: { fontFamily: fonts.bodyBold, ...fontScale.s12, color: colors.text },
+  zoneText: { fontFamily: fonts.bodyBold, ...fontScale.s12 },
   // a long city is cut; the radius beside it never is
   zoneCity: { flexShrink: 1 },
-  zoneRadius: { flexShrink: 0, fontFamily: fonts.bodySemibold, color: colors.textSecondary },
+  zoneRadius: { flexShrink: 0, fontFamily: fonts.bodySemibold },
   announcement: { marginTop: spacing.md },
 });
