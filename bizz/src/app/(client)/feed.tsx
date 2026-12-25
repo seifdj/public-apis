@@ -1,79 +1,61 @@
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnnouncementBanner } from '@/features/announcements/AnnouncementBanner';
 import { useUserId } from '@/features/auth/AuthProvider';
-import { DropsRow } from '@/features/feed/DropsRow';
-import { PostFeedCard } from '@/features/feed/PostFeedCard';
-import { PostGridCard } from '@/features/feed/PostGridCard';
-import { ViewSwitch } from '@/features/feed/ViewToggle';
-import type { FeaturedShop } from '@/features/home/api';
-import { CategoryShortcuts } from '@/features/home/CategoryShortcuts';
-import { FeaturedShops } from '@/features/home/FeaturedShops';
-import { useHomeFeatured } from '@/features/home/hooks';
+import { ReelCard } from '@/features/feed/ReelCard';
+import { ReelNotice, type ReelNoticeAction } from '@/features/feed/ReelNotice';
 import { useContactSeller } from '@/features/messages/useContactSeller';
 import { useNotifications } from '@/features/notifications/hooks';
-import { useCategories } from '@/features/posts/hooks';
-import { useShopRatings } from '@/features/reviews/hooks';
-import { useCategoryCounts } from '@/features/search/hooks';
-import { PlaceChip } from '@/features/search/PlaceChip';
+import { PlaceSheet } from '@/features/search/PlaceSheet';
+import { usePlaceLabel } from '@/features/search/usePlaceLabel';
 import { type FeedItem, type FeedTab, recordViews } from '@/features/social/api';
 import { ContentMenu } from '@/features/social/ContentMenu';
-import { useDrops, useFeed, useSocialActions } from '@/features/social/hooks';
+import { useFeed, useSocialActions } from '@/features/social/hooks';
 import { fr } from '@/i18n/fr';
-import { requestPosition } from '@/lib/geo';
-import type { Category } from '@/lib/database.types';
-import { usePlaceStore } from '@/store/place';
-import { useSearchStore } from '@/store/search';
+import { placeKey, usePlaceStore } from '@/store/place';
 import { useUiStore } from '@/store/ui';
-import { colors, fontScale, spacing } from '@/theme/theme';
-import { EmptyState, IconButton, Text, Wordmark } from '@/ui';
-import { Bell, Bookmark, Compass } from '@/ui/icons';
+import { colors, fonts, fontScale, radius, spacing } from '@/theme/theme';
+import { IconButton, Text } from '@/ui';
+import { Bell, Bookmark, ChevronDown, Compass, MapPin } from '@/ui/icons';
 
-const TABS: FeedTab[] = ['for_you', 'following', 'nearby'];
-/** How many category shortcuts the home shows before « Tout voir ». */
-const SHORTCUTS = 8;
-const EMPTY = { for_you: fr.feed.emptyForYou, following: fr.feed.emptyFollowing, nearby: fr.feed.emptyNearby } as const;
+/** The two lists of the home. « Pour toi » is cut to my zone unless I chose everywhere. */
+type HomeTab = 'for_you' | 'following';
+const TABS: HomeTab[] = ['for_you', 'following'];
 
 /**
- * 4. Accueil en rubriques (maquette I, 2026-12-06) : les drops du jour, les boutiques « À la une »
- * (les plus actives de la semaine autour de moi), les catégories les plus fournies autour de moi,
- * puis trois onglets (Pour toi, Abonnements, Près de moi) et les publications. Deux vues au choix,
- * gardées d'une ouverture à l'autre : une grille à deux colonnes, ou un fil où les publications se
- * suivent, photo en grand et actions dessous.
+ * 4. Accueil en réels (maquette A, 2026-12-25) : une publication occupe tout l'écran, on passe à la
+ * suivante en glissant vers le haut. En haut, « Pour toi » et « Abonnements », les favoris et les
+ * notifications, puis la zone (« Lyon · 30 km ») : on ne voit que les boutiques de cette zone, ou de
+ * partout si on le choisit. Au bout de la liste, un écran propose d'élargir la zone plutôt que de laisser
+ * un fil vide. Les boutiques du moment sont dans l'onglet Top.
  */
 export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [tab, setTab] = useState<FeedTab>('for_you');
+  const focused = useIsFocused();
+  const userId = useUserId();
+  const [tab, setTab] = useState<HomeTab>('for_you');
   const [menu, setMenu] = useState<FeedItem | null>(null);
-  // the publication on screen in the feed view: its video plays
+  const [zoneOpen, setZoneOpen] = useState(false);
+  // the publication on screen: its video plays
   const [activeId, setActiveId] = useState<string | null>(null);
-  const view = useUiStore((s) => s.homeView);
-  const setView = useUiStore((s) => s.setHomeView);
-  const feed = useFeed(tab);
-  const drops = useDrops().data ?? [];
-  const featured = useHomeFeatured();
-  // what I just tapped on a featured card, shown at once without reading the list again
-  const [followed, setFollowed] = useState<Record<string, boolean>>({});
-  const categories = useCategories().data;
-  const counts = useCategoryCounts(null).data;
-  // the categories with the most posts around the place, the fullest first
-  const shortcuts = useMemo(() => {
-    if (!categories || !counts) return [];
-    return categories
-      .filter((c) => (counts.get(c.id) ?? 0) > 0)
-      .sort((a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0) || a.sort_order - b.sort_order)
-      .slice(0, SHORTCUTS);
-  }, [categories, counts]);
+  // one reel is as tall as the screen above the tab bar; known once the screen is laid out
+  const [height, setHeight] = useState(0);
+  const everywhere = useUiStore((s) => s.feedEverywhere);
+  const setEverywhere = useUiStore((s) => s.setFeedEverywhere);
+  const place = usePlaceStore((s) => s.place);
+  const radiusKm = usePlaceStore((s) => s.radiusKm);
+  const { label: placeLabel } = usePlaceLabel();
+  const feedTab: FeedTab = tab === 'following' ? 'following' : everywhere ? 'for_you' : 'zone';
+  const feed = useFeed(feedTab);
+  const items = useMemo(() => feed.data?.pages.flatMap((p) => p.items) ?? [], [feed.data]);
   const unread = (useNotifications().data ?? []).filter((n) => !n.read_at).length;
   const { like, save, follow } = useSocialActions();
-  const userId = useUserId();
   const contact = useContactSeller();
-  const items = useMemo(() => feed.data?.pages.flatMap((p) => p.items) ?? [], [feed.data]);
-  const ratings = useShopRatings(items.map((i) => i.shop_id)).data ?? {};
   const listRef = useRef<FlatList<FeedItem>>(null);
 
   // Views: collected while scrolling, sent in small batches.
@@ -101,126 +83,68 @@ export default function HomeScreen() {
     }
   }, []);
 
-  const changeTab = (next: FeedTab) => {
-    setTab(next);
-    listRef.current?.scrollToOffset({ offset: 0, animated: false });
-    // First visit of "Près de moi": ask for the position once. Refused = the profile city is used.
-    const { place, gpsAsked, markGpsAsked, setPlace } = usePlaceStore.getState();
-    if (next === 'nearby' && place.mode === 'profile' && !gpsAsked) {
-      markGpsAsked();
-      void requestPosition().then((coords) => coords && setPlace({ mode: 'gps', coords }));
-    }
-  };
-
   const openPost = (id: string) => router.push({ pathname: '/post/[id]', params: { id } });
   const openShop = (slug: string) => router.push({ pathname: '/shop/[slug]', params: { slug } });
-  const followShop = (shop: FeaturedShop, following: boolean) => {
-    setFollowed((f) => ({ ...f, [shop.id]: following }));
-    follow.mutate({ shopId: shop.id, following });
-  };
-  const openCategory = (category: Category) => {
-    useSearchStore.getState().start({ categoryId: category.id, nearbyOnly: true });
-    router.push('/search-results');
-  };
   const ask = (item: FeedItem) => (item.author_id === userId ? openPost(item.id) : void contact.open({ shopId: item.shop_id, postId: item.id, ask: true }));
+  const zoneLabel = everywhere ? fr.feed.reel.everywhere : fr.place.chip(placeLabel, radiusKm);
+  const widen: ReelNoticeAction = { label: fr.feed.reel.widen, onPress: () => setZoneOpen(true), testID: 'reel-widen' };
+  const seeEverywhere: ReelNoticeAction = { label: fr.feed.reel.seeEverywhere, onPress: () => setEverywhere(true), testID: 'reel-everywhere' };
+  const seeForYou: ReelNoticeAction = { label: fr.feed.seeForYou, onPress: () => setTab('for_you'), testID: 'reel-see-for-you' };
+  const compass = <Compass color={colors.textOnPrimary} size={28} />;
 
-  const header = (
-    <View>
-      <View style={styles.top}>
-        <Wordmark size={26} />
-        {/* where I am looking sits with the logo: it sets everything below, the shops, the categories and the feed */}
-        <View style={styles.place}>
-          <PlaceChip />
-        </View>
-        <View style={styles.topActions}>
-          <IconButton variant="plain" size={44} label={fr.feed.favorites} icon={<Bookmark color={colors.text} size={24} />} onPress={() => router.push('/favorites')} testID="home-favorites" />
-          <View>
-            <IconButton variant="plain" size={44} label={fr.feed.notifications(unread)} icon={<Bell color={colors.text} size={24} />} onPress={() => router.push('/notifications')} testID="home-notifications" />
-            {unread > 0 ? <View pointerEvents="none" style={styles.unread} /> : null}
-          </View>
-        </View>
-      </View>
-
-      <AnnouncementBanner style={styles.announcement} />
-
-      <DropsRow drops={drops} onOpen={(drop) => (drop.latest_post_id ? openPost(drop.latest_post_id) : openShop(drop.slug))} />
-
-      <FeaturedShops shops={featured.data ?? []} loading={featured.isPending} followed={followed} onOpen={(shop) => openShop(shop.slug)} onFollow={followShop} onSeeTop={() => router.push('/(client)/top')} />
-
-      <CategoryShortcuts categories={shortcuts} onPick={openCategory} onSeeAll={() => router.push('/(client)/search')} />
-
-      <View style={styles.tabsRow}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs} style={styles.tabsScroll} accessibilityRole="tablist">
-          {TABS.map((t) => (
-            <Pressable
-              key={t}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: tab === t }}
-              aria-selected={tab === t}
-              onPress={() => changeTab(t)}
-              hitSlop={4}
-              style={[styles.tab, tab === t && styles.tabOn]}
-              testID={`feed-tab-${t}`}
-            >
-              <Text variant={tab === t ? 'h3' : 'title'} tone={tab === t ? 'default' : 'muted'} style={styles.tabText}>
-                {fr.feed.tabs[t]}
-              </Text>
-              <View style={[styles.tabBar, tab === t && styles.tabBarOn]} />
-            </Pressable>
-          ))}
-        </ScrollView>
-        <ViewSwitch view={view} onChange={setView} />
-      </View>
-    </View>
-  );
-
+  // nothing to show: why, and what to do about it
   const empty = feed.isPending ? (
-    <ActivityIndicator color={colors.primary} style={styles.loader} />
+    <ReelNotice height={height} loading testID="reel-loading" />
+  ) : feed.isError ? (
+    <ReelNotice height={height} icon={compass} title={fr.errors.network} actions={[{ label: fr.common.retry, onPress: () => void feed.refetch(), testID: 'reel-retry' }]} testID="reel-empty" />
+  ) : tab === 'following' ? (
+    <ReelNotice height={height} icon={compass} title={fr.feed.emptyFollowing.title} body={fr.feed.emptyFollowing.body} actions={[seeForYou]} testID="reel-empty" />
+  ) : everywhere ? (
+    <ReelNotice height={height} icon={compass} title={fr.feed.emptyForYou.title} body={fr.feed.emptyForYou.body} testID="reel-empty" />
   ) : (
-    <View style={styles.empty}>
-      <EmptyState
-        icon={<Compass color={colors.primary} size={28} />}
-        title={feed.isError ? fr.errors.network : EMPTY[tab].title}
-        description={feed.isError ? undefined : EMPTY[tab].body}
-        actionLabel={feed.isError ? fr.common.retry : tab !== 'for_you' ? fr.feed.seeForYou : undefined}
-        onAction={feed.isError ? () => void feed.refetch() : tab !== 'for_you' ? () => changeTab('for_you') : undefined}
-      />
-    </View>
+    <ReelNotice height={height} icon={compass} title={fr.feed.reel.emptyZoneTitle} body={fr.feed.reel.emptyZoneBody} actions={[widen, seeEverywhere]} testID="reel-empty" />
   );
+  // the last screen of a list that has no more: a zone that is too small says so and offers a wider one
+  const backToTop: ReelNoticeAction = { label: fr.feed.reel.backToTop, onPress: () => listRef.current?.scrollToOffset({ offset: 0, animated: true }), testID: 'reel-back-to-top' };
+  const end =
+    items.length === 0 || feed.hasNextPage ? undefined : tab === 'following' ? (
+      <ReelNotice height={height} icon={compass} title={fr.feed.reel.endTitle} body={fr.feed.reel.endFollowing} actions={[seeForYou, backToTop]} testID="reel-end" />
+    ) : everywhere ? (
+      <ReelNotice height={height} icon={compass} title={fr.feed.reel.endTitle} body={fr.feed.reel.endEverywhere} actions={[backToTop]} testID="reel-end" />
+    ) : (
+      <ReelNotice height={height} icon={compass} title={fr.feed.reel.endTitle} body={fr.feed.reel.endZone(zoneLabel)} actions={[widen, seeEverywhere]} testID="reel-end" />
+    );
 
-  const grid = view === 'grid';
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
-      <FlatList
-        // a list cannot change its number of columns once mounted: one list per view
-        key={view}
-        ref={listRef}
-        data={items}
-        keyExtractor={(item) => item.id}
-        numColumns={grid ? 2 : 1}
-        columnWrapperStyle={grid ? styles.row : undefined}
-        ListHeaderComponent={header}
-        ListEmptyComponent={empty}
-        ListFooterComponent={feed.isFetchingNextPage ? <ActivityIndicator color={colors.primary} style={styles.more} /> : undefined}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-        onEndReached={() => feed.hasNextPage && !feed.isFetchingNextPage && void feed.fetchNextPage()}
-        onEndReachedThreshold={1.5}
-        onRefresh={() => {
-          void feed.refetch();
-          void featured.refetch();
-        }}
-        refreshing={feed.isRefetching && !feed.isFetchingNextPage}
-        onViewableItemsChanged={onViewable}
-        viewabilityConfig={{ itemVisiblePercentThreshold: 60, minimumViewTime: 500 }}
-        renderItem={({ item }) =>
-          grid ? (
-            <PostGridCard item={item} rating={ratings[item.shop_id]} onOpen={() => openPost(item.id)} />
-          ) : (
-            <PostFeedCard
+    <View style={styles.root} onLayout={(e) => setHeight(Math.round(e.nativeEvent.layout.height))}>
+      {focused ? <StatusBar style="light" /> : null}
+      {height > 0 ? (
+        <FlatList
+          // another list, another zone: start again from its first publication
+          key={`${feedTab}:${placeKey(place)}:${feedTab === 'zone' ? radiusKm : 0}`}
+          ref={listRef}
+          data={items}
+          keyExtractor={(item) => item.id}
+          pagingEnabled
+          decelerationRate="fast"
+          showsVerticalScrollIndicator={false}
+          getItemLayout={(_, index) => ({ length: height, offset: height * index, index })}
+          initialNumToRender={1}
+          maxToRenderPerBatch={2}
+          windowSize={3}
+          ListEmptyComponent={empty}
+          ListFooterComponent={end}
+          onEndReached={() => feed.hasNextPage && !feed.isFetchingNextPage && void feed.fetchNextPage()}
+          onEndReachedThreshold={2}
+          onRefresh={() => void feed.refetch()}
+          refreshing={feed.isRefetching && !feed.isFetchingNextPage}
+          onViewableItemsChanged={onViewable}
+          viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
+          renderItem={({ item }) => (
+            <ReelCard
               item={item}
-              rating={ratings[item.shop_id]}
-              active={activeId === item.id && menu === null}
+              height={height}
+              active={focused && activeId === item.id && menu === null && !zoneOpen}
               mine={item.author_id === userId}
               onOpen={() => openPost(item.id)}
               onOpenShop={() => openShop(item.shop_slug)}
@@ -230,34 +154,77 @@ export default function HomeScreen() {
               onMore={() => setMenu(item)}
               onAsk={() => ask(item)}
             />
-          )
-        }
-      />
+          )}
+          testID="reel-list"
+        />
+      ) : null}
+
+      {/* over the reel: the two lists, favourites and notifications, then the zone */}
+      <View pointerEvents="box-none" style={[styles.top, { paddingTop: insets.top + 6 }]}>
+        <View style={styles.bar} pointerEvents="box-none">
+          <View style={styles.tabs} accessibilityRole="tablist" accessibilityLabel={fr.feed.tabsLabel}>
+            {TABS.map((t) => (
+              <Pressable key={t} accessibilityRole="tab" accessibilityState={{ selected: tab === t }} aria-selected={tab === t} onPress={() => setTab(t)} hitSlop={6} style={styles.tab} testID={`feed-tab-${t}`}>
+                <Text style={[styles.tabText, tab === t && styles.tabTextOn]}>{fr.feed.tabs[t]}</Text>
+                <View style={[styles.tabLine, tab === t && styles.tabLineOn]} />
+              </Pressable>
+            ))}
+          </View>
+          <View style={styles.actions}>
+            <IconButton size={40} label={fr.feed.favorites} icon={<Bookmark color={colors.text} size={19} />} onPress={() => router.push('/favorites')} testID="home-favorites" />
+            <View>
+              <IconButton size={40} label={fr.feed.notifications(unread)} icon={<Bell color={colors.text} size={19} />} onPress={() => router.push('/notifications')} testID="home-notifications" />
+              {unread > 0 ? <View pointerEvents="none" style={styles.unread} /> : null}
+            </View>
+          </View>
+        </View>
+        {tab === 'for_you' ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={fr.feed.reel.zone(zoneLabel)} onPress={() => setZoneOpen(true)} style={styles.zone} testID="reel-zone">
+            <MapPin color={colors.textOnPrimary} size={16} />
+            <Text numberOfLines={1} style={styles.zoneText}>
+              {zoneLabel}
+            </Text>
+            <ChevronDown color={colors.textOnPrimary} size={15} strokeWidth={2.6} />
+          </Pressable>
+        ) : null}
+        <AnnouncementBanner style={styles.announcement} />
+      </View>
+
+      <PlaceSheet visible={zoneOpen} onClose={() => setZoneOpen(false)} everywhere={{ value: everywhere, onChange: setEverywhere }} />
       {menu ? <ContentMenu visible onClose={() => setMenu(null)} target={{ type: 'post', id: menu.id }} seller={{ userId: menu.author_id, name: menu.shop_name }} /> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.background },
-  content: { paddingBottom: spacing.xxl },
-  announcement: { marginHorizontal: spacing.screen, marginBottom: spacing.md },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: spacing.screen, paddingRight: 6, height: 52 },
-  topActions: { flexDirection: 'row', alignItems: 'center' },
-  place: { flex: 1, flexDirection: 'row', paddingLeft: spacing.md },
-  unread: { position: 'absolute', top: 9, right: 10, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.background },
-  // big words, the open one in bold ink over a short orange bar
-  tabsRow: { flexDirection: 'row', alignItems: 'center', paddingRight: spacing.screen, marginBottom: spacing.sm },
-  tabsScroll: { flex: 1 },
-  tabs: { flexDirection: 'row', gap: 18, paddingLeft: spacing.screen, paddingRight: spacing.md },
-  tab: { height: 46, justifyContent: 'center', alignItems: 'center' },
-  tabOn: {},
-  tabText: { ...fontScale.s17 },
-  tabBar: { position: 'absolute', bottom: 4, width: 18, height: 4, borderRadius: 2, backgroundColor: 'transparent' },
-  tabBarOn: { backgroundColor: colors.accent },
-  // grid view: two tiles per row, the same gutter as the page
-  row: { gap: 12, paddingHorizontal: spacing.screen, marginBottom: spacing.xl },
-  loader: { marginTop: 80 },
-  more: { marginVertical: spacing.lg },
-  empty: { paddingTop: spacing.xxxl, paddingHorizontal: spacing.screen },
+  root: { flex: 1, backgroundColor: colors.primary },
+  top: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: spacing.screen },
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  tabs: { flexDirection: 'row', gap: 18 },
+  tab: { height: 44, justifyContent: 'center' },
+  // white words on the photo; the open list in bold over a white line
+  tabText: { fontFamily: fonts.bodySemibold, ...fontScale.s16, color: colors.onInkStrong },
+  tabTextOn: { fontFamily: fonts.display, color: colors.textOnPrimary },
+  tabLine: { position: 'absolute', left: 0, right: 0, bottom: 4, height: 2.5, borderRadius: 2, backgroundColor: 'transparent' },
+  tabLineOn: { backgroundColor: colors.textOnPrimary },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  unread: { position: 'absolute', top: 2, right: 2, width: 11, height: 11, borderRadius: 6, backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.glassOpaque },
+  // where I look: a dark pill on the photo, the way into the zone sheet
+  zone: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 44,
+    maxWidth: '100%',
+    marginTop: spacing.sm,
+    paddingLeft: 12,
+    paddingRight: 14,
+    borderRadius: radius.pill,
+    backgroundColor: colors.scrimStrong,
+    borderWidth: 1,
+    borderColor: colors.onInkFill,
+  },
+  zoneText: { fontFamily: fonts.bodyBold, ...fontScale.s15, color: colors.textOnPrimary, flexShrink: 1 },
+  announcement: { marginTop: spacing.md },
 });

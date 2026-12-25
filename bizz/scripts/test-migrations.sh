@@ -732,6 +732,12 @@ do $$ declare r record; n int; first_ids uuid[]; second_ids uuid[]; begin
   assert (select count(*) from public.feed('nearby', 30)) = 2, 'nearby = around my city';
   assert (select count(*) from public.feed('nearby', 30, null, null, 48.8566, 2.3522, 10)) = 3, 'nearby with an explicit position (Paris)';
   assert (select count(*) from public.feed('nearby', 30, null, null, 43.2965, 5.3698, 10)) = 0, 'nothing around Marseille';
+  -- 0068: the home asks « zone »: the publications of the zone only, ranked like « Pour toi »
+  assert (select count(*) from public.feed('zone', 30)) = 2, 'zone = around my city';
+  assert (select count(*) from public.feed('zone', 30, null, null, 48.8566, 2.3522, 10)) = 3, 'zone with an explicit position (Paris)';
+  assert (select count(*) from public.feed('zone', 30, null, null, 43.2965, 5.3698, 10)) = 0, 'nothing in the zone around Marseille';
+  assert (select array_agg(f.id) from public.feed('zone', 30) f) = (select array_agg(g.id) from public.feed('for_you', 30) g where g.id in (select z.id from public.feed('zone', 30) z)), 'the zone keeps the order of « Pour toi »';
+  assert (select count(*) from public.feed('zone', 30) f where f.id not in (select n.id from public.feed('nearby', 30) n)) = 0, 'the zone holds what « nearby » holds';
 
   -- drops
   select * into r from public.drops_today();

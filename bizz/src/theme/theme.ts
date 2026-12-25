@@ -309,12 +309,14 @@ export const gradients = {
   photoFade: ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.26)'],
   /** Fade at the top of a full-width photo, under the round buttons drawn over it. */
   photoTop: ['rgba(0, 0, 0, 0.30)', 'rgba(0, 0, 0, 0)'],
+  /** Reel: under the tabs and the zone at the top of the photo. */
+  reelTop: ['rgba(0, 0, 0, 0.62)', 'rgba(0, 0, 0, 0)'],
+  /** Reel: under the shop, the title, the price and the button at the bottom of the photo. */
+  reelBottom: ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.5)', 'rgba(0, 0, 0, 0.88)'],
+  /** Reel: along the right edge, under the counters of the actions. */
+  reelSide: ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.42)'],
   /** Under the tagline written over a cover photo. */
   coverTagline: ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.55)'],
-  /** Home, « À la une »: under the shop name written over the pictures of the card. */
-  featured: ['rgba(17, 17, 17, 0)', 'rgba(17, 17, 17, 0.58)', 'rgba(17, 17, 17, 0.92)'],
-  /** Home, « Drops du jour »: the ring around a shop that published today. */
-  dropRing: ['#FF5A1F', '#D7FF3E'],
   /** Story image: dark at the top for the logo, darker at the bottom for the text. */
   story: ['rgba(0, 0, 0, 0.5)', 'rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.55)', 'rgba(0, 0, 0, 0.92)'],
 } as const;

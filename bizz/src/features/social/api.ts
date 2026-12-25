@@ -4,7 +4,8 @@ import type { DeliveryReach } from '@/lib/delivery';
 import { supabase } from '@/lib/supabase';
 import { type Place, placeParams } from '@/store/place';
 
-export type FeedTab = 'for_you' | 'following' | 'nearby';
+/** `zone`: the publications of « Pour toi », only those of the chosen zone (0068). `for_you`: the same, everywhere. */
+export type FeedTab = 'for_you' | 'following' | 'nearby' | 'zone';
 type FeedRow = Database['public']['Functions']['feed']['Returns'][number];
 export interface FeedMedia {
   kind: 'image' | 'video';
@@ -40,14 +41,6 @@ export async function fetchFeedPage(tab: FeedTab, cursor: FeedCursor | null, pla
   const items = (data ?? []).map(toFeedItem);
   const last = items[items.length - 1];
   return { items, next: items.length === FEED_PAGE_SIZE && last ? { ts: last.rank_ts, id: last.id } : null };
-}
-
-export type Drop = Database['public']['Functions']['drops_today']['Returns'][number];
-
-export async function fetchDrops(): Promise<Drop[]> {
-  const { data, error } = await supabase.rpc('drops_today');
-  if (error) throw error;
-  return data ?? [];
 }
 
 // ---- likes / saves / follows: plain rows, guarded by RLS, counters kept by triggers ----

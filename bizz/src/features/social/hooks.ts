@@ -7,7 +7,6 @@ import {
   type FeedItem,
   type FeedTab,
   fetchBlockedUsers,
-  fetchDrops,
   fetchFeedPage,
   fetchFollowedShops,
   fetchIsFollowing,
@@ -25,7 +24,6 @@ type FeedData = InfiniteData<FeedPage, FeedCursor | null>;
 
 export const socialKeys = {
   feed: (tab: FeedTab) => ['feed', tab] as const,
-  drops: ['drops'] as const,
   postFlags: (postId: string) => ['post-flags', postId] as const,
   following: (shopId: string) => ['is-following', shopId] as const,
   saved: ['saved-posts'] as const,
@@ -38,19 +36,14 @@ export function useFeed(tab: FeedTab) {
   const place = usePlaceStore((s) => s.place);
   const radiusKm = usePlaceStore((s) => s.radiusKm);
   return useInfiniteQuery({
-    // "Près de moi" depends on the radius; the distance shown on every tab depends on the place
-    queryKey: [...socialKeys.feed(tab), placeKey(place), tab === 'nearby' ? radiusKm : 0],
+    // the zone depends on the radius; the distance shown on every tab depends on the place
+    queryKey: [...socialKeys.feed(tab), placeKey(place), tab === 'nearby' || tab === 'zone' ? radiusKm : 0],
     queryFn: ({ pageParam }) => fetchFeedPage(tab, pageParam, place, radiusKm),
     initialPageParam: null as FeedCursor | null,
     getNextPageParam: (last) => last.next,
     enabled: !!userId,
     staleTime: 60_000,
   });
-}
-
-export function useDrops() {
-  const userId = useUserId();
-  return useQuery({ queryKey: socialKeys.drops, queryFn: fetchDrops, enabled: !!userId, staleTime: 60_000 });
 }
 
 export function usePostFlags(postId: string | undefined) {
@@ -150,7 +143,6 @@ export function useSocialActions() {
     },
     onSettled: () => {
       void client.invalidateQueries({ queryKey: socialKeys.feed('following') });
-      void client.invalidateQueries({ queryKey: socialKeys.drops });
       void client.invalidateQueries({ queryKey: socialKeys.followedShops });
       void client.invalidateQueries({ queryKey: ['shop'] }); // followers_count on shop pages
     },
@@ -162,8 +154,7 @@ export function useSocialActions() {
 /** Blocking hides someone everywhere: every list that may contain them is refetched. */
 export function useBlockActions() {
   const client = useQueryClient();
-  const refresh = () =>
-    Promise.all([['feed'], socialKeys.drops, socialKeys.saved, socialKeys.followedShops, socialKeys.blocked, ['shop'], ['shop-posts'], ['is-following']].map((queryKey) => client.invalidateQueries({ queryKey })));
+  const refresh = () => Promise.all([['feed'], socialKeys.saved, socialKeys.followedShops, socialKeys.blocked, ['shop'], ['shop-posts'], ['is-following']].map((queryKey) => client.invalidateQueries({ queryKey })));
   const block = useMutation({ mutationFn: blockUser, onSuccess: refresh });
   const unblock = useMutation({ mutationFn: unblockUser, onSuccess: refresh });
   return { block, unblock };

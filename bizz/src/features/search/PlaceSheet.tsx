@@ -11,7 +11,14 @@ import { colors, spacing } from '@/theme/theme';
 import { Chip, ListRow, PillButton, Sheet, Text } from '@/ui';
 
 /** Sheet to choose where "near me" is: my GPS position, my profile city or another city, and the radius. */
-export function PlaceSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+export interface PlaceSheetProps {
+  visible: boolean;
+  onClose: () => void;
+  /** The home: one more choice after the radii, « Partout », with no limit of zone. */
+  everywhere?: { value: boolean; onChange: (everywhere: boolean) => void };
+}
+
+export function PlaceSheet({ visible, onClose, everywhere }: PlaceSheetProps) {
   const { place, radiusKm, setPlace, setRadiusKm, markGpsAsked } = usePlaceStore();
   const { profileCityName } = usePlaceLabel();
   const [locating, setLocating] = useState(false);
@@ -57,8 +64,18 @@ export function PlaceSheet({ visible, onClose }: { visible: boolean; onClose: ()
       </Text>
       <View style={styles.chips}>
         {RADIUS_CHOICES.map((km) => (
-          <Chip key={km} label={fr.place.km(km)} selected={radiusKm === km} onPress={() => setRadiusKm(km)} testID={`radius-${km}`} />
+          <Chip
+            key={km}
+            label={fr.place.km(km)}
+            selected={radiusKm === km && !everywhere?.value}
+            onPress={() => {
+              setRadiusKm(km);
+              everywhere?.onChange(false);
+            }}
+            testID={`radius-${km}`}
+          />
         ))}
+        {everywhere ? <Chip label={fr.place.everywhere} selected={everywhere.value} onPress={() => everywhere.onChange(true)} testID="radius-everywhere" /> : null}
       </View>
       <PillButton label={fr.place.done} size="lg" fullWidth onPress={onClose} style={styles.block} testID="place-done" />
     </Sheet>
