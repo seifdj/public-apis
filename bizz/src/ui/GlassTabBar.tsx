@@ -34,6 +34,9 @@ export interface GlassTabBarProps extends BottomTabBarProps {
 }
 
 const DARK = colors.primary;
+/** How much of the bottom safe area the labels may use; the home indicator keeps the rest. */
+const HOME_INDICATOR_SHARE = 14;
+const BOTTOM_MARGIN = 4;
 
 /** The icon of a tab gives a small bounce when its tab becomes the open one. */
 function Pop({ active, children }: PropsWithChildren<{ active: boolean }>) {
@@ -63,6 +66,11 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, icons,
   const dark = !!darkRoutes?.includes(state.routes[state.index]?.name ?? '');
   const on = dark ? colors.textOnPrimary : colors.text;
   const off = dark ? colors.onInkSecondary : colors.textSecondary;
+
+  // On a phone with a home indicator the system reserves a tall band at the bottom (34 points on an iPhone). The
+  // indicator only fills the lowest part of it: the labels may come down into the rest, so the bar is not
+  // lifted by the whole band. Without an indicator, a small margin under the labels.
+  const bottomPad = Math.max(insets.bottom - HOME_INDICATOR_SHARE, BOTTOM_MARGIN);
 
   const onCenter = () => {
     if (!centerRoute) return centerAction?.onPress?.();
@@ -97,7 +105,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, icons,
         style={styles.tab}
       >
         <View style={[styles.iconWrap, focused && (dark ? styles.iconOnDark : styles.iconOn)]}>
-          <Pop active={focused}>{Icon ? <Icon color={color} size={24} strokeWidth={focused ? 2.2 : 2} active={focused} /> : null}</Pop>
+          <Pop active={focused}>{Icon ? <Icon color={color} size={22} strokeWidth={focused ? 2.2 : 2} active={focused} /> : null}</Pop>
           {badge ? (
             <View style={styles.badge} accessibilityLabel={`${badge}`}>
               <Text variant="label" style={styles.badgeText}>
@@ -114,7 +122,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, icons,
   };
 
   return (
-    <View style={[styles.bar, dark ? styles.barDark : styles.barLight, { paddingBottom: insets.bottom }]}>
+    <View style={[styles.bar, dark ? styles.barDark : styles.barLight, { paddingBottom: bottomPad }]} testID="tab-bar">
       {!dark && glassMode === 'blur' ? <BlurView intensity={blur.intensity} tint={blur.tint} blurMethod={Platform.OS === 'android' ? 'dimezisBlurViewSdk31Plus' : undefined} style={StyleSheet.absoluteFill} /> : null}
       <View style={styles.row}>
         {routes.slice(0, centerAction ? mid : routes.length).map(renderTab)}
@@ -131,7 +139,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, icons,
               onPress={onCenter}
               style={[styles.plus, !dark && shadows.glow, centerActive && (dark ? styles.plusOnDark : styles.plusOn)]}
             >
-              {centerAction.icon ? <centerAction.icon color={colors.textOnAccent} size={22} strokeWidth={2.2} /> : <NavPlus color={colors.textOnAccent} size={22} strokeWidth={2.4} />}
+              {centerAction.icon ? <centerAction.icon color={colors.textOnAccent} size={20} strokeWidth={2.2} /> : <NavPlus color={colors.textOnAccent} size={20} strokeWidth={2.4} />}
             </PressableScale>
           </View>
         ) : null}
@@ -150,11 +158,11 @@ const styles = StyleSheet.create({
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
   label: { ...fontScale.s11 },
   labelOn: { fontFamily: fonts.bodyBold },
-  iconWrap: { width: 52, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  iconWrap: { width: 48, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   // open tab: a soft pill behind its icon
   iconOn: { backgroundColor: colors.highlight },
   iconOnDark: { backgroundColor: colors.onInkFill },
-  center: { width: 76, alignItems: 'center', justifyContent: 'center' },
+  center: { width: 68, alignItems: 'center', justifyContent: 'center' },
   // the one filled button of the bar: an orange disc
   plus: { width: sizes.plusButton, height: sizes.plusButton, borderRadius: sizes.plusButton / 2, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   // open tab: a thin ring around the button, since its colour does not change
