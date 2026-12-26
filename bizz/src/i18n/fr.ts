@@ -1491,6 +1491,15 @@ export const fr = {
     again: 'Recommencer',
     empty: { title: 'Rien à manger dans cette zone', body: 'Élargis le rayon ou change de ville avec le bouton en haut à droite.' },
   },
+  team: {
+    title: 'Espace équipe',
+    intro: 'Réservé à l’administration et à la modération de Bizz. Connecte-toi avec ton adresse e-mail.',
+    signedIn: (username: string) => (username ? `Connecté en tant que @${username}.` : 'Connecté.'),
+    appNote: 'Tu cherches l’app ? Bizz se télécharge sur ton téléphone.',
+    admin: { title: 'Administration', hint: 'Comptes, annonces, équipe, réglages et chiffres' },
+    moderation: { title: 'Modération', hint: 'Publications à valider, signalements, historique' },
+    none: { title: 'Ce compte n’a pas d’accès équipe', body: 'Demande à un administrateur de te nommer modérateur, puis reviens ici.' },
+  },
   place: {
     title: 'Autour de quel endroit ?',
     gps: 'Utiliser ma position',

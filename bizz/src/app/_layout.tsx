@@ -16,6 +16,9 @@ import { LaunchSplash } from '@/features/shell/LaunchSplash';
 import { usePendingLink } from '@/features/shell/usePendingLink';
 import { usePushNotifications } from '@/features/notifications/usePushNotifications';
 import { colors } from '@/theme/theme';
+import { WebFrame } from '@/ui/WebFrame';
+// read at start-up, before any redirection: the address the browser asked for (see `askedTeamPath`)
+import '@/config/site';
 
 void SplashScreen.preventAutoHideAsync();
 // LaunchSplash draws the same picture underneath and animates it once the native screen is gone
@@ -38,7 +41,11 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   const staff = signedIn && !!profile && (profile.is_moderator || profile.is_admin);
   return (
     <>
-      {fontsReady ? <Navigator state={state} staff={staff} isAdmin={!!profile?.is_admin} /> : null}
+      {fontsReady ? (
+        <WebFrame>
+          <Navigator state={state} staff={staff} isAdmin={!!profile?.is_admin} />
+        </WebFrame>
+      ) : null}
       <LaunchSplash ready={ready} />
     </>
   );
@@ -97,6 +104,8 @@ function Navigator({ state, staff, isAdmin }: { state: ReturnType<typeof useGate
         <Stack.Screen name="admin-keywords" />
         <Stack.Screen name="admin-user/[id]" />
       </Stack.Protected>
+      {/* the team's entrance: open to anyone, it only shows the doors an account may use */}
+      <Stack.Screen name="equipe" />
       <Stack.Screen name="legal/[doc]" options={{ presentation: 'modal' }} />
       <Stack.Screen name="(gallery)" />
     </Stack>
