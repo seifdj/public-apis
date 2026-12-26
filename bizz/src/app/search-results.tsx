@@ -27,7 +27,7 @@ import { countActiveFilters, emptyFilters, useSearchStore } from '@/store/search
 import { useSearchHistory } from '@/store/searchHistory';
 import { useUiStore } from '@/store/ui';
 import { colors, spacing } from '@/theme/theme';
-import { Chip, EmptyState, Halos, IconButton, PillButton, Text, TextField } from '@/ui';
+import { Chip, EmptyState, Halos, IconButton, LoadingShapes, PillButton, Text, TextField } from '@/ui';
 
 /** Résultats de recherche : barre, filtres et tri, boutiques correspondantes, nombre d'annonces, mosaïque ou liste, alerte. */
 export default function SearchResultsScreen() {
@@ -219,7 +219,7 @@ export default function SearchResultsScreen() {
       </View>
 
       {results.isPending ? (
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="grid" style={styles.shapes} />
       ) : (
         <FlatList<FeedItem>
           // a list cannot change its number of columns once mounted: one list per view
@@ -273,6 +273,8 @@ export default function SearchResultsScreen() {
 }
 
 const styles = StyleSheet.create({
+  // the grey shapes shown while the results load, with the margins of the list
+  shapes: { paddingHorizontal: spacing.screen, paddingTop: spacing.lg },
   root: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   top: { paddingHorizontal: spacing.screen },

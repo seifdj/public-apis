@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useCity, useMyProfile, useMyShop, useSmsEnabled } from '@/features/account/hooks';
 import { SuspensionBanner, useSuspendedUntil } from '@/features/moderation/SuspensionBanner';
@@ -11,7 +11,7 @@ import { quotaHeadline, resetCountdown } from '@/features/posts/QuotaCard';
 import { fr } from '@/i18n/fr';
 import { formTypes } from '@/lib/offer';
 import { colors, radius, spacing } from '@/theme/theme';
-import { EmptyState, GlassCard, PillButton, Screen, ScreenHeader, Text } from '@/ui';
+import { EmptyState, GlassCard, LoadingShapes, PillButton, Screen, ScreenHeader, Text } from '@/ui';
 import { Clock, Smartphone, Store } from '@/ui/icons';
 
 /**
@@ -34,7 +34,7 @@ export default function PublishScreen() {
 
   let content;
   if (!profile || !shop || sms === undefined || allowance.isPending || showcase.isPending || (shop.city_id && shopCity === undefined)) {
-    content = <ActivityIndicator color={colors.primary} style={styles.loader} />;
+    content = <LoadingShapes kind="form" />;
   } else if (suspended) {
     // a suspended account cannot publish anywhere; the server refuses it too
     content = <SuspensionBanner />;
@@ -110,7 +110,6 @@ export default function PublishScreen() {
 }
 
 const styles = StyleSheet.create({
-  loader: { marginTop: spacing.xxxl },
   quota: { backgroundColor: colors.primarySoft, borderRadius: radius.md, paddingVertical: spacing.md, paddingHorizontal: spacing.lg, marginBottom: spacing.lg, gap: 2 },
   exhaustedActions: { gap: spacing.sm },
 });

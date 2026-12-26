@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import type { LinkQueueItem } from '@/features/links/api';
 import { useLinkQueue, useReviewShopLink } from '@/features/links/hooks';
@@ -15,7 +15,7 @@ import { ReviewCard } from '@/features/moderation/ReviewCard';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme/theme';
-import { Chip, EmptyState, Screen, Text } from '@/ui';
+import { Chip, EmptyState, LoadingShapes, Screen, Text } from '@/ui';
 import { CircleCheck } from '@/ui/icons';
 
 type ReportTab = ReportTargetKind;
@@ -61,7 +61,7 @@ export default function QueueScreen() {
       </View>
 
       {loading ? (
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="cards" />
       ) : query.isError ? (
         <EmptyState title={fr.moderation.notAllowed.title} description={toUserMessage(query.error)} />
       ) : tab === 'validate' ? (

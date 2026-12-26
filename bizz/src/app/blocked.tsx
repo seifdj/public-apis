@@ -1,10 +1,9 @@
 import { Ban } from '@/ui/icons';
-import { ActivityIndicator, StyleSheet } from 'react-native';
 
 import { useBlockActions, useBlockedUsers } from '@/features/social/hooks';
 import { fr } from '@/i18n/fr';
-import { colors, spacing } from '@/theme/theme';
-import { Avatar, EmptyState, GlassCard, ListRow, PillButton, Screen, ScreenHeader } from '@/ui';
+import { colors } from '@/theme/theme';
+import { Avatar, EmptyState, GlassCard, ListRow, LoadingShapes, PillButton, Screen, ScreenHeader } from '@/ui';
 
 /** Comptes bloqués : la liste, avec « Débloquer ». */
 export default function BlockedScreen() {
@@ -15,7 +14,7 @@ export default function BlockedScreen() {
     <Screen>
       <ScreenHeader title={fr.library.blocked} />
       {query.isPending ? (
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="list" />
       ) : users.length === 0 ? (
         <EmptyState icon={<Ban color={colors.primary} size={28} />} title={fr.library.blockedEmpty.title} description={fr.library.blockedEmpty.body} />
       ) : (
@@ -26,7 +25,9 @@ export default function BlockedScreen() {
               first={i === 0}
               icon={<Avatar name={user.shop_name ?? user.display_name} uri={user.avatar_url} size={36} />}
               label={user.shop_name ?? user.display_name}
-              right={<PillButton label={fr.library.unblock} size="sm" variant="secondary" loading={unblock.isPending && unblock.variables === user.user_id} onPress={() => unblock.mutate(user.user_id)} testID="unblock" />}
+              right={
+                <PillButton label={fr.library.unblock} size="sm" variant="secondary" loading={unblock.isPending && unblock.variables === user.user_id} onPress={() => unblock.mutate(user.user_id)} testID="unblock" />
+              }
             />
           ))}
         </GlassCard>
@@ -34,5 +35,3 @@ export default function BlockedScreen() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({ loader: { marginTop: spacing.xxxl } });

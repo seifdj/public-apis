@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { Bell, Trash2 } from '@/ui/icons';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useCity } from '@/features/account/hooks';
 
@@ -9,7 +9,7 @@ import { useAlertActions, useAlerts } from '@/features/search/hooks';
 import { fr } from '@/i18n/fr';
 import type { Category, SearchAlert } from '@/lib/database.types';
 import { colors, spacing } from '@/theme/theme';
-import { EmptyState, formatPrice, GlassCard, IconButton, Screen, ScreenHeader, Text, Toggle } from '@/ui';
+import { EmptyState, formatPrice, GlassCard, IconButton, LoadingShapes, Screen, ScreenHeader, Text, Toggle } from '@/ui';
 
 /** "layer cake · Food et pâtisserie · Service · jusqu'à 50 €" */
 function describeAlert(alert: SearchAlert, categories: Category[], cityName: string | null): { title: string; details: string } {
@@ -59,7 +59,7 @@ export default function AlertsScreen() {
     <Screen>
       <ScreenHeader title={fr.alerts.title} />
       {query.isPending ? (
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="list" />
       ) : alerts.length === 0 ? (
         <EmptyState icon={<Bell color={colors.primary} size={28} />} title={fr.alerts.empty.title} description={fr.alerts.empty.body} actionLabel={fr.alerts.search} onAction={() => router.push('/(client)/search')} />
       ) : (
@@ -79,7 +79,6 @@ export default function AlertsScreen() {
 }
 
 const styles = StyleSheet.create({
-  loader: { marginTop: spacing.xxxl },
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },

@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { AdminHeader } from '@/features/admin/AdminHeader';
 import type { TeamMember } from '@/features/admin/api';
@@ -7,7 +7,7 @@ import { useAdminActions, useAdminOverview, useTeam } from '@/features/admin/hoo
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme/theme';
-import { Avatar, EmptyState, GlassCard, ListRow, PillButton, Screen, StatusBadge, Text } from '@/ui';
+import { Avatar, EmptyState, GlassCard, ListRow, LoadingShapes, PillButton, Screen, StatusBadge, Text } from '@/ui';
 import { Clock, Plus } from '@/ui/icons';
 
 function MemberCard({ member, onZone, onRemove }: { member: TeamMember; onZone: () => void; onRemove: () => void }) {
@@ -62,7 +62,7 @@ export default function TeamScreen() {
       </GlassCard>
       <View style={styles.block}>
         {query.isPending ? (
-          <ActivityIndicator color={colors.primary} style={styles.loader} />
+          <LoadingShapes kind="list" />
         ) : query.isError ? (
           <EmptyState title={fr.admin.notAllowed} description={toUserMessage(query.error)} />
         ) : (
@@ -88,7 +88,6 @@ export default function TeamScreen() {
 }
 
 const styles = StyleSheet.create({
-  loader: { marginTop: spacing.xxl },
   block: { marginTop: spacing.lg },
   card: { marginBottom: spacing.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

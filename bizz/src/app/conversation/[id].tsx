@@ -23,7 +23,7 @@ import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/queryClient';
 import { RateInConversation } from '@/features/reviews/RateInConversation';
 import { colors, fonts, fontScale, media, radius, shadows, spacing } from '@/theme/theme';
-import { Avatar, Chip, EmptyState, formatPrice, IconButton, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
+import { Avatar, Chip, EmptyState, formatPrice, IconButton, LoadingShapes, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
 import { ArrowRight, Camera, ChevronLeft, Ellipsis } from '@/ui/icons';
 
 /** The post a message is about: small card, tap to open it. */
@@ -171,7 +171,7 @@ export default function ConversationScreen() {
   if (conversation.isPending) {
     return (
       <Screen scroll={false}>
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="chat" />
       </Screen>
     );
   }
@@ -321,7 +321,7 @@ export default function ConversationScreen() {
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        ListEmptyComponent={messages.isPending ? <ActivityIndicator color={colors.primary} /> : undefined}
+        ListEmptyComponent={messages.isPending ? <LoadingShapes kind="chat" /> : undefined}
         // inverted list: the header sits at the bottom, under the newest message
         ListHeaderComponent={side === 'client' && c.shop_name ? <RateInConversation shopId={c.shop_id} shopName={c.shop_name} exchanged={exchanged} fromReminder={params.rate === '1'} /> : undefined}
         renderItem={({ item, index }) => {
@@ -337,7 +337,6 @@ export default function ConversationScreen() {
 }
 
 const styles = StyleSheet.create({
-  loader: { marginTop: spacing.xxxl },
   flex: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.screen, paddingBottom: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.hairline },
   who: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md },

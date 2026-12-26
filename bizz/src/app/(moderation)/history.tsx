@@ -1,4 +1,4 @@
-import { ActivityIndicator, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { useMyProfile } from '@/features/account/hooks';
 import { HistoryCard } from '@/features/moderation/HistoryCard';
@@ -8,7 +8,7 @@ import { useHistoryActions } from '@/features/moderation/useHistoryActions';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme/theme';
-import { EmptyState, Screen, Text } from '@/ui';
+import { EmptyState, LoadingShapes, Screen, Text } from '@/ui';
 import { Clock } from '@/ui/icons';
 
 /** Journal des décisions de ma zone. Les contestations à lire sont en tête ; un admin les tranche ici. */
@@ -24,7 +24,7 @@ export default function HistoryScreen() {
     <Screen withTabBar>
       <ModerationHeader title={fr.moderation.historyTitle} />
       {query.isPending ? (
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="cards" />
       ) : query.isError ? (
         <EmptyState title={fr.moderation.notAllowed.title} description={toUserMessage(query.error)} />
       ) : items.length === 0 ? (
@@ -47,6 +47,5 @@ export default function HistoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  loader: { marginTop: spacing.xxxl },
   appeals: { marginBottom: spacing.md },
 });

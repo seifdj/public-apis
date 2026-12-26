@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import type { Keyword, Severity } from '@/features/admin/api';
 import { useAdminActions, useKeywords } from '@/features/admin/hooks';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme/theme';
-import { Chip, EmptyState, GlassCard, IconButton, ListRow, PillButton, Screen, ScreenHeader, Text, TextField } from '@/ui';
+import { Chip, EmptyState, GlassCard, IconButton, ListRow, LoadingShapes, PillButton, Screen, ScreenHeader, Text, TextField } from '@/ui';
 import { Trash2 } from '@/ui/icons';
 
 const SEVERITIES: Severity[] = ['block', 'flag'];
@@ -78,7 +78,7 @@ export default function AdminKeywordsScreen() {
       </GlassCard>
 
       {query.isPending ? (
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="list" />
       ) : query.isError ? (
         <EmptyState title={fr.admin.notAllowed} description={toUserMessage(query.error)} />
       ) : keywords.length === 0 ? (

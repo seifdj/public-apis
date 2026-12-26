@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatCity } from '@/features/account/CityPicker';
@@ -34,7 +34,7 @@ import { cleanOfferTypes } from '@/lib/offer';
 import { replySpeed } from '@/lib/replyTime';
 import { effectiveLook } from '@/lib/shopStyle';
 import { colors, fonts, fontScale, radius, shopThemes, spacing } from '@/theme/theme';
-import { Chip, EmptyState, IconButton, PillButton, PressableScale, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
+import { Chip, EmptyState, IconButton, LoadingShapes, PillButton, PressableScale, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
 import { ChevronLeft, Ellipsis, MapPin, Pencil, Plus, Share2, Sparkles, Star } from '@/ui/icons';
 
 type Tab = 'showcase' | 'posts' | 'reviews';
@@ -94,7 +94,7 @@ export default function ShopScreen() {
     return (
       <Screen>
         <ScreenHeader />
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="shop" />
       </Screen>
     );
   }
@@ -326,7 +326,7 @@ export default function ShopScreen() {
             <ReviewsTab shopId={shop.id} average={shop.rating_avg} count={shop.rating_count} />
           </View>
         ) : posts.isPending ? (
-          <ActivityIndicator color={colors.primary} style={styles.loader} />
+          <LoadingShapes kind="grid" />
         ) : list.length === 0 && !(tab === 'showcase' && isOwner && tabList.length > 0) ? (
           <View style={ink.dark ? styles.lightPanel : styles.padded}>
             {tab === 'showcase' ? (
@@ -379,7 +379,6 @@ export default function ShopScreen() {
 }
 
 const styles = StyleSheet.create({
-  loader: { marginTop: spacing.xxxl },
   flex: { flex: 1 },
   flexShrink: { flexShrink: 1 },
   // the page manages its own gutters: the cover goes from edge to edge

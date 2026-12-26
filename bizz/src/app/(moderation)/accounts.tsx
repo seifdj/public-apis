@@ -1,4 +1,4 @@
-import { ActivityIndicator, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { useMyProfile } from '@/features/account/hooks';
 import { HistoryCard } from '@/features/moderation/HistoryCard';
@@ -8,7 +8,7 @@ import { useHistoryActions } from '@/features/moderation/useHistoryActions';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme/theme';
-import { EmptyState, Screen, Text } from '@/ui';
+import { EmptyState, LoadingShapes, Screen, Text } from '@/ui';
 import { CircleCheck } from '@/ui/icons';
 
 /** What is in force in my zone right now: suspended accounts and hidden contents, each with "Lever". */
@@ -24,7 +24,7 @@ export default function AccountsScreen() {
     <Screen withTabBar>
       <ModerationHeader title={fr.moderation.accountsTitle} />
       {query.isPending ? (
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="list" />
       ) : query.isError ? (
         <EmptyState title={fr.moderation.notAllowed.title} description={toUserMessage(query.error)} />
       ) : active.length === 0 ? (
@@ -55,6 +55,5 @@ export default function AccountsScreen() {
 }
 
 const styles = StyleSheet.create({
-  loader: { marginTop: spacing.xxxl },
   section: { marginBottom: spacing.sm, marginTop: spacing.xs },
 });

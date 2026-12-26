@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 
 import type { AdminCategory } from '@/features/admin/api';
 import { useAdminActions, useAdminCategories } from '@/features/admin/hooks';
@@ -8,7 +8,7 @@ import { CategoryIcon } from '@/features/posts/CategoryPicker';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme/theme';
-import { EmptyState, GlassCard, ListRow, PillButton, Screen, ScreenHeader, Text, Toggle } from '@/ui';
+import { EmptyState, GlassCard, ListRow, LoadingShapes, PillButton, Screen, ScreenHeader, Text, Toggle } from '@/ui';
 import { Plus } from '@/ui/icons';
 
 /** Catégories : ajouter, renommer, activer ou désactiver. Jamais supprimer : des articles y sont rangés. */
@@ -27,7 +27,7 @@ export default function AdminCategoriesScreen() {
         {fr.admin.categoryNote}
       </Text>
       {query.isPending ? (
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="list" />
       ) : query.isError ? (
         <EmptyState title={fr.admin.notAllowed} description={toUserMessage(query.error)} />
       ) : (
@@ -75,6 +75,5 @@ export default function AdminCategoriesScreen() {
 }
 
 const styles = StyleSheet.create({
-  loader: { marginTop: spacing.xxxl },
   note: { marginVertical: spacing.md },
 });

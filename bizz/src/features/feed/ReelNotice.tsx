@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { colors, radius, spacing, washes } from '@/theme/theme';
-import { PillButton, Text } from '@/ui';
+import { LoadingShapes, PillButton, Text } from '@/ui';
 
 export interface ReelNoticeAction {
   label: string;
@@ -34,7 +34,7 @@ export function ReelNotice({
   return (
     <View style={[styles.root, { height }]} testID={testID}>
       {loading ? (
-        <ActivityIndicator color={colors.primary} />
+        <LoadingShapes kind="reel" />
       ) : (
         <>
           {icon ? <View style={styles.icon}>{icon}</View> : null}

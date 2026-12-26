@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { canAppeal, type MyDecision } from '@/features/moderation/api';
 import { actionLabel, formatDay, isFuture } from '@/features/moderation/format';
@@ -8,7 +8,7 @@ import { NoteSheet } from '@/features/moderation/NoteSheet';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { colors, radius, spacing } from '@/theme/theme';
-import { EmptyState, GlassCard, PillButton, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
+import { EmptyState, GlassCard, LoadingShapes, PillButton, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
 import { ShieldCheck } from '@/ui/icons';
 
 function DecisionCard({ decision, onContest }: { decision: MyDecision; onContest: () => void }) {
@@ -74,7 +74,7 @@ export default function DecisionsScreen() {
     <Screen>
       <ScreenHeader title={fr.decisions.title} />
       {query.isPending ? (
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="list" />
       ) : decisions.length === 0 ? (
         <EmptyState icon={<ShieldCheck color={colors.primary} size={28} />} title={fr.decisions.empty.title} description={fr.decisions.empty.body} />
       ) : (
@@ -112,7 +112,6 @@ export default function DecisionsScreen() {
 }
 
 const styles = StyleSheet.create({
-  loader: { marginTop: spacing.xxxl },
   intro: { marginBottom: spacing.lg },
   card: { marginBottom: spacing.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

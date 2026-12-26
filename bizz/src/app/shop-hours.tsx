@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useInvalidateAccount, useMyShop } from '@/features/account/hooks';
 import { updateShop } from '@/features/posts/api';
@@ -9,7 +9,7 @@ import type { Json, Shop } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
 import { type Day, DAYS, draftFromHours, formatDay, formatTime, HALF_HOURS, hoursFromDraft, parisDateIn, parseHours, pauseState } from '@/lib/hours';
 import { colors, radius, spacing } from '@/theme/theme';
-import { Chip, GlassCard, PillButton, PressableScale, Screen, ScreenHeader, Sheet, Text, Toggle } from '@/ui';
+import { Chip, GlassCard, LoadingShapes, PillButton, PressableScale, Screen, ScreenHeader, Sheet, Text, Toggle } from '@/ui';
 
 /** « Retour prévu » : no date, a few usual lengths, or the date already saved. */
 type Back = 'none' | 'w1' | 'w2' | 'm1' | 'kept';
@@ -153,13 +153,12 @@ export default function ShopHoursScreen() {
   return (
     <Screen>
       <ScreenHeader title={fr.hours.title} />
-      {shop.data ? <HoursForm shop={shop.data} /> : <ActivityIndicator color={colors.primary} style={styles.loader} />}
+      {shop.data ? <HoursForm shop={shop.data} /> : <LoadingShapes kind="form" />}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  loader: { marginTop: spacing.xxxl },
   form: { gap: spacing.lg },
   flex: { flex: 1 },
   head: { gap: 2, marginTop: spacing.sm },

@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useMyShop } from '@/features/account/hooks';
 
@@ -10,7 +10,7 @@ import { useConversations } from '@/features/messages/hooks';
 import { fr } from '@/i18n/fr';
 import { replySpeed } from '@/lib/replyTime';
 import { colors, fonts, radius, spacing } from '@/theme/theme';
-import { Avatar, Chip, CutShape, EmptyState, GlassCard, PressableScale, Screen, Text } from '@/ui';
+import { Avatar, Chip, CutShape, EmptyState, GlassCard, LoadingShapes, PressableScale, Screen, Text } from '@/ui';
 import { Clock, MessageCircle } from '@/ui/icons';
 
 const timeFormat = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -127,7 +127,7 @@ export function ConversationList({ side }: { side: Side }) {
         </View>
       ) : null}
       {query.isPending ? (
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="list" />
       ) : all.length > 0 && list.length === 0 ? (
         <EmptyState icon={<MessageCircle color={colors.primary} size={28} />} title={filter === 'toReply' ? fr.messages.emptyToReply : fr.messages.emptyReplied} />
       ) : list.length === 0 ? (
@@ -152,7 +152,6 @@ export function ConversationList({ side }: { side: Side }) {
 
 const styles = StyleSheet.create({
   heading: { marginBottom: spacing.lg },
-  loader: { marginTop: spacing.xxxl },
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },

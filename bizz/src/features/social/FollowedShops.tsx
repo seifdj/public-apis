@@ -1,11 +1,10 @@
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, StyleSheet } from 'react-native';
 
 import { ShopPreviewLink } from '@/features/preview/PreviewLinks';
 import { useFollowedShops } from '@/features/social/hooks';
 import { fr } from '@/i18n/fr';
-import { colors, spacing } from '@/theme/theme';
-import { Avatar, EmptyState, GlassCard, ListRow } from '@/ui';
+import { colors } from '@/theme/theme';
+import { Avatar, EmptyState, GlassCard, ListRow, LoadingShapes } from '@/ui';
 import { Store } from '@/ui/icons';
 
 /** The shops I follow. */
@@ -14,7 +13,7 @@ export function FollowedShops() {
   const query = useFollowedShops();
   const shops = query.data ?? [];
 
-  if (query.isPending) return <ActivityIndicator color={colors.primary} style={styles.loader} />;
+  if (query.isPending) return <LoadingShapes kind="list" />;
   if (shops.length === 0)
     return (
       <EmptyState
@@ -35,5 +34,3 @@ export function FollowedShops() {
     </GlassCard>
   );
 }
-
-const styles = StyleSheet.create({ loader: { marginTop: spacing.xxxl } });

@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { effectiveStatus, type PostWithMedia } from '@/features/posts/api';
 import { useMyPosts, useRenewPost, useShowcaseAllowance } from '@/features/posts/hooks';
@@ -10,7 +10,7 @@ import { coverUrl } from '@/features/posts/PostTile';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { colors, radius, spacing } from '@/theme/theme';
-import { Chip, EmptyState, GlassCard, PillButton, Screen, Text } from '@/ui';
+import { Chip, EmptyState, GlassCard, LoadingShapes, PillButton, Screen, Text } from '@/ui';
 import { LayoutGrid, Plus } from '@/ui/icons';
 
 type Filter = keyof typeof fr.myPosts.filters;
@@ -98,7 +98,7 @@ export default function PostsScreen() {
       </Text>
       {/* same empty state as everywhere: centred on the background, no card */}
       {query.isPending ? (
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="list" />
       ) : posts.length === 0 ? (
         feed.length === 0 ? (
           <EmptyState icon={<LayoutGrid color={colors.primary} size={28} />} title={fr.myPosts.emptyTitle} description={fr.myPosts.emptyBody} actionLabel={fr.nav.publish} onAction={() => router.push('/publish')} />
@@ -147,5 +147,4 @@ const styles = StyleSheet.create({
   filterBar: { marginTop: spacing.lg, flexGrow: 0 },
   filters: { gap: spacing.sm },
   feedLabel: { marginTop: spacing.lg, marginBottom: spacing.sm },
-  loader: { marginVertical: spacing.xxl },
 });

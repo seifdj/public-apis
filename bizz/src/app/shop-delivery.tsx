@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useInvalidateAccount, useMyShop } from '@/features/account/hooks';
 import { DeliveryFields } from '@/features/delivery/DeliveryFields';
@@ -10,8 +10,8 @@ import { fr } from '@/i18n/fr';
 import type { Shop } from '@/lib/database.types';
 import { cleanPaymentMethods, draftFromShop, handoverVoice, hasHandover, toDeliveryPatch } from '@/lib/delivery';
 import { toUserMessage } from '@/lib/errors';
-import { colors, spacing } from '@/theme/theme';
-import { PillButton, Screen, ScreenHeader, Text } from '@/ui';
+import { spacing } from '@/theme/theme';
+import { LoadingShapes, PillButton, Screen, ScreenHeader, Text } from '@/ui';
 
 function DeliveryForm({ shop }: { shop: Shop }) {
   const router = useRouter();
@@ -60,12 +60,11 @@ export default function ShopDeliveryScreen() {
   return (
     <Screen>
       <ScreenHeader title={shop.data && handoverVoice(shop.data.offer_types) === 'service' ? fr.shop.deliveryService.title : fr.shop.deliveryTitle} />
-      {shop.data ? <DeliveryForm shop={shop.data} /> : <ActivityIndicator color={colors.primary} style={styles.loader} />}
+      {shop.data ? <DeliveryForm shop={shop.data} /> : <LoadingShapes kind="form" />}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  loader: { marginTop: spacing.xxxl },
   form: { gap: spacing.lg },
 });

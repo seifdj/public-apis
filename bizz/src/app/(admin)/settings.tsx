@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { AdminHeader } from '@/features/admin/AdminHeader';
 import { priceDisplay, type Setting } from '@/features/admin/api';
@@ -9,7 +9,7 @@ import { ValueSheet } from '@/features/admin/ValueSheet';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme/theme';
-import { EmptyState, GlassCard, ListRow, Screen, Text, Toggle } from '@/ui';
+import { EmptyState, GlassCard, ListRow, LoadingShapes, Screen, Text, Toggle } from '@/ui';
 import { Ban, LayoutGrid } from '@/ui/icons';
 
 const label = (s: Setting) => s.description ?? s.key;
@@ -62,7 +62,7 @@ export default function SettingsScreen() {
     <Screen withTabBar>
       <AdminHeader title={fr.admin.settingsTitle} />
       {query.isPending ? (
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="list" />
       ) : query.isError ? (
         <EmptyState title={fr.admin.notAllowed} description={toUserMessage(query.error)} />
       ) : (
@@ -107,7 +107,6 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  loader: { marginTop: spacing.xxxl },
   block: { marginTop: spacing.md },
   note: { marginTop: spacing.xs, marginBottom: spacing.xs },
 });

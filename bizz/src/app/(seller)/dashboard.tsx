@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AnnouncementBanner } from '@/features/announcements/AnnouncementBanner';
 import { useMyShop, useSwitchMode } from '@/features/account/hooks';
@@ -14,7 +14,7 @@ import { ViewsChart } from '@/features/seller/ViewsChart';
 import { fr } from '@/i18n/fr';
 import { publicUrl } from '@/lib/media';
 import { colors, fontScale, radius, spacing, washes } from '@/theme/theme';
-import { Appear, Avatar, CutShape, EmptyState, formatPrice, GlassCard, IconButton, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
+import { Appear, Avatar, CutShape, EmptyState, formatPrice, GlassCard, IconButton, LoadingShapes, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
 import { Eye, type Icon, LayoutGrid, MessageCircle, Search, Users } from '@/ui/icons';
 
 function Stat({ icon: StatIcon, tint, value, label, hint, testID }: { icon: Icon; tint: string; value: string; label: string; hint?: string | null; testID?: string }) {
@@ -157,7 +157,7 @@ export default function DashboardScreen() {
           )}
         </GlassCard>
       ) : dashboard.isPending ? (
-        <ActivityIndicator color={colors.primary} style={styles.block} />
+        <LoadingShapes kind="cards" />
       ) : null}
 
       {stats && stats.top_posts.length > 0 ? (

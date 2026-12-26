@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/AuthProvider';
 import { ShopRating } from '@/features/reviews/ShopRating';
@@ -16,7 +16,7 @@ import { useTopShops } from '@/features/top/hooks';
 import { fr } from '@/i18n/fr';
 import { usePlaceStore } from '@/store/place';
 import { colors, fonts, shopThemeColor, spacing } from '@/theme/theme';
-import { Appear, Avatar, Chip, CutShape, EmptyState, GlassCard, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
+import { Appear, Avatar, Chip, CutShape, EmptyState, GlassCard, LoadingShapes, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
 import { ChevronRight, MapPin, Sparkles } from '@/ui/icons';
 
 const where = (shop: TopShop) => (shop.distance_km !== null && shop.distance_km > 0 ? `${shop.city_name} · ${fr.feed.kmAway(shop.distance_km)}` : shop.city_name);
@@ -188,7 +188,7 @@ export default function TopScreen() {
       ) : null}
 
       {query.isPending ? (
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="top" />
       ) : !leader ? (
         scope === 'nearby' ? (
           <EmptyState
@@ -253,7 +253,6 @@ const styles = StyleSheet.create({
   subtitle: { marginTop: spacing.xs },
   scopes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginVertical: spacing.lg },
   sponsored: { marginBottom: spacing.lg },
-  loader: { marginTop: spacing.xxxl },
   // every theme colour is light: ink text on all of them
   ink: { color: colors.text },
   inkStrong: { color: colors.text, fontFamily: fonts.bodyBold },

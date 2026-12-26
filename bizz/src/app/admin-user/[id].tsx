@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { type ReactNode, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { HistoryEntry, OpenTarget, UserDetail } from '@/features/admin/api';
 import { ConfirmSheet } from '@/features/admin/ConfirmSheet';
@@ -9,7 +9,7 @@ import { useAccountActions, useShopSponsorship, useUserDetail } from '@/features
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { colors, radius, spacing } from '@/theme/theme';
-import { Avatar, Chip, EmptyState, GlassCard, PillButton, Screen, ScreenHeader, StatusBadge, Text, TextField } from '@/ui';
+import { Avatar, Chip, EmptyState, GlassCard, LoadingShapes, PillButton, Screen, ScreenHeader, StatusBadge, Text, TextField } from '@/ui';
 import { Ban, Clock, Gift, Megaphone, MessageCircle, Pencil, Sparkles, Store } from '@/ui/icons';
 
 const OPENS: (OpenTarget | 'none')[] = ['none', 'studio', 'publish', 'publish_more', 'referral', 'search'];
@@ -394,13 +394,7 @@ export default function AdminUserScreen() {
   return (
     <Screen>
       <ScreenHeader title={fr.accounts.detailTitle} />
-      {query.isPending ? (
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
-      ) : query.isError || !query.data ? (
-        <EmptyState title={fr.admin.notAllowed} description={toUserMessage(query.error)} />
-      ) : (
-        <AccountView user={query.data} />
-      )}
+      {query.isPending ? <LoadingShapes kind="cards" /> : query.isError || !query.data ? <EmptyState title={fr.admin.notAllowed} description={toUserMessage(query.error)} /> : <AccountView user={query.data} />}
     </Screen>
   );
 }
@@ -408,7 +402,6 @@ export default function AdminUserScreen() {
 const FIGURES: (keyof UserDetail['stats'])[] = ['posts_live', 'posts_total', 'posts_hidden', 'credits', 'messages_30d', 'sanctions', 'reports_open', 'reports_total'];
 
 const styles = StyleSheet.create({
-  loader: { marginTop: spacing.xxxl },
   flex: { flex: 1, minWidth: 0 },
   card: { marginTop: spacing.md },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

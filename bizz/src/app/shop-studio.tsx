@@ -3,7 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { type ReactNode, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { uploadShopCover } from '@/features/account/api';
 import { useInvalidateAccount, useMyShop } from '@/features/account/hooks';
@@ -55,7 +55,7 @@ import {
   type ShopStyle,
 } from '@/lib/shopStyle';
 import { colors, fontScale, media, radius, shopThemes, spacing } from '@/theme/theme';
-import { Chip, EmptyState, PillButton, Screen, ScreenHeader, Segmented, Sheet, Text, TextField, Toggle } from '@/ui';
+import { Chip, EmptyState, LoadingShapes, PillButton, Screen, ScreenHeader, Segmented, Sheet, Text, TextField, Toggle } from '@/ui';
 import { Camera, Check, ChevronRight, Sparkles, Star } from '@/ui/icons';
 
 const isFreeColor = (c: string) => (FREE_COLORS as readonly string[]).includes(c);
@@ -608,13 +608,12 @@ export default function ShopStudioScreen() {
   return (
     <Screen>
       <ScreenHeader title={fr.studio.title} />
-      {shop.isPending ? <ActivityIndicator color={colors.primary} style={styles.loader} /> : <EmptyState title={fr.nav.openShop} actionLabel={fr.nav.openShop} onAction={() => router.replace('/open-shop')} />}
+      {shop.isPending ? <LoadingShapes kind="form" /> : <EmptyState title={fr.nav.openShop} actionLabel={fr.nav.openShop} onAction={() => router.replace('/open-shop')} />}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  loader: { marginTop: spacing.xxxl },
   flex: { flex: 1 },
   flexShrink: { flexShrink: 1 },
   planRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

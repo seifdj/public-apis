@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { shortWhen } from '@/features/messages/ConversationList';
 import { markAllNotificationsRead, markNotificationRead, notificationTarget } from '@/features/notifications/api';
@@ -10,7 +10,7 @@ import { fr } from '@/i18n/fr';
 import type { AppNotification } from '@/lib/database.types';
 import { queryKeys } from '@/lib/queryClient';
 import { colors, spacing, tints } from '@/theme/theme';
-import { CutShape, EmptyState, GlassCard, PillButton, PressableScale, Screen, ScreenHeader, Text } from '@/ui';
+import { CutShape, EmptyState, GlassCard, LoadingShapes, PillButton, PressableScale, Screen, ScreenHeader, Text } from '@/ui';
 import { Bell, MessageCircle, Search, Star } from '@/ui/icons';
 
 function KindIcon({ kind, rate }: { kind: AppNotification['kind']; rate: boolean }) {
@@ -42,7 +42,7 @@ export default function NotificationsScreen() {
     <Screen>
       <ScreenHeader title={fr.notifications.title} />
       {query.isPending ? (
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="list" />
       ) : list.length === 0 ? (
         <EmptyState icon={<Bell color={colors.primary} size={28} />} title={query.isError ? fr.errors.network : fr.notifications.empty.title} description={query.isError ? undefined : fr.notifications.empty.body} />
       ) : (
@@ -94,7 +94,6 @@ export default function NotificationsScreen() {
 }
 
 const styles = StyleSheet.create({
-  loader: { marginTop: spacing.xxxl },
   flex: { flex: 1 },
   markAll: { alignSelf: 'flex-end', marginBottom: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },

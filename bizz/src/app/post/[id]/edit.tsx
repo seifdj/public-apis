@@ -1,5 +1,4 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ActivityIndicator, StyleSheet } from 'react-native';
 
 import { useCity, useMyShop } from '@/features/account/hooks';
 import { useUserId } from '@/features/auth/AuthProvider';
@@ -7,8 +6,7 @@ import { usePost, useUpdatePost } from '@/features/posts/hooks';
 import { PostForm } from '@/features/posts/PostForm';
 import { fr } from '@/i18n/fr';
 import { formTypes } from '@/lib/offer';
-import { colors, spacing } from '@/theme/theme';
-import { EmptyState, Screen, ScreenHeader } from '@/ui';
+import { EmptyState, LoadingShapes, Screen, ScreenHeader } from '@/ui';
 
 /** Modifier une publication ou un article de la vitrine. Never consumes quota, never changes where the article is shown. */
 export default function EditPostScreen() {
@@ -27,7 +25,7 @@ export default function EditPostScreen() {
     <Screen>
       <ScreenHeader title={post?.is_showcase ? fr.showcase.editTitle : fr.post.editTitle} />
       {!ready ? (
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="form" />
       ) : !post || post.author_id !== userId ? (
         <EmptyState title={fr.post.notFound} />
       ) : (
@@ -57,5 +55,3 @@ export default function EditPostScreen() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({ loader: { marginTop: spacing.xxxl } });

@@ -2,7 +2,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { type ComponentRef, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
 import { useCity } from '@/features/account/hooks';
@@ -12,7 +12,7 @@ import { STORY_RATIO, StoryCard } from '@/features/story/StoryCard';
 import { fr } from '@/i18n/fr';
 import { postLink } from '@/lib/links';
 import { colors, radius, spacing } from '@/theme/theme';
-import { EmptyState, formatPrice, PillButton, Screen, ScreenHeader, Text } from '@/ui';
+import { EmptyState, formatPrice, LoadingShapes, PillButton, Screen, ScreenHeader, Text } from '@/ui';
 import { ArrowRight } from '@/ui/icons';
 
 /** The share sheet with an image needs a native app; in a browser only the link can be shared. */
@@ -33,7 +33,7 @@ export default function StoryScreen() {
     return (
       <Screen>
         <ScreenHeader title={fr.story.title} />
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="post" />
       </Screen>
     );
   }
@@ -110,7 +110,6 @@ export default function StoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  loader: { marginTop: spacing.xxxl },
   flex: { flex: 1 },
   card: { alignSelf: 'center', borderRadius: radius.md, overflow: 'hidden' },
   hint: { marginTop: spacing.md },

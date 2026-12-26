@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useSignedPhoto } from '@/features/messages/hooks';
 import type { Decision, QueueItem } from '@/features/moderation/api';
@@ -14,7 +14,7 @@ import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { publicUrl } from '@/lib/media';
 import { colors, radius, spacing } from '@/theme/theme';
-import { Avatar, EmptyState, formatPrice, GlassCard, ListRow, Screen, ScreenHeader, Text } from '@/ui';
+import { Avatar, EmptyState, formatPrice, GlassCard, ListRow, LoadingShapes, Screen, ScreenHeader, Text } from '@/ui';
 import { CircleCheck } from '@/ui/icons';
 
 /** The reported content itself. A reported photo of a conversation is readable by the moderators of the zone while the report is open. */
@@ -95,7 +95,7 @@ export default function ModerationReportScreen() {
     return (
       <Screen>
         <ScreenHeader title={fr.moderation.detailTitle} />
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="cards" />
       </Screen>
     );
   }
@@ -191,7 +191,6 @@ export default function ModerationReportScreen() {
 }
 
 const styles = StyleSheet.create({
-  loader: { marginTop: spacing.xxxl },
   block: { marginTop: spacing.lg },
   gap: { marginTop: spacing.xs },
   photoRow: { marginBottom: spacing.md, flexGrow: 0 },

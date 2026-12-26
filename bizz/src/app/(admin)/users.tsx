@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AdminHeader } from '@/features/admin/AdminHeader';
 import type { AdminUser, UserFilter } from '@/features/admin/api';
@@ -10,7 +10,7 @@ import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { isPlusActive } from '@/lib/shopStyle';
 import { colors, radius, spacing } from '@/theme/theme';
-import { Avatar, Chip, EmptyState, PillButton, Screen, StatusBadge, Text, TextField } from '@/ui';
+import { Avatar, Chip, EmptyState, LoadingShapes, PillButton, Screen, StatusBadge, Text, TextField } from '@/ui';
 import { ChevronRight, Search } from '@/ui/icons';
 
 const FILTERS: UserFilter[] = ['all', 'sellers', 'clients', 'plus', 'suspended', 'new', 'staff'];
@@ -71,7 +71,7 @@ export default function UsersScreen() {
         ))}
       </ScrollView>
       {list.isPending ? (
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="list" />
       ) : list.isError ? (
         <EmptyState title={fr.admin.notAllowed} description={toUserMessage(list.error)} />
       ) : users.length === 0 ? (

@@ -1,13 +1,13 @@
 import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
-import { ActivityIndicator, Share, StyleSheet, View } from 'react-native';
+import { Share, StyleSheet, View } from 'react-native';
 
 import { cleanReferralCode } from '@/features/referral/api';
 import { useApplyReferral, useMyReferral } from '@/features/referral/hooks';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { colors, tintAt, spacing } from '@/theme/theme';
-import { Appear, CutShape, Ember, GlassCard, PillButton, Screen, ScreenHeader, Text, TextField } from '@/ui';
+import { Appear, CutShape, Ember, GlassCard, LoadingShapes, PillButton, Screen, ScreenHeader, Text, TextField } from '@/ui';
 import { Gift, Share2 } from '@/ui/icons';
 
 function Count({ index, value, label }: { index: number; value: number; label: string }) {
@@ -48,7 +48,7 @@ export default function ReferralScreen() {
     <Screen>
       <ScreenHeader title={fr.referral.title} />
       {!referral ? (
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="cards" />
       ) : (
         <>
           <Appear>
@@ -115,7 +115,6 @@ export default function ReferralScreen() {
 }
 
 const styles = StyleSheet.create({
-  loader: { marginTop: spacing.xxxl },
   flex: { flex: 1 },
   hero: { padding: spacing.xl, gap: spacing.sm },
   heroHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

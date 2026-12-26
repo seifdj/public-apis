@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import type { ShopReview } from '@/features/reviews/api';
 import { useReviewActions, useReviewStatus, useShopReviews } from '@/features/reviews/hooks';
@@ -8,7 +8,7 @@ import { ContentMenu } from '@/features/social/ContentMenu';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { colors, radius, spacing } from '@/theme/theme';
-import { Avatar, EmptyState, GlassCard, IconButton, PillButton, Sheet, Text, TextField } from '@/ui';
+import { Avatar, EmptyState, GlassCard, IconButton, LoadingShapes, PillButton, Sheet, Text, TextField } from '@/ui';
 import { Ellipsis, Star } from '@/ui/icons';
 
 const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -197,7 +197,7 @@ export function ReviewsTab({ shopId, average, count }: { shopId: string; average
       ) : null}
 
       {reviews.isPending ? (
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="list" />
       ) : list.length === 0 ? (
         <EmptyState icon={<Star color={colors.primary} size={28} />} title={fr.reviews.none.title} description={fr.reviews.none.body} />
       ) : (
@@ -221,7 +221,6 @@ const styles = StyleSheet.create({
   write: { marginBottom: spacing.lg },
   note: { marginBottom: spacing.md },
   mineActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.md },
-  loader: { marginTop: spacing.xxl },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, paddingVertical: spacing.md },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

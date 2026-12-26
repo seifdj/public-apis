@@ -29,7 +29,7 @@ import { toUserMessage } from '@/lib/errors';
 import { publicUrl } from '@/lib/media';
 import { describeCategory } from '@/lib/subcategories';
 import { colors, fonts, fontScale, gradients, media, radius, spacing } from '@/theme/theme';
-import { Appear, Avatar, Chip, EmptyState, formatPrice, GlassCard, IconButton, PillButton, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
+import { Appear, Avatar, Chip, EmptyState, formatPrice, GlassCard, IconButton, LoadingShapes, PillButton, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
 
 const SELLER_STATUSES: Exclude<PostStatus, 'expired'>[] = ['available', 'reserved', 'sold'];
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
@@ -80,7 +80,7 @@ export default function PostScreen() {
     return (
       <Screen>
         <ScreenHeader />
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="post" />
       </Screen>
     );
   }
@@ -415,7 +415,6 @@ export default function PostScreen() {
 }
 
 const styles = StyleSheet.create({
-  loader: { marginTop: spacing.xxxl },
   flex: { flex: 1 },
   headerActions: { flexDirection: 'row', gap: spacing.sm },
   published: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.successSoft, borderRadius: radius.md, padding: spacing.md, marginTop: spacing.lg },

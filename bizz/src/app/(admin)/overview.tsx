@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AdminHeader } from '@/features/admin/AdminHeader';
 import type { SearchStat } from '@/features/admin/api';
@@ -7,7 +7,7 @@ import { useAdminOverview, useSearchStats } from '@/features/admin/hooks';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme/theme';
-import { EmptyState, formatPrice, GlassCard, ListRow, Screen, Text } from '@/ui';
+import { EmptyState, formatPrice, GlassCard, ListRow, LoadingShapes, Screen, Text } from '@/ui';
 import { Ban, CircleCheck, Eye, Flag, ShieldCheck } from '@/ui/icons';
 
 function Stat({ value, label, hint, testID }: { value: string; label: string; hint: string; testID: string }) {
@@ -58,7 +58,7 @@ export default function OverviewScreen() {
     <Screen withTabBar>
       <AdminHeader title={fr.admin.overview} />
       {query.isPending ? (
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="cards" />
       ) : !o ? (
         <EmptyState title={fr.admin.notAllowed} description={toUserMessage(query.error)} />
       ) : (
@@ -114,7 +114,6 @@ export default function OverviewScreen() {
 }
 
 const styles = StyleSheet.create({
-  loader: { marginTop: spacing.xxxl },
   row: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
   stat: { flex: 1 },
   block: { marginTop: spacing.sm },

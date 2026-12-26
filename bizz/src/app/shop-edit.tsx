@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { AtSign, Sparkles, Truck } from '@/ui/icons';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AvatarPicker } from '@/features/account/AvatarPicker';
 import { type CityLite, isShopSlugAvailable, renameShop, uploadAvatar } from '@/features/account/api';
@@ -26,7 +26,7 @@ import { formatFrenchMobileInput } from '@/lib/phone';
 import { useDebounced } from '@/lib/useDebounced';
 import { isValidUsernameFormat, sanitizeUsernameInput } from '@/lib/username';
 import { colors, spacing } from '@/theme/theme';
-import { GlassCard, ListRow, PillButton, Screen, ScreenHeader, Text, TextField } from '@/ui';
+import { GlassCard, ListRow, LoadingShapes, PillButton, Screen, ScreenHeader, Text, TextField } from '@/ui';
 
 function ShopEditForm({ shop, shopCity, savedLink }: { shop: Shop; shopCity: CityLite | null; savedLink: ShopLinkRow | null }) {
   const router = useRouter();
@@ -193,13 +193,12 @@ export default function ShopEditScreen() {
   return (
     <Screen>
       <ScreenHeader title={fr.shop.editTitle} />
-      {ready && shop.data ? <ShopEditForm shop={shop.data} shopCity={city.data ?? null} savedLink={link.data ?? null} /> : <ActivityIndicator color={colors.primary} style={styles.loader} />}
+      {ready && shop.data ? <ShopEditForm shop={shop.data} shopCity={city.data ?? null} savedLink={link.data ?? null} /> : <LoadingShapes kind="form" />}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  loader: { marginTop: spacing.xxxl },
   form: { gap: spacing.lg },
   links: { marginTop: spacing.sm },
 });

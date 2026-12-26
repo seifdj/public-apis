@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { type ReactNode, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
 import { useUserId } from '@/features/auth/AuthProvider';
@@ -16,7 +16,7 @@ import { fr } from '@/i18n/fr';
 import { type Budget, groupByKind, type Hunger, isMeal, matchMood, type MoodDish, type Pace } from '@/lib/mood';
 import { placeKey, usePlaceStore } from '@/store/place';
 import { colors, fonts, fontScale, radius, spacing, washes } from '@/theme/theme';
-import { Chip, EmptyState, PillButton, PressableScale, Screen, ScreenHeader, Sheet, Text } from '@/ui';
+import { Chip, EmptyState, LoadingShapes, PillButton, PressableScale, Screen, ScreenHeader, Sheet, Text } from '@/ui';
 import { Cake, Clock, MapPin, Repeat, Sparkles, Wallet, Zap } from '@/ui/icons';
 
 /** The categories one eats from: snacks, restaurants, caterers' dishes, pastries. */
@@ -139,7 +139,7 @@ export default function EatScreen() {
     return (
       <Screen scroll={false}>
         {header}
-        <ActivityIndicator color={colors.primary} style={styles.loader} />
+        <LoadingShapes kind="cards" />
       </Screen>
     );
   }
@@ -235,7 +235,6 @@ const DISC = 56;
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  loader: { marginTop: spacing.xxxl },
   // where one is among the three questions
   bars: { flexDirection: 'row', gap: 6, marginBottom: spacing.lg },
   bar: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.soft },
