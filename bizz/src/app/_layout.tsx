@@ -16,7 +16,7 @@ import { LaunchSplash } from '@/features/shell/LaunchSplash';
 import { usePendingLink } from '@/features/shell/usePendingLink';
 import { usePushNotifications } from '@/features/notifications/usePushNotifications';
 import { colors } from '@/theme/theme';
-import { WebFrame } from '@/ui/WebFrame';
+import { WebFrame } from '@/features/shell/WebFrame';
 // read at start-up, before any redirection: the address the browser asked for (see `askedTeamPath`)
 import '@/config/site';
 

@@ -697,6 +697,7 @@ export const fr = {
     empty: 'Aucun compte ici.',
     more: 'Voir plus',
     joined: (date: string) => `Inscrit le ${date}`,
+    columns: { account: 'Compte', shop: 'Boutique', city: 'Ville', status: 'Statut', joined: 'Inscrit le' },
     suspended: 'Suspendu',
     admin: 'Admin',
     moderator: 'Modérateur',
@@ -1493,6 +1494,8 @@ export const fr = {
   },
   team: {
     title: 'Espace équipe',
+    short: 'Équipe',
+    nav: { overview: 'Vue d’ensemble', team: 'Équipe de modération', queue: 'À traiter', sanctions: 'Comptes sanctionnés' },
     intro: 'Réservé à l’administration et à la modération de Bizz. Connecte-toi avec ton adresse e-mail.',
     signedIn: (username: string) => (username ? `Connecté en tant que @${username}.` : 'Connecté.'),
     appNote: 'Tu cherches l’app ? Bizz se télécharge sur ton téléphone.',
