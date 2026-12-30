@@ -19,6 +19,7 @@ export { ScreenHeader } from './ScreenHeader';
 export { Segmented, type SegmentedOption } from './Segmented';
 export { Skeleton } from './Skeleton';
 export { LoadingShapes, type LoadingKind } from './LoadingShapes';
+export { DataTable, type Column } from './DataTable';
 export { Toggle } from './Toggle';
 export { StatusBadge, type BadgeKind } from './StatusBadge';
 export { Text } from './Text';

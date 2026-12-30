@@ -1,16 +1,18 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AdminHeader } from '@/features/admin/AdminHeader';
 import { priceDisplay, type Setting } from '@/features/admin/api';
 import { useAdminActions, useSettings } from '@/features/admin/hooks';
 import { ValueSheet } from '@/features/admin/ValueSheet';
 import { fr } from '@/i18n/fr';
+import { say } from '@/lib/dialog';
 import { toUserMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme/theme';
-import { EmptyState, GlassCard, ListRow, LoadingShapes, Screen, Text, Toggle } from '@/ui';
+import { type Column, DataTable, EmptyState, GlassCard, ListRow, LoadingShapes, PillButton, Screen, Text, Toggle } from '@/ui';
 import { Ban, LayoutGrid } from '@/ui/icons';
+import { useDesktop } from '@/ui/useDesktop';
 
 const label = (s: Setting) => s.description ?? s.key;
 
@@ -24,8 +26,36 @@ export default function SettingsScreen() {
   const group = (prefix: string) => settings.filter((s) => s.key.startsWith(prefix));
   const numbers = (list: Setting[]) => list.filter((s) => typeof s.value === 'number');
 
+  const desktop = useDesktop();
+  // a computer screen: each group of settings as a table (the setting, its value, how to change it)
+  const columns: Column<Setting>[] = [
+    { key: 'setting', title: fr.admin.columns.setting, flex: 3, render: (s) => label(s) },
+    { key: 'value', title: fr.admin.columns.value, flex: 1, render: (s) => (typeof s.value === 'boolean' ? (s.value ? fr.admin.on : fr.admin.off) : (priceDisplay(s.value) ?? String(s.value))) },
+    {
+      key: 'change',
+      title: '',
+      width: 130,
+      align: 'right',
+      render: (s) =>
+        typeof s.value === 'boolean' ? (
+          <Toggle
+            accessibilityLabel={label(s)}
+            value={s.value}
+            disabled={updateSetting.isPending}
+            onValueChange={(next) => updateSetting.mutate({ key: s.key, value: next }, { onError: (e) => say(toUserMessage(e)) })}
+            testID={`setting-${s.key}`}
+          />
+        ) : (
+          <PillButton label={fr.admin.changeValue} variant="secondary" size="sm" onPress={() => setEditing(s)} testID={`setting-edit-${s.key}`} />
+        ),
+    },
+  ];
   const section = (title: string, list: Setting[], note?: string) =>
-    list.length === 0 ? null : (
+    list.length === 0 ? null : desktop ? (
+      <View style={styles.block} key={title}>
+        <DataTable title={note ? `${title} · ${note}` : title} columns={columns} rows={list} rowKey={(s) => s.key} rowTestID="setting-row" />
+      </View>
+    ) : (
       <GlassCard style={styles.block} padding={spacing.md}>
         <Text variant="label" tone="secondary">
           {title}
@@ -46,7 +76,7 @@ export default function SettingsScreen() {
                   accessibilityLabel={label(s)}
                   value={s.value}
                   disabled={updateSetting.isPending}
-                  onValueChange={(next) => updateSetting.mutate({ key: s.key, value: next }, { onError: (e) => Alert.alert(toUserMessage(e)) })}
+                  onValueChange={(next) => updateSetting.mutate({ key: s.key, value: next }, { onError: (e) => say(toUserMessage(e)) })}
                   testID={`setting-${s.key}`}
                 />
               }
@@ -74,13 +104,15 @@ export default function SettingsScreen() {
           {section(fr.admin.prices, group('pricing.'), fr.admin.pricesNote)}
           {section(fr.admin.features, group('features.'))}
           {section(fr.admin.rules, [...group('moderation.'), ...numbers(group('showcase.')), ...numbers(group('reviews.'))])}
-          <GlassCard style={styles.block} padding={spacing.md}>
-            <Text variant="label" tone="secondary">
-              {fr.admin.content}
-            </Text>
-            <ListRow first icon={<LayoutGrid color={colors.primary} size={20} />} label={fr.admin.categories} onPress={() => router.push('/admin-categories')} />
-            <ListRow icon={<Ban color={colors.primary} size={20} />} label={fr.admin.keywords} onPress={() => router.push('/admin-keywords')} />
-          </GlassCard>
+          {desktop ? null : (
+            <GlassCard style={styles.block} padding={spacing.md}>
+              <Text variant="label" tone="secondary">
+                {fr.admin.content}
+              </Text>
+              <ListRow first icon={<LayoutGrid color={colors.primary} size={20} />} label={fr.admin.categories} onPress={() => router.push('/admin-categories')} />
+              <ListRow icon={<Ban color={colors.primary} size={20} />} label={fr.admin.keywords} onPress={() => router.push('/admin-keywords')} />
+            </GlassCard>
+          )}
         </View>
       )}
       {editing ? (

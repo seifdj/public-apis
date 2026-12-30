@@ -12,8 +12,9 @@ import { AnnouncementCard } from '@/features/announcements/AnnouncementBanner';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme/theme';
-import { Chip, EmptyState, GlassCard, PillButton, Screen, Text, TextField } from '@/ui';
+import { Chip, type Column, DataTable, EmptyState, GlassCard, PillButton, Screen, Text, TextField } from '@/ui';
 import { Megaphone } from '@/ui/icons';
+import { useDesktop } from '@/ui/useDesktop';
 
 const AUDIENCES: Audience[] = ['all', 'sellers', 'clients', 'plus', 'department', 'city'];
 const OPENS: (OpenTarget | 'none')[] = ['none', 'studio', 'publish', 'publish_more', 'referral', 'search'];
@@ -55,6 +56,45 @@ export default function AnnounceScreen() {
   const [result, setResult] = useState<{ text: string | null; error: string | null } | null>(null);
   const history = useAnnouncements();
   const { send, endBanner } = useAnnounceActions();
+  const desktop = useDesktop();
+  // a computer screen: the announcements already sent as a table
+  const columns: Column<Announcement>[] = [
+    { key: 'when', title: fr.announce.columns.when, width: 120, render: (a) => <Text tone="secondary">{shortDate(a.created_at)}</Text> },
+    {
+      key: 'message',
+      title: fr.announce.columns.message,
+      flex: 3,
+      render: (a) => (
+        <View>
+          <Text variant="bodyStrong" numberOfLines={1}>
+            {a.title}
+          </Text>
+          <Text variant="caption" tone="secondary" numberOfLines={2}>
+            {a.body}
+          </Text>
+        </View>
+      ),
+    },
+    { key: 'audience', title: fr.announce.columns.audience, flex: 1, render: (a) => fr.announce.audiences[a.audience as Audience] + (a.zone_label ? ` ${a.zone_label}` : '') },
+    { key: 'recipients', title: fr.announce.columns.recipients, width: 110, render: (a) => String(a.recipients) },
+    { key: 'by', title: fr.announce.columns.by, width: 120, render: (a) => a.sent_by_name ?? '–' },
+    {
+      key: 'banner',
+      title: fr.announce.columns.banner,
+      flex: 2,
+      render: (a) =>
+        isFuture(a.banner_until) && a.banner_until ? (
+          <View style={styles.bannerCell}>
+            <Text variant="caption" style={styles.flex} numberOfLines={2}>
+              {fr.announce.bannerUntil(longDate(a.banner_until))}, {fr.announce.dismissed(a.dismissed)}
+            </Text>
+            <PillButton label={fr.announce.endBanner} variant="secondary" size="sm" loading={endBanner.isPending && endBanner.variables === a.id} onPress={() => endBanner.mutate(a.id)} testID="announce-end-banner" />
+          </View>
+        ) : (
+          <Text tone="secondary">–</Text>
+        ),
+    },
+  ];
 
   const zone = audience === 'department' ? department.trim() || null : audience === 'city' ? (city ? String(city.id) : null) : null;
   const zoneReady = (audience !== 'department' && audience !== 'city') || !!zone;
@@ -80,7 +120,7 @@ export default function AnnounceScreen() {
   return (
     <Screen withTabBar>
       <AdminHeader title={fr.announce.title} />
-      <GlassCard padding={spacing.md} testID="announce-compose">
+      <GlassCard padding={spacing.md} style={desktop ? styles.composeWide : undefined} testID="announce-compose">
         <View style={styles.head}>
           <Megaphone color={colors.primary} size={20} />
           <Text variant="h3">{fr.announce.compose}</Text>
@@ -179,6 +219,8 @@ export default function AnnounceScreen() {
         <EmptyState title={fr.admin.notAllowed} description={toUserMessage(history.error)} />
       ) : (history.data ?? []).length === 0 ? (
         <Text tone="secondary">{fr.announce.historyEmpty}</Text>
+      ) : desktop ? (
+        <DataTable columns={columns} rows={history.data ?? []} rowKey={(a) => a.id} rowHeight={64} rowTestID="announce-history-item" testID="announce-table" />
       ) : (
         (history.data ?? []).map((item) => <HistoryCard key={item.id} item={item} ending={endBanner.isPending && endBanner.variables === item.id} onEndBanner={() => endBanner.mutate(item.id)} />)
       )}
@@ -208,5 +250,8 @@ const styles = StyleSheet.create({
   historyTitle: { marginTop: spacing.xl, marginBottom: spacing.sm },
   card: { marginBottom: spacing.sm },
   meta: { marginTop: spacing.xs },
+  // a form reads badly across a whole computer screen
+  composeWide: { maxWidth: 640 },
+  bannerCell: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   bannerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xs },
 });

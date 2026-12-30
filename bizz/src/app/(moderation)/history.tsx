@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import { useMyProfile } from '@/features/account/hooks';
 import { HistoryCard } from '@/features/moderation/HistoryCard';
+import { HistoryTable } from '@/features/moderation/HistoryTable';
 import { useModerationHistory } from '@/features/moderation/hooks';
 import { ModerationHeader } from '@/features/moderation/ModerationHeader';
 import { useHistoryActions } from '@/features/moderation/useHistoryActions';
@@ -10,12 +11,14 @@ import { toUserMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme/theme';
 import { EmptyState, LoadingShapes, Screen, Text } from '@/ui';
 import { Clock } from '@/ui/icons';
+import { useDesktop } from '@/ui/useDesktop';
 
 /** Journal des décisions de ma zone. Les contestations à lire sont en tête ; un admin les tranche ici. */
 export default function HistoryScreen() {
   const query = useModerationHistory();
   const isAdmin = useMyProfile().data?.is_admin ?? false;
   const actions = useHistoryActions();
+  const desktop = useDesktop();
   const all = query.data ?? [];
   const appealed = all.filter((a) => a.appeal_status === 'appealed');
   const items = [...appealed, ...all.filter((a) => a.appeal_status !== 'appealed')];
@@ -36,9 +39,11 @@ export default function HistoryScreen() {
               {fr.moderation.appealsToRead(appealed.length)}
             </Text>
           ) : null}
-          {items.map((item) => (
-            <HistoryCard key={item.id} item={item} isAdmin={isAdmin} onLift={() => actions.lift(item)} onDecideAppeal={(verdict) => actions.decideAppeal(item, verdict)} />
-          ))}
+          {desktop ? (
+            <HistoryTable items={items} isAdmin={isAdmin} onLift={actions.lift} onDecideAppeal={actions.decideAppeal} />
+          ) : (
+            items.map((item) => <HistoryCard key={item.id} item={item} isAdmin={isAdmin} onLift={() => actions.lift(item)} onDecideAppeal={(verdict) => actions.decideAppeal(item, verdict)} />)
+          )}
         </>
       )}
       {actions.sheet}

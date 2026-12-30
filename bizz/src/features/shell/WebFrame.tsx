@@ -14,7 +14,8 @@ const ENTRANCE = 820;
 const WIDE = 1180;
 const READABLE = 780;
 const TEAM_ROUTES = new Set(['(admin)', '(moderation)', 'admin-user', 'admin-categories', 'admin-keywords', 'admin-moderator', 'moderation-report']);
-const WIDE_PATHS = ['/overview', '/users'];
+/** One account, one moderator or one report to read: a column, not a table. */
+const READABLE_PATHS = ['/admin-user', '/admin-moderator', '/moderation-report'];
 
 /**
  * On a computer screen (web only). The team's spaces become a management site: a menu down the left edge and the
@@ -28,7 +29,7 @@ export function WebFrame({ children }: { children: ReactNode }) {
   if (!desktop) return <>{children}</>;
 
   if (TEAM_ROUTES.has(segments[0] ?? '')) {
-    const wide = WIDE_PATHS.some((p) => pathname === p);
+    const wide = !READABLE_PATHS.some((p) => pathname.startsWith(p));
     return (
       <View style={styles.site} testID="team-site">
         <TeamSidebar />

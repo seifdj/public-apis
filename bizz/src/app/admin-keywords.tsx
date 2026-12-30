@@ -1,13 +1,16 @@
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { Keyword, Severity } from '@/features/admin/api';
 import { useAdminActions, useKeywords } from '@/features/admin/hooks';
+import { AdminHeader } from '@/features/admin/AdminHeader';
 import { fr } from '@/i18n/fr';
+import { say } from '@/lib/dialog';
 import { toUserMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme/theme';
-import { Chip, EmptyState, GlassCard, IconButton, ListRow, LoadingShapes, PillButton, Screen, ScreenHeader, Text, TextField } from '@/ui';
+import { Chip, type Column, DataTable, EmptyState, GlassCard, IconButton, ListRow, LoadingShapes, PillButton, Screen, ScreenHeader, Text, TextField } from '@/ui';
 import { Trash2 } from '@/ui/icons';
+import { useDesktop } from '@/ui/useDesktop';
 
 const SEVERITIES: Severity[] = ['block', 'flag'];
 
@@ -25,8 +28,33 @@ export default function AdminKeywordsScreen() {
     addKeyword.mutate({ term, severity }, { onSuccess: () => setTerm(''), onError: (e) => setError(toUserMessage(e)) });
   };
 
+  const desktop = useDesktop();
+  // a computer screen: each list of words as a table, the two side by side
+  const columns: Column<Keyword>[] = [
+    { key: 'term', title: fr.admin.columns.term, flex: 1, render: (k) => k.term },
+    {
+      key: 'remove',
+      title: '',
+      width: 60,
+      align: 'right',
+      render: (k) => (
+        <IconButton
+          label={fr.admin.removeKeyword(k.term)}
+          size={36}
+          variant="plain"
+          icon={<Trash2 color={colors.danger} size={18} />}
+          onPress={() => removeKeyword.mutate(k.id, { onError: (e) => say(toUserMessage(e)) })}
+          testID="keyword-remove"
+        />
+      ),
+    },
+  ];
   const list = (title: string, items: Keyword[], testID: string) =>
-    items.length === 0 ? null : (
+    items.length === 0 ? null : desktop ? (
+      <View style={styles.half} key={testID}>
+        <DataTable title={`${title} · ${items.length}`} columns={columns} rows={items} rowKey={(k) => String(k.id)} rowHeight={48} testID={testID} />
+      </View>
+    ) : (
       <GlassCard style={styles.block} padding={spacing.md} testID={testID}>
         <Text variant="label" tone="secondary">
           {title} · {items.length}
@@ -41,7 +69,7 @@ export default function AdminKeywordsScreen() {
                 label={fr.admin.removeKeyword(k.term)}
                 size={36}
                 icon={<Trash2 color={colors.danger} size={18} />}
-                onPress={() => removeKeyword.mutate(k.id, { onError: (e) => Alert.alert(toUserMessage(e)) })}
+                onPress={() => removeKeyword.mutate(k.id, { onError: (e) => say(toUserMessage(e)) })}
                 testID="keyword-remove"
               />
             }
@@ -52,8 +80,8 @@ export default function AdminKeywordsScreen() {
 
   return (
     <Screen>
-      <ScreenHeader title={fr.admin.keywordsTitle} />
-      <GlassCard padding={spacing.md}>
+      {desktop ? <AdminHeader title={fr.admin.keywordsTitle} /> : <ScreenHeader title={fr.admin.keywordsTitle} />}
+      <GlassCard padding={spacing.md} style={desktop ? styles.formWide : undefined}>
         <TextField
           label={fr.admin.keywordNew}
           value={term}
@@ -86,7 +114,7 @@ export default function AdminKeywordsScreen() {
           {fr.admin.keywordsEmpty}
         </Text>
       ) : (
-        <>
+        <View style={desktop ? styles.sideBySide : undefined}>
           {list(
             fr.admin.flagged,
             keywords.filter((k) => k.severity === 'flag'),
@@ -97,7 +125,7 @@ export default function AdminKeywordsScreen() {
             keywords.filter((k) => k.severity === 'block'),
             'keywords-block',
           )}
-        </>
+        </View>
       )}
     </Screen>
   );
@@ -108,4 +136,8 @@ const styles = StyleSheet.create({
   block: { marginTop: spacing.md },
   severities: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
   add: { marginTop: spacing.md },
+  sideBySide: { flexDirection: 'row', gap: spacing.lg, alignItems: 'flex-start', marginTop: spacing.lg },
+  half: { flex: 1 },
+  // a form reads badly across a whole computer screen
+  formWide: { maxWidth: 640 },
 });
