@@ -56,6 +56,6 @@ export function ShopLinksRow({ shop, isOwner }: { shop: ShopNetworks; isOwner: b
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: spacing.md },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, marginTop: spacing.lg },
   network: { width: 38, height: 38, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
 });

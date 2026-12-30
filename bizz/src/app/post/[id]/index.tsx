@@ -28,7 +28,7 @@ import type { PostStatus } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
 import { publicUrl } from '@/lib/media';
 import { describeCategory } from '@/lib/subcategories';
-import { colors, fonts, fontScale, gradients, media, radius, spacing } from '@/theme/theme';
+import { colors, fonts, fontScale, gradients, media, radius, rhythm, spacing } from '@/theme/theme';
 import { Appear, Avatar, Chip, EmptyState, formatPrice, GlassCard, IconButton, LoadingShapes, PillButton, Screen, ScreenHeader, StatusBadge, Text } from '@/ui';
 
 const SELLER_STATUSES: Exclude<PostStatus, 'expired'>[] = ['available', 'reserved', 'sold'];
@@ -308,7 +308,7 @@ export default function PostScreen() {
           </View>
         </View>
 
-        {post.description ? <Text style={styles.block}>{post.description}</Text> : null}
+        {post.description ? <Text style={styles.description}>{post.description}</Text> : null}
         {post.hashtags.length > 0 ? (
           <View style={styles.tags}>
             {post.hashtags.map((t) => (
@@ -437,8 +437,8 @@ const styles = StyleSheet.create({
   priceText: { color: colors.text, ...fontScale.s25 },
   available: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   availableDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success },
-  details: { marginTop: spacing.md, gap: 4 },
-  quick: { marginTop: spacing.lg },
+  details: { marginTop: spacing.lg, gap: 6 },
+  quick: { marginTop: rhythm.block },
   detail: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   detailValue: { flex: 1 },
   footer: { flexDirection: 'row', gap: spacing.sm },
@@ -447,9 +447,11 @@ const styles = StyleSheet.create({
   // centred at the bottom of the photo
   counter: { position: 'absolute', alignSelf: 'center', bottom: spacing.lg + 4, backgroundColor: colors.scrimStrong, borderRadius: radius.pill, paddingHorizontal: 11, paddingVertical: 4 },
   badge: { position: 'absolute', left: spacing.screen, bottom: spacing.md, flexDirection: 'row', gap: spacing.xs },
-  title: { fontFamily: fonts.display, ...fontScale.s25, letterSpacing: -0.8, marginTop: spacing.lg },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md },
-  block: { marginTop: spacing.lg },
+  // the description follows the details it completes: closer than a new block
+  description: { marginTop: spacing.xl },
+  title: { fontFamily: fonts.display, ...fontScale.s25, letterSpacing: -0.8, marginTop: spacing.xl },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.lg },
+  block: { marginTop: rhythm.block },
   shop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   shopMeta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   shopSlug: { flexShrink: 1 },

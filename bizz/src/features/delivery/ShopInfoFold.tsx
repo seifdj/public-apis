@@ -46,7 +46,7 @@ export function ShopInfoFold({ summary, children }: { summary: string; children:
 }
 
 const styles = StyleSheet.create({
-  root: { marginTop: spacing.lg },
+  root: { marginTop: spacing.xl },
   line: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: sizes.touchMin, paddingHorizontal: spacing.md, borderRadius: radius.lg },
   summary: { flex: 1 },
   flipped: { transform: [{ rotate: '180deg' }] },

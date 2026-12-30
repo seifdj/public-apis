@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
   offers: { fontFamily: fonts.bodySemibold, marginTop: 2 },
   address: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: spacing.xs, minHeight: 28 },
   infoCards: { marginTop: spacing.xs },
-  practicalAlone: { marginTop: spacing.md },
+  practicalAlone: { marginTop: spacing.xl },
   // on a night page, what is not redrawn for the dark (the reviews and their form, an empty tab, the past
   // publications) sits on a white sheet of its own
   lightPanel: { marginHorizontal: spacing.screen, marginTop: spacing.lg, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface },
@@ -401,15 +401,15 @@ const styles = StyleSheet.create({
   // the « centered » layout: every line of the introduction sits in the middle, like the name above it
   centered: { alignItems: 'center' },
   addressText: { textDecorationLine: 'underline' },
-  bio: { marginTop: spacing.sm },
+  bio: { marginTop: spacing.md },
   // underline tabs: the open one in ink (in the shop colour with Bizz+)
   tabs: { flexDirection: 'row', marginHorizontal: spacing.screen, borderBottomWidth: 1, borderBottomColor: colors.hairline },
   tab: { flex: 1, alignItems: 'center', paddingTop: spacing.md },
   tabLabel: { ...fontScale.s15, paddingBottom: spacing.md },
   tabLine: { alignSelf: 'stretch', height: 2, marginBottom: -1, borderRadius: 1 },
-  filters: { gap: spacing.sm, paddingHorizontal: spacing.screen, paddingTop: spacing.md },
+  filters: { gap: spacing.sm, paddingHorizontal: spacing.screen, paddingTop: spacing.lg },
   ask: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  grid: { paddingHorizontal: spacing.screen, paddingTop: spacing.md },
+  grid: { paddingHorizontal: spacing.screen, paddingTop: spacing.lg },
   gridRow: { flexDirection: 'row' },
   addTile: { flex: 1, aspectRatio: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm, borderRadius: radius.md, backgroundColor: colors.soft },
   addIcon: { width: 44, height: 44, borderRadius: radius.lg, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
