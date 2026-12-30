@@ -10,7 +10,7 @@ import { useNotifications } from '@/features/notifications/hooks';
 import { useAlerts } from '@/features/search/hooks';
 import { useFollowedShops, useSavedPosts } from '@/features/social/hooks';
 import { fr } from '@/i18n/fr';
-import { colors, tintAt, tints, sizes, spacing, washes } from '@/theme/theme';
+import { colors, rhythm, sizes, spacing, tintAt, tints, washes } from '@/theme/theme';
 import { Appear, Avatar, CutShape, Ember, GlassCard, ListRow, PillButton, PressableScale, Screen, Text } from '@/ui';
 import { Ban, Bell, Bookmark, type Icon, Inbox, MapPin, Store } from '@/ui/icons';
 
@@ -120,13 +120,13 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  block: { marginTop: spacing.lg },
+  block: { marginTop: rhythm.block },
   flex: { flex: 1, minWidth: 0 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, padding: spacing.lg, marginTop: spacing.lg },
   onInk: { color: colors.onInkStrong },
   since: { color: colors.onInkMuted, marginTop: 4 },
   city: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
-  tiles: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
+  tiles: { flexDirection: 'row', gap: rhythm.related, marginTop: rhythm.related },
   tile: { flex: 1, minWidth: 0, padding: spacing.md, gap: 2 },
   shopRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   shopIcon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },

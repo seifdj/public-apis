@@ -25,7 +25,7 @@ import { normalizeLink } from '@/lib/shopLink';
 import { formatFrenchMobileInput } from '@/lib/phone';
 import { useDebounced } from '@/lib/useDebounced';
 import { isValidUsernameFormat, sanitizeUsernameInput } from '@/lib/username';
-import { colors, spacing } from '@/theme/theme';
+import { colors, rhythm, spacing } from '@/theme/theme';
 import { GlassCard, ListRow, LoadingShapes, PillButton, Screen, ScreenHeader, Text, TextField } from '@/ui';
 
 function ShopEditForm({ shop, shopCity, savedLink }: { shop: Shop; shopCity: CityLite | null; savedLink: ShopLinkRow | null }) {
@@ -199,6 +199,6 @@ export default function ShopEditScreen() {
 }
 
 const styles = StyleSheet.create({
-  form: { gap: spacing.lg },
+  form: { gap: rhythm.field },
   links: { marginTop: spacing.sm },
 });

@@ -253,6 +253,18 @@ export const spacing = {
   screen: 16,
 } as const;
 
+/**
+ * The vertical rhythm of a screen. What belongs together stays close (`related`), two blocks stand apart
+ * (`block`), and a new subject, with its own title, stands further still (`section`). A form breathes between
+ * its fields (`field`). Screens use these instead of each choosing its own gaps.
+ */
+export const rhythm = {
+  related: spacing.md,
+  block: spacing.xxl,
+  section: spacing.xxxl,
+  field: spacing.xxl,
+} as const;
+
 /** Soft corners. `pill` is for round avatars, dots and filter pills. */
 export const radius = {
   sm: 10,
@@ -339,5 +351,5 @@ export const motion = {
   appear: { duration: 420, stagger: 60, distance: 16 },
 } as const;
 
-export const theme = { colors, tints, washes, categoryTints, fonts, typography, fontScale, spacing, radius, cut, sizes, shadows, gradients, blur, motion } as const;
+export const theme = { colors, tints, washes, categoryTints, fonts, typography, fontScale, spacing, rhythm, radius, cut, sizes, shadows, gradients, blur, motion } as const;
 export type Theme = typeof theme;

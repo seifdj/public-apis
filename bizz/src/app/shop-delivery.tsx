@@ -10,7 +10,7 @@ import { fr } from '@/i18n/fr';
 import type { Shop } from '@/lib/database.types';
 import { cleanPaymentMethods, draftFromShop, handoverVoice, hasHandover, toDeliveryPatch } from '@/lib/delivery';
 import { toUserMessage } from '@/lib/errors';
-import { spacing } from '@/theme/theme';
+import { rhythm } from '@/theme/theme';
 import { LoadingShapes, PillButton, Screen, ScreenHeader, Text } from '@/ui';
 
 function DeliveryForm({ shop }: { shop: Shop }) {
@@ -66,5 +66,5 @@ export default function ShopDeliveryScreen() {
 }
 
 const styles = StyleSheet.create({
-  form: { gap: spacing.lg },
+  form: { gap: rhythm.field },
 });

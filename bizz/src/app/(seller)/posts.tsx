@@ -9,7 +9,7 @@ import { PostRow } from '@/features/posts/PostRow';
 import { coverUrl } from '@/features/posts/PostTile';
 import { fr } from '@/i18n/fr';
 import { toUserMessage } from '@/lib/errors';
-import { colors, radius, spacing } from '@/theme/theme';
+import { colors, radius, rhythm, spacing } from '@/theme/theme';
 import { Chip, EmptyState, GlassCard, LoadingShapes, PillButton, Screen, Text } from '@/ui';
 import { LayoutGrid, Plus } from '@/ui/icons';
 
@@ -138,13 +138,13 @@ export default function PostsScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.md },
-  sectionHead: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.md, marginTop: spacing.lg },
+  sectionHead: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.md, marginTop: rhythm.block },
   tileRow: { flexGrow: 0, marginVertical: spacing.sm },
   tiles: { gap: spacing.sm },
   // 4:5 tiles, shorter than the 9:16 covers so the strip stays a strip
   tile: { width: TILE, height: TILE * 1.25, borderRadius: radius.sm + 4, backgroundColor: colors.mutedSoft },
   addTile: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.fieldBorder },
-  filterBar: { marginTop: spacing.lg, flexGrow: 0 },
+  filterBar: { marginTop: rhythm.block, flexGrow: 0 },
   filters: { gap: spacing.sm },
-  feedLabel: { marginTop: spacing.lg, marginBottom: spacing.sm },
+  feedLabel: { marginTop: rhythm.block, marginBottom: spacing.sm },
 });

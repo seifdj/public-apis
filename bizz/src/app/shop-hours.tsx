@@ -8,7 +8,7 @@ import { fr } from '@/i18n/fr';
 import type { Json, Shop } from '@/lib/database.types';
 import { toUserMessage } from '@/lib/errors';
 import { type Day, DAYS, draftFromHours, formatDay, formatTime, HALF_HOURS, hoursFromDraft, parisDateIn, parseHours, pauseState } from '@/lib/hours';
-import { colors, radius, spacing } from '@/theme/theme';
+import { colors, radius, rhythm, spacing } from '@/theme/theme';
 import { Chip, GlassCard, LoadingShapes, PillButton, PressableScale, Screen, ScreenHeader, Sheet, Text, Toggle } from '@/ui';
 
 /** « Retour prévu » : no date, a few usual lengths, or the date already saved. */
@@ -159,7 +159,7 @@ export default function ShopHoursScreen() {
 }
 
 const styles = StyleSheet.create({
-  form: { gap: spacing.lg },
+  form: { gap: rhythm.field },
   flex: { flex: 1 },
   head: { gap: 2, marginTop: spacing.sm },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

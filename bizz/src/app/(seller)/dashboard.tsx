@@ -13,7 +13,7 @@ import { useDashboard } from '@/features/seller/hooks';
 import { ViewsChart } from '@/features/seller/ViewsChart';
 import { fr } from '@/i18n/fr';
 import { publicUrl } from '@/lib/media';
-import { colors, fontScale, radius, spacing, washes } from '@/theme/theme';
+import { colors, fontScale, radius, rhythm, spacing, washes } from '@/theme/theme';
 import { Appear, Avatar, CutShape, EmptyState, formatPrice, GlassCard, IconButton, LoadingShapes, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
 import { Eye, type Icon, LayoutGrid, MessageCircle, Search, Users } from '@/ui/icons';
 
@@ -188,16 +188,16 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   // the name gives way to the switch button: it is cut with an ellipsis, never pushed under it
   identity: { flex: 1, minWidth: 0 },
-  block: { marginTop: spacing.lg },
-  banner: { marginBottom: spacing.lg },
-  pending: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.lg, padding: spacing.lg },
+  block: { marginTop: rhythm.block },
+  banner: { marginBottom: rhythm.block },
+  pending: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: rhythm.block, padding: spacing.lg },
   pendingFirst: { marginTop: 0, marginBottom: spacing.md },
   onAccent: { color: colors.textOnAccent },
   answer: { paddingLeft: spacing.md, paddingRight: spacing.lg, minHeight: 38, justifyContent: 'center' },
-  stats: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg },
+  stats: { flexDirection: 'row', gap: rhythm.related, marginTop: rhythm.block },
   stat: { flex: 1 },
   hint: { marginTop: 2, ...fontScale.s11 },
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.xs },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.sm },
   link: { textDecorationLine: 'underline' },
   post: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },

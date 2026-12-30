@@ -15,7 +15,7 @@ import { OFFER_TYPES } from '@/lib/offer';
 import { toUserMessage } from '@/lib/errors';
 import { hashtagsToInput, parseHashtags } from '@/lib/hashtags';
 import { centsToInput, parsePriceInput, sanitizePriceInput } from '@/lib/price';
-import { spacing } from '@/theme/theme';
+import { rhythm, spacing } from '@/theme/theme';
 import { Chip, PillButton, Text, TextField, Toggle } from '@/ui';
 
 export interface PostFormValues {
@@ -251,8 +251,8 @@ export function PostForm({ initial, types = [...OFFER_TYPES], submitLabel, onSub
 }
 
 const styles = StyleSheet.create({
-  root: { gap: spacing.lg },
-  group: { gap: 6 },
+  root: { gap: rhythm.field },
+  group: { gap: spacing.sm },
   label: { paddingHorizontal: 4 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   quote: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4 },

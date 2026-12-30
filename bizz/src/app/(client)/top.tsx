@@ -15,7 +15,7 @@ import type { TopScope, TopShop } from '@/features/top/api';
 import { useTopShops } from '@/features/top/hooks';
 import { fr } from '@/i18n/fr';
 import { usePlaceStore } from '@/store/place';
-import { colors, fonts, shopThemeColor, spacing } from '@/theme/theme';
+import { colors, fonts, rhythm, shopThemeColor, spacing } from '@/theme/theme';
 import { Appear, Avatar, Chip, CutShape, EmptyState, GlassCard, LoadingShapes, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
 import { ChevronRight, MapPin, Sparkles } from '@/ui/icons';
 
@@ -251,8 +251,8 @@ const styles = StyleSheet.create({
   flexShrink: { flexShrink: 1 },
   rated: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   subtitle: { marginTop: spacing.xs },
-  scopes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginVertical: spacing.lg },
-  sponsored: { marginBottom: spacing.lg },
+  scopes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.lg, marginBottom: rhythm.block },
+  sponsored: { marginBottom: rhythm.block },
   // every theme colour is light: ink text on all of them
   ink: { color: colors.text },
   inkStrong: { color: colors.text, fontFamily: fonts.bodyBold },
@@ -261,11 +261,11 @@ const styles = StyleSheet.create({
   leaderBody: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   follow: { alignSelf: 'flex-start' },
   mine: { alignSelf: 'flex-start' },
-  runners: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
+  runners: { flexDirection: 'row', gap: rhythm.related, marginTop: rhythm.related },
   runner: { flex: 1, minWidth: 0, padding: spacing.md, gap: 3 },
   runnerHead: { marginBottom: spacing.xs },
   ring: { alignSelf: 'flex-start', padding: 2, borderWidth: 2, borderRadius: 999 },
-  rest: { marginTop: spacing.sm },
+  rest: { marginTop: rhythm.block },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   rank: { width: 26, textAlign: 'center' },

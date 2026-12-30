@@ -16,7 +16,7 @@ import { OFFER_GROUPS, OFFER_TYPES, type OfferGroup } from '@/lib/offer';
 import { useDebounced } from '@/lib/useDebounced';
 import { type SearchFilters, useSearchStore } from '@/store/search';
 import { type RecentSearch, useSearchHistory } from '@/store/searchHistory';
-import { categoryTint, colors, fonts, fontScale, radius, spacing } from '@/theme/theme';
+import { categoryTint, colors, fonts, fontScale, radius, rhythm, spacing } from '@/theme/theme';
 import { Appear, Chip, EmptyState, GlassCard, IconButton, PressableScale, Screen, Skeleton, Text, TextField } from '@/ui';
 import { ArrowRight, ChevronRight, Clock, LayoutGrid, Search, Store, X } from '@/ui/icons';
 
@@ -383,15 +383,15 @@ export default function SearchScreen() {
 }
 
 const styles = StyleSheet.create({
-  block: { marginTop: spacing.lg },
+  block: { marginTop: rhythm.block },
   input: { fontSize: fontScale.s16.fontSize, minHeight: 52 },
-  groups: { marginTop: spacing.md },
+  groups: { marginTop: spacing.lg },
   // the chip is taller than the title line: it hangs from the same top edge, so the title stays where every tab has it
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
   side: { marginTop: 10, gap: spacing.sm },
   // rows that scroll sideways run to the edges of the screen
   bleed: { marginHorizontal: -spacing.screen, flexGrow: 0 },
-  section: { marginTop: spacing.xxl, marginBottom: spacing.md },
+  section: { marginTop: rhythm.section, marginBottom: spacing.lg },
   gridRow: { flexDirection: 'row', gap: spacing.sm },
   tile: { flex: 1, minHeight: 48, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: 6, justifyContent: 'center' },
   // same horizontal padding as a tile, so an incomplete last row keeps the tiles at a third each
@@ -405,7 +405,7 @@ const styles = StyleSheet.create({
   skeletonRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   skeletonText: { flex: 1, gap: spacing.sm },
   flex: { flex: 1 },
-  sectionRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xxl, marginBottom: spacing.md },
+  sectionRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: rhythm.section, marginBottom: spacing.lg },
   textButton: { minHeight: 32, justifyContent: 'center' },
   recents: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   recent: { flexDirection: 'row', alignItems: 'center', maxWidth: '100%', borderRadius: radius.pill, backgroundColor: colors.soft },
