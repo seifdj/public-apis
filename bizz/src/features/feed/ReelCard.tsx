@@ -11,9 +11,10 @@ import { VideoPlayer } from '@/features/video/VideoPlayer';
 import { fr } from '@/i18n/fr';
 import { postLink } from '@/lib/links';
 import { isVideo, mediaCover, playbackIdOf } from '@/lib/media';
+import { useReelSound } from '@/store/sound';
 import { colors, fonts, fontScale, gradients, motion, radius, spacing } from '@/theme/theme';
 import { Avatar, formatPrice, PressableScale, Text } from '@/ui';
-import { Bookmark, Ellipsis, Heart, MessageCircle, Plus, Share2, Truck } from '@/ui/icons';
+import { Bookmark, Ellipsis, Heart, MessageCircle, Plus, Share2, Truck, Volume, VolumeOff } from '@/ui/icons';
 
 export interface ReelCardProps {
   item: FeedItem;
@@ -75,6 +76,8 @@ export function ReelCard({ item, height, active, mine, onOpen, onOpenShop, onLik
   const cover = item.media[0];
   const uri = mediaCover(cover, 1080);
   const videoId = isVideo(cover) ? playbackIdOf(cover) : null;
+  const soundOn = useReelSound((s) => s.on);
+  const toggleSound = useReelSound((s) => s.toggle);
   const upright = !cover?.width || !cover.height || cover.width / cover.height <= 0.85;
   const price = formatPrice(item.price_cents, item.price_mode);
   const where = item.distance_km !== null && item.distance_km > 0 ? `${item.city_name} · ${fr.feed.kmAway(item.distance_km)}` : item.city_name;
@@ -116,7 +119,7 @@ export function ReelCard({ item, height, active, mine, onOpen, onOpenShop, onLik
     <View style={[styles.root, { height }]} testID="reel">
       <Pressable accessibilityRole="button" accessibilityLabel={item.title} accessibilityHint={fr.feed.reel.doubleTapHint} onPress={onMediaPress} style={StyleSheet.absoluteFill} testID="reel-media">
         {videoId && active ? (
-          <VideoPlayer playbackId={videoId} active style={StyleSheet.absoluteFill} />
+          <VideoPlayer playbackId={videoId} active sound={soundOn} style={StyleSheet.absoluteFill} />
         ) : uri ? (
           <>
             {upright ? null : <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={40} />}
@@ -157,6 +160,15 @@ export function ReelCard({ item, height, active, mine, onOpen, onOpenShop, onLik
         />
         <RailButton label={fr.feed.share} icon={<Share2 color={colors.textOnPrimary} size={27} />} onPress={share} testID="reel-share" />
         <RailButton label={fr.feed.more} icon={<Ellipsis color={colors.textOnPrimary} size={26} />} onPress={onMore} testID="reel-more" />
+        {/* with the other buttons, in white over the video: under the player it sat beneath the dark fade and could not be seen */}
+        {videoId ? (
+          <RailButton
+            label={soundOn ? fr.video.soundOff : fr.video.soundOn}
+            icon={soundOn ? <Volume color={colors.textOnPrimary} size={26} /> : <VolumeOff color={colors.textOnPrimary} size={26} />}
+            onPress={toggleSound}
+            testID="video-sound"
+          />
+        ) : null}
       </View>
 
       <View style={styles.info} pointerEvents="box-none">
