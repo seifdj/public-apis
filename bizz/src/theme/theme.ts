@@ -294,7 +294,8 @@ export const media = {
 export const sizes = {
   touchMin: 44,
   tabBarHeight: 58,
-  plusButton: 52,
+  // the owner chose 46 from three sizes (2026-12-30): at 52 it nearly touched the top and bottom of the bar
+  plusButton: 46,
   avatarSm: 32,
   avatarMd: 48,
   avatarLg: 80,

@@ -140,7 +140,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, icons,
               onPress={onCenter}
               style={[styles.plus, !dark && shadows.glow, centerActive && (dark ? styles.plusOnDark : styles.plusOn)]}
             >
-              {centerAction.icon ? <centerAction.icon color={colors.textOnAccent} size={21} strokeWidth={2.2} /> : <NavPlus color={colors.textOnAccent} size={21} strokeWidth={2.4} />}
+              {centerAction.icon ? <centerAction.icon color={colors.textOnAccent} size={20} strokeWidth={2.2} /> : <NavPlus color={colors.textOnAccent} size={20} strokeWidth={2.4} />}
             </PressableScale>
           </View>
         ) : null}
