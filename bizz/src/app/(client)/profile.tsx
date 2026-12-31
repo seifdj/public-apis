@@ -10,7 +10,7 @@ import { useNotifications } from '@/features/notifications/hooks';
 import { useAlerts } from '@/features/search/hooks';
 import { useFollowedShops, useSavedPosts } from '@/features/social/hooks';
 import { fr } from '@/i18n/fr';
-import { colors, rhythm, sizes, spacing, tintAt, tints, washes } from '@/theme/theme';
+import { colors, rhythm, sizes, spacing, tintAt, tints } from '@/theme/theme';
 import { Appear, Avatar, CutShape, Ember, GlassCard, ListRow, PillButton, PressableScale, Screen, Text } from '@/ui';
 import { Ban, Bell, Bookmark, type Icon, Inbox, MapPin, Store } from '@/ui/icons';
 
@@ -103,12 +103,11 @@ export default function ProfileScreen() {
           <ListRow
             first
             icon={<Inbox color={colors.primary} size={20} />}
-            tint={washes.sky}
             label={fr.notifications.title}
             value={unreadNotifications > 0 ? String(unreadNotifications) : undefined}
             onPress={() => router.push('/notifications')}
           />
-          <ListRow icon={<Ban color={colors.primary} size={20} />} tint={washes.pink} label={fr.library.blocked} onPress={() => router.push('/blocked')} />
+          <ListRow icon={<Ban color={colors.primary} size={20} />} label={fr.library.blocked} onPress={() => router.push('/blocked')} />
         </GlassCard>
 
         <View style={styles.block}>

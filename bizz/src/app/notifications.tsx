@@ -17,7 +17,7 @@ function KindIcon({ kind, rate }: { kind: AppNotification['kind']; rate: boolean
   const Icon = rate ? Star : kind === 'search_alert' ? Search : kind === 'message' || kind === 'availability_request' ? MessageCircle : Bell;
   return (
     <View style={styles.icon}>
-      <CutShape color={kind === 'search_alert' ? tints[2] : tints[0]} cut="sm" />
+      <CutShape color={tints[0]} cut="sm" />
       <Icon color={colors.text} size={20} />
     </View>
   );

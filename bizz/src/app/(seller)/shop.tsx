@@ -17,7 +17,7 @@ import { formatDay, pauseState } from '@/lib/hours';
 import { shopLink } from '@/lib/links';
 import { isPlusActive, parseStyle, plusFeatures } from '@/lib/shopStyle';
 import { type ShopGap, shopCompletion } from '@/lib/shopCompletion';
-import { colors, cut, radius, rhythm, shopThemeColor, spacing, washes } from '@/theme/theme';
+import { colors, cut, radius, rhythm, shopThemeColor, spacing } from '@/theme/theme';
 import { Appear, Avatar, GlassCard, ListRow, PillButton, Screen, StatusBadge, Text } from '@/ui';
 import { Clock, Eye, Gift, LayoutGrid, Pencil, Share2, Sparkles, Star, Truck } from '@/ui/icons';
 
@@ -135,10 +135,9 @@ export default function ShopScreen() {
         <Text variant="label" tone="secondary">
           {fr.shop.menu.page}
         </Text>
-        <ListRow first icon={<Pencil color={colors.primary} size={20} />} tint={washes.peach} label={fr.shop.editTitle} hint={fr.shop.infoHint} onPress={() => router.push('/shop-edit')} testID="shop-edit" />
+        <ListRow first icon={<Pencil color={colors.primary} size={20} />} label={fr.shop.editTitle} hint={fr.shop.infoHint} onPress={() => router.push('/shop-edit')} testID="shop-edit" />
         <ListRow
           icon={<Sparkles color={colors.primary} size={20} />}
-          tint={washes.lilac}
           label={fr.studio.entry}
           hint={styleWaiting ? fr.studio.entryHintWaiting : fr.studio.entryHint}
           onPress={() => router.push('/shop-studio')}
@@ -146,7 +145,6 @@ export default function ShopScreen() {
         />
         <ListRow
           icon={<LayoutGrid color={colors.primary} size={20} />}
-          tint={washes.lime}
           label={fr.showcase.mine}
           hint={allowance ? fr.showcase.count(allowance.used, allowance.max) : undefined}
           onPress={() => router.push('/(seller)/posts')}
@@ -161,7 +159,6 @@ export default function ShopScreen() {
         <ListRow
           first
           icon={<Truck color={colors.primary} size={20} />}
-          tint={washes.sky}
           label={handoverVoice(shop.offer_types) === 'service' ? fr.shop.deliveryService.title : fr.shop.deliveryTitle}
           hint={handoverVoice(shop.offer_types) === 'service' ? fr.shop.deliveryService.hint : fr.shop.deliveryHint}
           onPress={() => router.push('/shop-delivery')}
@@ -169,7 +166,6 @@ export default function ShopScreen() {
         />
         <ListRow
           icon={<Clock color={colors.primary} size={20} />}
-          tint={washes.mint}
           label={fr.hours.entry}
           hint={paused.paused ? (paused.backOn ? fr.hours.pausedUntil(formatDay(paused.backOn)) : fr.hours.paused) : fr.hours.entryHint}
           onPress={() => router.push('/shop-hours')}
@@ -184,13 +180,12 @@ export default function ShopScreen() {
         <ListRow
           first
           icon={<Star color={colors.primary} size={20} />}
-          tint={washes.sun}
           label={fr.shop.reviewsRow}
           hint={rated ? fr.shop.reviewsHint(shop.rating_count, average) : fr.shop.noReviews}
           onPress={() => openPage('reviews')}
           testID="shop-reviews"
         />
-        <ListRow icon={<Gift color={colors.primary} size={20} />} tint={washes.pink} label={fr.referral.title} hint={fr.shop.referralHint} onPress={() => router.push('/referral')} testID="referral-open" />
+        <ListRow icon={<Gift color={colors.primary} size={20} />} label={fr.referral.title} hint={fr.shop.referralHint} onPress={() => router.push('/referral')} testID="referral-open" />
       </GlassCard>
 
       <View style={styles.block}>

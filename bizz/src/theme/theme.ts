@@ -12,7 +12,10 @@
  *
  * Livened up on 2026-12-19 ("plus vivant"), same identity: the places that have no photo (stat tiles,
  * icon badges, empty screens, initials) take a soft wash of colour instead of grey, the open tab sits on
- * lime, and blocks come in one after the other.
+ * lime, and blocks come in one after the other. *
+ * « Papier » (2026-12-31, chosen by the owner from two rendered looks, to stop the app looking machine-made):
+ * a warm paper page with flat white blocks on it (no shadow, no outline), one sand in place of the pastels,
+ * line icons without a coloured disc, and titles in Bricolage Grotesque. Ink, the orange and the lime stay.
  */
 export const colors = {
   /** Ink: main action colour (buttons, selected chips, active icons). */
@@ -29,15 +32,15 @@ export const colors = {
   textOnAccent: '#111111',
   /** Lime highlight behind a price, and the default shop colour. Ink text on it (16:1). */
   highlight: '#D7FF3E',
-  /** Page background. */
-  background: '#FFFFFF',
+  /** Page background: warm paper. White blocks sit on it. */
+  background: '#FAF6EE',
   /** Cards, fields, sheets. */
   surface: '#FFFFFF',
   /** Flat backdrop behind product photos and neutral tiles. */
-  tile: '#ECECE9',
+  tile: '#EDE6DA',
   /** Very light grey: idle chips, secondary buttons, quiet panels. */
-  soft: '#F3F3F1',
-  border: '#E9E9E6',
+  soft: '#F3EDE3',
+  border: '#E9E1D4',
   /** Hairline that separates without drawing a line you notice. */
   hairline: 'rgba(17, 17, 17, 0.07)',
   /** Outline of a text field: 3:1 on white, so the field is found without relying on its fill. */
@@ -133,68 +136,35 @@ export function shopPaper(paper: 'white' | 'tint' | 'cream' | 'night', hex: stri
 export const shopThemeColor = (key: string | null | undefined): string => shopThemes[(key ?? 'orange') as ShopTheme] ?? shopThemes.orange;
 
 /**
- * Soft washes: the colour of the places that have no photo. Pale versions of the shop colours, ink text and
- * icons on all of them (13:1 or more).
+ * The colour of the places that have no photo (stat tiles, initials, empty screens). Since the « papier » look
+ * (2026-12-31) it is one warm sand: a tile of every pastel was the first thing that made the app look
+ * machine-made. The names stay so that the screens need no change.
  */
-export const washes = {
-  peach: '#FFE4D8',
-  sun: '#FFF1C2',
-  lime: '#EEFBB8',
-  mint: '#D9F7EC',
-  sky: '#DDF3FF',
-  lilac: '#EDE6FF',
-  pink: '#FBD5EA',
-} as const;
+const SAND = '#F1E9DC';
+export const washes = { peach: SAND, sun: SAND, lime: SAND, mint: SAND, sky: SAND, lilac: SAND, pink: SAND } as const;
 export type Wash = keyof typeof washes;
 
-/** Backdrops for initials and tiles that come in a row: one wash after the other. */
-export const tints = [washes.peach, washes.lilac, washes.mint, washes.sun, washes.sky, washes.pink] as const;
-export const tintAt = (index: number): string => tints[((index % tints.length) + tints.length) % tints.length]!;
+/** Backdrop for initials and tiles that come in a row. */
+export const tints = [SAND] as const;
+export const tintAt = (_index: number): string => SAND;
+
+/** Search home: the backdrop of a category tile. One sand for all (each had its own pastel before the « papier » look). */
+export const categoryTint = (_slug: string): string => SAND;
 
 /**
- * Search home: a soft tint per category tile, by category slug (2026-12-06, maquette B). Pale versions of
- * the shop colours, ink text and icons on all of them (13:1 or more). Unknown slugs fall back to `tile`.
+ * Plus Jakarta Sans for the text, Bricolage Grotesque for the titles, the prices and the numbers (« papier » look):
+ * a face with more character than a neutral sans, so a screen is recognised by its titles.
  */
-export const categoryTints: Record<string, string> = {
-  food: '#FFE4D8',
-  traiteur: '#FFEBC7',
-  snack: '#FFE6B3',
-  restaurant: '#F3E6DA',
-  hair: '#EDE6FF',
-  beauty: '#FBD5EA',
-  wellness: '#DDF2E6',
-  fashion: '#E3E8FF',
-  jewelry: '#FFF1C2',
-  handmade: '#FFE0E0',
-  home: '#E4F5DA',
-  tech: '#DDF3FF',
-  culture: '#F6E1FF',
-  kids: '#FFE8CC',
-  pets: '#F1E8DC',
-  cleaning: '#D8F6F3',
-  services: '#E9EEF5',
-  moving: '#ECF2D6',
-  lessons: '#E8E4FF',
-  creative: '#FCE1EC',
-  events: '#FFE3F6',
-  vehicles: '#E6EAEE',
-  sport: '#D9F7EC',
-  rental: '#FFF5D6',
-  other: '#ECECE9',
-};
-export const categoryTint = (slug: string): string => categoryTints[slug] ?? colors.tile;
-
-/** One family for everything (Plus Jakarta Sans). The keys keep their names from the previous look so screens need no change. */
 export const fonts = {
   title: 'PlusJakartaSans_600SemiBold',
-  titleStrong: 'PlusJakartaSans_700Bold',
+  titleStrong: 'BricolageGrotesque_700Bold',
   body: 'PlusJakartaSans_400Regular',
   bodyMedium: 'PlusJakartaSans_500Medium',
   bodySemibold: 'PlusJakartaSans_600SemiBold',
   bodyBold: 'PlusJakartaSans_700Bold',
   bodyExtrabold: 'PlusJakartaSans_800ExtraBold',
   /** Big titles, prices and numbers. */
-  display: 'PlusJakartaSans_800ExtraBold',
+  display: 'BricolageGrotesque_800ExtraBold',
 } as const;
 
 /** Sentence case everywhere: no forced capitals, no italics. Big titles are extra-bold and tightly tracked. */
@@ -310,7 +280,7 @@ export const shadows = {
   floating: { boxShadow: '0px 2px 6px rgba(17, 17, 17, 0.06), 0px 16px 36px rgba(17, 17, 17, 0.14)' },
   button: { boxShadow: '0px 1px 2px rgba(17, 17, 17, 0.10), 0px 6px 16px rgba(17, 17, 17, 0.14)' },
   /** White cards: a soft lift instead of a hard outline. */
-  card: { boxShadow: '0px 1px 2px rgba(17, 17, 17, 0.04), 0px 6px 20px rgba(17, 17, 17, 0.06)' },
+  card: { boxShadow: '0px 0px 0px rgba(17, 17, 17, 0)' },
   /** The orange main action lit by its own colour. */
   glow: { boxShadow: '0px 8px 22px rgba(255, 90, 31, 0.36)' },
   /** Tab bar: the shadow goes up, over the content. */
@@ -352,5 +322,5 @@ export const motion = {
   appear: { duration: 420, stagger: 60, distance: 16 },
 } as const;
 
-export const theme = { colors, tints, washes, categoryTints, fonts, typography, fontScale, spacing, rhythm, radius, cut, sizes, shadows, gradients, blur, motion } as const;
+export const theme = { colors, tints, washes, fonts, typography, fontScale, spacing, rhythm, radius, cut, sizes, shadows, gradients, blur, motion } as const;
 export type Theme = typeof theme;

@@ -527,3 +527,15 @@ Le propriétaire a retravaillé le design sur un canevas (six planches d'écrans
 - Deux catégories ajoutées juste après « Plats et traiteur » : « Snack et fast-food » (icône burger) et « Restaurants » (icône fourchette et couteau), migration 0053. Quatre boutiques de démo y publient (16 annonces, photos libres de droits CC0, logos dessinés pour Bizz) : Chez Nabil Snack (Vénissieux) et Le Wrap du Quartier (Villeurbanne) en snack, Le Petit Bouchon de Sam et Saveurs d'Assia (Lyon) en restaurant. Elles n'ont pas de compte Instagram renseigné, pour ne pas pointer vers un vrai compte.
 - Les règles des « Produits et services encadrés » des conditions d'utilisation (hygiène alimentaire) s'appliquent à ces annonces comme aux plats faits maison.
 - Une app déjà installée avant cette version affiche une boîte à la place des deux nouvelles icônes, jusqu'à sa mise à jour.
+
+## Style « papier » (2026-12-31, décision du propriétaire)
+
+Le propriétaire voulait un style plus agréable, « qui ne fait pas IA » et qui donne envie d'ouvrir l'app. Deux pistes ont été rendues sur la vraie app à côté du style en place ; il a choisi « papier chaud ».
+
+- Ce qui faisait « généré » : une case de chaque pastel, un rond coloré derrière chaque icône de menu, des cartes blanches à ombre sur fond blanc.
+- Page : un fond papier chaud (`#FAF6EE`). Les blocs blancs sont posés à plat dessus, sans ombre ni filet.
+- Un seul sable (`#F1E9DC`) remplace les pastels : cases de chiffres, initiales, écrans vides, tuiles de catégories. Les noms des teintes restent dans `theme.ts`, ils donnent tous le même sable.
+- Icônes de menu au trait, sans rond de couleur (`ListRow` n'a plus d'option `tint`).
+- Titres, prix et chiffres en Bricolage Grotesque (700 et 800) ; le texte reste en Plus Jakarta Sans.
+- Inchangés : l'encre, l'orange de l'action principale, le citron du prix et de l'onglet ouvert, les réels, les couleurs choisies par un vendeur pour sa page.
+- Le site d'équipe prend le même style à sa prochaine mise en ligne.

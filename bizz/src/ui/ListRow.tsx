@@ -7,8 +7,6 @@ import { Text } from '@/ui/Text';
 
 export interface ListRowProps {
   icon?: ReactNode;
-  /** Draws the icon on a round badge of this colour (a wash of the theme). */
-  tint?: string;
   label: string;
   value?: string;
   onPress?: () => void;
@@ -21,10 +19,10 @@ export interface ListRowProps {
   testID?: string;
 }
 
-export function ListRow({ icon, tint, label, value, onPress, tone = 'default', right, first = false, hint, testID }: ListRowProps) {
+export function ListRow({ icon, label, value, onPress, tone = 'default', right, first = false, hint, testID }: ListRowProps) {
   const content = (
     <>
-      {icon ? <View style={[styles.icon, tint ? [styles.badge, { backgroundColor: tint }] : null]}>{icon}</View> : null}
+      {icon ? <View style={styles.icon}>{icon}</View> : null}
       {hint ? (
         <View style={styles.label}>
           <Text variant="bodyStrong" tone={tone === 'danger' ? 'danger' : 'default'}>
@@ -66,6 +64,5 @@ const styles = StyleSheet.create({
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   pressed: { opacity: 0.6 },
   icon: { minWidth: 28, alignItems: 'center' },
-  badge: { width: 38, height: 38, borderRadius: 19, justifyContent: 'center' },
   label: { flex: 1 },
 });

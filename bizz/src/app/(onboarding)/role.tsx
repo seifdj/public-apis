@@ -14,7 +14,7 @@ function RoleCard({ icon, title, body, accent, onPress, testID }: { icon: ReactN
       <GlassCard size="xl" padding={spacing.xl}>
         <View style={styles.row}>
           <View style={styles.icon}>
-            <CutShape color={accent ? tints[0] : tints[2]} cut="md" />
+            <CutShape color={tints[0]} cut="md" />
             {icon}
           </View>
           <View style={styles.flex}>
