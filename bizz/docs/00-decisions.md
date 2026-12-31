@@ -534,7 +534,7 @@ Le propriétaire voulait un style plus agréable, « qui ne fait pas IA » et qu
 
 - Ce qui faisait « généré » : une case de chaque pastel, un rond coloré derrière chaque icône de menu, des cartes blanches à ombre sur fond blanc.
 - Page : un fond papier chaud, éclairci le même jour à la demande du propriétaire (`#FCFAF5`, au lieu de `#FAF6EE` jugé trop foncé). Les blocs blancs sont posés à plat dessus, sans ombre ni filet.
-- Un seul sable (`#F1E9DC`) remplace les pastels : cases de chiffres, initiales, écrans vides, tuiles de catégories. Les noms des teintes restent dans `theme.ts`, ils donnent tous le même sable.
+- Un seul sable (`#F6F0E6`, éclairci le même jour avec le fond de la page ; `#F1E9DC` au départ) remplace les pastels : cases de chiffres, initiales, écrans vides, tuiles de catégories. Les noms des teintes restent dans `theme.ts`, ils donnent tous le même sable.
 - Icônes de menu au trait, sans rond de couleur (`ListRow` n'a plus d'option `tint`).
 - Titres, prix et chiffres en Bricolage Grotesque (700 et 800) ; le texte reste en Plus Jakarta Sans.
 - Inchangés : l'encre, l'orange de l'action principale, le citron du prix et de l'onglet ouvert, les réels, les couleurs choisies par un vendeur pour sa page.

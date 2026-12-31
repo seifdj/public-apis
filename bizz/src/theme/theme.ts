@@ -37,9 +37,9 @@ export const colors = {
   /** Cards, fields, sheets. */
   surface: '#FFFFFF',
   /** Flat backdrop behind product photos and neutral tiles. */
-  tile: '#EDE6DA',
+  tile: '#F1EBE0',
   /** Very light grey: idle chips, secondary buttons, quiet panels. */
-  soft: '#F3EDE3',
+  soft: '#F7F2EA',
   border: '#E9E1D4',
   /** Hairline that separates without drawing a line you notice. */
   hairline: 'rgba(17, 17, 17, 0.07)',
@@ -140,7 +140,8 @@ export const shopThemeColor = (key: string | null | undefined): string => shopTh
  * (2026-12-31) it is one warm sand: a tile of every pastel was the first thing that made the app look
  * machine-made. The names stay so that the screens need no change.
  */
-const SAND = '#F1E9DC';
+// lightened with the page (the first sand, #F1E9DC, was found too dark)
+const SAND = '#F6F0E6';
 export const washes = { peach: SAND, sun: SAND, lime: SAND, mint: SAND, sky: SAND, lilac: SAND, pink: SAND } as const;
 export type Wash = keyof typeof washes;
 
