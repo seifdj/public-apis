@@ -34,7 +34,7 @@ export function GroupTiles({ value, onChange }: { value: OfferGroup | null; onCh
             testID={`search-group-${group}`}
           >
             <View style={styles.top}>
-              <Art name={art} width={44} height={40} />
+              <Art name={art} width={44} height={40} onBlack={open} />
               <View style={[styles.chevron, open && styles.flipped]}>
                 <ChevronDown color={colors.text} size={18} strokeWidth={2.4} />
               </View>
