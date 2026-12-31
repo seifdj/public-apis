@@ -7,17 +7,17 @@ import { Image } from 'expo-image';
  */
 const DRAWINGS = {
   'eat-burger': { source: require('../../../assets/images/art/eat-burger.png'), dark: require('../../../assets/images/art/eat-burger-dark.png'), ratio: 480 / 344 },
-  burger: { source: require('../../../assets/images/art/burger.png'), ratio: 360 / 279 },
+  burger: { source: require('../../../assets/images/art/burger.png'), ratio: 360 / 323 },
   sandwich: { source: require('../../../assets/images/art/sandwich.png'), ratio: 360 / 204 },
   cup: { source: require('../../../assets/images/art/cup.png'), ratio: 244 / 360 },
   plate: { source: require('../../../assets/images/art/plate.png'), ratio: 360 / 240 },
-  coin: { source: require('../../../assets/images/art/coin.png'), ratio: 345 / 360 },
-  coins: { source: require('../../../assets/images/art/coins.png'), ratio: 360 / 235 },
+  coin: { source: require('../../../assets/images/art/coin.png'), ratio: 360 / 169 },
+  coins: { source: require('../../../assets/images/art/coins.png'), ratio: 360 / 178 },
   treat: { source: require('../../../assets/images/art/treat.png'), ratio: 360 / 319 },
   sneaker: { source: require('../../../assets/images/art/sneaker.png'), ratio: 360 / 213 },
   cake: { source: require('../../../assets/images/art/cake.png'), ratio: 360 / 237 },
   bag: { source: require('../../../assets/images/art/bag.png'), dark: require('../../../assets/images/art/bag-dark.png'), ratio: 360 / 350 },
-  calendar: { source: require('../../../assets/images/art/calendar.png'), dark: require('../../../assets/images/art/calendar-dark.png'), ratio: 360 / 312 },
+  calendar: { source: require('../../../assets/images/art/calendar.png'), dark: require('../../../assets/images/art/calendar-dark.png'), ratio: 360 / 300 },
 } as const;
 export type Drawing = keyof typeof DRAWINGS;
 

@@ -22,8 +22,11 @@ const WASH = 0.45;
 Object.assign(PAL.red, { c: '#FF5A1F', d: '#D9480F', l: '#FF8A5C', deep: '#B93A0A' });
 Object.assign(PAL.yellow, { c: '#FFD9A0', d: '#F2B56B', l: '#FFF0D6' });
 Object.assign(PAL.green, { c: '#D7FF3E', d: '#B4DC1E', l: '#EEFBB8' });
-Object.assign(PAL.wood, { c: '#EFE3CC', d: '#DCCBA8', l: '#FAF3E3', deep: '#C9B48C' });
-Object.assign(C, { soil: '#3A332C', mouth: '#26221f', petal: '#FFB79B', blushTick: '#F2875C', paper: '#FFFDF8', paperFold: '#E8DFCC' });
+// bread and biscuit: a toasted sand (a plain sand read as grey once hatched)
+Object.assign(PAL.wood, { c: '#F0D2A4', d: '#DDB47A', l: '#FBEBD0', deep: '#C99A5B' });
+/** Coins: the one gold of the set. */
+const GOLD = { c: '#FFCB6B', d: '#F0A93A', l: '#FFE9B8' };
+Object.assign(C, { soil: '#4A3428', mouth: '#26221f', petal: '#FFB79B', blushTick: '#F2875C', paper: '#FFFDF8', paperFold: '#E8DFCC' });
 /** On a black card the ink line is drawn in cream instead. */
 const CREAM_LINE = '#FFF3DC';
 // the watercolour patch over a fill, lighter than the kit's
@@ -59,7 +62,7 @@ const star = (key, x, y, r) => {
   K.stroke(key + 'o2', [...pts.slice(4), pts[0]], { w: 2.4, t0: 3, t1: 3, nib: 0.45, dense: true });
 };
 
-function burger({ fries = false, flag = false, stars = false } = {}) {
+function burger({ fries = false, flag = false, stars = false, double = false } = {}) {
   // ---- contact shadows
   K.hatch('cast', K.arc(214, 309, 132, 7, 0, 360, 10), { ang: -58, sp: 3, w: 1.0, inset: 1.2, over: 0.4, op: 0.9 });
 
@@ -85,18 +88,24 @@ function burger({ fries = false, flag = false, stars = false } = {}) {
   // ---- the burger, bottom to top
   const bunB = [[98, 274], [150, 271], [210, 270], [270, 271], [324, 274], [327, 288], [314, 301], [278, 307], [210, 309], [142, 307], [108, 301], [95, 288]];
   layer('bunB', bunB, PAL.wood, { streak: K.arc(214, 286, 108, 18, 0, 110, 6) });
-  const patty = [[90, 249], [150, 245], [210, 244], [270, 245], [332, 249], [338, 259], [329, 269], [270, 273], [210, 274], [150, 273], [93, 269], [84, 259]];
-  const pat = layer('patty', patty, { c: C.soil, d: C.mouth }, { off: [2.4, -2], streak: K.arc(214, 262, 116, 10, 10, 120, 6), mottleOp: 0.5 });
-  K.clipOpen(pat.loop);
-  [104, 128, 152, 200, 224, 248, 300, 320].forEach((x, i) => K.stroke('grill' + i, [[x, 268], [x + 9, 252]], { w: 2.2, t0: 3, t1: 4, wob: 0.4 }, C.mouth, 0.75));
-  [[118, 256], [176, 262], [236, 258], [272, 264], [312, 258]].forEach(([x, y], i) => K.fleck('crumb' + i, x, y, 1.2));
-  K.clipClose();
-  const cheese = [[92, 237], [150, 235], [210, 234], [270, 235], [332, 237], [336, 244], [306, 247], [292, 258], [283, 266], [274, 257], [262, 247], [190, 247], [176, 256], [166, 260], [157, 255], [146, 247], [96, 247], [89, 242]];
-  const chz = layer('cheese', cheese, PAL.yellow, { off: [-2.4, 2.6], cuts: [[0.3, 0.62], [0.64, 0.9]] });
-  K.clipOpen(chz.loop);
-  K.stroke('chzgl', [[110, 239], [170, 238], [230, 238]], { w: 2.6, t0: 8, t1: 12 }, '#ffffff', 0.9);
-  K.stroke('chzsh', [[268, 250], [280, 262], [290, 252]], { w: 5, t0: 4, t1: 5 }, PAL.yellow.d, 0.5);
-  K.clipClose();
+  // the meat and its cheese; a « grosse faim » burger has two of each
+  const meat = (id) => {
+    const patty = [[90, 249], [150, 245], [210, 244], [270, 245], [332, 249], [338, 259], [329, 269], [270, 273], [210, 274], [150, 273], [93, 269], [84, 259]];
+    const pat = layer('patty' + id, patty, { c: C.soil, d: C.mouth }, { off: [2.4, -2], streak: K.arc(214, 262, 116, 10, 10, 120, 6), mottleOp: 0.5 });
+    K.clipOpen(pat.loop);
+    [104, 128, 152, 200, 224, 248, 300, 320].forEach((x, i) => K.stroke('grill' + id + i, [[x, 268], [x + 9, 252]], { w: 2.2, t0: 3, t1: 4, wob: 0.4 }, C.mouth, 0.75));
+    [[118, 256], [176, 262], [236, 258], [272, 264], [312, 258]].forEach(([x, y], i) => K.fleck('crumb' + id + i, x, y, 1.2));
+    K.clipClose();
+    const cheese = [[92, 237], [150, 235], [210, 234], [270, 235], [332, 237], [336, 244], [306, 247], [292, 258], [283, 266], [274, 257], [262, 247], [190, 247], [176, 256], [166, 260], [157, 255], [146, 247], [96, 247], [89, 242]];
+    const chz = layer('cheese' + id, cheese, PAL.yellow, { off: [-2.4, 2.6], cuts: [[0.3, 0.62], [0.64, 0.9]] });
+    K.clipOpen(chz.loop);
+    K.stroke('chzgl' + id, [[110, 239], [170, 238], [230, 238]], { w: 2.6, t0: 8, t1: 12 }, '#ffffff', 0.9);
+    K.stroke('chzsh' + id, [[268, 250], [280, 262], [290, 252]], { w: 5, t0: 4, t1: 5 }, PAL.yellow.d, 0.5);
+    K.clipClose();
+  };
+  meat('');
+  // everything above the first patty moves up by the height of the second one
+  if (double) { K.add('<g transform="translate(0 -34)">'); meat('2'); }
   const tomato = [[100, 225], [155, 223], [210, 222], [265, 223], [322, 225], [327, 231], [321, 237], [265, 239], [210, 240], [155, 239], [102, 237], [95, 231]];
   const tom = layer('tomato', tomato, PAL.red, { off: [3, 1.8], cuts: [[0.42, 0.62], [0.9, 1.08]] });
   K.clipOpen(tom.loop);
@@ -135,6 +144,7 @@ function burger({ fries = false, flag = false, stars = false } = {}) {
     K.fillShape('sd' + i, seed.slice(0, -1), C.paper, { off: [-0.8, 0.6], j: 0.3 });
     K.stroke('sdo' + i, K.arc(x, y, 5.2, 2.6, 10, 250, 20).map(p => K.rot(p, [x, y], a)), { w: 1.4, t0: 2, t1: 3 });
   });
+  if (double) K.add('</g>');
   if (stars) { star('st1', 96, 100, 17); star('st2', 66, 142, 10); }
 }
 
@@ -187,20 +197,31 @@ function bag() {
   layer('seal', disc(240, 232, 21, 20), PAL.red, { off: [-1.6, 1.2], gloss: [[230, 224], [236, 219]], cuts: [[0.06, 0.52], [0.56, 0.98]] });
 }
 
-// a wall calendar with one day ticked
+// a wall calendar: a grid of days, one of them booked, a corner of the page lifting
 function calendar() {
-  cast('cast', 240, 300, 116);
-  const page = layer('page', box(140, 132, 340, 290, 12), PAPER, { off: [2.4, 2.2], mottleOp: 0.5, cuts: [[0.02, 0.3], [0.33, 0.64], [0.67, 0.98]] });
+  cast('cast', 240, 302, 122);
+  const page = layer('page', box(132, 128, 348, 292, 12), PAPER, { off: [2.4, 2.2], mottleOp: 0.5, cuts: [[0.02, 0.3], [0.33, 0.64], [0.67, 0.98]] });
   K.clipOpen(page.loop);
-  const band = K.fillShape('band', [[136, 128], [344, 128], [344, 178], [240, 176], [136, 178]], PAL.red.c, { off: [0.6, 0.4], j: 0.5 });
+  const band = K.fillShape('band', [[128, 124], [352, 124], [352, 176], [240, 174], [128, 176]], PAL.red.c, { off: [0.6, 0.4], j: 0.5 });
   wash(band, PAL.red.d, 0.42);
-  K.stroke('bando', [[142, 178], [240, 176], [338, 178]], { w: 2.8, t0: 4, t1: 5, nib: 0.45 });
-  [[180, 212], [240, 212], [300, 212], [180, 252], [240, 252]].forEach(([x, y], i) => K.stroke('day' + i, [[x - 9, y], [x + 9, y + 0.6]], { w: 2, t0: 2, t1: 3 }, K.INK, 0.6));
+  K.stroke('bandgl', [[146, 140], [200, 138], [250, 139]], { w: 3, t0: 8, t1: 12 }, '#ffffff', 0.85);
+  K.stroke('bando', [[134, 176], [240, 174], [346, 176]], { w: 2.8, t0: 4, t1: 5, nib: 0.45 });
+  // the days: three rows of four small squares
+  [196, 230, 264].forEach((y, r) => [158, 205, 252, 299].forEach((x, c) => {
+    const booked = r === 1 && c === 2;
+    const cell = K.fillShape(`d${r}${c}`, box(x - 15, y - 11, x + 15, y + 11, 4), booked ? PAL.red.c : PAL.wood.l, { off: [0.6, 0.6], j: 0.5 });
+    if (booked) wash(cell, PAL.red.d, 0.42);
+    K.stroke(`do${r}${c}`, [[x - 15, y + 11], [x + 15, y + 11.6], [x + 15.4, y - 9]], { w: 1.6, t0: 3, t1: 4 }, K.INK, booked ? 0.95 : 0.55);
+  }));
+  K.stroke('check', [[244, 230], [250, 236], [261, 223]], { w: 3.4, t0: 2, t1: 3, nib: 0.45 }, '#ffffff');
+  K.hatch('pageh', [[306, 286], [350, 244], [350, 294], [306, 294], [306, 286]], { ang: -54, sp: 2.8, w: 1.05, inset: 0.6, over: 0.8 });
   K.clipClose();
-  shade('pageh', page.loop, [[300, 262], [342, 222], [342, 292], [300, 292]]);
-  const day = layer('tick', disc(300, 252, 17, 16), PAL.yellow, { off: [-1.4, 1], cuts: [[0.06, 0.52], [0.56, 0.98]] });
-  K.stroke('check', [[291, 252], [298, 259], [311, 243]], { w: 3.2, t0: 2, t1: 3, nib: 0.45 }); void day;
-  [[190, 114], [290, 114]].forEach(([x, y], i) => K.stroke('ring' + i, [[x, y], [x + 0.6, y + 18], [x, y + 34]], { w: 5.4, t0: 2, t1: 2, nib: 0.3 }));
+  // the corner of the page lifting
+  layer('curl', [[318, 292], [348, 262], [346, 284], [338, 292]], { c: C.paperFold, d: PAL.wood.deep }, { off: [0.8, 0.6], mottleOp: 0.4, cuts: [[0.02, 0.5], [0.52, 0.98]] });
+  [[186, 108], [294, 108]].forEach(([x, y], i) => {
+    K.fillShape('hole' + i, disc(x, y + 34, 6, 5), C.paper, { off: [0.3, 0.3], j: 0.3 });
+    K.stroke('ring' + i, [[x, y], [x + 0.6, y + 18], [x, y + 36]], { w: 5.6, t0: 2, t1: 2, nib: 0.3 });
+  });
 }
 
 // a sandwich cut in a wedge: bread, salad, tomato, cheese, bread
@@ -263,7 +284,7 @@ function plate() {
 
 // one coin, face on, with its euro sign drawn by hand
 function coinAt(key, cx, cy, r) {
-  const co = layer(key, disc(cx, cy, r, r * 0.97, 14), PAL.yellow, { off: [-2.4, 2], streak: K.arc(cx, cy, r * 0.8, r * 0.78, -10, 110, 6), gloss: K.arc(cx, cy, r * 0.76, r * 0.74, 200, 240, 4), cuts: [[0.04, 0.34], [0.37, 0.68], [0.71, 0.98]] });
+  const co = layer(key, disc(cx, cy, r, r * 0.97, 14), GOLD, { off: [-2.4, 2], streak: K.arc(cx, cy, r * 0.8, r * 0.78, -10, 110, 6), gloss: K.arc(cx, cy, r * 0.76, r * 0.74, 200, 240, 4), cuts: [[0.04, 0.34], [0.37, 0.68], [0.71, 0.98]] });
   K.clipOpen(co.loop);
   K.stroke(key + 'ring', K.arc(cx, cy, r * 0.74, r * 0.72, 250, 520, 6), { w: 1.8, t0: 6, t1: 10 }, K.INK, 0.6);
   K.clipClose();
@@ -271,14 +292,29 @@ function coinAt(key, cx, cy, r) {
   K.stroke(key + 'b1', [[cx - r * 0.38, cy - r * 0.09], [cx + r * 0.1, cy - r * 0.09]], { w: Math.max(2.4, r * 0.06), t0: 1, t1: 2, nib: 0.45 });
   K.stroke(key + 'b2', [[cx - r * 0.38, cy + r * 0.09], [cx + r * 0.06, cy + r * 0.09]], { w: Math.max(2.4, r * 0.06), t0: 1, t1: 2, nib: 0.45 });
 }
-function coin() { cast('cast', 240, 286, 76); coinAt('c1', 240, 200, 78); }
-function coins() { cast('cast', 240, 290, 132); coinAt('c1', 170, 216, 58); coinAt('c3', 312, 216, 58); coinAt('c2', 240, 190, 66); }
+// a pile of `n` coins seen from the side: the edges of the coins, a lit top
+function stackAt(key, cx, base, n, r = 44) {
+  const t = 12, ry = r * 0.3, top = base - n * t;
+  const side = [[cx - r, top], [cx - r, (top + base) / 2], [cx - r, base], [cx - r * 0.72, base + ry * 0.72], [cx, base + ry], [cx + r * 0.72, base + ry * 0.72], [cx + r, base], [cx + r, (top + base) / 2], [cx + r, top], [cx, top - ry * 0.4]];
+  const sd = layer(key + 'sd', side, GOLD, { off: [2.2, 1.8], streak: [[cx + r * 0.55, top + 4], [cx + r * 0.6, base]], cuts: [[0.02, 0.3], [0.32, 0.86]] });
+  K.clipOpen(sd.loop);
+  for (let i = 1; i < n; i++) K.stroke(key + 'e' + i, K.arc(cx, base - i * t, r, ry, 4, 176, 8), { w: 1.9, t0: 4, t1: 5 }, K.INK, 0.8);
+  K.hatch(key + 'h', [[cx + r * 0.35, top], [cx + r + 2, top], [cx + r + 2, base + ry], [cx + r * 0.35, base + ry], [cx + r * 0.35, top]], { ang: -54, sp: 2.8, w: 1.05, inset: 0.6, over: 0.8 });
+  K.clipClose();
+  const lid = layer(key + 'tp', disc(cx, top, r, ry, 14), { c: GOLD.l, d: GOLD.c }, { off: [-1.6, 1.2], gloss: K.arc(cx, top, r * 0.7, ry * 0.62, 200, 250, 6), cuts: [[0.04, 0.5], [0.53, 0.98]] });
+  K.clipOpen(lid.loop);
+  K.stroke(key + 'rg', K.arc(cx, top, r * 0.66, ry * 0.62, 20, 340, 8), { w: 1.5, t0: 5, t1: 8 }, K.INK, 0.55);
+  K.clipClose();
+}
+// under 10 euros: a short pile and one coin; 10 to 20: three piles going up
+function coin() { cast('cast', 232, 292, 118); stackAt('s1', 196, 268, 3, 58); coinAt('c1', 312, 232, 46); }
+function coins() { cast('cast', 240, 296, 150); stackAt('s1', 136, 276, 3); stackAt('s2', 240, 276, 6); stackAt('s3', 344, 276, 9); }
 // « peu importe, on se fait plaisir »: three stars
 function treat() { star('s1', 232, 196, 84); star('s2', 338, 112, 30); star('s3', 136, 284, 24); }
 
 const DRAWINGS = {
   'eat-burger': () => burger({ fries: true, flag: true, stars: true }),
-  burger: () => burger(),
+  burger: () => burger({ double: true }),
   sandwich, cup, plate, coin, coins, treat, sneaker, cake, bag, calendar,
 };
 
