@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { EatArt } from '@/features/search/EatArt';
+import { Art } from '@/features/art/Art';
 import { useCategories, useSubcategories } from '@/features/posts/hooks';
 import { useSearchCount } from '@/features/search/hooks';
 import { usePlaceLabel } from '@/features/search/usePlaceLabel';
@@ -61,7 +61,7 @@ export function QuickSearch() {
             <ArrowRight color={colors.textOnAccent} size={16} strokeWidth={2.4} />
           </View>
         </View>
-        <EatArt />
+        <Art name="eat-burger" width={150} tilt />
       </PressableScale>
 
       <View style={styles.tiles}>
@@ -75,12 +75,16 @@ export function QuickSearch() {
             style={[styles.tile, { backgroundColor: key === 'sneakers' ? washes.lilac : washes.peach }]}
             testID={`quick-${key}`}
           >
-            <Text style={styles.tileTitle} numberOfLines={1}>
-              {fr.search.quick.cards[key].title}
-            </Text>
-            <Text variant="caption" style={styles.tileSub} numberOfLines={1}>
-              {fr.search.quick.cards[key].sub}
-            </Text>
+            {/* the drawing above the words, like the two doors at the top of the screen */}
+            <Art name={key === 'sneakers' ? 'sneaker' : 'cake'} width={64} height={38} />
+            <View>
+              <Text style={styles.tileTitle} numberOfLines={1}>
+                {fr.search.quick.cards[key].title}
+              </Text>
+              <Text variant="caption" style={styles.tileSub} numberOfLines={1}>
+                {fr.search.quick.cards[key].sub}
+              </Text>
+            </View>
           </PressableScale>
         ))}
       </View>
@@ -194,7 +198,7 @@ const styles = StyleSheet.create({
   heroPill: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, minHeight: 34, paddingHorizontal: 14, marginTop: spacing.md, borderRadius: radius.pill, backgroundColor: colors.accent },
   heroPillLabel: { ...fontScale.s14, color: colors.textOnAccent },
   tiles: { flexDirection: 'row', gap: 10, marginTop: 10 },
-  tile: { flex: 1, padding: 14, borderRadius: 20 },
+  tile: { flex: 1, gap: spacing.sm, padding: 14, borderRadius: 20 },
   tileTitle: { fontFamily: fonts.display, ...fontScale.s16, letterSpacing: -0.3, color: colors.text },
   tileSub: { marginTop: 2, color: colors.text, opacity: 0.72 },
   scroll: { flexGrow: 0, flexShrink: 1 },

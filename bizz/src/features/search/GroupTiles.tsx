@@ -1,14 +1,16 @@
 import { StyleSheet, View } from 'react-native';
 
+import { Art, type Drawing } from '@/features/art/Art';
 import { fr } from '@/i18n/fr';
 import type { OfferGroup } from '@/lib/offer';
 import { colors, fonts, fontScale, radius, spacing, washes } from '@/theme/theme';
 import { PressableScale, Text } from '@/ui';
-import { ChevronDown, type Icon, ShoppingBag, Sparkles } from '@/ui/icons';
+import { ChevronDown } from '@/ui/icons';
 
-const TILES: { group: OfferGroup; icon: Icon; wash: string }[] = [
-  { group: 'objects', icon: ShoppingBag, wash: washes.peach },
-  { group: 'services', icon: Sparkles, wash: washes.lilac },
+/** A bag for what is bought, a calendar for what is booked. */
+const TILES: { group: OfferGroup; art: Drawing; wash: string }[] = [
+  { group: 'objects', art: 'bag', wash: washes.peach },
+  { group: 'services', art: 'calendar', wash: washes.lilac },
 ];
 
 /**
@@ -18,7 +20,7 @@ const TILES: { group: OfferGroup; icon: Icon; wash: string }[] = [
 export function GroupTiles({ value, onChange }: { value: OfferGroup | null; onChange: (group: OfferGroup | null) => void }) {
   return (
     <View style={styles.row} accessibilityLabel={fr.search.groupLabel} testID="search-groups">
-      {TILES.map(({ group, icon: TileIcon, wash }) => {
+      {TILES.map(({ group, art, wash }) => {
         const open = value === group;
         return (
           <PressableScale
@@ -32,9 +34,7 @@ export function GroupTiles({ value, onChange }: { value: OfferGroup | null; onCh
             testID={`search-group-${group}`}
           >
             <View style={styles.top}>
-              <View style={[styles.disc, open && styles.discOpen]}>
-                <TileIcon color={colors.text} size={18} />
-              </View>
+              <Art name={art} width={44} height={40} />
               <View style={[styles.chevron, open && styles.flipped]}>
                 <ChevronDown color={colors.text} size={18} strokeWidth={2.4} />
               </View>
@@ -58,8 +58,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 10 },
   tile: { flex: 1, minHeight: 88, borderRadius: 24, paddingVertical: spacing.md, paddingLeft: 14, paddingRight: spacing.md, justifyContent: 'space-between', gap: spacing.sm },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  disc: { width: 34, height: 34, borderRadius: radius.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  discOpen: { backgroundColor: colors.highlight },
   chevron: { width: 28, height: 28, borderRadius: radius.pill, backgroundColor: colors.overPhoto, alignItems: 'center', justifyContent: 'center' },
   flipped: { transform: [{ rotate: '180deg' }] },
   // the name keeps its size when the text is enlarged a little, and the caption drops under it rather than off the tile

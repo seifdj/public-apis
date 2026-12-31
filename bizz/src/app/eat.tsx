@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { type ReactNode, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
+import { Art, type Drawing } from '@/features/art/Art';
 import { useUserId } from '@/features/auth/AuthProvider';
 import { type Dish, fetchDishes } from '@/features/eat/api';
-import { CategoryIcon } from '@/features/posts/CategoryPicker';
 import { useCategories, useSubcategories } from '@/features/posts/hooks';
 import { PostPreviewLink } from '@/features/preview/PreviewLinks';
 import { PlaceChip } from '@/features/search/PlaceChip';
@@ -17,7 +17,7 @@ import { type Budget, groupByKind, type Hunger, isMeal, matchMood, type MoodDish
 import { placeKey, usePlaceStore } from '@/store/place';
 import { colors, fonts, fontScale, radius, spacing, washes } from '@/theme/theme';
 import { Chip, EmptyState, LoadingShapes, PillButton, PressableScale, Screen, ScreenHeader, Sheet, Text } from '@/ui';
-import { Cake, Clock, MapPin, Repeat, Sparkles, Wallet, Zap } from '@/ui/icons';
+import { MapPin, Repeat } from '@/ui/icons';
 
 /** The categories one eats from: snacks, restaurants, caterers' dishes, pastries. */
 const FAMILIES = ['snack', 'restaurant', 'traiteur', 'food'];
@@ -25,21 +25,20 @@ const FAMILIES = ['snack', 'restaurant', 'traiteur', 'food'];
 interface Choice<V extends string> {
   value: V;
   wash: string;
-  icon: ReactNode;
+  art: Drawing;
 }
-const ICON = 26;
 const HUNGERS: Choice<Hunger>[] = [
-  { value: 'small', wash: washes.sun, icon: <Cake color={colors.text} size={ICON} /> },
-  { value: 'big', wash: washes.peach, icon: <CategoryIcon name="burger" color={colors.text} size={ICON} /> },
+  { value: 'small', wash: washes.sun, art: 'sandwich' },
+  { value: 'big', wash: washes.peach, art: 'burger' },
 ];
 const PACES: Choice<Pace>[] = [
-  { value: 'fast', wash: washes.lime, icon: <Zap color={colors.text} size={ICON} /> },
-  { value: 'seated', wash: washes.lilac, icon: <Clock color={colors.text} size={ICON} /> },
+  { value: 'fast', wash: washes.lime, art: 'cup' },
+  { value: 'seated', wash: washes.lilac, art: 'plate' },
 ];
 const BUDGETS: Choice<Budget>[] = [
-  { value: 'low', wash: washes.mint, icon: <Wallet color={colors.text} size={ICON} /> },
-  { value: 'mid', wash: washes.sky, icon: <Wallet color={colors.text} size={ICON} /> },
-  { value: 'any', wash: washes.pink, icon: <Sparkles color={colors.text} size={ICON} /> },
+  { value: 'low', wash: washes.mint, art: 'coin' },
+  { value: 'mid', wash: washes.sky, art: 'coins' },
+  { value: 'any', wash: washes.pink, art: 'treat' },
 ];
 
 /** One question: its answers as large tiles that share the height of the screen; a touch answers and moves on. */
@@ -70,7 +69,7 @@ function Question<V extends string>({ id, choices, onAnswer }: { id: 'hunger' | 
                   {text.hint}
                 </Text>
               </View>
-              <View style={styles.choiceDisc}>{choice.icon}</View>
+              <Art name={choice.art} {...artBox(choices.length)} />
             </PressableScale>
           );
         })}
@@ -231,7 +230,8 @@ export default function EatScreen() {
   );
 }
 
-const DISC = 56;
+/** The box a drawing fits in on a tile: roomy when two tiles share the screen, lower when three do (the budget). */
+const artBox = (tiles: number) => (tiles > 2 ? { width: 132, height: 100 } : { width: 156, height: 136 });
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
@@ -243,7 +243,6 @@ const styles = StyleSheet.create({
   choices: { flex: 1, gap: spacing.md },
   choice: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.xl, borderRadius: 24 },
   choiceLabel: { fontFamily: fonts.display, ...fontScale.s25, letterSpacing: -0.6, color: colors.text },
-  choiceDisc: { width: DISC, height: DISC, borderRadius: DISC / 2, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   criteria: { alignSelf: 'center', marginTop: spacing.sm },
   // the answer
   verdict: { alignSelf: 'flex-start', height: 28, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.highlight, justifyContent: 'center', marginBottom: spacing.sm },
