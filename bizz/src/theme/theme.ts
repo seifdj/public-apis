@@ -32,8 +32,8 @@ export const colors = {
   textOnAccent: '#111111',
   /** Lime highlight behind a price, and the default shop colour. Ink text on it (16:1). */
   highlight: '#D7FF3E',
-  /** Page background: warm paper. White blocks sit on it. */
-  background: '#FAF6EE',
+  /** Page background: warm paper, kept light (the owner found the first one, #FAF6EE, too dark). White blocks sit on it. */
+  background: '#FCFAF5',
   /** Cards, fields, sheets. */
   surface: '#FFFFFF',
   /** Flat backdrop behind product photos and neutral tiles. */
