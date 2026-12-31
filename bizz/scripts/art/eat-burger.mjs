@@ -1,4 +1,4 @@
-// The drawing on the « Où manger ? » card: a hungry burger with its fries, looking at the button beside it.
+// The drawing on the « Où manger ? » card: a burger with its fries. No face: the owner asked for the food alone.
 // Hand-inked look (brush outlines that swell and taper, marker fills that slip past the line, hatching), made
 // with the seeded brush kit of the `illustration-ink-sketch` skill, so a re-run gives the same drawing.
 //
@@ -47,7 +47,6 @@ K.clipClose();
 const tag = K.arc(358, 254, 13, 10, 0, 360, 30).slice(0, -1);
 K.fillShape('tag', tag, C.paper, { off: [-1, 0.8], j: 0.5 });
 K.stroke('tago', K.arc(358, 254, 13, 10, 20, 330, 12), { w: 2, t0: 3, t1: 4, nib: 0.45 });
-K.stroke('tagm', [[351, 252], [354, 257], [358, 259], [362, 257], [365, 252]], { w: 2, t0: 2, t1: 3, nib: 0.45 }, PAL.red.d);
 
 // ---- the burger, bottom to top
 const bunB = [[98, 274], [150, 271], [210, 270], [270, 271], [324, 274], [327, 288], [314, 301], [278, 307], [210, 309], [142, 307], [108, 301], [95, 288]];
@@ -95,19 +94,11 @@ K.mottle(fl, PAL.red.d, 0.42);
 K.stroke('flago1', [[262, 60], [278, 60], [296, 66]], { w: 2.6, t0: 2, t1: 4, nib: 0.45 });
 K.stroke('flago2', [[296, 66], [280, 72], [265, 80]], { w: 2.6, t0: 3, t1: 3, nib: 0.45 });
 // sesame seeds: small pale drops with an open ink edge
-[[128, 168, -30], [146, 138, -18], [270, 132, 26], [300, 160, 40], [304, 190, 12], [206, 122, 4], [118, 192, -8]].forEach(([x, y, a], i) => {
+[[128, 168, -30], [146, 138, -18], [270, 132, 26], [300, 160, 40], [304, 190, 12], [206, 122, 4], [118, 192, -8], [176, 150, -12], [232, 142, 14], [198, 178, 6], [158, 186, -20], [250, 176, 24], [222, 196, -4]].forEach(([x, y, a], i) => {
   const seed = K.arc(x, y, 5.2, 2.6, 0, 360, 30).map(p => K.rot(p, [x, y], a));
   K.fillShape('sd' + i, seed.slice(0, -1), C.paper, { off: [-0.8, 0.6], j: 0.3 });
   K.stroke('sdo' + i, K.arc(x, y, 5.2, 2.6, 10, 250, 20).map(p => K.rot(p, [x, y], a)), { w: 1.4, t0: 2, t1: 3 });
 });
-// the face: eyes on the fries, a hungry open mouth
-K.eye('eL', [178, 164], 22, [170, 171], 11);
-K.eye('eR', [226, 160], 24.5, [217, 168], 12.2);
-K.blush('bl', 150, 192); K.blush('br', 262, 190);
-const mouth = [[196, 187], [208, 185], [222, 187], [226, 194], [218, 203], [206, 204], [197, 198]];
-const mo = K.fillShape('mouth', mouth, C.mouth, { off: [0.4, 0.3], j: 0.4 });
-K.clipOpen(mo); K.fillShape('tongue', [[202, 198], [210, 195], [220, 199], [218, 206], [206, 207]], '#ff7f86', { off: [0, 0], j: 0.3 }); K.clipClose();
-K.stroke('mouthO', K.resample(K.catmull(mouth, true, 10), 1), { w: 2.6, t0: 3, t1: 4, nib: 0.45, press: 0.4, pf: 8, dense: true });
 const star = (key, x, y, r) => {
   const pts = []; for (let i = 0; i < 8; i++) { const a = (i * 45 - 90) * K.deg, rr = i % 2 ? r * 0.36 : r; pts.push([x + rr * Math.cos(a), y + rr * Math.sin(a)]); }
   const lp = K.fillShape(key, pts, PAL.yellow.c, { off: [-1.2, 1], j: 0.4, dense: true });
@@ -117,4 +108,4 @@ const star = (key, x, y, r) => {
 };
 star('st1', 96, 100, 17);
 star('st2', 66, 142, 10);
-K.svgOut(process.argv[2] ?? 'eat-burger.svg', { label: 'Hungry burger, Ink sketch style' });
+K.svgOut(process.argv[2] ?? 'eat-burger.svg', { label: 'Burger and fries, Ink sketch style' });
