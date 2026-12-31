@@ -145,7 +145,8 @@ export default function DashboardScreen() {
         />
       </Appear>
 
-      {stats ? (
+      {/* a seller with no publication yet reads one message, the empty state below, not two saying the same */}
+      {stats && (!noViews || stats.top_posts.length > 0) ? (
         <GlassCard style={styles.block}>
           <Text variant="h3">{fr.seller.chartTitle}</Text>
           {noViews ? (

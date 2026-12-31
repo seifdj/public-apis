@@ -25,3 +25,4 @@ export { StatusBadge, type BadgeKind } from './StatusBadge';
 export { Text } from './Text';
 export { Wordmark } from './Wordmark';
 export { TextField } from './TextField';
+export { useGoBack } from './useGoBack';

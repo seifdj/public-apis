@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { ArrowUpDown, BellPlus, ChevronLeft, Clock, Search, SearchX, SlidersHorizontal, Truck, X } from '@/ui/icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, ScrollView, StyleSheet, View } from 'react-native';
@@ -27,11 +26,11 @@ import { countActiveFilters, emptyFilters, useSearchStore } from '@/store/search
 import { useSearchHistory } from '@/store/searchHistory';
 import { useUiStore } from '@/store/ui';
 import { colors, spacing } from '@/theme/theme';
-import { Chip, EmptyState, Halos, IconButton, LoadingShapes, PillButton, Text, TextField } from '@/ui';
+import { Chip, EmptyState, Halos, IconButton, LoadingShapes, PillButton, Text, TextField, useGoBack } from '@/ui';
 
 /** Résultats de recherche : barre, filtres et tri, boutiques correspondantes, nombre d'annonces, mosaïque ou liste, alerte. */
 export default function SearchResultsScreen() {
-  const router = useRouter();
+  const goBack = useGoBack();
   const insets = useSafeAreaInsets();
   const { filters, setFilters } = useSearchStore();
   const addRecent = useSearchHistory((s) => s.add);
@@ -146,7 +145,7 @@ export default function SearchResultsScreen() {
       <Halos />
       <View style={[styles.top, { paddingTop: insets.top + spacing.md }]}>
         <View style={styles.bar}>
-          <IconButton label={fr.common.back} icon={<ChevronLeft color={colors.primary} size={22} />} onPress={() => router.back()} />
+          <IconButton label={fr.common.back} icon={<ChevronLeft color={colors.primary} size={22} />} onPress={goBack} />
           <View style={styles.flex}>
             <TextField
               label={fr.search.title}

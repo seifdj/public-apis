@@ -1,4 +1,3 @@
-import { useCanGoBack, useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -7,21 +6,22 @@ import { colors, sizes, spacing } from '@/theme/theme';
 import { IconButton } from '@/ui/IconButton';
 import { ChevronLeft } from '@/ui/icons';
 import { Text } from '@/ui/Text';
+import { useGoBack } from '@/ui/useGoBack';
 
 export interface ScreenHeaderProps {
   title?: string;
-  /** Defaults to router.back() when navigation history exists. Pass `null` to hide the button. */
+  /** Defaults to the previous screen, or home when there is none. Pass `null` to hide the button. */
   onBack?: (() => void) | null;
   right?: ReactNode;
 }
 
 export function ScreenHeader({ title, onBack, right }: ScreenHeaderProps) {
-  const router = useRouter();
-  const canGoBack = useCanGoBack();
-  const showBack = onBack !== null && (onBack !== undefined || canGoBack);
+  const goBack = useGoBack();
+  // always there unless a screen asks for none: without a previous screen it leads home (it used to disappear)
+  const showBack = onBack !== null;
   return (
     <View style={styles.root}>
-      <View style={styles.side}>{showBack ? <IconButton label={fr.common.back} icon={<ChevronLeft color={colors.text} size={22} strokeWidth={2.4} />} onPress={onBack ?? (() => router.back())} /> : null}</View>
+      <View style={styles.side}>{showBack ? <IconButton label={fr.common.back} icon={<ChevronLeft color={colors.text} size={22} strokeWidth={2.4} />} onPress={onBack ?? goBack} /> : null}</View>
       {title ? (
         <Text variant="h3" align="center" style={styles.title} numberOfLines={1}>
           {title}

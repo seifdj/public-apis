@@ -23,7 +23,7 @@ import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/queryClient';
 import { RateInConversation } from '@/features/reviews/RateInConversation';
 import { colors, fonts, fontScale, media, radius, shadows, spacing } from '@/theme/theme';
-import { Avatar, Chip, EmptyState, formatPrice, IconButton, LoadingShapes, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
+import { Avatar, Chip, EmptyState, formatPrice, IconButton, LoadingShapes, PillButton, PressableScale, Screen, StatusBadge, Text, useGoBack } from '@/ui';
 import { ArrowRight, Camera, ChevronLeft, Ellipsis } from '@/ui/icons';
 
 /** The post a message is about: small card, tap to open it. */
@@ -142,6 +142,7 @@ export default function ConversationScreen() {
   const params = useLocalSearchParams<{ id: string; as?: string; rate?: string }>();
   const side: Side = params.as === 'seller' ? 'seller' : 'client';
   const router = useRouter();
+  const goBack = useGoBack();
   const userId = useUserId();
   const client = useQueryClient();
   const conversation = useConversation(side, params.id);
@@ -178,7 +179,7 @@ export default function ConversationScreen() {
   if (!c || !userId) {
     return (
       <Screen>
-        <IconButton label={fr.common.back} icon={<ChevronLeft color={colors.text} size={22} strokeWidth={2.4} />} onPress={() => router.back()} />
+        <IconButton label={fr.common.back} icon={<ChevronLeft color={colors.text} size={22} strokeWidth={2.4} />} onPress={goBack} />
         <EmptyState title={fr.messages.notFound} />
       </Screen>
     );
@@ -293,7 +294,7 @@ export default function ConversationScreen() {
   return (
     <Screen scroll={false} padded={false} footer={<View style={styles.footer}>{composer}</View>}>
       <View style={styles.header}>
-        <IconButton label={fr.common.back} icon={<ChevronLeft color={colors.text} size={22} strokeWidth={2.4} />} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        <IconButton label={fr.common.back} icon={<ChevronLeft color={colors.text} size={22} strokeWidth={2.4} />} onPress={goBack} />
         <Pressable accessibilityRole={openShop ? 'button' : 'header'} accessibilityLabel={openShop ? `${fr.messages.seeShop} ${otherName}` : otherName} onPress={openShop} disabled={!openShop} style={styles.who}>
           <Avatar name={otherName} uri={otherAvatar} size={40} />
           <View style={styles.flex}>

@@ -1085,7 +1085,7 @@ export const fr = {
     emptyFilter: 'Aucun article en vitrine.',
   },
   quota: {
-    freeLeft: (n: number) => (n > 1 ? `${n} publications gratuites dispo` : '1 publication gratuite dispo'),
+    freeLeft: (n: number) => (n > 1 ? `${n} publications gratuites` : '1 publication gratuite'),
     freeUsed: 'Publication gratuite utilisée',
     resetsAtMidnight: 'Chaque jour à minuit, tu peux de nouveau publier gratuitement.',
     resetIn: (hours: number, minutes: number) => (hours > 0 ? `Nouvelle publication gratuite dans ${hours} h ${minutes} min.` : `Nouvelle publication gratuite dans ${minutes} min.`),
