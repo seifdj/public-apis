@@ -25,7 +25,7 @@ export interface PillButtonProps extends Omit<PressableProps, 'style' | 'childre
 
 const heights: Record<Size, number> = { sm: 40, md: 50, lg: 56 };
 
-/** Solid buttons lift off the page; the orange one glows in its own colour. */
+/** On the flat paper page a button barely lifts: a contact shadow, and a soft glow of its own colour for the orange one. */
 const lifts: Partial<Record<Variant, object>> = { primary: shadows.button, accent: shadows.glow, danger: shadows.button };
 
 /** fill + text colour per variant. `ghost` has no fill: a text button. */
@@ -33,7 +33,8 @@ const looks: Record<Variant, { fill: string | null; text: string }> = {
   primary: { fill: colors.primary, text: colors.textOnPrimary },
   accent: { fill: colors.accent, text: colors.textOnAccent },
   danger: { fill: colors.danger, text: colors.textOnPrimary },
-  secondary: { fill: colors.soft, text: colors.text },
+  // white with a thin outline: it reads on the paper page and on a white block alike (a pale fill vanished on paper)
+  secondary: { fill: colors.surface, text: colors.text },
   ghost: { fill: null, text: colors.text },
   // solid white, for buttons drawn over a photo
   light: { fill: colors.surface, text: colors.text },
@@ -60,7 +61,7 @@ export function PillButton({ label, variant = 'primary', size = 'md', loading, i
       ]}
       {...rest}
     >
-      {look.fill ? <CutShape color={look.fill} cut={999} /> : null}
+      {look.fill ? <CutShape color={look.fill} cut={999} borderColor={variant === 'secondary' && !fill ? colors.chipBorder : undefined} /> : null}
       <View style={styles.content}>
         {loading ? <ActivityIndicator color={look.text} /> : icon}
         <Text variant="button" style={[{ color: look.text }, size === 'sm' && styles.smLabel, variant === 'ghost' && styles.ghostLabel]} numberOfLines={1}>

@@ -84,8 +84,8 @@ export const colors = {
   /** Light discs drawn on a coloured cover. */
   discStrong: 'rgba(255, 255, 255, 0.24)',
   discSoft: 'rgba(255, 255, 255, 0.16)',
-  /** Outline of a chip or a font sample that is not selected. */
-  chipBorder: '#DCDCD7',
+  /** Outline of a chip, a secondary button or a font sample that is not selected. */
+  chipBorder: '#DCD4C6',
   /** Grab handle at the top of a sheet. */
   handle: '#D6D6D1',
   /** Glow around a focused text field. */
@@ -278,11 +278,12 @@ export const sizes = {
 export const shadows = {
   glass: { boxShadow: '0px 1px 2px rgba(17, 17, 17, 0.05), 0px 10px 28px rgba(17, 17, 17, 0.08)' },
   floating: { boxShadow: '0px 2px 6px rgba(17, 17, 17, 0.06), 0px 16px 36px rgba(17, 17, 17, 0.14)' },
-  button: { boxShadow: '0px 1px 2px rgba(17, 17, 17, 0.10), 0px 6px 16px rgba(17, 17, 17, 0.14)' },
+  // a thin contact shadow: an edge for a white disc over a photo, not a button floating over the page
+  button: { boxShadow: '0px 1px 2px rgba(17, 17, 17, 0.12)' },
   /** White cards: a soft lift instead of a hard outline. */
   card: { boxShadow: '0px 0px 0px rgba(17, 17, 17, 0)' },
   /** The orange main action lit by its own colour. */
-  glow: { boxShadow: '0px 8px 22px rgba(255, 90, 31, 0.36)' },
+  glow: { boxShadow: '0px 4px 12px rgba(255, 90, 31, 0.22)' },
   /** Tab bar: the shadow goes up, over the content. */
   bar: { boxShadow: '0px -1px 0px rgba(17, 17, 17, 0.05), 0px -8px 24px rgba(17, 17, 17, 0.05)' },
 } as const;

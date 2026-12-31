@@ -4,8 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import { useSwitchMode } from '@/features/account/hooks';
 import { useUnreadCounts } from '@/features/messages/hooks';
 import { fr } from '@/i18n/fr';
-import { colors, radius, spacing } from '@/theme/theme';
-import { CutShape, Ember, PillButton, Text } from '@/ui';
+import { colors, spacing } from '@/theme/theme';
+import { CutShape, PillButton, Text } from '@/ui';
 import { Search, Store } from '@/ui/icons';
 
 /**
@@ -29,8 +29,8 @@ export function ModeSwitchCard({ current }: { current: 'seller' | 'client' }) {
 
   return (
     <View style={styles.root} testID="mode-card">
-      <CutShape color={colors.primary} cut="lg" radius={radius.md} />
-      <Ember />
+      {/* a white block: the ink is kept for the one hero of the screen above it */}
+      <CutShape color={colors.surface} cut="lg" />
       <Text variant="label" style={styles.label}>
         {copy.label}
       </Text>
@@ -52,7 +52,7 @@ export function ModeSwitchCard({ current }: { current: 'seller' | 'client' }) {
 
 const styles = StyleSheet.create({
   root: { padding: spacing.lg },
-  label: { color: colors.accent },
-  body: { color: colors.textOnPrimary, marginTop: spacing.xs },
+  label: { color: colors.accentText },
+  body: { color: colors.text, marginTop: spacing.xs },
   action: { marginTop: spacing.md },
 });

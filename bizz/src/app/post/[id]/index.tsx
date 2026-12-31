@@ -123,7 +123,7 @@ export default function PostScreen() {
   // who sells it: shown right after what it is, before how it is handed over
   const shopCard = post.shop ? (
     <Pressable accessibilityRole="button" accessibilityLabel={`${fr.post.seeShop} ${post.shop.name}`} onPress={() => router.push({ pathname: '/shop/[slug]', params: { slug: post.shop!.slug } })} style={styles.block}>
-      <GlassCard padding={spacing.md} color={colors.soft}>
+      <GlassCard padding={spacing.md}>
         <View style={styles.shop}>
           <Avatar name={post.shop.name} uri={post.shop.avatar_url} size={46} />
           <View style={styles.flex}>
@@ -318,7 +318,7 @@ export default function PostScreen() {
         ) : null}
 
         {shopCard}
-        {post.shop ? <ShopInfoCards shop={post.shop} voice={handoverVoice([post.type])} /> : null}
+        {post.shop ? <ShopInfoCards shop={post.shop} voice={handoverVoice([post.type])} style={styles.info} /> : null}
         {!isOwner && quickAsks.length > 0 ? (
           <View style={styles.quick} testID="quick-asks">
             <Text variant="label" tone="secondary">
@@ -453,6 +453,8 @@ const styles = StyleSheet.create({
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.lg },
   block: { marginTop: rhythm.block },
   shop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  // a white block on the paper page, like the shop card above it
+  info: { backgroundColor: colors.surface },
   shopMeta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   shopSlug: { flexShrink: 1 },
   shopReply: { marginTop: 2 },

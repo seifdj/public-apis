@@ -65,8 +65,8 @@ function Leader({ shop, mine, following, onPress, onFollow }: { shop: TopShop; m
 function RunnerUp({ shop, onPress }: { shop: TopShop; onPress?: () => void }) {
   return (
     <PressableScale accessibilityRole="button" accessibilityLabel={`${fr.top.rank(shop.rank)}, ${shop.name}, ${where(shop)}`} onPress={onPress} haptic="none" pressedScale={0.97} style={styles.runner} testID="top-runner">
-      {/* same frame as the list below (GlassCard) */}
-      <CutShape color={colors.surface} cut="lg" borderColor={colors.hairline} lifted />
+      {/* same frame as the list below (GlassCard): a flat white block */}
+      <CutShape color={colors.surface} cut="lg" />
       <Text variant="h1" style={styles.runnerHead}>
         {fr.top.rank(shop.rank)}
       </Text>
