@@ -61,7 +61,7 @@ export function QuickSearch() {
             <ArrowRight color={colors.textOnAccent} size={16} strokeWidth={2.4} />
           </View>
         </View>
-        <EatArt width={128} />
+        <EatArt width={132} />
       </PressableScale>
 
       <View style={styles.tiles}>
