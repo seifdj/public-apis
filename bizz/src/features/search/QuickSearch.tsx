@@ -61,7 +61,7 @@ export function QuickSearch() {
             <ArrowRight color={colors.textOnAccent} size={16} strokeWidth={2.4} />
           </View>
         </View>
-        <EatArt width={132} />
+        <EatArt />
       </PressableScale>
 
       <View style={styles.tiles}>
@@ -187,7 +187,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xxl, marginBottom: 10 },
   bolt: { width: 26, height: 26, borderRadius: radius.pill, backgroundColor: colors.highlight, alignItems: 'center', justifyContent: 'center' },
-  hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, borderRadius: 24, backgroundColor: colors.primary },
+  // less padding on the right: the drawing takes the room, up to the edge of the card
+  hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.lg, paddingRight: spacing.sm, borderRadius: 24, backgroundColor: colors.primary },
   heroTitle: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.7, color: colors.textOnPrimary },
   heroSub: { marginTop: 2, color: colors.onInkSecondary },
   heroPill: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, minHeight: 34, paddingHorizontal: 14, marginTop: spacing.md, borderRadius: radius.pill, backgroundColor: colors.accent },
