@@ -92,6 +92,15 @@ export const colors = {
   focusRing: 'rgba(17, 17, 17, 0.08)',
 } as const;
 
+/** Colours of the drawings (the food on the « Où manger ? » card). They join the orange and the lime of the app. */
+export const illustration = {
+  bun: '#F4A64A',
+  patty: '#5A2D16',
+  cheese: '#FFD23F',
+  fry: '#FFE27A',
+  cream: '#FFF3DC',
+} as const;
+
 /** Colours a seller can pick for the shop page (shops.theme). Ink text on all of them. */
 export const shopThemes = {
   orange: '#FF5A1F',

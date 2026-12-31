@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { CategoryIcon } from '@/features/posts/CategoryPicker';
+import { EatArt } from '@/features/search/EatArt';
 import { useCategories, useSubcategories } from '@/features/posts/hooks';
 import { useSearchCount } from '@/features/search/hooks';
 import { usePlaceLabel } from '@/features/search/usePlaceLabel';
@@ -61,14 +61,7 @@ export function QuickSearch() {
             <ArrowRight color={colors.textOnAccent} size={16} strokeWidth={2.4} />
           </View>
         </View>
-        <View style={styles.heroDiscs}>
-          <View style={[styles.heroDisc, styles.heroDiscBack]}>
-            <CategoryIcon name="burger" color={colors.text} size={30} />
-          </View>
-          <View style={[styles.heroDisc, styles.heroDiscFront]}>
-            <CategoryIcon name="cutlery" color={colors.text} size={26} />
-          </View>
-        </View>
+        <EatArt width={128} />
       </PressableScale>
 
       <View style={styles.tiles}>
@@ -199,10 +192,6 @@ const styles = StyleSheet.create({
   heroSub: { marginTop: 2, color: colors.onInkSecondary },
   heroPill: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, minHeight: 34, paddingHorizontal: 14, marginTop: spacing.md, borderRadius: radius.pill, backgroundColor: colors.accent },
   heroPillLabel: { ...fontScale.s14, color: colors.textOnAccent },
-  heroDiscs: { width: 104, height: 92 },
-  heroDisc: { position: 'absolute', borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.primary },
-  heroDiscBack: { left: 0, top: 0, width: 68, height: 68, backgroundColor: colors.surface },
-  heroDiscFront: { right: 0, bottom: 0, width: 60, height: 60, backgroundColor: colors.highlight },
   tiles: { flexDirection: 'row', gap: 10, marginTop: 10 },
   tile: { flex: 1, padding: 14, borderRadius: 20 },
   tileTitle: { fontFamily: fonts.display, ...fontScale.s16, letterSpacing: -0.3, color: colors.text },
