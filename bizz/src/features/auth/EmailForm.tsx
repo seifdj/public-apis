@@ -8,6 +8,7 @@ import { toUserMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme/theme';
 import { PillButton, Segmented, Text, TextField } from '@/ui';
 import { BadgeCheck } from '@/ui/icons';
+import { useOnboardingStore } from '@/store/onboarding';
 
 type Mode = 'signin' | 'signup';
 /** The form itself, « vérifie ta boîte mail » after a sign-up, « mot de passe oublié », and its « regarde tes e-mails ». */
@@ -32,7 +33,10 @@ function explain(error: unknown): string {
  * from a link sent the same way. Signing in itself is noticed by the app (the session changes): nothing to do here.
  */
 export function EmailForm() {
-  const [mode, setMode] = useState<Mode>('signin');
+  // someone who just chose « Je cherche » or « Je propose » is new: the form opens on « Créer un compte ».
+  // « J'ai déjà un compte » sets no intent: it opens on « Connexion ».
+  const isNew = useOnboardingStore((st) => st.intent !== null);
+  const [mode, setMode] = useState<Mode>(isNew ? 'signup' : 'signin');
   const [view, setView] = useState<View_>('form');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
