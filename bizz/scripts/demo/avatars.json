@@ -1,0 +1,141 @@
+{
+  "about": "Profile picture of each demo shop: an original logo (the shop name, its city and a symbol of its trade; no real brand is copied), drawn by make-demo-logos.mjs as a 512x512 PNG and uploaded to avatars/<demo-assets uid>/demo/<file>; shops.avatar_url holds the public URL of that file. To redraw them: node scripts/demo/make-demo-logos.mjs <outDir>, then upload the files with the demo-assets account. Keep the demo-assets profile out of the deleted accounts (profiles.deleted_at must stay null): an account deleted for 30 days is erased with all its files, which would remove every demo photo and logo.",
+  "avatars": [
+    {
+      "shop": "sweetcakes_lyon",
+      "file": "logo-sweetcakes_lyon.png"
+    },
+    {
+      "shop": "nails_by_ken",
+      "file": "logo-nails_by_ken.png"
+    },
+    {
+      "shop": "drip_vintage",
+      "file": "logo-drip_vintage.png"
+    },
+    {
+      "shop": "mehdi_bricole",
+      "file": "logo-mehdi_bricole.png"
+    },
+    {
+      "shop": "tresses_by_awa",
+      "file": "logo-tresses_by_awa.png"
+    },
+    {
+      "shop": "la_fabrique_de_lina",
+      "file": "logo-la_fabrique_de_lina.png"
+    },
+    {
+      "shop": "paris_sneakers",
+      "file": "logo-paris_sneakers.png"
+    },
+    {
+      "shop": "gourmandises_de_sarah",
+      "file": "logo-gourmandises_de_sarah.png"
+    },
+    {
+      "shop": "marseille_deco_events",
+      "file": "logo-marseille_deco_events.png"
+    },
+    {
+      "shop": "barber_yanis",
+      "file": "logo-barber_yanis.png"
+    },
+    {
+      "shop": "lille_occaz_tech",
+      "file": "logo-lille_occaz_tech.png"
+    },
+    {
+      "shop": "atelier_bois_nord",
+      "file": "logo-atelier_bois_nord.png"
+    },
+    {
+      "shop": "bordeaux_kids",
+      "file": "logo-bordeaux_kids.png"
+    },
+    {
+      "shop": "glow_bordeaux",
+      "file": "logo-glow_bordeaux.png"
+    },
+    {
+      "shop": "nantes_velo",
+      "file": "logo-nantes_velo.png"
+    },
+    {
+      "shop": "cookies_nantais",
+      "file": "logo-cookies_nantais.png"
+    },
+    {
+      "shop": "toulouse_events",
+      "file": "logo-toulouse_events.png"
+    },
+    {
+      "shop": "coach_malik",
+      "file": "logo-coach_malik.png"
+    },
+    {
+      "shop": "strasbourg_fait_main",
+      "file": "logo-strasbourg_fait_main.png"
+    },
+    {
+      "shop": "montpellier_tech",
+      "file": "logo-montpellier_tech.png"
+    },
+    {
+      "shop": "villeurbanne_services",
+      "file": "logo-villeurbanne_services.png"
+    },
+    {
+      "shop": "lyon_location_fete",
+      "file": "logo-lyon_location_fete.png"
+    },
+    {
+      "shop": "patisserie_amel",
+      "file": "logo-patisserie_amel.png"
+    },
+    {
+      "shop": "saint_denis_coiffure",
+      "file": "logo-saint_denis_coiffure.png"
+    },
+    {
+      "shop": "mode_by_ines",
+      "file": "logo-mode_by_ines.png"
+    },
+    {
+      "shop": "deco_maison_lyon",
+      "file": "logo-deco_maison_lyon.png"
+    },
+    {
+      "shop": "auto_clean_69",
+      "file": "logo-auto_clean_69.png"
+    },
+    {
+      "shop": "mini_monde_lille",
+      "file": "logo-mini_monde_lille.png"
+    },
+    {
+      "shop": "studio_photo_tlse",
+      "file": "logo-studio_photo_tlse.png"
+    },
+    {
+      "shop": "fit_shop_marseille",
+      "file": "logo-fit_shop_marseille.png"
+    },
+    {
+      "shop": "chez_nabil_snack",
+      "file": "logo-chez_nabil_snack.png"
+    },
+    {
+      "shop": "wrap_du_quartier",
+      "file": "logo-wrap_du_quartier.png"
+    },
+    {
+      "shop": "petit_bouchon_sam",
+      "file": "logo-petit_bouchon_sam.png"
+    },
+    {
+      "shop": "saveurs_assia",
+      "file": "logo-saveurs_assia.png"
+    }
+  ]
+}

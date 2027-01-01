@@ -1,0 +1,395 @@
+{
+  "about": "Real photos uploaded over the demo drawings (post-media/<demo-assets uid>/demo/<file>), 800x1000 centre crop. All CC0 from the WordPress Photo Directory: free to use, no attribution required. Archetypes not listed keep their drawing (scripts/demo/make-demo-images.mjs).",
+  "photos": [
+    {
+      "file": "a01-1.jpg",
+      "source": "https://wordpress.org/photos/photo/74669d77e9/",
+      "license": "CC0"
+    },
+    {
+      "file": "a01-2.jpg",
+      "source": "https://wordpress.org/photos/photo/93668e0b8d/",
+      "license": "CC0"
+    },
+    {
+      "file": "a02-1.jpg",
+      "source": "https://wordpress.org/photos/photo/4756a730f3/",
+      "license": "CC0"
+    },
+    {
+      "file": "a02-2.jpg",
+      "source": "https://wordpress.org/photos/photo/2286ab8bef/",
+      "license": "CC0"
+    },
+    {
+      "file": "a03-1.jpg",
+      "source": "https://wordpress.org/photos/photo/4266a1d3ea/",
+      "license": "CC0"
+    },
+    {
+      "file": "a03-2.jpg",
+      "source": "https://wordpress.org/photos/photo/1866a2145b/",
+      "license": "CC0"
+    },
+    {
+      "file": "a04-1.jpg",
+      "source": "https://wordpress.org/photos/photo/7176a2a49a/",
+      "license": "CC0"
+    },
+    {
+      "file": "a04-2.jpg",
+      "source": "https://wordpress.org/photos/photo/3036b03258/",
+      "license": "CC0"
+    },
+    {
+      "file": "a05-1.jpg",
+      "source": "https://wordpress.org/photos/photo/9016ae4783/",
+      "license": "CC0"
+    },
+    {
+      "file": "a05-2.jpg",
+      "source": "https://wordpress.org/photos/photo/7396a70b82/",
+      "license": "CC0"
+    },
+    {
+      "file": "a06-1.jpg",
+      "source": "https://wordpress.org/photos/photo/7606a14304/",
+      "license": "CC0"
+    },
+    {
+      "file": "a06-2.jpg",
+      "source": "https://wordpress.org/photos/photo/6568a5abf0/",
+      "license": "CC0"
+    },
+    {
+      "file": "a08-1.jpg",
+      "source": "https://wordpress.org/photos/photo/3865bfd4dd/",
+      "license": "CC0"
+    },
+    {
+      "file": "a08-2.jpg",
+      "source": "https://wordpress.org/photos/photo/97465c1833/",
+      "license": "CC0"
+    },
+    {
+      "file": "a11-1.jpg",
+      "source": "https://wordpress.org/photos/photo/27966437d7/",
+      "license": "CC0"
+    },
+    {
+      "file": "a11-2.jpg",
+      "source": "https://wordpress.org/photos/photo/83665c0b2f/",
+      "license": "CC0"
+    },
+    {
+      "file": "a13-1.jpg",
+      "source": "https://wordpress.org/photos/photo/9446972ff1/",
+      "license": "CC0"
+    },
+    {
+      "file": "a13-2.jpg",
+      "source": "https://wordpress.org/photos/photo/50068d67f2/",
+      "license": "CC0"
+    },
+    {
+      "file": "a15-1.jpg",
+      "source": "https://wordpress.org/photos/photo/85468db960/",
+      "license": "CC0"
+    },
+    {
+      "file": "a15-2.jpg",
+      "source": "https://wordpress.org/photos/photo/99165c5c04/",
+      "license": "CC0"
+    },
+    {
+      "file": "a16-1.jpg",
+      "source": "https://wordpress.org/photos/photo/483690f230/",
+      "license": "CC0"
+    },
+    {
+      "file": "a16-2.jpg",
+      "source": "https://wordpress.org/photos/photo/85368db877/",
+      "license": "CC0"
+    },
+    {
+      "file": "a17-1.jpg",
+      "source": "https://wordpress.org/photos/photo/2406ae01df/",
+      "license": "CC0"
+    },
+    {
+      "file": "a17-2.jpg",
+      "source": "https://wordpress.org/photos/photo/6486aa50ad/",
+      "license": "CC0"
+    },
+    {
+      "file": "a18-1.jpg",
+      "source": "https://wordpress.org/photos/photo/4306a17d02/",
+      "license": "CC0"
+    },
+    {
+      "file": "a18-2.jpg",
+      "source": "https://wordpress.org/photos/photo/866a2272ab/",
+      "license": "CC0"
+    },
+    {
+      "file": "a20-1.jpg",
+      "source": "https://wordpress.org/photos/photo/4016a0c06d/",
+      "license": "CC0"
+    },
+    {
+      "file": "a20-2.jpg",
+      "source": "https://wordpress.org/photos/photo/2246b09a7b/",
+      "license": "CC0"
+    },
+    {
+      "file": "a21-1.jpg",
+      "source": "https://wordpress.org/photos/photo/58669c5643/",
+      "license": "CC0"
+    },
+    {
+      "file": "a21-2.jpg",
+      "source": "https://wordpress.org/photos/photo/6766b10ff4/",
+      "license": "CC0"
+    },
+    {
+      "file": "a22-1.jpg",
+      "source": "https://wordpress.org/photos/photo/72067d80e4/",
+      "license": "CC0"
+    },
+    {
+      "file": "a22-2.jpg",
+      "source": "https://wordpress.org/photos/photo/72067d80e4/",
+      "license": "CC0"
+    },
+    {
+      "file": "a24-1.jpg",
+      "source": "https://wordpress.org/photos/photo/6165be4287/",
+      "license": "CC0"
+    },
+    {
+      "file": "a24-2.jpg",
+      "source": "https://wordpress.org/photos/photo/4486468680/",
+      "license": "CC0"
+    },
+    {
+      "file": "a25-1.jpg",
+      "source": "https://wordpress.org/photos/photo/18766603c1/",
+      "license": "CC0"
+    },
+    {
+      "file": "a25-2.jpg",
+      "source": "https://wordpress.org/photos/photo/55861f0042/",
+      "license": "CC0"
+    },
+    {
+      "file": "a26-1.jpg",
+      "source": "https://wordpress.org/photos/photo/5826ae021c/",
+      "license": "CC0"
+    },
+    {
+      "file": "a26-2.jpg",
+      "source": "https://wordpress.org/photos/photo/143627c3f2/",
+      "license": "CC0"
+    },
+    {
+      "file": "a28-1.jpg",
+      "source": "https://wordpress.org/photos/photo/4916850ed9/",
+      "license": "CC0"
+    },
+    {
+      "file": "a28-2.jpg",
+      "source": "https://wordpress.org/photos/photo/43166202a1/",
+      "license": "CC0"
+    },
+    {
+      "file": "a29-1.jpg",
+      "source": "https://wordpress.org/photos/photo/627697791c/",
+      "license": "CC0"
+    },
+    {
+      "file": "a29-2.jpg",
+      "source": "https://wordpress.org/photos/photo/24765be53c/",
+      "license": "CC0"
+    },
+    {
+      "file": "a30-1.jpg",
+      "source": "https://wordpress.org/photos/photo/8756a21a02/",
+      "license": "CC0"
+    },
+    {
+      "file": "a30-2.jpg",
+      "source": "https://wordpress.org/photos/photo/8756a21a02/",
+      "license": "CC0"
+    },
+    {
+      "file": "a31-1.jpg",
+      "source": "https://wordpress.org/photos/photo/2556a90fef/",
+      "license": "CC0"
+    },
+    {
+      "file": "a31-2.jpg",
+      "source": "https://wordpress.org/photos/photo/871652914c/",
+      "license": "CC0"
+    },
+    {
+      "file": "a32-1.jpg",
+      "source": "https://wordpress.org/photos/photo/98869f886e/",
+      "license": "CC0"
+    },
+    {
+      "file": "a32-2.jpg",
+      "source": "https://wordpress.org/photos/photo/126a7ea68b/",
+      "license": "CC0"
+    },
+    {
+      "file": "a34-1.jpg",
+      "source": "https://wordpress.org/photos/photo/90165c53e4/",
+      "license": "CC0"
+    },
+    {
+      "file": "a34-2.jpg",
+      "source": "https://wordpress.org/photos/photo/505635c387/",
+      "license": "CC0"
+    },
+    {
+      "file": "a35-1.jpg",
+      "source": "https://wordpress.org/photos/photo/490681e737/",
+      "license": "CC0"
+    },
+    {
+      "file": "a35-2.jpg",
+      "source": "https://wordpress.org/photos/photo/30267e0ac3/",
+      "license": "CC0"
+    },
+    {
+      "file": "a36-1.jpg",
+      "source": "https://wordpress.org/photos/photo/6766ab68f5/",
+      "license": "CC0"
+    },
+    {
+      "file": "a36-2.jpg",
+      "source": "https://wordpress.org/photos/photo/6466ad4ade/",
+      "license": "CC0"
+    },
+    {
+      "file": "a37-1.jpg",
+      "source": "https://wordpress.org/photos/photo/68964ee074/",
+      "license": "CC0"
+    },
+    {
+      "file": "a37-2.jpg",
+      "source": "https://wordpress.org/photos/photo/4676893973/",
+      "license": "CC0"
+    },
+    {
+      "file": "a39-1.jpg",
+      "source": "https://wordpress.org/photos/photo/3276a05a4b/",
+      "license": "CC0"
+    },
+    {
+      "file": "a39-2.jpg",
+      "source": "https://wordpress.org/photos/photo/2706b00320/",
+      "license": "CC0"
+    },
+    {
+      "file": "a40-1.jpg",
+      "source": "https://wordpress.org/photos/photo/8856a9e742/",
+      "license": "CC0"
+    },
+    {
+      "file": "a40-2.jpg",
+      "source": "https://wordpress.org/photos/photo/816a9e93ef/",
+      "license": "CC0"
+    },
+    {
+      "file": "a41-1.jpg",
+      "source": "https://wordpress.org/photos/photo/79649227c6/",
+      "license": "CC0"
+    },
+    {
+      "file": "a41-2.jpg",
+      "source": "https://wordpress.org/photos/photo/2076a27a08/",
+      "license": "CC0"
+    },
+    {
+      "file": "a43-1.jpg",
+      "source": "https://wordpress.org/photos/photo/4776a0753a/",
+      "license": "CC0"
+    },
+    {
+      "file": "a43-2.jpg",
+      "source": "https://wordpress.org/photos/photo/55669d4f66/",
+      "license": "CC0"
+    },
+    {
+      "file": "a44-1.jpg",
+      "source": "https://wordpress.org/photos/photo/596aa05ef2/",
+      "license": "CC0"
+    },
+    {
+      "file": "a44-2.jpg",
+      "source": "https://wordpress.org/photos/photo/1626aaceb0/",
+      "license": "CC0"
+    },
+    {
+      "file": "a45-1.jpg",
+      "source": "https://wordpress.org/photos/photo/9226ae9fe0/",
+      "license": "CC0"
+    },
+    {
+      "file": "a45-2.jpg",
+      "source": "https://wordpress.org/photos/photo/6016a624b0/",
+      "license": "CC0"
+    },
+    {
+      "file": "a46-1.jpg",
+      "source": "https://wordpress.org/photos/photo/246aace829/",
+      "license": "CC0"
+    },
+    {
+      "file": "a46-2.jpg",
+      "source": "https://wordpress.org/photos/photo/8636a6d0de/",
+      "license": "CC0"
+    },
+    {
+      "file": "a47-1.jpg",
+      "source": "https://wordpress.org/photos/photo/6666b0070d/",
+      "license": "CC0"
+    },
+    {
+      "file": "a47-2.jpg",
+      "source": "https://wordpress.org/photos/photo/5066a60f5d/",
+      "license": "CC0"
+    },
+    {
+      "file": "a48-1.jpg",
+      "source": "https://wordpress.org/photos/photo/23365be979/",
+      "license": "CC0"
+    },
+    {
+      "file": "a48-2.jpg",
+      "source": "https://wordpress.org/photos/photo/6265399aeb/",
+      "license": "CC0"
+    },
+    {
+      "file": "a49-1.jpg",
+      "source": "https://wordpress.org/photos/photo/5386a30566/",
+      "license": "CC0"
+    },
+    {
+      "file": "a49-2.jpg",
+      "source": "https://wordpress.org/photos/photo/3106ac0cb9/",
+      "license": "CC0"
+    },
+    {
+      "file": "a50-1.jpg",
+      "source": "https://wordpress.org/photos/photo/4126a91106/",
+      "license": "CC0"
+    },
+    {
+      "file": "a50-2.jpg",
+      "source": "https://wordpress.org/photos/photo/2706a2adbd/",
+      "license": "CC0"
+    }
+  ]
+}
