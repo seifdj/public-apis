@@ -29,7 +29,7 @@ export function ShopRow({ shop, onPress, first = false }: { shop: DirectoryShop;
           <Text variant="bodyStrong" numberOfLines={1} style={styles.name}>
             {shop.name}
           </Text>
-          {shop.is_founder ? <StatusBadge kind="founder" /> : null}
+          {shop.is_founder ? <StatusBadge kind="founder" quiet /> : null}
         </View>
         <View style={styles.meta}>
           <ShopRating rating={{ avg: shop.rating_avg, count: shop.rating_count }} showCount />

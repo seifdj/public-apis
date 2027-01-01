@@ -35,7 +35,7 @@ export function ShopCard({ shop, labels, onPress }: { shop: DirectoryShop; label
             <Text variant="bodyStrong" numberOfLines={1} style={styles.shrink}>
               {shop.name}
             </Text>
-            {shop.is_founder ? <StatusBadge kind="founder" /> : null}
+            {shop.is_founder ? <StatusBadge kind="founder" quiet /> : null}
           </View>
           <View style={styles.meta}>
             <ShopRating rating={{ avg: shop.rating_avg, count: shop.rating_count }} showCount />

@@ -31,7 +31,7 @@ function Leader({ shop, mine, following, onPress, onFollow }: { shop: TopShop; m
         <Text variant="display" style={styles.ink}>
           {fr.top.rank(1)}
         </Text>
-        {shop.is_founder ? <StatusBadge kind="founder" /> : null}
+        {shop.is_founder ? <StatusBadge kind="founder" quiet /> : null}
       </View>
       <View style={styles.leaderBody}>
         <Avatar name={shop.name} uri={shop.avatar_url} size={60} />

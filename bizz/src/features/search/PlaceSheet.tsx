@@ -77,7 +77,7 @@ export function PlaceSheet({ visible, onClose, everywhere }: PlaceSheetProps) {
         ))}
         {everywhere ? <Chip label={fr.place.everywhere} selected={everywhere.value} onPress={() => everywhere.onChange(true)} testID="radius-everywhere" /> : null}
       </View>
-      <PillButton label={fr.place.done} size="lg" fullWidth onPress={onClose} style={styles.block} testID="place-done" />
+      <PillButton label={fr.place.done} variant="accent" size="lg" fullWidth onPress={onClose} style={styles.block} testID="place-done" />
     </Sheet>
   );
 }

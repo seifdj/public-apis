@@ -32,11 +32,14 @@ export interface StatusBadgeProps {
   solid?: boolean;
   /** Drawn on a dark page: the ink badges (founder, Bizz+) turn white with ink text. */
   onInk?: boolean;
+  /** In a list where the badge repeats on row after row: the ink badges turn sand with ink text, so they do not outweigh the names. */
+  quiet?: boolean;
 }
 
-export function StatusBadge({ kind, label, hideText = false, solid = false, onInk = false }: StatusBadgeProps) {
+export function StatusBadge({ kind, label, hideText = false, solid = false, onInk = false, quiet = false }: StatusBadgeProps) {
   const base = config[kind];
-  const c = onInk && base.bg === colors.primary ? { ...base, bg: colors.surface, fg: colors.text } : base;
+  const inkBadge = base.bg === colors.primary;
+  const c = onInk && inkBadge ? { ...base, bg: colors.surface, fg: colors.text } : quiet && inkBadge ? { ...base, bg: colors.tile, fg: colors.text } : base;
   const text = label ?? c.label;
   return (
     <View style={[styles.base, hideText && styles.iconOnly]} accessibilityLabel={text}>

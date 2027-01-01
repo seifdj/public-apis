@@ -59,7 +59,7 @@ export function ValueSheet({ title, hint, label, initial, numeric = false, maxLe
           testID="value-input"
         />
       </View>
-      <PillButton label={fr.common.save} size="lg" fullWidth loading={busy} disabled={text.trim() === ''} onPress={submit} style={styles.block} testID="value-save" />
+      <PillButton label={fr.common.save} variant="accent" size="lg" fullWidth loading={busy} disabled={text.trim() === ''} onPress={submit} style={styles.block} testID="value-save" />
     </Sheet>
   );
 }

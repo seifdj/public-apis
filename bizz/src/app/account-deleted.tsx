@@ -24,7 +24,15 @@ export default function AccountDeletedScreen() {
               {error}
             </Text>
           ) : null}
-          <PillButton label={fr.accountDeleted.restore} size="lg" fullWidth loading={cancel.isPending} onPress={() => cancel.mutate(undefined, { onError: (e) => setError(toUserMessage(e)) })} testID="restore-account" />
+          <PillButton
+            label={fr.accountDeleted.restore}
+            variant="accent"
+            size="lg"
+            fullWidth
+            loading={cancel.isPending}
+            onPress={() => cancel.mutate(undefined, { onError: (e) => setError(toUserMessage(e)) })}
+            testID="restore-account"
+          />
           <PillButton label={fr.auth.signOut} variant="secondary" fullWidth onPress={() => void signOut()} />
         </>
       }
