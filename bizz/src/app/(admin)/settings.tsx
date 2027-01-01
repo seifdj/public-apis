@@ -103,6 +103,7 @@ export default function SettingsScreen() {
           {section(fr.admin.quotas, numbers(group('quota.')))}
           {section(fr.admin.prices, group('pricing.'), fr.admin.pricesNote)}
           {section(fr.admin.features, group('features.'))}
+          {section(fr.admin.feedRanking, numbers(group('feed.')), fr.admin.feedRankingNote)}
           {section(fr.admin.rules, [...group('moderation.'), ...numbers(group('showcase.')), ...numbers(group('reviews.'))])}
           {desktop ? null : (
             <GlassCard style={styles.block} padding={spacing.md}>

@@ -551,3 +551,16 @@ Demande du propriétaire : une recherche « bien technique mais bien travaillée
 - L'écran des résultats dit ce qui a été élargi (`search_corrected`).
 - Choix assumé : « cake » ne trouve plus les boîtes de cookies rangées dans « Cookies et cupcakes » (l'ancien moteur cherchait le mot à l'intérieur d'un autre).
 - Mesure après, même base d'essai : 0,03 à 0,14 s avec des mots, deux fois plus rapide sans mot.
+
+## Algorithme de l'accueil (2027-01-01, migration 0072)
+
+Demande du propriétaire : « ajouter un algorithme », choisi pour les réels de l'accueil. Avant : le plus récent d'abord avec trois avances fixes ; une boutique qui publie beaucoup remplissait le haut (jusqu'à cinq publications d'affilée), ce qui avait déjà été vu revenait à la même place, et rien ne distinguait ce qui plaît.
+
+- Le classement suit six étapes (sources, enrichissement, filtres, score, sélection, effets), un découpage rendu public par xAI (github.com/xai-org/x-algorithm, Apache 2.0). Rien n'en est copié, et il n'y a pas de modèle appris : seulement les signaux que l'app enregistre déjà.
+- Le score est une avance en heures ajoutée à la date de la publication : catégorie aimée, boutique suivie, boutique déjà aimée ou contactée, proximité, livraison possible, ce qui plaît (j'aime, enregistrements, messages par vue), note de la boutique, coup de pouce aux publications pas encore vues.
+- Deux reculs : ce qui a déjà été vu dans les trois jours, et chaque publication de plus d'une même boutique.
+- Chaque poids est un réglage `feed.*`, modifiable depuis le site d'équipe (Réglages, « Algorithme de l'accueil »), sans mise à jour de l'app. 0 coupe un critère.
+- L'ordre d'une visite est figé à son début (`p_anchor`) : rien ne bouge sous le doigt pendant qu'on fait défiler.
+- La date ne compte que sur les sept jours de vie d'une publication : les publications de démonstration, plus vieilles, se classent entre elles par les signaux seuls.
+- « Abonnements » reste dans l'ordre des dates.
+- Vitesse : les candidates (1 100 au plus) sont choisies avant le contrôle de sécurité par ligne. Sur une base d'essai de 34 000 publications en ligne : 2,8 s avant, 0,2 s après.

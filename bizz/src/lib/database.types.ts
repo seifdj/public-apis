@@ -2655,6 +2655,7 @@ export type Database = {
       export_my_data: { Args: Record<PropertyKey, never>; Returns: Json }
       feed: {
         Args: {
+          p_anchor?: string
           p_city_id?: number
           p_cursor_id?: string
           p_cursor_ts?: string

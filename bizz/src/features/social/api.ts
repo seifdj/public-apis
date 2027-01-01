@@ -22,6 +22,8 @@ export type FeedItem = Omit<FeedRow, 'media' | 'delivery'> & { media: FeedMedia[
 export interface FeedCursor {
   ts: string;
   id: string;
+  /** When this visit of the feed began: sent with every page, so the ranking does not move under the reader. */
+  anchor: string;
 }
 export const FEED_PAGE_SIZE = 8;
 
@@ -30,9 +32,11 @@ export function toFeedItem(row: FeedRow): FeedItem {
 }
 
 export async function fetchFeedPage(tab: FeedTab, cursor: FeedCursor | null, place: Place, radiusKm: number): Promise<{ items: FeedItem[]; next: FeedCursor | null }> {
+  const anchor = cursor?.anchor ?? new Date().toISOString();
   const { data, error } = await supabase.rpc('feed', {
     p_tab: tab,
     p_limit: FEED_PAGE_SIZE,
+    p_anchor: anchor,
     ...(cursor ? { p_cursor_ts: cursor.ts, p_cursor_id: cursor.id } : {}),
     ...placeParams(place),
     p_radius_km: radiusKm,
@@ -40,7 +44,7 @@ export async function fetchFeedPage(tab: FeedTab, cursor: FeedCursor | null, pla
   if (error) throw error;
   const items = (data ?? []).map(toFeedItem);
   const last = items[items.length - 1];
-  return { items, next: items.length === FEED_PAGE_SIZE && last ? { ts: last.rank_ts, id: last.id } : null };
+  return { items, next: items.length === FEED_PAGE_SIZE && last ? { ts: last.rank_ts, id: last.id, anchor } : null };
 }
 
 // ---- likes / saves / follows: plain rows, guarded by RLS, counters kept by triggers ----

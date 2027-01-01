@@ -110,6 +110,7 @@ do $$ declare leaked text; begin
        'public.get_post_allowance', 'public.create_post', 'public.update_post', 'public.delete_post', 'public.renew_post', 'public.shop_past_posts',
        'public.block_user', 'public.unblock_user', 'public.my_blocked_users', 'public.report_target',
        'public.record_views', 'public.feed', 'public.drops_today',
+       'private.feed_weight', 'private.my_feed_taste', 'private.my_feed_shops', 'private.my_seen_posts', 'private.feed_candidates',
        'public.search_posts', 'public.search_suggest', 'public.find_shops', 'private.search_origin', 'private.post_search_doc',
        'public.search_corrected', 'private.search_tsquery',
        'public.log_search', 'public.admin_search_stats',
@@ -3291,6 +3292,126 @@ do $$ begin
   assert (select count(*) from public.notifications where kind = 'follow') = 0, 'nobody is told about their own follow';
 end $$;
 delete from public.follows where follower_id = (select owner_id from public.shops where slug = 'sweetcakes');
+
+-- 0072: the home feed is ranked for each person. THIS BLOCK STAYS LAST: it takes every earlier publication
+-- out of the feed, so that the order below depends on nothing but the five publications it creates.
+reset role;
+alter table public.posts disable trigger user;
+update public.posts set expires_at = now() - interval '1 hour' where expires_at > now();
+alter table public.posts enable trigger user;
+insert into auth.users (id, phone, phone_confirmed_at) values ('00000000-0000-0000-0000-000000000072', '+33600000072', now());
+create function public.test_rank_post(p_key text, p_shop text, p_cat text, p_age interval, p_views int default 0, p_likes int default 0) returns void language sql as $f$
+  with t as (select p.* from public.posts p join public.shops s on s.id = p.shop_id where s.slug = p_shop order by p.created_at limit 1),
+  ins as (
+    insert into public.posts (shop_id, author_id, type, title, description, hashtags, price_mode, price_cents, currency, category_id, city_id, location,
+                              status, visibility, published_at, bumped_at, expires_at, submitted_at, views_count, likes_count)
+    select t.shop_id, t.author_id, t.type, 'Rank ' || p_key, 'Classement', array['rk'], t.price_mode, t.price_cents, t.currency, (select c.id from public.categories c where c.slug = p_cat), t.city_id, t.location,
+           'available', 'visible', now() - p_age, now() - p_age, now() + interval '5 days', now() - p_age, p_views, p_likes
+      from t
+    returning id)
+  insert into public.test_ids select 'rk_' || p_key, id from ins
+$f$;
+/** The keys of the ranked test publications, in the order the feed gives them. */
+create function public.test_rank_order(p_tab text default 'for_you', p_anchor timestamptz default null, p_prefix text default 'rk_') returns text language sql as $f$
+  select coalesce(string_agg(substr(t.k, length(p_prefix) + 1), ',' order by f.rank_ts desc, f.id desc), '')
+    from public.feed(p_tab, 30, null, null, null, null, 30, null, p_anchor) f join public.test_ids t on t.v = f.id where t.k like p_prefix || '%'
+$f$;
+-- two of one shop (1 h and 2 h old), one of a second shop (6 h), two of a third (8 h and 9 h)
+select public.test_rank_post('s1', 'sweetcakes', 'food', interval '1 hour');
+select public.test_rank_post('s2', 'sweetcakes', 'food', interval '2 hours');
+select public.test_rank_post('d1', 'drip_vintage', 'fashion', interval '6 hours');
+select public.test_rank_post('f1', 'filleul_cinq', 'home', interval '8 hours');
+select public.test_rank_post('f2', 'filleul_cinq', 'fashion', interval '9 hours');
+grant execute on function public.test_rank_order(text, timestamptz, text) to authenticated;
+
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000072","role":"authenticated","app_metadata":{}}', false);
+do $$ begin
+  -- someone new, nothing known of them: the most recent first, but one shop does not fill the top
+  assert public.test_rank_order() = 's1,d1,f1,s2,f2', 'a second publication of the same shop steps back, got ' || public.test_rank_order();
+  assert public.test_rank_order('nearby') = '', 'no place known: nothing « nearby »';
+end $$;
+reset role;
+update public.app_settings set value = '0' where key = 'feed.same_shop_hours';
+set role authenticated;
+do $$ begin
+  assert public.test_rank_order() = 's1,s2,d1,f1,f2', 'the weight is a setting: at 0 the shops are no longer spread, got ' || public.test_rank_order();
+end $$;
+reset role;
+update public.app_settings set value = '10' where key = 'feed.same_shop_hours';
+select public.test_expect_error($q$update public.app_settings set value = '"beaucoup"' where key = 'feed.taste_hours'$q$, 'INVALID_SETTING');
+select public.test_expect_error($q$update public.app_settings set value = '721' where key = 'feed.taste_hours'$q$, 'INVALID_SETTING_VALUE');
+select public.test_expect_error($q$update public.app_settings set value = '1.5' where key = 'feed.taste_hours'$q$, 'INVALID_SETTING_VALUE');
+set role authenticated;
+do $$ begin
+  assert private.feed_weight('feed.taste_hours', 1) = 18 and private.feed_weight('feed.unknown', 5) = 5, 'a weight is read from its setting, or is its default';
+  assert private.feed_weight('quota.free_daily', 7) = 7, 'the weight reader reads nothing but the feed settings';
+end $$;
+
+-- a like: the category and the shop of what was liked move up
+insert into public.likes (user_id, post_id) values (auth.uid(), (select v from public.test_ids where k = 'rk_d1'));
+do $$ begin
+  assert (select count(*) from private.my_feed_taste() t where t.category_id = (select c.id from public.categories c where c.slug = 'fashion') and t.share between 0.3 and 0.4) = 1, 'one like: a third of a full taste for the category';
+  assert (select count(*) from private.my_feed_shops()) = 1, 'and the shop is remembered';
+  assert public.test_rank_order() = 'd1,s1,f2,s2,f1', 'what I like comes first: the liked shop, then the same category elsewhere, got ' || public.test_rank_order();
+end $$;
+
+-- seen before this visit: it steps back, and the next one of the shop takes its place
+reset role;
+insert into public.post_views (post_id, viewer_id, viewed_hour, viewed_at)
+select v, '00000000-0000-0000-0000-000000000072', date_trunc('hour', now() - interval '2 hours'), now() - interval '2 hours'
+  from public.test_ids where k in ('rk_d1', 'rk_s1');
+set role authenticated;
+do $$
+declare v_all uuid[]; v_paged uuid[] := '{}'; v_ts timestamptz; v_id uuid; r record; v_anchor timestamptz := now();
+begin
+  assert public.test_rank_order() = 's2,f2,f1,d1,s1', 'what was already seen goes to the end, got ' || public.test_rank_order();
+  -- a visit that began three hours ago: what was seen since does not count, what was published since is not in it
+  assert public.test_rank_order('for_you', now() - interval '3 hours') = 'd1,f2,f1', 'the order of a visit is frozen at its start, got ' || public.test_rank_order('for_you', now() - interval '3 hours');
+  -- page after page: everything once, in the order of the whole list
+  select array_agg(f.id order by f.rank_ts desc, f.id desc) into v_all from public.feed('for_you', 30, null, null, null, null, 30, null, v_anchor) f;
+  loop
+    select count(*) into r from public.feed('for_you', 2, v_ts, v_id, null, null, 30, null, v_anchor);
+    exit when r.count = 0;
+    for r in select f.id, f.rank_ts from public.feed('for_you', 2, v_ts, v_id, null, null, 30, null, v_anchor) f order by f.rank_ts desc, f.id desc loop
+      v_paged := v_paged || r.id; v_ts := r.rank_ts; v_id := r.id;
+    end loop;
+  end loop;
+  assert array_length(v_all, 1) = 5 and v_paged = v_all, 'pages of two give the whole list once, in order';
+  -- « Abonnements » stays by date, whatever was seen or liked
+  insert into public.follows (follower_id, shop_id) select auth.uid(), id from public.shops where slug in ('filleul_cinq', 'drip_vintage');
+  assert public.test_rank_order('following') = 'd1,f1,f2', 'the followed shops by date, got ' || public.test_rank_order('following');
+end $$;
+
+-- what pleases, and what nobody has seen yet
+reset role;
+update public.app_settings set value = '0' where key = 'feed.same_shop_hours';
+select public.test_rank_post('hot',  'sweetcakes', 'beauty', interval '30 hours', 64, 20);
+select public.test_rank_post('cold', 'sweetcakes', 'beauty', interval '30 hours', 64, 0);
+select public.test_rank_post('new',  'sweetcakes', 'beauty', interval '30 hours', 0, 0);
+update public.test_ids set k = replace(k, 'rk_', 'rq_') where k in ('rk_hot', 'rk_cold', 'rk_new');
+set role authenticated;
+do $$
+declare v_hot timestamptz; v_cold timestamptz; v_new timestamptz;
+begin
+  select f.rank_ts into v_hot from public.feed('for_you', 30) f where f.id = (select v from public.test_ids where k = 'rq_hot');
+  select f.rank_ts into v_cold from public.feed('for_you', 30) f where f.id = (select v from public.test_ids where k = 'rq_cold');
+  select f.rank_ts into v_new from public.feed('for_you', 30) f where f.id = (select v from public.test_ids where k = 'rq_new');
+  assert v_hot - v_cold between interval '11 hours' and interval '12 hours', 'same age, same views: the one people like is almost 12 h ahead, got ' || (v_hot - v_cold);
+  assert v_new - v_cold between interval '7 hours' and interval '9 hours', 'not seen yet: a chance before being judged, got ' || (v_new - v_cold);
+  assert public.test_rank_order('for_you', null, 'rq_') = 'hot,new,cold', 'liked, then new, then seen without pleasing';
+end $$;
+reset role;
+update public.app_settings set value = '10' where key = 'feed.same_shop_hours';
+-- the settings are the team's: someone signed in reads none of them directly
+set role authenticated;
+do $$ begin
+  assert (select count(*) from public.app_settings where key like 'feed.%') = 0, 'the weights are not readable by the app';
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.app_settings where key like 'feed.%' and jsonb_typeof(value) = 'number' and description like 'Accueil : %') = 10, 'ten weights, each a number with its label';
+end $$;
 SQL
 
 $PSQL -c "drop database $DB" >/dev/null

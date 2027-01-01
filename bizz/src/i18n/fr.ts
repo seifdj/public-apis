@@ -682,6 +682,8 @@ export const fr = {
     pricesNote: 'Tu changes ici le texte affiché dans l’app. Le prix réellement payé se règle dans l’App Store et Google Play.',
     features: 'Fonctionnalités',
     rules: 'Modération et vitrine',
+    feedRanking: 'Algorithme de l’accueil',
+    feedRankingNote: 'Chaque réglage est une avance en heures : plus il est grand, plus ce critère fait monter une publication. 0 coupe le critère.',
     content: 'Contenu',
     categories: 'Catégories',
     keywords: 'Mots-clés interdits',

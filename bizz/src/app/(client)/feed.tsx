@@ -52,7 +52,11 @@ export default function HomeScreen() {
   const { label: placeLabel } = usePlaceLabel();
   const feedTab: FeedTab = tab === 'following' ? 'following' : everywhere ? 'for_you' : 'zone';
   const feed = useFeed(feedTab);
-  const items = useMemo(() => feed.data?.pages.flatMap((p) => p.items) ?? [], [feed.data]);
+  // a publication is shown once, even if its rank moved between two pages
+  const items = useMemo(() => {
+    const seen = new Set<string>();
+    return (feed.data?.pages.flatMap((p) => p.items) ?? []).filter((item) => (seen.has(item.id) ? false : (seen.add(item.id), true)));
+  }, [feed.data]);
   const unread = (useNotifications().data ?? []).filter((n) => !n.read_at).length;
   const { like, save, follow } = useSocialActions();
   const contact = useContactSeller();
