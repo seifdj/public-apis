@@ -63,6 +63,13 @@ export async function suggestCategories(query: string, group: OfferGroup | null)
   return (data ?? []).map((r) => ({ categoryId: r.category_id, label: r.label, count: r.n }));
 }
 
+/** What the search also looked for when it put a word right (« gato » gives « gateau »), or null. */
+export async function correctedQuery(query: string): Promise<string | null> {
+  const { data, error } = await supabase.rpc('search_corrected', { p_query: query });
+  if (error) throw error;
+  return data || null;
+}
+
 /** Search home: how many posts each category has around the place (radius only when the place is known). */
 export async function categoryCounts(place: Place, radiusKm: number, group: OfferGroup | null): Promise<Map<number, number>> {
   const { data, error } = await supabase.rpc('search_category_counts', { ...placeParams(place), p_radius_km: radiusKm, ...(group ? { p_types: groupTypes(group)! } : {}) });

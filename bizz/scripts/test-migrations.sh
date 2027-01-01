@@ -111,6 +111,7 @@ do $$ declare leaked text; begin
        'public.block_user', 'public.unblock_user', 'public.my_blocked_users', 'public.report_target',
        'public.record_views', 'public.feed', 'public.drops_today',
        'public.search_posts', 'public.search_suggest', 'public.find_shops', 'private.search_origin', 'private.post_search_doc',
+       'public.search_corrected', 'private.search_tsquery',
        'public.log_search', 'public.admin_search_stats',
        'public.search_category_counts', 'public.search_trends',
        'public.seller_dashboard', 'public.post_stats',
@@ -824,8 +825,47 @@ reset role;
 update public.posts set title = 'Sac cabas de créateur', price_cents = 6500, type = 'object' where id = (select v from public.test_ids where k = 'p3');
 update public.posts set price_cents = 2000 where id = md5('t4-2')::uuid;
 update public.shops set city_id = 69123 where slug = 'sweetcakes';
+
+-- 0071: the search corrects, widens, and reads stored columns
+do $$
+declare v_cake int := (select count(*) from public.search_posts('cake'));
+        v_vintage int := (select count(*) from public.search_posts('vintage'));
+        v_name text := (select name from public.shops where slug = 'sweetcakes');
+begin
+  assert v_cake > 0 and v_vintage > 0, 'the reference searches find something';
+  assert not exists (select 1 from public.posts where search_doc is null or search_text is null), 'every publication has its stored document';
+  -- a misspelling widens to the right word, and says so
+  assert (select count(*) from public.search_posts('vintaje')) = v_vintage, 'a misspelled word finds what the right word finds';
+  assert public.search_corrected('vintaje') = 'vintage', 'the search says what it also looked for';
+  assert public.search_corrected('vintage') is null and public.search_corrected('vin') is null, 'a known word, or the beginning of one, is left alone';
+  -- a word just published is known at once: it is never taken for a misspelling of another
+  assert public.search_corrected('createur') is null, 'a word of a publication is in the vocabulary as soon as it is written';
+  assert (select bool_and(public.search_corrected(ci.name) is null) from public.cities ci where ci.id in (select city_id from public.posts)), 'the name of a city where something is sold is not a misspelling';
+  -- synonyms and beginnings
+  assert (select count(*) from public.search_posts('gateau')) >= v_cake, '« gateau » also finds the cakes';
+  assert (select count(*) from public.search_posts('cak')) >= v_cake, 'the last word also matches as a beginning';
+  assert private.search_tsquery('manucur')::text like '%ongl%' and private.search_tsquery('manu')::text not like '%ongl%', 'from five letters, the beginning of a synonym widens too';
+  assert private.search_tsquery('vintage cake')::text like '%&%', 'in the stored document every word is required (the misspelling arm stays lenient, as before)';
+  -- the shop: its identifier, its name in one word, and a new name as soon as it changes
+  assert (select count(*) from public.search_posts('sweetcakes')) > 0, 'a shop is found by its identifier';
+  update public.shops set name = 'Maison Zorglub' where slug = 'sweetcakes';
+  assert (select count(*) from public.search_posts('zorglub')) > 0 and (select count(*) from public.search_posts('maisonzorglub')) > 0, 'a renamed shop is found by its new name, also typed in one word';
+  update public.shops set name = v_name where slug = 'sweetcakes';
+  assert (select count(*) from public.search_posts('zorglub')) = 0, 'and no longer by the name it left';
+  -- words like « de » alone search nothing, and do not fail
+  assert private.search_tsquery('de la') is null and (select count(*) from public.search_posts('de la')) >= 0, 'only small words: no document query, and the search does not fail';
+  assert (select count(*) from public.search_suggest('vintaje')) = (select count(*) from public.search_suggest('vintage')), 'the suggestions forgive the same misspelling';
+end $$;
+-- the two search columns cannot be read or written through the API roles' own grants beyond what posts already allow
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated","app_metadata":{}}', false);
+select public.test_expect_error($q$select * from private.search_words$q$, 'permission denied');
+select public.test_expect_error($q$select * from private.search_synonyms$q$, 'permission denied');
+do $$ begin
+  assert public.search_corrected('vintaje') = 'vintage', 'a signed-in person can ask what was corrected';
+  assert (select count(*) from public.find_shops('vintage')) > 0, 'the directory finds a shop by what it sells';
+  assert (select count(*) from public.find_shops('vintaje')) = (select count(*) from public.find_shops('vintage')), 'and forgives the same misspelling';
+end $$;
 do $$ declare r record; n int; begin
   -- text
   assert (select count(*) from public.search_posts('number cake')) = 1, 'full-text match';

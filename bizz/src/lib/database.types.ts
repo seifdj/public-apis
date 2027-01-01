@@ -2977,6 +2977,7 @@ export type Database = {
           n: number
         }[]
       }
+      search_corrected: { Args: { p_query: string }; Returns: string }
       search_cities: {
         Args: { max_results?: number; q: string }
         Returns: {

@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useUserId } from '@/features/auth/AuthProvider';
-import { categoryCounts, createAlert, deleteAlert, fetchAlerts, findShops, SEARCH_PAGE_SIZE, searchCount, searchPosts, searchTrends, setAlertActive, suggestCategories } from '@/features/search/api';
+import { categoryCounts, correctedQuery, createAlert, deleteAlert, fetchAlerts, findShops, SEARCH_PAGE_SIZE, searchCount, searchPosts, searchTrends, setAlertActive, suggestCategories } from '@/features/search/api';
 import { placeKey, usePlaceStore } from '@/store/place';
 import type { PostType } from '@/lib/database.types';
 import type { OfferGroup } from '@/lib/offer';
@@ -45,6 +45,19 @@ export function useCategorySuggestions(query: string, group: OfferGroup | null =
     enabled: !!userId && q.length >= 2,
     staleTime: 60_000,
     placeholderData: (previous) => previous,
+  });
+}
+
+/** The words the search widened to after putting a misspelling right, or null. */
+export function useCorrectedQuery(query: string) {
+  const userId = useUserId();
+  const q = query.trim();
+  return useQuery({
+    queryKey: ['search-corrected', q.toLowerCase()],
+    queryFn: () => correctedQuery(q),
+    // under four letters a word is never put right
+    enabled: !!userId && q.length >= 4,
+    staleTime: 5 * 60_000,
   });
 }
 

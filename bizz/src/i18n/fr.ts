@@ -1485,6 +1485,7 @@ export const fr = {
     alertCreated: 'Alerte créée. Tu seras prévenu des nouvelles publications.',
     alertNeedsCriterion: 'Ajoute un mot-clé ou une catégorie pour créer une alerte.',
     total: (n: number) => (n === 0 ? 'Aucune publication' : `${n.toLocaleString('fr-FR')} publication${n > 1 ? 's' : ''}`),
+    widened: (words: string) => `Recherche élargie à « ${words} »`,
     recent: 'Récentes',
     clearRecent: 'Tout effacer',
     removeRecent: (what: string) => `Retirer « ${what} » des recherches récentes`,

@@ -539,3 +539,15 @@ Le propriétaire voulait un style plus agréable, « qui ne fait pas IA » et qu
 - Titres, prix et chiffres en Bricolage Grotesque (700 et 800) ; le texte reste en Plus Jakarta Sans.
 - Inchangés : l'encre, l'orange de l'action principale, le citron du prix et de l'onglet ouvert, les réels, les couleurs choisies par un vendeur pour sa page.
 - Le site d'équipe prend le même style à sa prochaine mise en ligne.
+
+## Moteur de recherche (2027-01-01, migration 0071)
+
+Demande du propriétaire : une recherche « bien technique mais bien travaillée ». Mesures avant : une faute de frappe perdait deux tiers des résultats (« gato » 4, « gateau » 13), des mots courants ne trouvaient rien (« manucure » 0), et chaque recherche relisait toutes les publications (2,5 s sur une base d'essai de 50 000).
+
+- Le texte cherchable d'une publication est enregistré et indexé (`posts.search_doc`, `posts.search_text`), tenu à jour par des déclencheurs, y compris quand une boutique ou une catégorie change de nom.
+- Fautes : `private.search_words` est le vocabulaire des mots réellement utilisés (appris à chaque publication, refait chaque heure). Un mot inconnu est rapproché du mot connu le plus proche. La correction élargit la recherche, elle ne remplace jamais le mot tapé.
+- Synonymes : table `private.search_synonyms` (mots d'un même groupe, sans accent, au singulier). Pour en ajouter un : une ligne dans cette table, rien d'autre.
+- Le dernier mot tapé compte aussi comme début de mot. Tous les mots sont exigés dans le texte enregistré.
+- L'écran des résultats dit ce qui a été élargi (`search_corrected`).
+- Choix assumé : « cake » ne trouve plus les boîtes de cookies rangées dans « Cookies et cupcakes » (l'ancien moteur cherchait le mot à l'intérieur d'un autre).
+- Mesure après, même base d'essai : 0,03 à 0,14 s avec des mots, deux fois plus rapide sans mot.

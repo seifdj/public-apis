@@ -10,7 +10,7 @@ import { useCategories, useSubcategories } from '@/features/posts/hooks';
 import { PostPreviewLink, ShopPreviewLink } from '@/features/preview/PreviewLinks';
 import { logSearch } from '@/features/search/api';
 import { FiltersSheet, SINCE_CHOICES } from '@/features/search/FiltersSheet';
-import { useAlertActions, useSearchResults, useShops } from '@/features/search/hooks';
+import { useAlertActions, useCorrectedQuery, useSearchResults, useShops } from '@/features/search/hooks';
 import { useShopRatings } from '@/features/reviews/hooks';
 import { PlaceChip } from '@/features/search/PlaceChip';
 import { ResultRow } from '@/features/search/ResultRow';
@@ -44,6 +44,7 @@ export default function SearchResultsScreen() {
   const [sortOpen, setSortOpen] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error: boolean } | null>(null);
   const results = useSearchResults(filters);
+  const corrected = useCorrectedQuery(filters.query).data ?? null;
   // shops come with the words typed, or with the category chosen: the directory side of the search
   const wantsShops = filters.query.trim().length >= 2 || filters.categoryId !== null;
   const shops = useShops({
@@ -132,6 +133,11 @@ export default function SearchResultsScreen() {
         />
         <SearchViewToggle view={view} onChange={setView} />
       </View>
+      {corrected && total > 0 ? (
+        <Text variant="caption" tone="secondary" style={styles.notice} testID="result-corrected">
+          {fr.search.widened(corrected)}
+        </Text>
+      ) : null}
       {notice ? (
         <Text variant="caption" tone={notice.error ? 'danger' : 'success'} style={styles.notice} accessibilityLiveRegion="polite" testID="alert-notice">
           {notice.text}
