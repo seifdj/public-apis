@@ -55,6 +55,13 @@
       "source": "mengto/skills",
       "sourceType": "github"
     },
+    "recsys-pipeline-architect": {
+      "commit": "d2ea884e813acaef74362f09a53f4a5d6626ecdd",
+      "computedHash": "1f84bd155562fad2ff925f8ac1edb83f49d165c2412ed6d5434bb03487cb36a1",
+      "skillPath": "skills/recsys-pipeline-architect/SKILL.md",
+      "source": "affaan-m/ecc",
+      "sourceType": "github"
+    },
     "supabase-postgres-best-practices": {
       "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
       "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505",
