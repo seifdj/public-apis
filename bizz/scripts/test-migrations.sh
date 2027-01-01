@@ -993,12 +993,13 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 do $$ declare v_conv uuid := (select id from public.conversations limit 1); v_msg uuid; v_report uuid; begin
   assert (select as_seller from public.unread_counts()) = 3, 'unread on the seller side';
   assert (select count(*) from public.my_conversations('seller')) = 1 and (select client_username from public.my_conversations('seller')) is not null, 'seller sees the client';
-  assert (select count(*) from public.notifications) = 3 and (select count(*) from public.notifications where kind = 'availability_request') = 1, 'one notification per message, for the recipient';
+  -- (a follower earlier in these tests also left a `follow` notification, 0070: it is not a message)
+  assert (select count(*) from public.notifications where kind <> 'follow') = 3 and (select count(*) from public.notifications where kind = 'availability_request') = 1, 'one notification per message, for the recipient';
   assert (select count(*) from storage.objects where bucket_id = 'message-media') = 1, 'the seller can read the photo';
   perform public.mark_conversation_read(v_conv);
   assert (select seller_unread from public.conversations where id = v_conv) = 0
      and (select count(*) from public.messages where conversation_id = v_conv and read_at is null) = 0
-     and (select count(*) from public.notifications where read_at is null) = 0, 'opening the conversation reads everything';
+     and (select count(*) from public.notifications where read_at is null and kind <> 'follow') = 0, 'opening the conversation reads everything';
   perform public.send_message(v_conv, 'Oui, dispo samedi.');
   assert (select client_unread = 1 and not is_request_pending from public.conversations where id = v_conv), 'the answer closes the pending request';
   select id into v_msg from public.messages where conversation_id = v_conv and sender_id <> auth.uid() order by created_at limit 1;
@@ -3225,6 +3226,31 @@ do $$ begin
   assert (select sides from public.categories where slug = 'hair') = '{services}', 'a signed-in person reads the sides';
 end $$;
 reset role;
+
+-- 0070: a seller is told when someone follows the shop
+delete from public.follows where shop_id = (select id from public.shops where slug = 'sweetcakes');
+delete from public.notifications where kind = 'follow';
+insert into public.follows (follower_id, shop_id) select '00000000-0000-0000-0000-000000000002', id from public.shops where slug = 'sweetcakes';
+do $$
+declare v_owner uuid := (select owner_id from public.shops where slug = 'sweetcakes');
+begin
+  assert (select count(*) from public.notifications where user_id = v_owner and kind = 'follow') = 1, 'a new follower is told to the seller';
+  assert (select data ->> 'shop_slug' from public.notifications where user_id = v_owner and kind = 'follow') = 'sweetcakes', 'the notification leads to the shop';
+  assert (select body from public.notifications where user_id = v_owner and kind = 'follow') like '% suit ta boutique.', 'it names the follower';
+end $$;
+-- leaving and following again within the week says nothing more
+delete from public.follows where follower_id = '00000000-0000-0000-0000-000000000002' and shop_id = (select id from public.shops where slug = 'sweetcakes');
+insert into public.follows (follower_id, shop_id) select '00000000-0000-0000-0000-000000000002', id from public.shops where slug = 'sweetcakes';
+do $$ begin
+  assert (select count(*) from public.notifications where kind = 'follow') = 1, 'the same person following again is not told twice in a week';
+end $$;
+-- the owner following their own shop is not told
+delete from public.notifications where kind = 'follow';
+insert into public.follows (follower_id, shop_id) select owner_id, id from public.shops where slug = 'sweetcakes' on conflict do nothing;
+do $$ begin
+  assert (select count(*) from public.notifications where kind = 'follow') = 0, 'nobody is told about their own follow';
+end $$;
+delete from public.follows where follower_id = (select owner_id from public.shops where slug = 'sweetcakes');
 SQL
 
 $PSQL -c "drop database $DB" >/dev/null

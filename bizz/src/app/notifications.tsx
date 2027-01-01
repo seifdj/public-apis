@@ -12,7 +12,7 @@ import type { AppNotification } from '@/lib/database.types';
 import { queryKeys } from '@/lib/queryClient';
 import { colors, spacing, tints } from '@/theme/theme';
 import { CutShape, EmptyState, GlassCard, LoadingShapes, PillButton, PressableScale, Screen, ScreenHeader, Text } from '@/ui';
-import { Bell, Flag, Gift, Globe, type Icon, Megaphone, MessageCircle, Search, ShieldCheck, Sparkles, Star, Store } from '@/ui/icons';
+import { Bell, Flag, Gift, Globe, type Icon, Megaphone, MessageCircle, Search, ShieldCheck, Sparkles, Star, Store, Users } from '@/ui/icons';
 
 /** The icon says what the notification is about, so the list can be scanned without reading every title. */
 function iconOf(n: AppNotification): Icon {
@@ -20,6 +20,7 @@ function iconOf(n: AppNotification): Icon {
   if (d.rate === true) return Star; // a reminder to rate a shop
   if (n.kind === 'message' || n.kind === 'availability_request') return MessageCircle;
   if (n.kind === 'search_alert') return Search;
+  if (n.kind === 'follow') return Users; // someone follows my shop
   if (d.followed === true) return Store; // a shop I follow has published
   if (d.review === true && typeof d.shop_slug === 'string') return Star; // a new review of my shop
   if (d.referral === true || n.kind === 'referral') return Gift;

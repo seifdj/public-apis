@@ -57,6 +57,8 @@ export function notificationTarget(data: unknown): NotificationTarget {
   // `review` is used twice: with a shop it is a new review of my shop, alone it means posts wait for my validation
   if (d.review === true && typeof d.shop_slug === 'string') return { pathname: '/shop/[slug]', params: { slug: d.shop_slug } };
   if (d.review === true) return { pathname: '/(moderation)/queue' };
+  // a new follower of my shop: its page, where the number of followers shows
+  if (d.follower === true && typeof d.shop_slug === 'string') return { pathname: '/shop/[slug]', params: { slug: d.shop_slug } };
   if (d.referral === true) return { pathname: '/referral' };
   if (typeof d.action_id === 'string') return { pathname: '/decisions' }; // a moderation decision about me
   if (d.admin === true) return openRoute(typeof d.open === 'string' ? d.open : null); // a message from the team
