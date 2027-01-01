@@ -11,11 +11,12 @@ import { QuotaCard } from '@/features/posts/QuotaCard';
 import { type DashboardPost, trend } from '@/features/seller/api';
 import { useDashboard } from '@/features/seller/hooks';
 import { ViewsChart } from '@/features/seller/ViewsChart';
+import { useNotifications } from '@/features/notifications/hooks';
 import { fr } from '@/i18n/fr';
 import { publicUrl } from '@/lib/media';
 import { colors, fontScale, radius, rhythm, spacing, washes } from '@/theme/theme';
 import { Appear, Avatar, CutShape, EmptyState, formatPrice, GlassCard, IconButton, LoadingShapes, PillButton, PressableScale, Screen, StatusBadge, Text } from '@/ui';
-import { Eye, type Icon, LayoutGrid, MessageCircle, Search, Users } from '@/ui/icons';
+import { Bell, Eye, type Icon, LayoutGrid, MessageCircle, Search, Users } from '@/ui/icons';
 
 function Stat({ icon: StatIcon, tint, value, label, hint, testID }: { icon: Icon; tint: string; value: string; label: string; hint?: string | null; testID?: string }) {
   return (
@@ -71,6 +72,7 @@ export default function DashboardScreen() {
   const viewsTrend = stats ? trend(stats.views_7d, stats.views_prev_7d) : null;
   // on narrow phones the switch to the search side is a round button, so the shop name keeps its room
   const narrow = useWindowDimensions().width < 380;
+  const unread = (useNotifications().data ?? []).filter((n) => !n.read_at).length;
   const toClient = () => switchMode.mutate('client', { onSuccess: () => router.replace('/(client)/feed') });
   const noViews = !!stats && stats.days.every((d) => d.views === 0);
 
@@ -82,9 +84,15 @@ export default function DashboardScreen() {
           <Text variant="caption" tone="secondary" numberOfLines={1}>
             {fr.modes.sellerSpace}
           </Text>
-          <Text variant="h3" numberOfLines={1}>
+          {/* the bell took some of its room: a long name shrinks a little before it is cut */}
+          <Text variant="h3" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
             {shop?.name ?? ''}
           </Text>
+        </View>
+        {/* the seller's notifications (article validated, new review, a word from the team) had no door in the seller space */}
+        <View>
+          <IconButton size={36} label={fr.feed.notifications(unread)} icon={<Bell color={colors.text} size={19} />} onPress={() => router.push('/notifications')} testID="seller-notifications" />
+          {unread > 0 ? <View pointerEvents="none" style={styles.unread} testID="seller-notifications-dot" /> : null}
         </View>
         {narrow ? (
           <IconButton
@@ -184,7 +192,8 @@ export default function DashboardScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  unread: { position: 'absolute', top: 1, right: 1, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.background },
   chartEmpty: { marginTop: spacing.sm },
   flex: { flex: 1 },
   // the name gives way to the switch button: it is cut with an ellipsis, never pushed under it

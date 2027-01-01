@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
+import { createElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { shortWhen } from '@/features/messages/ConversationList';
@@ -11,14 +12,30 @@ import type { AppNotification } from '@/lib/database.types';
 import { queryKeys } from '@/lib/queryClient';
 import { colors, spacing, tints } from '@/theme/theme';
 import { CutShape, EmptyState, GlassCard, LoadingShapes, PillButton, PressableScale, Screen, ScreenHeader, Text } from '@/ui';
-import { Bell, MessageCircle, Search, Star } from '@/ui/icons';
+import { Bell, Flag, Gift, Globe, type Icon, Megaphone, MessageCircle, Search, ShieldCheck, Sparkles, Star, Store } from '@/ui/icons';
 
-function KindIcon({ kind, rate }: { kind: AppNotification['kind']; rate: boolean }) {
-  const Icon = rate ? Star : kind === 'search_alert' ? Search : kind === 'message' || kind === 'availability_request' ? MessageCircle : Bell;
+/** The icon says what the notification is about, so the list can be scanned without reading every title. */
+function iconOf(n: AppNotification): Icon {
+  const d = (n.data && typeof n.data === 'object' ? n.data : {}) as Record<string, unknown>;
+  if (d.rate === true) return Star; // a reminder to rate a shop
+  if (n.kind === 'message' || n.kind === 'availability_request') return MessageCircle;
+  if (n.kind === 'search_alert') return Search;
+  if (d.followed === true) return Store; // a shop I follow has published
+  if (d.review === true && typeof d.shop_slug === 'string') return Star; // a new review of my shop
+  if (d.referral === true || n.kind === 'referral') return Gift;
+  if (d.plus === true || d.sponsored === true) return Sparkles;
+  if (typeof d.shop_link === 'string') return Globe; // the website link of my shop
+  if (d.admin === true) return Megaphone; // a message from the team
+  if (d.review === true || d.report_handled === true) return Flag; // publications to validate, a report handled
+  if (n.kind === 'moderation') return ShieldCheck; // a decision about one of my contents
+  return Bell;
+}
+
+function KindIcon({ notification }: { notification: AppNotification }) {
   return (
     <View style={styles.icon}>
       <CutShape color={tints[0]} cut="sm" />
-      <Icon color={colors.text} size={20} />
+      {createElement(iconOf(notification), { color: colors.text, size: 20 })}
     </View>
   );
 }
@@ -62,7 +79,7 @@ export default function NotificationsScreen() {
                 style={[styles.row, i > 0 && styles.divider]}
                 testID="notification-row"
               >
-                <KindIcon kind={n.kind} rate={(n.data as { rate?: unknown } | null)?.rate === true} />
+                <KindIcon notification={n} />
                 <View style={styles.flex}>
                   <View style={styles.line}>
                     <Text variant={n.read_at ? 'body' : 'bodyStrong'} numberOfLines={1} style={styles.flex}>
@@ -100,6 +117,6 @@ const styles = StyleSheet.create({
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   line: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   icon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  dot: { width: 8, height: 8, backgroundColor: colors.accent },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent },
   note: { marginTop: spacing.lg },
 });
