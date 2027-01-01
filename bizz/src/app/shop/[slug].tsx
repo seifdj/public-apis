@@ -9,6 +9,7 @@ import { useCity } from '@/features/account/hooks';
 import { useUserId } from '@/features/auth/AuthProvider';
 import { deliveryLabels, deliveryTerms, paymentLabel } from '@/features/delivery/DeliveryLines';
 import { ShopInfoCards } from '@/features/delivery/ShopInfoCards';
+import { OwnerPendingNotice } from '@/features/posts/OwnerPendingNotice';
 import { ShopInfoFold } from '@/features/delivery/ShopInfoFold';
 import { ShopLinksRow } from '@/features/links/ShopLinksRow';
 import { ReplySpeedLine } from '@/features/messages/ReplySpeedLine';
@@ -289,6 +290,8 @@ export default function ShopScreen() {
           }}
         />
         <PinnedRow posts={pinned} color={color} onOpen={openPost} shape={look.style.cards} />
+
+        {isOwner ? <OwnerPendingNotice /> : null}
 
         <View style={[styles.tabs, { borderBottomColor: ink.hairline }]} accessibilityRole="tablist">
           {tabs.map((t) => (

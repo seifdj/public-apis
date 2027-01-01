@@ -1154,6 +1154,11 @@ export const fr = {
     },
     add: 'Ajouter',
     empty: 'Aucune publication pour le moment.',
+    pending: {
+      title: (n: number) => (n > 1 ? `${n} articles attendent la validation` : '1 article attend la validation'),
+      body: (n: number) => (n > 1 ? 'Un modérateur les vérifie avant la mise en ligne. Ils apparaîtront sur ta page ensuite.' : 'Un modérateur le vérifie avant la mise en ligne. Il apparaîtra sur ta page ensuite.'),
+      see: 'Voir mes publications',
+    },
     openMap: (address: string) => `${address}, ouvrir l’itinéraire`,
     notFound: 'Cette boutique n’existe pas ou n’est plus visible.',
     tabPosts: 'Publications',
